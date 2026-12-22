@@ -1,0 +1,63 @@
+name: Otomatik Windows Surum ve .exe Yayinla
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Kodu cek
+        uses: actions/checkout@v4
+
+      - name: Node.js kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Surumu kontrol et
+        id: meta
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version" | tr -d '\r\n')
+          TAG="v${VERSION}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Surum ${TAG} zaten yayinda."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "Yeni surum derlenecek: ${TAG}"
+          fi
+
+      - name: Bagimliliklari yukle
+        if: steps.meta.outputs.exists == 'false'
+        run: npm install
+
+      - name: Windows .exe kurulum dosyasini derle
+        if: steps.meta.outputs.exists == 'false'
+        run: npm run build
+
+      - name: GitHub Release olustur ve .exe yukle
+        if: steps.meta.outputs.exists == 'false'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          shopt -s nullglob
+          files=(dist/*.exe)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "HATA: dist klasorunde .exe dosyasi olusmadi!"
+            exit 1
+          fi
+          gh release create "${{ steps.meta.outputs.tag }}" "${files[@]}" --title "Hayal Pide Kupon ${{ steps.meta.outputs.tag }}" --generate-notes
