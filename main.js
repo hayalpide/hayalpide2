@@ -1,13 +1,15 @@
-const { app, BrowserWindow, ipcMain } = require("electron");
+const { app, BrowserWindow, ipcMain, shell } = require("electron");
+const { spawn } = require("child_process");
 const path = require("path");
 const fs = require("fs");
 
 /* =========================================================
-   YEREL DOSYA YOLLARI (Firebase olmadan tamamen bilgisayarda)
+   YEREL DOSYA YOLLARI (Güncelleme ve geri dönüşte korunur)
    ========================================================= */
 const PAGES_FILE = () => path.join(app.getPath("userData"), "pages-config.json");
 const LEGACY_CONFIG_FILE = () => path.join(app.getPath("userData"), "trendyol-config.json");
 const PRINTED_FILE = () => path.join(app.getPath("userData"), "printed-orders.json");
+const UPDATE_CACHE_DIR = () => path.join(app.getPath("userData"), "updates-cache");
 
 // Menünüzdeki içecekler ve içecekli fırsat menüleri için varsayılan kelimeler
 const DEFAULT_DRINK_KEYWORDS = [
@@ -50,7 +52,6 @@ const DEFAULT_DRINK_KEYWORDS = [
 function createDefaultPage(overrides = {}) {
   return {
     id: overrides.id || "page-" + Date.now(),
-    // Marka ve Fiş Tasarım Bilgileri
     brandName: "HAYAL PİDE",
     slogan: "Geleneksel Lezzet, Modern Dokunuş",
     icon: "🥙",
@@ -60,7 +61,6 @@ function createDefaultPage(overrides = {}) {
     couponSubtitle: "Bir sonraki siparişinizde geçerlidir.",
     giftRibbonText: "BU ÜRÜN BİZDEN SİZE İKRAMIMIZDIR",
     platformText: "Trendyol'da",
-    // Trendyol API Bilgileri (Her sayfa bağımsız bağlanır)
     supplierId: "",
     storeId: "",
     apiKey: "",
@@ -78,18 +78,26 @@ function createDefaultPage(overrides = {}) {
   };
 }
 
+const DEFAULT_UPDATER = {
+  repo: "",            // Örn: "kullaniciadi/hayal-pide-kupon"
+  token: "",           // Sadece gizli (private) GitHub reposu için isteğe bağlı
+  autoCheck: true,     // Açılışta ve 30 dakikada bir kontrol et
+  silentInstall: false // İşaretliyse NSIS kurulum penceresi göstermeden (/S) kurar
+};
+
 let mainWindow = null;
 let storeData = {
   printMode: "roll297",
+  updater: { ...DEFAULT_UPDATER },
   pages: [createDefaultPage({ id: "hayal-pide" })]
 };
 let printedIds = new Set();
 
-// Her sayfa için bağımsız dinleme durumu (pageId -> { timer, isPolling, isFetching, firstPollSeeded, status })
 const pollers = new Map();
-
-// Eşzamanlı gelen siparişlerin termal yazıcıda çakışmaması için sıralı baskı kuyruğu
 let printQueue = Promise.resolve();
+let updateCheckTimer = null;
+let isInstallingUpdate = false;
+let lastCheckedReleases = [];
 
 /* =========================================================
    YARDIMCI FONKSİYONLAR
@@ -117,19 +125,21 @@ function loadLocalData() {
   if (savedStore && Array.isArray(savedStore.pages) && savedStore.pages.length > 0) {
     storeData = {
       printMode: savedStore.printMode || "roll297",
+      updater: { ...DEFAULT_UPDATER, ...(savedStore.updater || {}) },
       pages: savedStore.pages.map((p) => createDefaultPage(p))
     };
   } else {
-    // Eski tek sayfalık trendyol-config.json varsa ilk sayfaya otomatik aktar
     const legacy = readJsonSafe(LEGACY_CONFIG_FILE(), null);
     if (legacy && typeof legacy === "object") {
       storeData = {
         printMode: legacy.printMode || "roll297",
+        updater: { ...DEFAULT_UPDATER },
         pages: [createDefaultPage({ ...legacy, id: "hayal-pide" })]
       };
     } else {
       storeData = {
         printMode: "roll297",
+        updater: { ...DEFAULT_UPDATER },
         pages: [createDefaultPage({ id: "hayal-pide" })]
       };
     }
@@ -191,7 +201,7 @@ function sendStatus(pageId, state, message, extra = {}) {
   const payload = {
     ...poller.status,
     pageId,
-    state, // "idle" | "running" | "error"
+    state,
     message,
     isPolling: poller.isPolling,
     lastCheck: new Date().toLocaleTimeString("tr-TR", {
@@ -204,6 +214,336 @@ function sendStatus(pageId, state, message, extra = {}) {
   poller.status = payload;
   if (mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.webContents.send("trendyol:status", payload);
+  }
+}
+
+/* =========================================================
+   GITHUB GÜNCELLEME VE ÖNCEKİ SÜRÜME GERİ DÖNÜŞ (ROLLBACK)
+   ========================================================= */
+function normalizeRepo(raw) {
+  let s = String(raw || "").trim();
+  s = s.replace(/^https?:\/\/(www\.)?github\.com\//i, "");
+  s = s.replace(/\.git$/i, "");
+  s = s.replace(/^\/+|\/+$/g, "");
+  const parts = s.split("/").filter(Boolean);
+  return parts.length >= 2 ? `${parts[0]}/${parts[1]}` : "";
+}
+
+function parseVersionParts(v) {
+  const cleaned = String(v || "").trim().replace(/^v/i, "").split("-")[0];
+  return cleaned.split(".").map((n) => parseInt(n, 10) || 0);
+}
+
+// a > b => 1, a < b => -1, a === b => 0
+function compareVersions(a, b) {
+  const pa = parseVersionParts(a);
+  const pb = parseVersionParts(b);
+  const len = Math.max(pa.length, pb.length, 3);
+  for (let i = 0; i < len; i++) {
+    const na = pa[i] || 0;
+    const nb = pb[i] || 0;
+    if (na > nb) return 1;
+    if (na < nb) return -1;
+  }
+  return 0;
+}
+
+function pickWindowsInstaller(assets) {
+  if (!Array.isArray(assets)) return null;
+  const exes = assets.filter(
+    (a) => a && typeof a.name === "string" && a.name.toLowerCase().endsWith(".exe")
+  );
+  if (!exes.length) return null;
+  // NSIS Setup kurulum dosyasını önceliklendir (verileri koruyarak üzerine kurar / geri döner)
+  return (
+    exes.find((a) => /setup/i.test(a.name)) ||
+    exes.find((a) => !/portable/i.test(a.name)) ||
+    exes[0]
+  );
+}
+
+function safeCacheFileName(tag, assetName) {
+  const cleanTag = String(tag || "ver").replace(/[^a-zA-Z0-9._-]/g, "_");
+  const cleanAsset = String(assetName || "installer.exe").replace(/[^a-zA-Z0-9._-]/g, "_");
+  return `${cleanTag}__${cleanAsset}`;
+}
+
+function getCachedInstallerPath(tag, assetName, expectedSize = 0) {
+  const dir = UPDATE_CACHE_DIR();
+  const fullPath = path.join(dir, safeCacheFileName(tag, assetName));
+  if (!fs.existsSync(fullPath)) return null;
+  try {
+    const st = fs.statSync(fullPath);
+    if (st.size < 1024 * 100) return null; // Bozuk/yarım dosya kontrolü
+    if (expectedSize > 0 && st.size !== expectedSize) return null;
+    return fullPath;
+  } catch {
+    return null;
+  }
+}
+
+function pruneUpdateCache(keepCount = 6) {
+  try {
+    const dir = UPDATE_CACHE_DIR();
+    if (!fs.existsSync(dir)) return;
+    const files = fs
+      .readdirSync(dir)
+      .filter((f) => f.endsWith(".exe"))
+      .map((f) => {
+        const p = path.join(dir, f);
+        return { p, mtime: fs.statSync(p).mtimeMs };
+      })
+      .sort((a, b) => b.mtime - a.mtime);
+
+    for (const old of files.slice(keepCount)) {
+      fs.unlinkSync(old.p);
+    }
+  } catch (err) {
+    console.warn("Önbellek temizlenemedi:", err.message);
+  }
+}
+
+async function fetchGithubReleases(cfgOverride = null) {
+  const cfg = { ...storeData.updater, ...(cfgOverride || {}) };
+  const repo = normalizeRepo(cfg.repo);
+  if (!repo) {
+    throw new Error("GitHub deposu girilmedi. Örn: kullaniciadi/hayal-pide-kupon");
+  }
+
+  const headers = {
+    Accept: "application/vnd.github+json",
+    "User-Agent": `HayalPideKupon/${app.getVersion()}`
+  };
+  if (cfg.token && cfg.token.trim()) {
+    headers.Authorization = `Bearer ${cfg.token.trim()}`;
+  }
+
+  const url = `https://api.github.com/repos/${repo}/releases?per_page=15`;
+  const res = await fetch(url, { method: "GET", headers });
+
+  if (res.status === 404) {
+    throw new Error(`Repo bulunamadı (${repo}). Gizli repo ise GitHub Token girin.`);
+  }
+  if (res.status === 401 || res.status === 403) {
+    throw new Error(`GitHub erişim hatası (${res.status}). Token veya limit kontrolü yapın.`);
+  }
+  if (!res.ok) {
+    throw new Error(`GitHub API hatası (${res.status})`);
+  }
+
+  const rawList = await res.json();
+  if (!Array.isArray(rawList)) return [];
+
+  const currentVersion = app.getVersion();
+  const formatted = rawList
+    .filter((r) => r && !r.draft)
+    .map((r) => {
+      const tag = String(r.tag_name || r.name || "").trim();
+      const version = tag.replace(/^v/i, "");
+      const asset = pickWindowsInstaller(r.assets);
+      const cmp = compareVersions(version, currentVersion);
+      const cachedPath = asset ? getCachedInstallerPath(tag, asset.name, asset.size) : null;
+
+      return {
+        id: r.id,
+        tag,
+        version,
+        name: String(r.name || tag),
+        notes: String(r.body || "").trim(),
+        publishedAt: r.published_at || r.created_at || "",
+        htmlUrl: r.html_url || `https://github.com/${repo}/releases`,
+        isPrerelease: Boolean(r.prerelease),
+        comparison: cmp, // 1: yeni sürüm, 0: mevcut sürüm, -1: önceki sürüm (geri dönüş)
+        asset: asset
+          ? {
+              name: asset.name,
+              size: Number(asset.size) || 0,
+              apiUrl: asset.url,
+              browserUrl: asset.browser_download_url
+            }
+          : null,
+        isCached: Boolean(cachedPath)
+      };
+    });
+
+  lastCheckedReleases = formatted;
+  return formatted;
+}
+
+async function checkUpdatesAndNotify(silent = false, overrideCfg = null) {
+  try {
+    const releases = await fetchGithubReleases(overrideCfg);
+    const currentVersion = app.getVersion();
+    const latestWithAsset = releases.find((r) => !r.isPrerelease && r.asset) || releases[0] || null;
+    const updateAvailable = Boolean(latestWithAsset && latestWithAsset.comparison > 0);
+
+    const result = {
+      ok: true,
+      currentVersion,
+      updateAvailable,
+      latestRelease: latestWithAsset,
+      releases
+    };
+
+    if (updateAvailable && mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send("updater:available", {
+        currentVersion,
+        latestRelease: latestWithAsset,
+        releases
+      });
+    }
+
+    return result;
+  } catch (err) {
+    if (!silent) {
+      return { ok: false, error: err.message, currentVersion: app.getVersion(), releases: lastCheckedReleases };
+    }
+    return { ok: false, error: err.message };
+  }
+}
+
+function sendUpdateProgress(payload) {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send("updater:progress", payload);
+  }
+}
+
+async function downloadAndInstallRelease(releaseInfo) {
+  if (isInstallingUpdate) {
+    return { ok: false, error: "Zaten bir kurulum indiriliyor, lütfen bekleyin." };
+  }
+  if (!releaseInfo || !releaseInfo.asset) {
+    return { ok: false, error: "Bu sürümde Windows kurulum (.exe) dosyası bulunamadı." };
+  }
+
+  isInstallingUpdate = true;
+  const { tag, asset } = releaseInfo;
+
+  try {
+    const cacheDir = UPDATE_CACHE_DIR();
+    if (!fs.existsSync(cacheDir)) {
+      fs.mkdirSync(cacheDir, { recursive: true });
+    }
+
+    let finalPath = getCachedInstallerPath(tag, asset.name, asset.size);
+
+    if (finalPath) {
+      sendUpdateProgress({
+        stage: "ready",
+        percent: 100,
+        tag,
+        message: `${tag} önbellekten hazırlandı, kurulum başlatılıyor...`
+      });
+    } else {
+      const targetPath = path.join(cacheDir, safeCacheFileName(tag, asset.name));
+      const tmpPath = targetPath + ".tmp";
+      if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath);
+
+      const token = String(storeData.updater?.token || "").trim();
+      const useApiAsset = Boolean(token && asset.apiUrl);
+      const downloadUrl = useApiAsset ? asset.apiUrl : asset.browserUrl || asset.apiUrl;
+
+      const headers = {
+        "User-Agent": `HayalPideKupon/${app.getVersion()}`
+      };
+      if (useApiAsset) {
+        headers.Authorization = `Bearer ${token}`;
+        headers.Accept = "application/octet-stream";
+      }
+
+      sendUpdateProgress({
+        stage: "downloading",
+        percent: 0,
+        tag,
+        message: `${tag} indiriliyor...`
+      });
+
+      const res = await fetch(downloadUrl, { method: "GET", headers, redirect: "follow" });
+      if (!res.ok || !res.body) {
+        throw new Error(`İndirme başarısız (${res.status}).`);
+      }
+
+      const totalBytes = Number(res.headers.get("content-length")) || Number(asset.size) || 0;
+      const writer = fs.createWriteStream(tmpPath);
+      const reader = res.body.getReader();
+      let downloaded = 0;
+      let lastReport = 0;
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        writer.write(Buffer.from(value));
+        downloaded += value.byteLength;
+
+        const now = Date.now();
+        if (now - lastReport > 180) {
+          lastReport = now;
+          const pct = totalBytes > 0 ? Math.min(99, Math.round((downloaded / totalBytes) * 100)) : 50;
+          const mbDown = (downloaded / (1024 * 1024)).toFixed(1);
+          const mbTot = totalBytes > 0 ? (totalBytes / (1024 * 1024)).toFixed(1) : "?";
+          sendUpdateProgress({
+            stage: "downloading",
+            percent: pct,
+            tag,
+            message: `${tag} indiriliyor: ${mbDown} / ${mbTot} MB (%${pct})`
+          });
+        }
+      }
+
+      await new Promise((resolve, reject) => {
+        writer.on("finish", resolve);
+        writer.on("error", reject);
+        writer.end();
+      });
+
+      fs.renameSync(tmpPath, targetPath);
+      finalPath = targetPath;
+      pruneUpdateCache(6);
+    }
+
+    sendUpdateProgress({
+      stage: "launching",
+      percent: 100,
+      tag,
+      message: `${tag} kurulumu başlatılıyor... Uygulama kapanıp yeniden açılacak.`
+    });
+
+    const args = storeData.updater?.silentInstall ? ["/S"] : [];
+    const child = spawn(finalPath, args, {
+      detached: true,
+      stdio: "ignore",
+      windowsHide: false
+    });
+    child.unref();
+
+    // Kurulum dosyasının eski program dosyalarını değiştirebilmesi için uygulamayı temizce kapat
+    setTimeout(() => {
+      stopAllPolling();
+      app.quit();
+    }, 900);
+
+    return { ok: true, path: finalPath };
+  } catch (err) {
+    isInstallingUpdate = false;
+    sendUpdateProgress({
+      stage: "error",
+      percent: 0,
+      tag,
+      message: `Kurulum hatası: ${err.message}`
+    });
+    return { ok: false, error: err.message };
+  }
+}
+
+function setupAutoUpdateTimer() {
+  if (updateCheckTimer) {
+    clearInterval(updateCheckTimer);
+    updateCheckTimer = null;
+  }
+  if (storeData.updater?.autoCheck && normalizeRepo(storeData.updater?.repo)) {
+    updateCheckTimer = setInterval(() => {
+      checkUpdatesAndNotify(true);
+    }, 30 * 60 * 1000); // 30 dakikada bir kontrol
   }
 }
 
@@ -321,12 +661,8 @@ async function fetchTrendyolPackages(cfg) {
     page: "0"
   });
 
-  if (cfg.triggerStatuses) {
-    params.set("packageStatuses", String(cfg.triggerStatuses));
-  }
-  if (storeId) {
-    params.set("storeId", storeId);
-  }
+  if (cfg.triggerStatuses) params.set("packageStatuses", String(cfg.triggerStatuses));
+  if (storeId) params.set("storeId", storeId);
 
   const url = `https://api.tgoapis.com/integrator/order/meal/suppliers/${encodeURIComponent(supplierId)}/packages?${params.toString()}`;
   const basicAuth = Buffer.from(`${apiKey}:${apiSecret}`, "utf8").toString("base64");
@@ -385,7 +721,6 @@ async function pollPageOnce(pageId) {
     let printedCount = 0;
     for (const order of analyzed) {
       const compositeKey = `${pageId}::${order.id}`;
-      // Eski tek sayfa hafızasında düz ID varsa da tekrar basma
       if (printedIds.has(compositeKey) || printedIds.has(order.id)) continue;
 
       printedIds.add(compositeKey);
@@ -438,9 +773,7 @@ function stopPagePolling(pageId, notify = true) {
     }
     poller.isPolling = false;
   }
-  if (notify) {
-    sendStatus(pageId, "idle", "Otomatik dinleme kapalı");
-  }
+  if (notify) sendStatus(pageId, "idle", "Otomatik dinleme kapalı");
 }
 
 function startAllPolling() {
@@ -455,9 +788,7 @@ function startAllPolling() {
 }
 
 function stopAllPolling() {
-  for (const p of storeData.pages) {
-    stopPagePolling(p.id, true);
-  }
+  for (const p of storeData.pages) stopPagePolling(p.id, true);
   return { ok: true };
 }
 
@@ -466,7 +797,6 @@ function stopAllPolling() {
    ========================================================= */
 function enqueuePrint(job) {
   const next = printQueue.then(() => printHtmlSilently(job));
-  // Hata olsa bile sonraki baskıların kuyruğu tıkanmasın
   printQueue = next.catch(() => {});
   return next;
 }
@@ -537,9 +867,7 @@ async function printHtmlSilently({
           silent: Boolean(silent),
           printBackground: true,
           landscape: false,
-          margins: {
-            marginType: "none"
-          }
+          margins: { marginType: "none" }
         };
 
         if (targetHeightMm !== null) {
@@ -549,9 +877,7 @@ async function printHtmlSilently({
           };
         }
 
-        if (printerName) {
-          printOptions.deviceName = printerName;
-        }
+        if (printerName) printOptions.deviceName = printerName;
 
         printWin.webContents.print(printOptions, (success, failureReason) => {
           cleanup();
@@ -608,45 +934,27 @@ function registerIpc() {
     }
   });
 
-  ipcMain.handle("pages:list", () => {
-    return storeData.pages.map((p) => {
-      const poller = ensurePoller(p.id);
-      return {
-        ...p,
-        _status: poller.status
-      };
-    });
-  });
+  ipcMain.handle("pages:list", () =>
+    storeData.pages.map((p) => ({ ...p, _status: ensurePoller(p.id).status }))
+  );
 
   ipcMain.handle("pages:save", (_event, pageInput) => {
-    if (!pageInput || !pageInput.id) {
-      return { ok: false, error: "Geçersiz sayfa verisi." };
-    }
+    if (!pageInput || !pageInput.id) return { ok: false, error: "Geçersiz sayfa verisi." };
     const idx = storeData.pages.findIndex((p) => p.id === pageInput.id);
-    const cleanPage = createDefaultPage(
-      idx >= 0 ? { ...storeData.pages[idx], ...pageInput } : pageInput
-    );
+    const cleanPage = createDefaultPage(idx >= 0 ? { ...storeData.pages[idx], ...pageInput } : pageInput);
     delete cleanPage._status;
 
-    if (idx >= 0) {
-      storeData.pages[idx] = cleanPage;
-    } else {
-      storeData.pages.push(cleanPage);
-    }
+    if (idx >= 0) storeData.pages[idx] = cleanPage;
+    else storeData.pages.push(cleanPage);
     saveStore();
 
-    // Eğer bu sayfa aktif dinliyorsa yeni ayarlarla yeniden başlat
     const poller = pollers.get(cleanPage.id);
-    if (poller && poller.isPolling) {
-      startPagePolling(cleanPage.id);
-    }
+    if (poller && poller.isPolling) startPagePolling(cleanPage.id);
     return { ok: true, page: cleanPage };
   });
 
   ipcMain.handle("pages:delete", (_event, pageId) => {
-    if (storeData.pages.length <= 1) {
-      return { ok: false, error: "En az 1 sayfa kalmalıdır." };
-    }
+    if (storeData.pages.length <= 1) return { ok: false, error: "En az 1 sayfa kalmalıdır." };
     stopPagePolling(pageId, false);
     pollers.delete(pageId);
     storeData.pages = storeData.pages.filter((p) => p.id !== pageId);
@@ -654,9 +962,7 @@ function registerIpc() {
     return { ok: true };
   });
 
-  ipcMain.handle("settings:get", () => ({
-    printMode: storeData.printMode || "roll297"
-  }));
+  ipcMain.handle("settings:get", () => ({ printMode: storeData.printMode || "roll297" }));
 
   ipcMain.handle("settings:save", (_event, patch) => {
     if (patch && patch.printMode) {
@@ -672,11 +978,7 @@ function registerIpc() {
       const testCfg = createDefaultPage({ ...(base || {}), ...(tempCfg || {}) });
       const packages = await fetchTrendyolPackages(testCfg);
       const analyzed = packages.map((p) => analyzeTrendyolPackage(p, testCfg)).filter((o) => o.id);
-      return {
-        ok: true,
-        count: analyzed.length,
-        orders: analyzed.slice(0, 12)
-      };
+      return { ok: true, count: analyzed.length, orders: analyzed.slice(0, 12) };
     } catch (err) {
       return { ok: false, error: err.message };
     }
@@ -693,14 +995,56 @@ function registerIpc() {
   ipcMain.handle("trendyol:clear-printed", (_event, pageId) => {
     if (pageId) {
       const prefix = `${pageId}::`;
-      for (const k of [...printedIds]) {
-        if (k.startsWith(prefix)) printedIds.delete(k);
-      }
+      for (const k of [...printedIds]) if (k.startsWith(prefix)) printedIds.delete(k);
     } else {
       printedIds.clear();
     }
     savePrintedIds();
     return { ok: true };
+  });
+
+  // --- Güncelleme & Geri Dönüş IPC Kanalları ---
+  ipcMain.handle("updater:state", () => ({
+    currentVersion: app.getVersion(),
+    isPackaged: app.isPackaged,
+    config: { ...DEFAULT_UPDATER, ...(storeData.updater || {}) },
+    releases: lastCheckedReleases
+  }));
+
+  ipcMain.handle("updater:save-config", (_event, cfg) => {
+    storeData.updater = {
+      ...DEFAULT_UPDATER,
+      ...(storeData.updater || {}),
+      ...(cfg || {}),
+      repo: normalizeRepo(cfg?.repo || "")
+    };
+    saveStore();
+    setupAutoUpdateTimer();
+    return { ok: true, config: storeData.updater };
+  });
+
+  ipcMain.handle("updater:check", (_event, overrideCfg) => checkUpdatesAndNotify(false, overrideCfg));
+
+  ipcMain.handle("updater:install", (_event, releaseInfo) => downloadAndInstallRelease(releaseInfo));
+
+  ipcMain.handle("updater:clear-cache", () => {
+    try {
+      const dir = UPDATE_CACHE_DIR();
+      if (fs.existsSync(dir)) {
+        for (const f of fs.readdirSync(dir)) {
+          fs.unlinkSync(path.join(dir, f));
+        }
+      }
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, error: err.message };
+    }
+  });
+
+  ipcMain.handle("app:open-external", (_event, url) => {
+    if (typeof url === "string" && /^https?:\/\//i.test(url)) {
+      shell.openExternal(url);
+    }
   });
 }
 
@@ -713,7 +1057,7 @@ function createWindow() {
     height: 880,
     minWidth: 920,
     minHeight: 660,
-    title: "Hayal Pide | Çoklu Sayfa Kupon Yazdırıcı",
+    title: `Hayal Pide | Çoklu Sayfa Kupon Yazdırıcı (v${app.getVersion()})`,
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
@@ -725,10 +1069,17 @@ function createWindow() {
   mainWindow.loadFile(path.join(__dirname, "index.html"));
 
   mainWindow.webContents.once("did-finish-load", () => {
+    // Otomatik başlat işaretli sayfaları başlat
     for (const p of storeData.pages) {
       if (p.autoStart && p.supplierId && p.apiKey && p.apiSecret) {
         startPagePolling(p.id);
       }
+    }
+
+    // Açılıştan 4 saniye sonra GitHub güncelleme kontrolü yap
+    if (storeData.updater?.autoCheck && normalizeRepo(storeData.updater?.repo)) {
+      setTimeout(() => checkUpdatesAndNotify(true), 4000);
+      setupAutoUpdateTimer();
     }
   });
 }
@@ -744,6 +1095,7 @@ app.whenReady().then(() => {
 });
 
 app.on("window-all-closed", () => {
+  if (updateCheckTimer) clearInterval(updateCheckTimer);
   stopAllPolling();
   if (process.platform !== "darwin") app.quit();
 });
