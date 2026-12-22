@@ -2,28 +2,29 @@ const { contextBridge, ipcRenderer } = require("electron");
 
 /**
  * Ana süreç (main.js) ile arayüz (index.html) arasındaki güvenli köprü.
- * contextIsolation: true korunduğu için Node.js doğrudan arayüze açılmaz.
+ * Çoklu sayfa / mağaza yönetimi ve eşzamanlı Trendyol dinleme desteği içerir.
  */
 contextBridge.exposeInMainWorld("electronAPI", {
   // Sistemdeki Windows yazıcılarını listeler
   getPrinters: () => ipcRenderer.invoke("printers:list"),
 
-  // Gizli pencerede pencere açmadan sessiz termal baskı alır
+  // Gizli pencerede sıraya alarak sessiz termal baskı alır
   printSilent: (payload) => ipcRenderer.invoke("print:silent", payload),
 
-  // Trendyol API ve otomatik yazdırma ayarlarını okur / kaydeder
-  getTrendyolConfig: () => ipcRenderer.invoke("trendyol:get-config"),
-  saveTrendyolConfig: (cfg) => ipcRenderer.invoke("trendyol:save-config", cfg),
+  // Çoklu sayfa (mağaza) yönetimi
+  getPages: () => ipcRenderer.invoke("pages:list"),
+  savePage: (page) => ipcRenderer.invoke("pages:save", page),
+  deletePage: (pageId) => ipcRenderer.invoke("pages:delete", pageId),
+  getGlobalSettings: () => ipcRenderer.invoke("settings:get"),
+  saveGlobalSettings: (patch) => ipcRenderer.invoke("settings:save", patch),
 
-  // Trendyol API bağlantısını test eder (baskı almadan son siparişleri çeker)
-  testTrendyolConnection: (cfg) => ipcRenderer.invoke("trendyol:test", cfg),
-
-  // Otomatik sipariş dinlemeyi başlatır / durdurur
-  startTrendyolPolling: () => ipcRenderer.invoke("trendyol:start"),
-  stopTrendyolPolling: () => ipcRenderer.invoke("trendyol:stop"),
-
-  // Daha önce yazdırılmış sipariş hafızasını temizler
-  clearPrintedHistory: () => ipcRenderer.invoke("trendyol:clear-printed"),
+  // Sayfa bazlı Trendyol API testi ve otomatik dinleme kontrolleri
+  testTrendyolConnection: (pageCfg) => ipcRenderer.invoke("trendyol:test", pageCfg),
+  startPagePolling: (pageId) => ipcRenderer.invoke("trendyol:start", pageId),
+  stopPagePolling: (pageId) => ipcRenderer.invoke("trendyol:stop", pageId),
+  startAllPolling: () => ipcRenderer.invoke("trendyol:start-all"),
+  stopAllPolling: () => ipcRenderer.invoke("trendyol:stop-all"),
+  clearPrintedHistory: (pageId) => ipcRenderer.invoke("trendyol:clear-printed", pageId),
 
   // Ana süreçten arayüze gelen canlı olaylar
   onTrendyolStatus: (cb) => {
@@ -32,7 +33,7 @@ contextBridge.exposeInMainWorld("electronAPI", {
     return () => ipcRenderer.removeListener("trendyol:status", handler);
   },
   onTrendyolOrder: (cb) => {
-    const handler = (_event, order) => cb(order);
+    const handler = (_event, payload) => cb(payload);
     ipcRenderer.on("trendyol:order", handler);
     return () => ipcRenderer.removeListener("trendyol:order", handler);
   }
