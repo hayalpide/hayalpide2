@@ -1,0 +1,30 @@
+name: Windows EXE Derle
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Kodu indir
+        uses: actions/checkout@v4
+
+      - name: Node.js kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Paketleri yükle
+        run: npm install
+
+      - name: Windows EXE oluştur
+        run: npm run build
+
+      - name: EXE dosyalarını yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hayal-Pide-Kupon-Windows
+          path: dist/*.exe
