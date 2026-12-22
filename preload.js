@@ -1,46 +1,50 @@
 const { contextBridge, ipcRenderer } = require("electron");
 
 /**
- * Evrensel ve kalıcı IPC köprüsü.
- * Tüm iş mantığı (Trendyol, ikram ayarı, yeni entegrasyonlar vb.) artık index.html içindedir;
- * bu dosya bir daha güncellenmeye gerek kalmadan tüm yeni özellikleri destekler.
+ * Evrensel ve kalici Electron koprusu.
+ * Tum is mantigi (Trendyol, ikram kurallari, yeni platformlar, tasarim) index.html icinde calisir.
+ * Bu dosya ve main.js bir daha guncelleme gerektirmez.
  */
 contextBridge.exposeInMainWorld("electronAPI", {
-  // Uygulama bilgisi ve açılış güvenlik onayı (otomatik geri dönüş koruması için)
+  // Uygulama bilgisi ve saglikli acilis sinyali (bozuk index.html korumasi icin)
   getAppInfo: () => ipcRenderer.invoke("app:info"),
-  notifyBootOk: () => ipcRenderer.invoke("app:boot-ok"),
+  signalReady: () => ipcRenderer.invoke("app:ready"),
   openExternalUrl: (url) => ipcRenderer.invoke("app:open-external", url),
 
-  // Evrensel HTTP istemcisi (CORS kısıtlaması olmadan Trendyol / diğer API'ler için)
+  // Evrensel CORS'suz HTTP istemcisi (Trendyol, Yemeksepeti, Getir, GitHub vb. tum API'ler icin)
   httpRequest: (opts) => ipcRenderer.invoke("http:request", opts),
 
-  // Kalıcı yerel JSON depolama (güncellemelerde ve geri dönüşlerde silinmez)
-  storageRead: (name) => ipcRenderer.invoke("storage:read", name),
-  storageWrite: (name, data) => ipcRenderer.invoke("storage:write", name, data),
-  importLegacyData: () => ipcRenderer.invoke("storage:import-legacy"),
+  // Kalici yerel veri depolama (OTA guncelleme ve geri donuste asla silinmez)
+  storageGet: (key) => ipcRenderer.invoke("storage:get", key),
+  storageSet: (key, value) => ipcRenderer.invoke("storage:set", { key, value }),
+  storageDelete: (key) => ipcRenderer.invoke("storage:delete", key),
+  storageGetAll: () => ipcRenderer.invoke("storage:all"),
 
-  // Termal yazıcı listeleme ve sıralı sessiz baskı
+  // Termal yazici listesi ve sirali sessiz baski motoru
   getPrinters: () => ipcRenderer.invoke("printers:list"),
   printSilent: (payload) => ipcRenderer.invoke("print:silent", payload),
 
-  // Canlı index.html güncellemesi + Tam .exe güncellemesi + Geri dönüş (Rollback)
-  getUpdaterState: () => ipcRenderer.invoke("updater:state"),
-  saveUpdaterConfig: (cfg) => ipcRenderer.invoke("updater:save-config", cfg),
-  checkAllUpdates: (overrideCfg) => ipcRenderer.invoke("updater:check-all", overrideCfg),
-  applyWebUpdate: (commitInfo) => ipcRenderer.invoke("updater:apply-web", commitInfo),
-  resetWebUpdate: () => ipcRenderer.invoke("updater:reset-web"),
-  installRelease: (releaseInfo) => ipcRenderer.invoke("updater:install-release", releaseInfo),
-  clearUpdateCache: () => ipcRenderer.invoke("updater:clear-cache"),
+  // Anlik index.html OTA Guncelleme ve 1 Saniyede Geri Donus (Rollback)
+  otaGetState: () => ipcRenderer.invoke("ota:state"),
+  otaSaveConfig: (cfg) => ipcRenderer.invoke("ota:save-config", cfg),
+  otaCheck: (overrideCfg) => ipcRenderer.invoke("ota:check", overrideCfg),
+  otaInstall: (commitInfo) => ipcRenderer.invoke("ota:install", commitInfo),
+  otaResetBundled: () => ipcRenderer.invoke("ota:reset-bundled"),
+  otaClearCache: () => ipcRenderer.invoke("ota:clear-cache"),
 
-  // Ana süreçten arayüze gelen güncelleme olayları
-  onUpdaterAvailable: (cb) => {
+  // Istege bagli tam .exe kurulum guncellemeleri (ileride gerekirse diye hazir)
+  checkExeUpdates: (overrideCfg) => ipcRenderer.invoke("exe-updater:check", overrideCfg),
+  installExeRelease: (releaseInfo) => ipcRenderer.invoke("exe-updater:install", releaseInfo),
+
+  // Ana surecten gelen canli bildirimler
+  onOtaAvailable: (cb) => {
     const handler = (_event, payload) => cb(payload);
-    ipcRenderer.on("updater:available", handler);
-    return () => ipcRenderer.removeListener("updater:available", handler);
+    ipcRenderer.on("ota:available", handler);
+    return () => ipcRenderer.removeListener("ota:available", handler);
   },
-  onUpdaterProgress: (cb) => {
+  onExeUpdaterProgress: (cb) => {
     const handler = (_event, payload) => cb(payload);
-    ipcRenderer.on("updater:progress", handler);
-    return () => ipcRenderer.removeListener("updater:progress", handler);
+    ipcRenderer.on("exe-updater:progress", handler);
+    return () => ipcRenderer.removeListener("exe-updater:progress", handler);
   }
 });
