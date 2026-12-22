@@ -34,7 +34,6 @@
     * { -webkit-tap-highlight-color: transparent; }
     body { background-color: #f3f4f6; color: #15181d; }
 
-    /* Ekrandaki canlı fiş önizlemesi için gerçekçi termal kağıt görünümü */
     .thermal-paper {
       background: #ffffff;
       box-shadow: 0 10px 30px -10px rgba(21, 24, 29, 0.18), 0 1px 3px rgba(21, 24, 29, 0.08);
@@ -58,11 +57,9 @@
       margin-bottom: -8px;
     }
 
-    /* Yatay sekme kaydırma çubuğunu sadeleştir */
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Ctrl+P ile doğrudan yazdırılırsa yalnızca fiş alanı çıkar */
     #print-area { display: none; }
     @media print {
       body > *:not(#print-area) { display: none !important; }
@@ -90,9 +87,13 @@
       </div>
     </div>
     <div class="flex items-center gap-2 shrink-0">
+      <button type="button" id="toggleUpdaterBtn" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-50 border border-indigo-200 text-indigo-800 hover:bg-indigo-100 active:scale-95 transition">
+        <span id="updHeaderDot" class="hidden w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span>🔄 <span id="updHeaderVer">v1.2.0</span></span>
+      </button>
       <button type="button" id="toggleTrendyolBtn" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-orange-50 border border-orange-200 text-orange-800 hover:bg-orange-100 active:scale-95 transition">
         <span id="tyStatusDot" class="w-2.5 h-2.5 rounded-full bg-gray-400"></span>
-        <span>Trendyol Otomatik</span>
+        <span>Trendyol</span>
       </button>
       <span id="widthBadge" class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1.5 rounded-lg bg-gray-100 text-gray-700 border border-gray-200">
         🖨 80 mm
@@ -102,6 +103,25 @@
       </button>
     </div>
   </header>
+
+  <!-- YENİ SÜRÜM BİLDİRİM ŞERİDİ (GitHub'da yeni sürüm algılandığında otomatik çıkar) -->
+  <div id="updateBanner" class="hidden bg-emerald-600 text-white px-4 sm:px-6 py-2.5 shadow-sm">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2 text-xs sm:text-sm font-bold min-w-0">
+        <span class="text-base" aria-hidden="true">🚀</span>
+        <span id="updateBannerText" class="truncate">Yeni sürüm hazır! Güncelleme yapabilirsiniz.</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="bannerInstallBtn" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-white text-emerald-800 hover:bg-emerald-50 active:scale-95 transition">
+          ⬇️ Hemen Güncelle
+        </button>
+        <button type="button" id="bannerDetailsBtn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white transition">
+          Sürümleri Gör
+        </button>
+        <button type="button" id="bannerDismissBtn" class="w-7 h-7 rounded-lg hover:bg-emerald-700 text-white/90 font-bold grid place-items-center" aria-label="Kapat">×</button>
+      </div>
+    </div>
+  </div>
 
   <!-- ÇOKLU SAYFA / MAĞAZA SEKME ÇUBUĞU -->
   <div class="bg-white border-b border-gray-200 px-3 sm:px-6 py-2.5">
@@ -128,7 +148,74 @@
       <!-- SOL KOLON -->
       <section class="lg:col-span-7 flex flex-col gap-4">
 
-        <!-- SAYFA & FİŞ TASARIMI DÜZENLEME PANELİ (Açılır/Kapanır) -->
+        <!-- GITHUB GÜNCELLEME & ÖNCEKİ SÜRÜME GERİ DÖNÜŞ PANELİ (Yalnızca Electron) -->
+        <div id="updaterPanel" class="hidden bg-white border-2 border-indigo-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-base font-extrabold text-gray-900 flex items-center gap-2 flex-wrap">
+                <span>🔄 Güncelleme & Sürüm Geçmişi</span>
+                <span id="updCurrentBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800">Mevcut: v1.2.0</span>
+              </h2>
+              <p class="text-xs text-gray-500 mt-0.5">GitHub'dan tek tıkla güncelleyin veya hata olursa eski bir sürüme geri dönün. Ayarlarınız silinmez.</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" id="updCheckNowBtn" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white active:scale-95 transition">🔍 Kontrol Et</button>
+              <button type="button" id="closeUpdaterBtn" class="text-xs font-bold text-gray-500 hover:text-gray-800 px-2 py-1.5 rounded-lg hover:bg-gray-100">Gizle</button>
+            </div>
+          </div>
+
+          <!-- GitHub Repo Ayarları -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+            <div>
+              <label for="updRepoInput" class="block text-xs font-bold text-gray-700 mb-1">GitHub Deposu (kullanıcı/repo)</label>
+              <input id="updRepoInput" type="text" autocomplete="off" placeholder="Örn: kullaniciadi/hayal-pide-kupon" class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-gray-300 focus:border-indigo-500 outline-none">
+            </div>
+            <div>
+              <label for="updTokenInput" class="block text-xs font-bold text-gray-700 mb-1">GitHub Token <span class="font-normal text-gray-400">(sadece gizli repo ise)</span></label>
+              <input id="updTokenInput" type="password" autocomplete="off" placeholder="Açık repo ise boş bırakın" class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-gray-300 focus:border-indigo-500 outline-none">
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-x-5 gap-y-2 mb-4">
+            <label class="inline-flex items-center gap-2 text-xs font-bold text-gray-700 cursor-pointer select-none">
+              <input type="checkbox" id="updAutoCheck" class="w-4 h-4 accent-indigo-600 rounded">
+              <span>Açılışta ve 30 dk'da bir yeni sürümü otomatik kontrol et</span>
+            </label>
+            <label class="inline-flex items-center gap-2 text-xs font-bold text-gray-700 cursor-pointer select-none">
+              <input type="checkbox" id="updSilentInstall" class="w-4 h-4 accent-indigo-600 rounded">
+              <span>Sessiz kurulum (/S – Kurulum penceresi açmadan kur)</span>
+            </label>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pb-4 border-b border-gray-100">
+            <button type="button" id="updSaveCfgBtn" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-gray-900 hover:bg-black text-white active:scale-95 transition">💾 Ayarları Kaydet</button>
+            <button type="button" id="updClearCacheBtn" class="ml-auto text-xs font-semibold text-gray-400 hover:text-red-600 transition">İndirilen kurulum önbelleğini temizle</button>
+          </div>
+
+          <!-- Canlı İndirme İlerleme Çubuğu -->
+          <div id="updProgressWrap" class="hidden mt-4 p-3.5 rounded-xl bg-indigo-50 border border-indigo-200">
+            <div class="flex items-center justify-between text-xs font-bold text-indigo-900 mb-1.5">
+              <span id="updProgressMsg">İndiriliyor...</span>
+              <span id="updProgressPct">0%</span>
+            </div>
+            <div class="w-full h-2.5 bg-indigo-200 rounded-full overflow-hidden">
+              <div id="updProgressBar" class="h-full bg-indigo-600 rounded-full transition-all duration-200" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Sürüm Listesi (Güncelleme ve Geri Dönüş) -->
+          <div class="mt-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold text-gray-700">Yayınlanmış GitHub Sürümleri (Güncelle / Geri Dön)</span>
+              <span id="updDevNote" class="hidden text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md">Geliştirici Modu</span>
+            </div>
+            <div id="updReleasesList" class="space-y-2 max-h-72 overflow-y-auto">
+              <p class="text-xs text-gray-400 text-center py-3">GitHub deponuzu yazıp “Kaydet” ve “Kontrol Et” tuşuna basın.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- SAYFA & FİŞ TASARIMI DÜZENLEME PANELİ -->
         <div id="pageDesignPanel" class="hidden bg-white border-2 border-gray-900/15 rounded-2xl p-5 sm:p-6 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div>
@@ -301,7 +388,6 @@
             </div>
           </div>
 
-          <!-- API Bilgileri -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
             <div>
               <label for="tySupplierId" class="block text-xs font-bold text-gray-700 mb-1">Supplier ID (Satıcı ID)</label>
@@ -343,7 +429,6 @@
             </div>
           </div>
 
-          <!-- İçecek / Özel Menü Filtresi -->
           <div class="mb-3">
             <label for="tyKeywords" class="block text-xs font-bold text-gray-700 mb-1">
               Bu Sayfa İçin İkramsız Sayılacak İçecek & Menü Kelimeleri <span class="text-gray-400 font-normal">(virgülle ayırın)</span>
@@ -351,7 +436,6 @@
             <textarea id="tyKeywords" rows="2" class="w-full px-3 py-2 text-xs font-medium rounded-xl border border-gray-300 focus:border-brand outline-none"></textarea>
           </div>
 
-          <!-- Seçenekler -->
           <div class="flex flex-wrap gap-x-5 gap-y-2 mb-4">
             <label class="inline-flex items-center gap-2 text-xs font-bold text-gray-700 cursor-pointer select-none">
               <input type="checkbox" id="tyFirstNameOnly" class="w-4 h-4 accent-brand rounded">
@@ -367,14 +451,12 @@
             </label>
           </div>
 
-          <!-- Aksiyon Butonları -->
           <div class="flex flex-wrap items-center gap-2 pb-4 border-b border-gray-100">
             <button type="button" id="tySaveBtn" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-gray-900 hover:bg-black text-white active:scale-95 transition">💾 Bu Sayfayı Kaydet</button>
             <button type="button" id="tyTestBtn" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-white border border-gray-300 text-gray-800 hover:bg-gray-50 active:scale-95 transition">🔍 Bağlantıyı Test Et</button>
             <button type="button" id="tyClearPrintedBtn" class="ml-auto text-xs font-semibold text-gray-400 hover:text-red-600 transition">Bu sayfanın sipariş hafızasını sıfırla</button>
           </div>
 
-          <!-- Son Çekilen Trendyol Siparişleri -->
           <div class="mt-3">
             <div class="text-xs font-extrabold text-gray-700 mb-2">Son Sipariş Analizi (<span id="tyListPageLabel">HAYAL PİDE</span>)</div>
             <div id="tyOrderList" class="space-y-2 max-h-56 overflow-y-auto">
@@ -515,7 +597,7 @@
           </div>
         </div>
         <p class="text-[11px] text-gray-500 leading-relaxed">
-          Sayfayı ekledikten sonra üstten <b>Trendyol Otomatik</b> panelini açıp bu yeni sayfanın kendi Supplier ID / Store ID / API Key bilgilerini girebilirsiniz.
+          Sayfayı ekledikten sonra üstten <b>Trendyol</b> panelini açıp bu yeni sayfanın kendi Supplier ID / Store ID / API Key bilgilerini girebilirsiniz.
         </p>
       </div>
       <div class="px-5 py-3.5 bg-gray-50 border-t border-gray-100 flex justify-end gap-2">
@@ -583,9 +665,7 @@
     function lsSet(key, value) {
       try {
         localStorage.setItem(key, JSON.stringify(value));
-      } catch {
-        // Gizli sekme veya depolama kısıtlaması
-      }
+      } catch {}
     }
     function esc(v) {
       return String(v ?? "").replace(/[&<>"']/g, c => ({
@@ -595,13 +675,20 @@
     function toTurkishUpper(str) {
       return String(str ?? "").trim().replace(/\s+/g, " ").toLocaleUpperCase("tr-TR");
     }
+    function fmtShortDate(iso) {
+      if (!iso) return "";
+      try {
+        return new Date(iso).toLocaleDateString("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric" });
+      } catch {
+        return "";
+      }
+    }
 
     let settings = Object.assign(
       { width: 80, copies: 1, big: false, autoClear: true, printMode: "roll297" },
       lsGet(STORAGE_KEY_SETTINGS, {})
     );
 
-    // Çoklu sayfa durumu (tarayıcıda localStorage, Electron'da main.js ile eşitlenir)
     let pages = lsGet(STORAGE_KEY_PAGES, null);
     if (!Array.isArray(pages) || !pages.length) {
       pages = [createDefaultPage({ id: "hayal-pide" })];
@@ -611,9 +698,10 @@
     let activePageId = lsGet(STORAGE_KEY_ACTIVE_PAGE, pages[0].id);
     if (!pages.some(p => p.id === activePageId)) activePageId = pages[0].id;
 
-    // Sayfa bazlı canlı Trendyol durumları (pageId -> { state, message, isPolling, lastCheck, recentOrders })
     const pageStatuses = {};
     let availablePrinters = [];
+    let latestAvailableRelease = null;
+    let cachedReleases = [];
 
     let previewMode = "standard";
     let noteReplyOn = false;
@@ -654,7 +742,7 @@
         el.style.opacity = "0";
         el.style.transform = "translateY(6px)";
         setTimeout(() => el.remove(), 220);
-      }, 2800);
+      }, 3000);
     }
 
     /* =========================================================
@@ -1061,7 +1149,7 @@
     }
 
     /* =========================================================
-       YAZDIRMA MOTORU (Electron Sessiz + Tarayıcı Yedek)
+       YAZDIRMA MOTORU
        ========================================================= */
     function setMainPrintSize(w, mm) {
       let st = document.getElementById("mainPageSize");
@@ -1102,7 +1190,6 @@
         return;
       }
 
-      // Tarayıcı (Chrome / Mobil) yazdırma motoru
       document.getElementById("print-area").innerHTML = `<style>@media print{${css}}</style>${bodyHtml}`;
       document.getElementById("posPrintFrame")?.remove();
       const frame = document.createElement("iframe");
@@ -1141,13 +1228,11 @@
               win.focus();
               win.print();
             } catch (err) {
-              console.warn("Çerçeveden yazdırılamadı, ana sayfadan deneniyor", err);
               window.print();
             }
           }, 80);
           setTimeout(() => { if (frame.isConnected) frame.remove(); }, 120000);
         } catch (err) {
-          console.error("Fiş hazırlanamadı:", err);
           toast("Fiş hazırlanamadı.", "err");
         }
       };
@@ -1155,9 +1240,6 @@
       setTimeout(() => requestAnimationFrame(go), 60);
     }
 
-    /* =========================================================
-       YAZDIRMA TETİKLEYİCİ VE GEÇMİŞ KAYDI
-       ========================================================= */
     function triggerPrint(isGift, overrideName = null, overrideNoteReply = null, opts = {}) {
       const targetPage = opts.pageObj || getActivePage();
       const isBackgroundAuto = Boolean(opts.fromTrendyol);
@@ -1166,7 +1248,6 @@
       const upperName = toTurkishUpper(rawName);
       const useNoteReply = overrideNoteReply !== null ? Boolean(overrideNoteReply) : noteReplyOn;
 
-      // Arka plandan başka bir sayfaya otomatik sipariş geldiyse ekrandaki önizlemeyi bozma
       if (!isBackgroundAuto || targetPage.id === activePageId) {
         previewMode = isGift ? "gift" : "standard";
         renderPreview(upperName, useNoteReply);
@@ -1277,7 +1358,6 @@
         `;
       }).join("");
 
-      // Birden fazla sayfa varsa Electron'da "Tümünü Başlat / Durdur" butonunu göster
       const allBtn = document.getElementById("allPollToggleBtn");
       if (window.electronAPI && pages.length > 1) {
         allBtn.classList.remove("hidden");
@@ -1292,7 +1372,6 @@
         allBtn.classList.add("hidden");
       }
 
-      // Üst header'daki Trendyol buton noktası: herhangi biri çalışıyorsa yeşil, hata varsa kırmızı
       const headerDot = document.getElementById("tyStatusDot");
       const anyErr = pages.some(p => getPageStatus(p.id).state === "error");
       headerDot.className = `w-2.5 h-2.5 rounded-full ${
@@ -1475,7 +1554,7 @@
     }
 
     /* =========================================================
-       TRENDYOL DURUM VE SİPARİŞ LİSTESİ RENDER
+       TRENDYOL DURUM VE SİPARİŞ LİSTESİ
        ========================================================= */
     function renderTrendyolOrders(orders, pageId) {
       const orderListEl = document.getElementById("tyOrderList");
@@ -1510,7 +1589,6 @@
       if (!st) return;
       pageStatuses[st.pageId] = st;
       renderPageTabs();
-
       if (st.pageId !== activePageId) return;
 
       const stateBadge = document.getElementById("tyStateBadge");
@@ -1529,15 +1607,89 @@
     }
 
     /* =========================================================
+       GITHUB GÜNCELLEME & SÜRÜM GEÇMİŞİ ARAYÜZÜ
+       ========================================================= */
+    function renderReleasesList(releases) {
+      cachedReleases = Array.isArray(releases) ? releases : [];
+      const box = document.getElementById("updReleasesList");
+
+      if (!cachedReleases.length) {
+        box.innerHTML = `<p class="text-xs text-gray-400 text-center py-3">Henüz yayınlanmış GitHub sürümü (Release) bulunamadı.</p>`;
+        return;
+      }
+
+      box.innerHTML = cachedReleases.map((r, idx) => {
+        const isNew = r.comparison > 0;
+        const isCurrent = r.comparison === 0;
+        const isOlder = r.comparison < 0;
+        const sizeMb = r.asset?.size ? `${(r.asset.size / (1024 * 1024)).toFixed(1)} MB` : "";
+
+        let actionHtml = `<span class="text-[11px] font-bold text-gray-400">.exe yok</span>`;
+        if (r.asset) {
+          if (isNew) {
+            actionHtml = `<button type="button" data-install-rel="${idx}" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white active:scale-95 transition">⬇️ Güncelle</button>`;
+          } else if (isOlder) {
+            actionHtml = `<button type="button" data-install-rel="${idx}" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-amber-500 hover:bg-amber-600 text-white active:scale-95 transition">⏪ Geri Dön</button>`;
+          } else {
+            actionHtml = `<button type="button" data-install-rel="${idx}" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-gray-100 hover:bg-gray-200 text-gray-700 transition">↻ Tekrar Kur</button>`;
+          }
+        }
+
+        return `
+          <div class="p-3 rounded-xl border ${isNew ? "bg-emerald-50/70 border-emerald-200" : isCurrent ? "bg-indigo-50/60 border-indigo-200" : "bg-gray-50 border-gray-200"} flex items-start justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-sm font-extrabold text-gray-900">${esc(r.tag)}</span>
+                ${isNew ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-600 text-white">YENİ</span>` : ""}
+                ${isCurrent ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-indigo-600 text-white">YÜKLÜ</span>` : ""}
+                ${isOlder ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-gray-200 text-gray-700">ESKİ</span>` : ""}
+                ${r.isCached ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white border border-gray-300 text-gray-700" title="Bilgisayarınızda önbellekte hazır">💾 Hazır</span>` : ""}
+                <span class="text-[11px] text-gray-400">${esc(fmtShortDate(r.publishedAt))}${sizeMb ? " · " + sizeMb : ""}</span>
+              </div>
+              ${r.notes ? `<p class="text-[11px] text-gray-600 mt-1 line-clamp-2 whitespace-pre-line">${esc(r.notes.slice(0, 200))}</p>` : `<p class="text-[11px] text-gray-400 mt-0.5">${esc(r.asset?.name || "Kurulum paketi")}</p>`}
+            </div>
+            <div class="shrink-0">${actionHtml}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function showUpdateBanner(currentVersion, latestRelease) {
+      latestAvailableRelease = latestRelease;
+      document.getElementById("updHeaderDot").classList.remove("hidden");
+      document.getElementById("updateBannerText").textContent =
+        `Yeni sürüm hazır: ${latestRelease.tag} (Mevcut: v${currentVersion}) — Tek tıkla güncelleyin!`;
+      document.getElementById("updateBanner").classList.remove("hidden");
+    }
+
+    async function handleInstallRelease(release) {
+      if (!release || !release.asset) {
+        toast("Bu sürümde .exe kurulum dosyası bulunamadı.", "err");
+        return;
+      }
+      const isRollback = release.comparison < 0;
+      const msg = isRollback
+        ? `${release.tag} sürümüne GERİ DÖNMEK istiyor musunuz?\n\nTüm sayfa ve Trendyol API ayarlarınız korunur; uygulama kapanıp eski sürüm kurulur.`
+        : `${release.tag} sürümüne güncellemek istiyor musunuz?\n\nKurulum dosyası indirilip başlatılacak ve uygulama güncellenecektir.`;
+
+      if (!window.confirm(msg)) return;
+
+      document.getElementById("updaterPanel").classList.remove("hidden");
+      document.getElementById("updProgressWrap").classList.remove("hidden");
+      const res = await window.electronAPI.installRelease(release);
+      if (!res || !res.ok) {
+        toast(res?.error || "Kurulum başlatılamadı.", "err");
+      }
+    }
+
+    /* =========================================================
        OLAY DİNLEYİCİLERİ
        ========================================================= */
-    // Sayfa sekmeleri tıklama
     document.getElementById("pageTabs").addEventListener("click", e => {
       const btn = e.target.closest("[data-select-page]");
       if (btn) selectPage(btn.dataset.selectPage);
     });
 
-    // Sayfa Tasarımı paneli
     const pageDesignPanel = document.getElementById("pageDesignPanel");
     document.getElementById("editPageDesignBtn").addEventListener("click", () => {
       fillPageDesignForm();
@@ -1547,7 +1699,6 @@
       pageDesignPanel.classList.add("hidden");
     });
 
-    // Tasarım formu yazarken canlı önizleme güncellensin
     ["pgIcon", "pgBrandName", "pgSlogan", "pgCouponAmount", "pgCouponSubtitle", "pgPlatformText", "pgGiftRibbon"].forEach(id => {
       document.getElementById(id).addEventListener("input", () => {
         const pg = getActivePage();
@@ -1618,7 +1769,6 @@
       toast(`🗑 ${cur.brandName} silindi.`);
     });
 
-    // Yeni Sayfa Modalı
     const newPageModal = document.getElementById("newPageModal");
     const openNewPageModal = () => {
       document.getElementById("npBrandName").value = "";
@@ -1653,13 +1803,10 @@
       await savePageEverywhere(newPg);
       closeNewPageModal();
       selectPage(newPg.id);
-      if (window.electronAPI) {
-        document.getElementById("trendyolPanel").classList.remove("hidden");
-      }
+      if (window.electronAPI) document.getElementById("trendyolPanel").classList.remove("hidden");
       toast(`✓ ${brand} eklendi! API bilgilerini şimdi girebilirsiniz.`, "ok");
     });
 
-    // Müşteri adı & yazdırma
     document.getElementById("customerName").addEventListener("input", updateNameUI);
 
     document.getElementById("clearNameBtn").addEventListener("click", () => {
@@ -1692,7 +1839,6 @@
       });
     });
 
-    // Yazıcı ayarları
     const settingsPanel = document.getElementById("settingsPanel");
     document.getElementById("toggleSettingsBtn").addEventListener("click", () => {
       settingsPanel.classList.toggle("hidden");
@@ -1754,9 +1900,9 @@
     });
 
     /* =========================================================
-       TRENDYOL ÇOKLU SAYFA OTOMATİK YAZDIRMA (Yalnızca Electron)
+       ELECTRON BAŞLATMA (Çoklu Sayfa + Trendyol + GitHub Güncelleme)
        ========================================================= */
-    async function initElectronMultiPage() {
+    async function initElectronApp() {
       if (!window.electronAPI) return;
 
       const toggleBtn = document.getElementById("toggleTrendyolBtn");
@@ -1764,7 +1910,11 @@
       const pollBtn = document.getElementById("tyTogglePollBtn");
       const orderListEl = document.getElementById("tyOrderList");
 
+      const updaterBtn = document.getElementById("toggleUpdaterBtn");
+      const updaterPanel = document.getElementById("updaterPanel");
+
       toggleBtn.classList.remove("hidden");
+      updaterBtn.classList.remove("hidden");
       document.getElementById("dialogTestPrintBtn").classList.remove("hidden");
 
       // Yazıcı listesini yükle
@@ -1786,7 +1936,7 @@
         }
       } catch {}
 
-      // Electron ana süreçteki kayıtlı sayfaları yükle
+      // Kayıtlı sayfaları yükle
       try {
         const remotePages = await window.electronAPI.getPages();
         if (Array.isArray(remotePages) && remotePages.length > 0) {
@@ -1803,6 +1953,27 @@
         console.warn("Sayfalar yüklenemedi:", e);
       }
 
+      // Güncelleme ayarlarını ve mevcut sürümü yükle
+      try {
+        const uState = await window.electronAPI.getUpdaterState();
+        if (uState) {
+          const verTag = `v${uState.currentVersion}`;
+          document.getElementById("updHeaderVer").textContent = verTag;
+          document.getElementById("updCurrentBadge").textContent = `Mevcut: ${verTag}`;
+          document.getElementById("updDevNote").classList.toggle("hidden", Boolean(uState.isPackaged));
+          document.getElementById("updRepoInput").value = uState.config?.repo || "";
+          document.getElementById("updTokenInput").value = uState.config?.token || "";
+          document.getElementById("updAutoCheck").checked = uState.config?.autoCheck !== false;
+          document.getElementById("updSilentInstall").checked = Boolean(uState.config?.silentInstall);
+          if (Array.isArray(uState.releases) && uState.releases.length) {
+            renderReleasesList(uState.releases);
+          }
+        }
+      } catch (e) {
+        console.warn("Güncelleme durumu alınamadı:", e);
+      }
+
+      // --- Trendyol Olayları ---
       const readTrendyolFormIntoActivePage = () => {
         const pg = getActivePage();
         return createDefaultPage({
@@ -1870,11 +2041,8 @@
           toast("Tüm sayfaların otomatik dinlemesi durduruldu.");
         } else {
           const res = await window.electronAPI.startAllPolling();
-          if (res?.started) {
-            toast(`▶ ${res.started} sayfa aynı anda dinlenmeye başladı.`, "ok");
-          } else {
-            toast("Önce en az bir sayfanın Trendyol API bilgilerini kaydedin.", "warn");
-          }
+          if (res?.started) toast(`▶ ${res.started} sayfa aynı anda dinlenmeye başladı.`, "ok");
+          else toast("Önce en az bir sayfanın Trendyol API bilgilerini kaydedin.", "warn");
         }
       });
 
@@ -1902,6 +2070,91 @@
         });
       });
 
+      // --- GitHub Güncelleme & Geri Dönüş Olayları ---
+      const readUpdaterForm = () => ({
+        repo: document.getElementById("updRepoInput").value.trim(),
+        token: document.getElementById("updTokenInput").value.trim(),
+        autoCheck: document.getElementById("updAutoCheck").checked,
+        silentInstall: document.getElementById("updSilentInstall").checked
+      });
+
+      updaterBtn.addEventListener("click", () => updaterPanel.classList.toggle("hidden"));
+      document.getElementById("closeUpdaterBtn").addEventListener("click", () => updaterPanel.classList.add("hidden"));
+
+      document.getElementById("bannerDismissBtn").addEventListener("click", () => {
+        document.getElementById("updateBanner").classList.add("hidden");
+      });
+      document.getElementById("bannerDetailsBtn").addEventListener("click", () => {
+        updaterPanel.classList.remove("hidden");
+        updaterPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      document.getElementById("bannerInstallBtn").addEventListener("click", () => {
+        if (latestAvailableRelease) handleInstallRelease(latestAvailableRelease);
+      });
+
+      document.getElementById("updSaveCfgBtn").addEventListener("click", async () => {
+        const res = await window.electronAPI.saveUpdaterConfig(readUpdaterForm());
+        if (res?.ok) {
+          document.getElementById("updRepoInput").value = res.config.repo || "";
+          toast("💾 Güncelleme ayarları kaydedildi.", "ok");
+        }
+      });
+
+      document.getElementById("updCheckNowBtn").addEventListener("click", async () => {
+        const btn = document.getElementById("updCheckNowBtn");
+        btn.disabled = true;
+        btn.textContent = "Kontrol ediliyor...";
+        try {
+          const cfg = readUpdaterForm();
+          await window.electronAPI.saveUpdaterConfig(cfg);
+          const res = await window.electronAPI.checkUpdates(cfg);
+          if (res.ok) {
+            renderReleasesList(res.releases);
+            if (res.updateAvailable && res.latestRelease) {
+              showUpdateBanner(res.currentVersion, res.latestRelease);
+              toast(`🚀 Yeni sürüm hazır: ${res.latestRelease.tag}`, "ok");
+            } else {
+              document.getElementById("updHeaderDot").classList.add("hidden");
+              toast(`✓ Uygulamanız güncel (v${res.currentVersion}).`, "ok");
+            }
+          } else {
+            toast(res.error || "GitHub kontrolü başarısız.", "err");
+          }
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "🔍 Kontrol Et";
+        }
+      });
+
+      document.getElementById("updClearCacheBtn").addEventListener("click", async () => {
+        await window.electronAPI.clearUpdateCache();
+        toast("Kurulum önbelleği temizlendi.");
+        if (cachedReleases.length) {
+          cachedReleases = cachedReleases.map(r => ({ ...r, isCached: false }));
+          renderReleasesList(cachedReleases);
+        }
+      });
+
+      document.getElementById("updReleasesList").addEventListener("click", e => {
+        const btn = e.target.closest("[data-install-rel]");
+        if (!btn) return;
+        const rel = cachedReleases[Number(btn.dataset.installRel)];
+        if (rel) handleInstallRelease(rel);
+      });
+
+      window.electronAPI.onUpdaterAvailable(({ currentVersion, latestRelease, releases }) => {
+        if (Array.isArray(releases)) renderReleasesList(releases);
+        if (latestRelease) showUpdateBanner(currentVersion, latestRelease);
+      });
+
+      window.electronAPI.onUpdaterProgress(p => {
+        const wrap = document.getElementById("updProgressWrap");
+        wrap.classList.remove("hidden");
+        document.getElementById("updProgressMsg").textContent = p.message || "İşleniyor...";
+        document.getElementById("updProgressPct").textContent = `${p.percent || 0}%`;
+        document.getElementById("updProgressBar").style.width = `${p.percent || 0}%`;
+      });
+
       renderAllPageUI();
     }
 
@@ -1912,7 +2165,7 @@
     renderSettingsUI();
     renderAllPageUI();
     updateNameUI();
-    initElectronMultiPage();
+    initElectronApp();
   </script>
 </body>
 </html>
