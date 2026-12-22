@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#f4f5f7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="FeroPos">
-  <title>FeroPos v1.5.0</title>
+  <title>FeroPos</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23e8590c'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='56' fill='white'%3EF%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,7 +32,36 @@
   </script>
   <style>
     * { -webkit-tap-highlight-color: transparent; }
-    body { background-color: #f3f4f6; color: #15181d; }
+    body {
+      background: linear-gradient(180deg, #f5f6f8 0%, #eceff3 100%);
+      color: #15181d;
+    }
+
+    /* Referans ekrandaki yumuşak POS modül kartları */
+    .pos-tile {
+      background: linear-gradient(145deg, #ffffff 0%, #f6f7f9 100%);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow:
+        0 10px 26px -14px rgba(15, 23, 42, 0.16),
+        0 2px 6px rgba(15, 23, 42, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .pos-tile:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: rgba(232, 89, 12, 0.28);
+      box-shadow:
+        0 16px 32px -16px rgba(15, 23, 42, 0.22),
+        0 4px 10px rgba(232, 89, 12, 0.08);
+    }
+    .pos-tile:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+    .pos-tile-disabled {
+      background: linear-gradient(145deg, #f7f8fa 0%, #eef0f4 100%);
+      border: 1px solid rgba(226, 232, 240, 0.85);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
 
     .thermal-paper {
       background: #ffffff;
@@ -78,58 +107,62 @@
 <body class="font-sans antialiased min-h-screen flex flex-col">
 
   <!-- ÜST ÇUBUK -->
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-gray-200 px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-gray-200/80 px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
     <div class="flex items-center gap-3 min-w-0">
-      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand to-brand-dark text-white font-black text-xl grid place-items-center shadow-sm shrink-0 select-none" aria-hidden="true">F</div>
-      <div class="min-w-0">
-        <div class="flex items-center gap-2">
-          <span class="font-black text-lg leading-tight tracking-tight text-gray-900">FeroPos</span>
-          <span id="headerVersionTag" class="text-[11px] font-extrabold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">v1.5.0</span>
-          <span id="headerActiveStoreBadge" class="hidden sm:inline-flex items-center gap-1 text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-gray-100 text-gray-700 border border-gray-200 truncate max-w-[180px]">
-            🍽️ RESTORAN ADINIZ
-          </span>
+      <button type="button" id="brandHomeBtn" class="flex items-center gap-2.5 text-left group min-w-0" title="Ana Ekrana Dön">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand to-brand-dark text-white font-black text-lg grid place-items-center shadow-sm shrink-0 group-active:scale-95 transition">F</div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="font-black text-base sm:text-lg leading-tight tracking-tight text-gray-900">FeroPos</span>
+            <span id="headerVersionTag" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">v1.5.1</span>
+          </div>
         </div>
-        <div class="text-xs font-medium text-gray-500 truncate">Akıllı Kupon & Otomatik Fiş Sistemi</div>
-      </div>
+      </button>
+
+      <span id="headerActiveStoreBadge" class="hidden md:inline-flex items-center gap-1.5 text-xs font-extrabold px-2.5 py-1 rounded-lg bg-gray-100 text-gray-700 border border-gray-200/80 truncate max-w-[200px]">
+        🍽️ RESTORAN
+      </span>
     </div>
 
     <div class="flex items-center gap-2 shrink-0">
-      <button
-        type="button"
-        id="headerGiftPill"
-        title="İkram ayarını düzenle"
-        class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-extrabold border active:scale-95 transition"
-      >
-        <span aria-hidden="true">🎁</span>
-        <span id="headerGiftText">İkram: Açık</span>
-      </button>
-
+      <!-- Canlı Entegrasyon Göstergesi -->
       <button
         type="button"
         id="headerTrendyolPill"
-        title="Entegrasyon ayarlarına git"
-        class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200 active:scale-95 transition"
+        title="Online Sipariş ekranına git"
+        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200 active:scale-95 transition"
       >
         <span id="tyHeaderDot" class="w-2.5 h-2.5 rounded-full bg-gray-400"></span>
-        <span id="tyHeaderText" class="hidden lg:inline">Otomatik Kapalı</span>
+        <span id="tyHeaderText" class="hidden sm:inline">Otomatik Kapalı</span>
+      </button>
+
+      <!-- Canlı Saat -->
+      <span id="headerClock" class="hidden lg:inline-flex items-center text-xs font-bold text-gray-500 px-2.5 py-1.5 rounded-xl bg-gray-50 border border-gray-200/80 tabular-nums">--:--</span>
+
+      <!-- Ana Ekran / Ayarlar Hızlı Geçiş -->
+      <button
+        type="button"
+        id="headerHomeBtn"
+        class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gray-100 hover:bg-gray-200 text-gray-800 active:scale-95 transition"
+      >
+        🏠 <span>Ana Ekran</span>
       </button>
 
       <button
         type="button"
-        id="toggleSettingsPageBtn"
-        aria-expanded="false"
-        class="relative inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-gray-900 hover:bg-black text-white shadow-sm active:scale-95 transition"
+        id="headerSettingsBtn"
+        class="relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gray-900 hover:bg-black text-white shadow-sm active:scale-95 transition"
       >
-        <span id="settingsBtnIcon" aria-hidden="true">⚙️</span>
-        <span id="settingsBtnLabel">Ayarlar</span>
+        <span aria-hidden="true">⚙️</span>
+        <span class="hidden sm:inline">Ayarlar</span>
         <span id="settingsAlertDot" class="hidden absolute -top-1 -right-1 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-white animate-pulse"></span>
       </button>
     </div>
   </header>
 
-  <!-- ANLIK GÜNCELLEME BİLDİRİM ŞERİDİ (Hem index.html OTA hem de .exe sürüm için) -->
+  <!-- ANLIK GÜNCELLEME BİLDİRİM ŞERİDİ -->
   <div id="updateBanner" class="hidden bg-emerald-600 text-white px-4 sm:px-6 py-2.5 shadow-sm">
-    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
       <div class="flex items-center gap-2 text-xs sm:text-sm font-bold min-w-0">
         <span class="text-base" aria-hidden="true">⚡</span>
         <span id="updateBannerText" class="truncate">Yeni güncelleme hazır!</span>
@@ -147,21 +180,267 @@
   </div>
 
   <!-- =========================================================
-       GÖRÜNÜM 1: ANA EKRAN
+       SAYFA 1: ANA EKRAN (MODÜLER DASHBOARD)
        ========================================================= -->
-  <div id="mainView" class="flex-1 flex flex-col">
+  <div id="view-home" class="app-view flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-7">
 
-    <div class="bg-white border-b border-gray-200 px-3 sm:px-6 py-2.5">
-      <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 flex-1 min-w-0" id="pageTabs" role="tablist" aria-label="Restoran Sayfaları"></div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" id="allPollToggleBtn" class="hidden px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-50 border border-emerald-200 text-emerald-800 hover:bg-emerald-100 active:scale-95 transition">
-            ▶ Tümünü Başlat
+    <!-- ÜST BANNER SATIRI (Referans Tasarıma Uygun) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 mb-5">
+
+      <!-- Sol Hoş Geldiniz / Aktif Restoran Kartı -->
+      <div class="lg:col-span-4 pos-tile rounded-3xl p-5 flex flex-col justify-between gap-4">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-[11px] font-black tracking-wider uppercase text-brand">FEROPOS KONTROL MERKEZİ</div>
+            <h1 id="homeGreetingTitle" class="text-xl font-black text-slate-900 mt-1 leading-tight truncate">FeroPos'a Hoş Geldiniz</h1>
+            <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+              Tüm kupon, entegrasyon ve mağaza işlemlerinizi tek ekrandan yönetin.
+            </p>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-brand-light border border-brand-mid text-2xl grid place-items-center shrink-0" id="homeStoreIcon">🍽️</div>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="flex items-center gap-2">
+            <select id="homeStoreSelect" aria-label="Aktif restoran seç" class="flex-1 min-w-0 px-3 py-2 text-xs sm:text-sm font-extrabold rounded-xl border border-slate-200 bg-white text-slate-800 focus:border-brand outline-none shadow-sm"></select>
+            <button type="button" id="homeAddPageBtn" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white active:scale-95 transition shrink-0">
+              ＋ Ekle
+            </button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" data-go-view="coupon" class="flex-1 px-3 py-2 rounded-xl text-xs font-extrabold bg-slate-900 hover:bg-black text-white active:scale-95 transition">
+              Hızlı Kupon Aç
+            </button>
+            <button type="button" id="homeToggleAllPollBtn" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 active:scale-95 transition">
+              ▶ Başlat
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sağ Geniş Canlı Sistem Özeti Banner'ı -->
+      <div class="lg:col-span-8 rounded-3xl p-5 sm:p-6 border border-sky-200/80 shadow-md relative overflow-hidden flex flex-col justify-between gap-4" style="background: linear-gradient(125deg, #e0f2fe 0%, #eff6ff 48%, #f8fafc 100%);">
+        <div class="flex flex-wrap items-start justify-between gap-4 relative z-10">
+          <div class="min-w-0 flex-1">
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/85 border border-sky-200 text-[11px] font-extrabold text-sky-900 mb-2.5">
+              <span id="homeBannerLiveDot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span id="homeBannerLiveLabel">Otomatik Entegrasyon Hazır</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight leading-snug">
+              FeroPos Akıllı Restoran Altyapısı
+            </h2>
+            <ul class="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-xs sm:text-sm font-semibold text-slate-700">
+              <li class="flex items-center gap-2">
+                <span class="w-4 h-4 rounded-full bg-emerald-500 text-white text-[10px] grid place-items-center shrink-0">✓</span>
+                <span>Açılışta otomatik entegrasyon</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="w-4 h-4 rounded-full bg-emerald-500 text-white text-[10px] grid place-items-center shrink-0">✓</span>
+                <span id="homeBannerGiftInfo">İkram kuralı: Açık</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="w-4 h-4 rounded-full bg-emerald-500 text-white text-[10px] grid place-items-center shrink-0">✓</span>
+                <span id="homeBannerPrinterInfo">Termal yazıcı: 80 mm · 1 kopya</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="w-4 h-4 rounded-full bg-emerald-500 text-white text-[10px] grid place-items-center shrink-0">✓</span>
+                <span>Anlık GitHub güncelleme desteği</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Sağ İstatistik Özet Kutuları -->
+          <div class="grid grid-cols-2 gap-2.5 w-full sm:w-auto sm:min-w-[230px]">
+            <div class="bg-white/90 backdrop-blur rounded-2xl p-3 border border-white shadow-sm">
+              <div class="text-[11px] font-bold text-slate-500">Bugün Basılan</div>
+              <div id="homeStatTotal" class="text-2xl font-black text-slate-900 mt-0.5 tabular-nums">0</div>
+              <div class="text-[10px] font-semibold text-slate-400">Toplam kupon fişi</div>
+            </div>
+            <div class="bg-white/90 backdrop-blur rounded-2xl p-3 border border-white shadow-sm">
+              <div class="text-[11px] font-bold text-slate-500">İkramlı / İkramsız</div>
+              <div class="text-lg font-black text-slate-900 mt-1 tabular-nums">
+                <span id="homeStatGift" class="text-brand">0</span>
+                <span class="text-slate-300 mx-0.5">/</span>
+                <span id="homeStatStd" class="text-slate-700">0</span>
+              </div>
+              <div id="homeStatStores" class="text-[10px] font-semibold text-emerald-700">1 mağaza kayıtlı</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANA MODÜL GRID'İ (Referans Düzen: Sol Bilgi+Kısayollar | Sağ Büyük Modül Kartları) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+
+      <!-- SOL KOLON: Duyuru Kartı + Alt Kısayol Tuşları -->
+      <div class="lg:col-span-3 flex flex-col gap-4">
+        <!-- Çok Yakında / Yeni Modüller Duyuru Kartı -->
+        <div class="rounded-3xl p-5 border border-emerald-200/80 shadow-sm flex-1 flex flex-col justify-between" style="background: linear-gradient(145deg, #ecfdf5 0%, #f0fdf4 55%, #ffffff 100%);">
+          <div>
+            <div class="text-[11px] font-black text-emerald-700 uppercase tracking-wider">FeroPos Ekosistemi</div>
+            <div class="text-lg font-black text-slate-900 mt-1 leading-tight">YENİ MODÜLLER</div>
+            <ul class="mt-2.5 space-y-1 text-xs font-bold text-slate-700">
+              <li>• GetirYemek & Yemeksepeti</li>
+              <li>• Migros Yemek Entegrasyonu</li>
+              <li>• MasaTakip & KuryeTakip</li>
+            </ul>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-3 leading-relaxed">
+            Yeni özellikler eklendikçe FeroPos kendini 1 saniyede otomatik güncelleyecektir.
+          </p>
+        </div>
+
+        <!-- Alt İkili Butonlar: Ayarlar & Raporlar -->
+        <div class="grid grid-cols-2 gap-3">
+          <button type="button" data-go-settings="receipt" class="pos-tile rounded-2xl p-4 flex flex-col items-center justify-center gap-2 text-center min-h-[96px]">
+            <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 grid place-items-center">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </div>
+            <span class="text-xs sm:text-sm font-extrabold text-slate-800">Ayarlar</span>
           </button>
-          <button type="button" id="addPageBtn" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gray-100 hover:bg-gray-200 text-gray-800 border border-gray-200 active:scale-95 transition">
-            ＋ Yeni Sayfa
+
+          <button type="button" data-go-view="reports" class="pos-tile rounded-2xl p-4 flex flex-col items-center justify-center gap-2 text-center min-h-[96px]">
+            <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 grid place-items-center">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            </div>
+            <span class="text-xs sm:text-sm font-extrabold text-slate-800">Raporlar</span>
           </button>
         </div>
+
+        <!-- En Alt Geniş Buton: Güncelleme & Sürüm -->
+        <button type="button" data-go-settings="updates" class="pos-tile rounded-2xl px-4 py-3.5 flex items-center justify-center gap-2.5 text-slate-800">
+          <span class="text-base" aria-hidden="true">⚡</span>
+          <span class="text-xs sm:text-sm font-extrabold">Güncelleme & Sürüm</span>
+          <span id="homeUpdatePill" class="hidden text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-600 text-white animate-pulse">YENİ</span>
+        </button>
+      </div>
+
+      <!-- SAĞ KOLON: BÜYÜK MODÜL FAYANSLARI -->
+      <div class="lg:col-span-9 flex flex-col gap-4">
+
+        <!-- 1. Sıra: 3 Ana Büyük Modül -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+
+          <!-- MODÜL 1: Hızlı Kupon Yazdır -->
+          <button type="button" data-go-view="coupon" class="pos-tile rounded-3xl p-6 text-left flex flex-col justify-between min-h-[168px] relative overflow-hidden">
+            <div class="flex items-start justify-between gap-2">
+              <div class="w-14 h-14 rounded-2xl bg-brand-light text-brand-dark border border-brand-mid grid place-items-center">
+                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>
+              </div>
+              <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-brand-light text-brand-dark border border-brand-mid">Aktif</span>
+            </div>
+            <div class="mt-4">
+              <div class="text-lg font-black text-slate-900 tracking-tight">Hızlı Kupon Yazdır</div>
+              <div id="tileCouponSub" class="text-xs font-semibold text-slate-500 mt-1">İsimli, ikramlı ve notlu kupon basımı</div>
+            </div>
+          </button>
+
+          <!-- MODÜL 2: Online Sipariş (Trendyol Otomatik) -->
+          <button type="button" data-go-view="orders" class="pos-tile rounded-3xl p-6 text-left flex flex-col justify-between min-h-[168px] relative overflow-hidden">
+            <div class="flex items-start justify-between gap-2">
+              <div class="w-14 h-14 rounded-2xl bg-sky-50 text-sky-700 border border-sky-200 grid place-items-center">
+                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+              </div>
+              <span id="tileOrdersBadge" class="inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-gray-100 text-gray-600">
+                <span id="tileOrdersDot" class="w-2 h-2 rounded-full bg-gray-400"></span>
+                <span id="tileOrdersBadgeText">Kapalı</span>
+              </span>
+            </div>
+            <div class="mt-4">
+              <div class="text-lg font-black text-slate-900 tracking-tight">Online Sipariş</div>
+              <div id="tileOrdersSub" class="text-xs font-semibold text-slate-500 mt-1">Trendyol canlı sipariş ve otomatik baskı</div>
+            </div>
+          </button>
+
+          <!-- MODÜL 3: İkram & Fiş Yönetimi -->
+          <button type="button" data-go-settings="gift" class="pos-tile rounded-3xl p-6 text-left flex flex-col justify-between min-h-[168px] relative overflow-hidden">
+            <div class="flex items-start justify-between gap-2">
+              <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-700 border border-emerald-200 grid place-items-center">
+                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+              </div>
+              <span id="tileGiftBadge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">Açık</span>
+            </div>
+            <div class="mt-4">
+              <div class="text-lg font-black text-slate-900 tracking-tight">İkram Kuralları</div>
+              <div id="tileGiftSub" class="text-xs font-semibold text-slate-500 mt-1">İçecek/menü filtresi veya doğrudan ikramsız</div>
+            </div>
+          </button>
+
+        </div>
+
+        <!-- 2. Sıra: 4 Yardımcı & Gelecek Modül Kartı -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+
+          <button type="button" data-go-settings="receipt" class="pos-tile rounded-3xl p-5 text-left flex flex-col justify-between min-h-[144px]">
+            <div class="w-11 h-11 rounded-2xl bg-violet-50 text-violet-700 border border-violet-200 grid place-items-center">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            </div>
+            <div class="mt-3">
+              <div class="text-sm sm:text-base font-extrabold text-slate-900">Fiş Tasarımı</div>
+              <div class="text-[11px] font-semibold text-slate-500 mt-0.5">Logo, slogan, tutar</div>
+            </div>
+          </button>
+
+          <button type="button" data-go-settings="printer" class="pos-tile rounded-3xl p-5 text-left flex flex-col justify-between min-h-[144px]">
+            <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-700 border border-amber-200 grid place-items-center">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            </div>
+            <div class="mt-3">
+              <div class="text-sm sm:text-base font-extrabold text-slate-900">Yazıcı Ayarı</div>
+              <div id="tilePrinterSub" class="text-[11px] font-semibold text-slate-500 mt-0.5">80 mm · Test baskı</div>
+            </div>
+          </button>
+
+          <button type="button" disabled class="pos-tile-disabled rounded-3xl p-5 text-left flex flex-col justify-between min-h-[144px] opacity-75 cursor-default">
+            <div class="flex items-start justify-between gap-2">
+              <div class="w-11 h-11 rounded-2xl bg-slate-200/70 text-slate-500 grid place-items-center">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M3 12h18"/></svg>
+              </div>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">Yakında</span>
+            </div>
+            <div class="mt-3">
+              <div class="text-sm sm:text-base font-extrabold text-slate-500">MasaTakip</div>
+              <div class="text-[11px] font-semibold text-slate-400 mt-0.5">Salon & adisyon</div>
+            </div>
+          </button>
+
+          <button type="button" disabled class="pos-tile-disabled rounded-3xl p-5 text-left flex flex-col justify-between min-h-[144px] opacity-75 cursor-default">
+            <div class="flex items-start justify-between gap-2">
+              <div class="w-11 h-11 rounded-2xl bg-slate-200/70 text-slate-500 grid place-items-center">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17.5" r="2.5"/><circle cx="18.5" cy="17.5" r="2.5"/><path d="M15 6h3l3 5v6h-2"/><path d="M8 17.5h7"/><path d="M5.5 15 9 8h4"/></svg>
+              </div>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">Yakında</span>
+            </div>
+            <div class="mt-3">
+              <div class="text-sm sm:text-base font-extrabold text-slate-500">KuryeTakip</div>
+              <div class="text-[11px] font-semibold text-slate-400 mt-0.5">Paket & rota takibi</div>
+            </div>
+          </button>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- =========================================================
+       SAYFA 2: HIZLI KUPON YAZDIR
+       ========================================================= -->
+  <div id="view-coupon" class="app-view hidden flex-1 flex flex-col">
+
+    <!-- Sayfa Başlığı + Restoran Sekmeleri -->
+    <div class="bg-white border-b border-gray-200 px-3 sm:px-6 py-3">
+      <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" data-go-view="home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-gray-100 hover:bg-gray-200 text-gray-800 active:scale-95 transition shrink-0">
+            ← Ana Ekran
+          </button>
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5" id="pageTabs" role="tablist" aria-label="Restoran Sayfaları"></div>
+        </div>
+        <button type="button" id="addPageBtn" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gray-100 hover:bg-gray-200 text-gray-800 border border-gray-200 active:scale-95 transition shrink-0">
+          ＋ Yeni Sayfa
+        </button>
       </div>
     </div>
 
@@ -169,7 +448,6 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
         <section class="lg:col-span-7 flex flex-col gap-4">
-
           <div class="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 shadow-sm">
             <div class="flex items-center justify-between gap-2 mb-4">
               <div class="flex items-center gap-2 min-w-0 flex-wrap">
@@ -195,7 +473,6 @@
                   autocomplete="off"
                   placeholder="Örn: Ahmet, Ayşe Hanım..."
                   class="w-full text-lg sm:text-xl font-bold px-4 py-3.5 pr-12 rounded-xl border-2 border-gray-300 bg-white focus:border-brand focus:ring-4 focus:ring-brand/15 outline-none transition uppercase placeholder:normal-case placeholder:font-normal placeholder:text-gray-400"
-                  autofocus
                 >
                 <button
                   type="button"
@@ -257,7 +534,7 @@
 
             <div class="mt-4 pt-4 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500">
               <span id="copiesBadge" class="font-bold">1 adet kopya · 80 mm</span>
-              <button type="button" id="quickOpenGiftSettings" class="font-bold text-brand-dark hover:underline">
+              <button type="button" data-go-settings="gift" class="font-bold text-brand-dark hover:underline">
                 <span id="quickGiftStatusText">🎁 Otomatik ikram ayarı: Açık</span> →
               </button>
             </div>
@@ -266,13 +543,12 @@
           <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm">
             <div class="flex items-center justify-between gap-2 mb-3">
               <h2 class="text-sm font-extrabold text-gray-800">Son Yazdırılanlar</h2>
-              <button type="button" id="clearHistoryBtn" class="hidden text-xs font-semibold text-gray-400 hover:text-red-600 transition">Geçmişi temizle</button>
+              <button type="button" data-go-view="reports" class="text-xs font-bold text-brand-dark hover:underline">Tümünü Gör →</button>
             </div>
-            <div id="historyList" class="space-y-2 text-sm text-gray-500">
+            <div id="couponHistoryList" class="space-y-2 text-sm text-gray-500">
               <p class="text-xs text-gray-400 py-2 text-center">Henüz kupon yazdırılmadı.</p>
             </div>
           </div>
-
         </section>
 
         <section class="lg:col-span-5 flex flex-col items-center">
@@ -298,15 +574,107 @@
   </div>
 
   <!-- =========================================================
-       GÖRÜNÜM 2: MERKEZİ AYARLAR SAYFASI
+       SAYFA 3: ONLİNE SİPARİŞ (CANLI ENTEGRASYON AKIŞI)
        ========================================================= -->
-  <div id="settingsView" class="hidden flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-6">
+  <div id="view-orders" class="app-view hidden flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-6">
+    <div class="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 shadow-sm mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <button type="button" data-go-view="home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-gray-100 hover:bg-gray-200 text-gray-800 active:scale-95 transition shrink-0">
+          ← Ana Ekran
+        </button>
+        <div class="min-w-0">
+          <h1 class="text-lg sm:text-xl font-extrabold text-gray-900 leading-tight truncate">🛵 Online Sipariş & Otomatik Takip</h1>
+          <p class="text-xs text-gray-500 truncate">Uygulama açılınca kayıtlı tüm entegrasyonlar otomatik çalışır.</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button type="button" id="ordersToggleAllBtn" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white active:scale-95 transition">▶ Tümünü Başlat</button>
+        <button type="button" data-go-settings="integrations" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-gray-100 hover:bg-gray-200 text-gray-800 active:scale-95 transition">⚙️ API Ayarları</button>
+      </div>
+    </div>
+
+    <div id="ordersWebNotice" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-5 text-sm text-amber-900 mb-5">
+      <div class="font-extrabold mb-1">🖥️ Masaüstü Uygulaması Gerekli</div>
+      <p class="text-xs leading-relaxed">Trendyol Go Yemek canlı sipariş akışı ve otomatik sessiz yazdırma <b>FeroPos</b> masaüstü uygulamasında çalışır.</p>
+    </div>
+
+    <!-- Mağaza Durum Kartları -->
+    <div id="ordersStoreCards" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5"></div>
+
+    <!-- Seçili Mağazanın Son Siparişleri -->
+    <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="flex items-center gap-2">
+          <h2 class="text-sm sm:text-base font-extrabold text-gray-900">Canlı Sipariş Listesi</h2>
+          <span id="ordersActiveStoreTag" class="text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-brand-light text-brand-dark border border-brand-mid">🍽️ RESTORAN</span>
+        </div>
+        <button type="button" id="ordersRefreshNowBtn" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-gray-900 hover:bg-black text-white active:scale-95 transition">
+          🔄 Şimdi Kontrol Et
+        </button>
+      </div>
+      <div id="ordersLiveList" class="space-y-2.5">
+        <p class="text-xs text-gray-400 text-center py-6">Bağlı bir mağazada son 3 saatte sipariş geldiğinde burada listelenir.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       SAYFA 4: RAPORLAR & YAZDIRMA GEÇMİŞİ
+       ========================================================= -->
+  <div id="view-reports" class="app-view hidden flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-6">
+    <div class="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 shadow-sm mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <button type="button" data-go-view="home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-gray-100 hover:bg-gray-200 text-gray-800 active:scale-95 transition shrink-0">
+          ← Ana Ekran
+        </button>
+        <div class="min-w-0">
+          <h1 class="text-lg sm:text-xl font-extrabold text-gray-900 leading-tight truncate">📊 Raporlar & Yazdırma Geçmişi</h1>
+          <p class="text-xs text-gray-500 truncate">Kupon dağılımı ve son yazdırılan tüm fişler</p>
+        </div>
+      </div>
+      <button type="button" id="clearHistoryBtn" class="hidden px-3.5 py-2 rounded-xl text-xs font-bold bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 active:scale-95 transition">
+        🗑 Geçmişi Temizle
+      </button>
+    </div>
+
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+      <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+        <div class="text-xs font-bold text-gray-500">Toplam Fiş</div>
+        <div id="repTotal" class="text-3xl font-black text-gray-900 mt-1 tabular-nums">0</div>
+      </div>
+      <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+        <div class="text-xs font-bold text-gray-500">🎁 İkramlı Fiş</div>
+        <div id="repGift" class="text-3xl font-black text-brand mt-1 tabular-nums">0</div>
+      </div>
+      <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+        <div class="text-xs font-bold text-gray-500">🧾 İkramsız Fiş</div>
+        <div id="repStd" class="text-3xl font-black text-slate-800 mt-1 tabular-nums">0</div>
+      </div>
+      <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+        <div class="text-xs font-bold text-gray-500">🛵 Otomatik (API)</div>
+        <div id="repAuto" class="text-3xl font-black text-emerald-700 mt-1 tabular-nums">0</div>
+      </div>
+    </div>
+
+    <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm">
+      <h2 class="text-sm font-extrabold text-gray-800 mb-3">Yazdırma Kayıtları</h2>
+      <div id="historyList" class="space-y-2 text-sm text-gray-500">
+        <p class="text-xs text-gray-400 py-4 text-center">Henüz kupon yazdırılmadı.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       SAYFA 5: MERKEZİ AYARLAR SAYFASI
+       ========================================================= -->
+  <div id="view-settings" class="app-view hidden flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-6">
 
     <div class="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 shadow-sm mb-5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <button
           type="button"
-          id="backToMainBtn"
+          data-go-view="home"
           class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-gray-100 hover:bg-gray-200 text-gray-800 active:scale-95 transition shrink-0"
         >
           ← Ana Ekran
@@ -587,7 +955,7 @@
                   <span>🛵 Trendyol Go Yemek API: <span id="tyActivePageName" class="text-brand-dark">RESTORAN</span></span>
                   <span id="tyStateBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-gray-100 text-gray-600">Kapalı</span>
                 </h2>
-                <p id="tyStatusMsg" class="text-xs text-gray-500 mt-0.5">Her sayfa kendi API anahtarı, ikram ayarı ve yazıcısıyla bağımsız dinlenir.</p>
+                <p id="tyStatusMsg" class="text-xs text-gray-500 mt-0.5">Uygulama açılınca ve güncellenince otomatik olarak bağlanır.</p>
               </div>
               <div class="flex items-center gap-2 shrink-0">
                 <button type="button" id="tyTogglePollBtn" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white active:scale-95 transition">▶ Başlat</button>
@@ -644,14 +1012,14 @@
                 <input type="checkbox" id="tyAutoNoteReply" class="w-4 h-4 accent-brand rounded">
                 <span>Müşteri notu varsa not cevabını otomatik ekle</span>
               </label>
-              <label class="inline-flex items-center gap-2 text-xs font-bold text-gray-700 cursor-pointer select-none">
-                <input type="checkbox" id="tyAutoStart" class="w-4 h-4 accent-brand rounded">
-                <span>Uygulama açılınca bu sayfayı otomatik başlat</span>
+              <label class="inline-flex items-center gap-2 text-xs font-bold text-emerald-800 cursor-pointer select-none">
+                <input type="checkbox" id="tyAutoStart" class="w-4 h-4 accent-emerald-600 rounded" checked>
+                <span>Program açılınca ve güncellenince otomatik başlat</span>
               </label>
             </div>
 
             <div class="mb-4 p-3 rounded-xl bg-gray-50 border border-gray-200 flex items-center justify-between gap-2 text-xs">
-              <span id="tyGiftRuleSummary" class="font-semibold text-gray-700">🎁 İkram Kuralı: Açık (İçecek/menü yoksa ikramlı)</span>
+              <span id="tyGiftRuleSummary" class="font-semibold text-gray-700">🎁 İkram Kuralı: Açık</span>
               <button type="button" id="tyJumpToGiftBtn" class="font-extrabold text-brand-dark hover:underline shrink-0">İkram Ayarını Değiştir →</button>
             </div>
 
@@ -682,17 +1050,15 @@
               <div>
                 <h2 class="text-base font-extrabold text-gray-900 flex items-center gap-2 flex-wrap">
                   <span>⚡ Güncelleme & Geri Dönüş</span>
-                  <span id="otaActiveBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800">v1.5.0</span>
+                  <span id="otaActiveBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800">v1.5.1</span>
                 </h2>
                 <p id="otaLastCheckText" class="text-xs text-gray-500 mt-0.5">GitHub'da sadece index.html güncellediğinizde 2 dakikada bir otomatik algılanır.</p>
               </div>
               <button type="button" id="otaCheckNowBtn" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white active:scale-95 transition shrink-0">🔍 Şimdi Kontrol Et</button>
             </div>
 
-            <!-- Hata / Uyarı Kutusu (Bağlantı veya Gizli Repo Hatasını Net Gösterir) -->
             <div id="otaErrorBox" class="hidden mb-4 p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-800 font-semibold leading-relaxed"></div>
 
-            <!-- .exe İndirme İlerleme Çubuğu -->
             <div id="exeProgressWrap" class="hidden mb-4 p-3.5 rounded-xl bg-indigo-50 border border-indigo-200">
               <div class="flex items-center justify-between text-xs font-extrabold text-indigo-900 mb-1.5">
                 <span id="exeProgressMsg">İndiriliyor...</span>
@@ -735,7 +1101,6 @@
               <button type="button" id="otaClearCacheBtn" class="ml-auto text-xs font-semibold text-gray-400 hover:text-red-600 transition">Önbelleği temizle</button>
             </div>
 
-            <!-- 1. BÖLÜM: ANLIK index.html GÜNCELLEMELERİ -->
             <div class="mt-4">
               <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-extrabold text-gray-800">⚡ Anlık Arayüz Güncellemeleri (<code>index.html</code> – 1 Saniye)</span>
@@ -746,7 +1111,6 @@
               </div>
             </div>
 
-            <!-- 2. BÖLÜM: TAM .EXE SÜRÜMLERİ (GitHub Releases) -->
             <div class="mt-5 pt-4 border-t border-gray-100">
               <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-extrabold text-gray-800">📦 Tam Uygulama Sürümleri (<code>.exe</code> – GitHub Releases)</span>
@@ -836,7 +1200,7 @@
   <div id="print-area" aria-hidden="true"></div>
 
   <script>
-    const UI_VERSION = "1.5.0";
+    const UI_VERSION = "1.5.1";
 
     const DEFAULT_KEYWORDS_STR =
       "menü, menu, pepsi, yedigün, yedigun, ayran, soda, kola, cola, fanta, sprite, gazoz, şalgam, salgam, ice tea, lipton, fuse tea, içecek, icecek, 33 cl, 33cl, 1 lt, 1lt, 200 ml, 200ml, 330 ml, 50 cl, 50cl";
@@ -867,7 +1231,7 @@
         printerName: "",
         firstNameOnly: true,
         autoNoteReply: false,
-        autoStart: false,
+        autoStart: true, // Varsayılan olarak açılışta ve güncellemede otomatik başlar
         ...overrides
       };
     }
@@ -922,7 +1286,7 @@
     }
 
     /* =========================================================
-       DURUM
+       DURUM & SAYFA YÖNLENDİRME
        ========================================================= */
     let settings = { width: 80, copies: 1, big: false, autoClear: true, printMode: "roll297" };
     let pages = [createDefaultPage({ id: "restoran-1" })];
@@ -930,20 +1294,23 @@
     let printHistory = [];
     let printedIds = new Set();
 
-    let settingsOpen = false;
+    let currentView = "home"; // "home" | "coupon" | "orders" | "reports" | "settings"
     let activeSettingsTab = "receipt";
     let previewMode = "standard";
     let noteReplyOn = false;
 
     const pollers = new Map();
     let availablePrinters = [];
-    let bannerPayload = null; // { type: "ota" | "exe", data }
+    let bannerPayload = null;
     let cachedCommits = [];
     let cachedReleases = [];
     let hasUpdateDot = false;
 
     function getActivePage() {
       return pages.find(p => p.id === activePageId) || pages[0];
+    }
+    function hasApiCreds(pg) {
+      return Boolean(pg && String(pg.supplierId || "").trim() && String(pg.apiKey || "").trim() && String(pg.apiSecret || "").trim());
     }
     function ensurePoller(pageId) {
       if (!pollers.has(pageId)) {
@@ -966,6 +1333,47 @@
     }
     function getPageStatus(pageId) {
       return ensurePoller(pageId).status;
+    }
+
+    /* =========================================================
+       NAVİGASYON (HER MODÜL AYRI SAYFA)
+       ========================================================= */
+    function navigateTo(viewName, opts = {}) {
+      const valid = ["home", "coupon", "orders", "reports", "settings"];
+      currentView = valid.includes(viewName) ? viewName : "home";
+      if (currentView === "settings" && opts.tab) {
+        activeSettingsTab = opts.tab;
+      }
+
+      document.querySelectorAll(".app-view").forEach(v => {
+        v.classList.toggle("hidden", v.id !== `view-${currentView}`);
+      });
+
+      const isHome = currentView === "home";
+      document.getElementById("headerHomeBtn").classList.toggle("hidden", isHome);
+      document.getElementById("headerSettingsBtn").classList.toggle("hidden", currentView === "settings");
+
+      if (currentView === "home") {
+        renderHomeDashboard();
+      } else if (currentView === "coupon") {
+        renderAllPageUI();
+        if (window.matchMedia("(pointer:fine)").matches) {
+          setTimeout(() => document.getElementById("customerName")?.focus(), 80);
+        }
+      } else if (currentView === "orders") {
+        renderOrdersView();
+      } else if (currentView === "reports") {
+        renderReportsView();
+      } else if (currentView === "settings") {
+        renderSettingsTabs();
+        fillPageDesignForm();
+        fillGiftSettingsForm();
+        fillTrendyolFormForActivePage();
+        renderPreview();
+      }
+
+      updateSettingsIndicatorDots();
+      window.scrollTo({ top: 0, behavior: "instant" });
     }
 
     /* =========================================================
@@ -1226,7 +1634,7 @@
           for (const order of analyzed) printedIds.add(`${pageId}::${order.id}`);
           await savePrintedIds();
           updatePollerStatus(pageId, "running", `Bağlı · Yeni sipariş bekleniyor (${analyzed.length} mevcut atlandı)`, {
-            recentOrders: analyzed.slice(0, 12)
+            recentOrders: analyzed.slice(0, 15)
           });
           return;
         }
@@ -1250,7 +1658,7 @@
           pageId,
           "running",
           printedCount > 0 ? `Bağlı · ${printedCount} yeni sipariş yazdırıldı` : "Bağlı · Yeni sipariş bekleniyor",
-          { recentOrders: analyzed.slice(0, 12) }
+          { recentOrders: analyzed.slice(0, 15) }
         );
       } catch (err) {
         updatePollerStatus(pageId, "error", err.message || "Bağlantı hatası");
@@ -1261,7 +1669,7 @@
 
     function startPagePolling(pageId) {
       const pageCfg = pages.find(p => p.id === pageId);
-      if (!pageCfg) return;
+      if (!pageCfg || !hasApiCreds(pageCfg)) return false;
       stopPagePolling(pageId, false);
       const poller = ensurePoller(pageId);
       poller.isPolling = true;
@@ -1270,6 +1678,7 @@
       updatePollerStatus(pageId, "running", `Trendyol'a bağlanılıyor (${sec} sn aralıkla)...`);
       pollPageOnce(pageId);
       poller.timer = setInterval(() => pollPageOnce(pageId), sec * 1000);
+      return true;
     }
 
     function stopPagePolling(pageId, notify = true) {
@@ -1284,77 +1693,31 @@
       if (notify) updatePollerStatus(pageId, "idle", "Otomatik dinleme kapalı");
     }
 
+    function toggleAllIntegrations() {
+      const anyPolling = pages.some(p => getPageStatus(p.id).isPolling);
+      if (anyPolling) {
+        pages.forEach(p => stopPagePolling(p.id, true));
+        toast("Tüm entegrasyonlar durduruldu.");
+      } else {
+        let count = 0;
+        pages.forEach(p => {
+          if (startPagePolling(p.id)) count++;
+        });
+        if (count > 0) {
+          toast(`▶ ${count} mağaza otomatik dinlemeye başladı.`, "ok");
+        } else {
+          toast("Önce Ayarlar → Entegrasyonlar'dan API bilgilerini girin.", "warn");
+          navigateTo("settings", { tab: "integrations" });
+        }
+      }
+      renderHomeDashboard();
+      if (currentView === "orders") renderOrdersView();
+    }
+
     async function savePrintedIds() {
       const trimmed = [...printedIds].slice(-3000);
       printedIds = new Set(trimmed);
       await persistKey("printedIds", trimmed);
-    }
-
-    /* =========================================================
-       AYARLAR SAYFASI AÇ / KAPAT
-       ========================================================= */
-    function openSettingsPage(tabName = null) {
-      settingsOpen = true;
-      if (tabName) activeSettingsTab = tabName;
-      renderSettingsPageVisibility();
-      renderSettingsTabs();
-      fillPageDesignForm();
-      fillGiftSettingsForm();
-      fillTrendyolFormForActivePage();
-      renderPreview();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function closeSettingsPage() {
-      settingsOpen = false;
-      renderSettingsPageVisibility();
-      renderAllPageUI();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function renderSettingsPageVisibility() {
-      document.getElementById("mainView").classList.toggle("hidden", settingsOpen);
-      document.getElementById("settingsView").classList.toggle("hidden", !settingsOpen);
-
-      const btn = document.getElementById("toggleSettingsPageBtn");
-      btn.setAttribute("aria-expanded", String(settingsOpen));
-      document.getElementById("settingsBtnIcon").textContent = settingsOpen ? "←" : "⚙️";
-      document.getElementById("settingsBtnLabel").textContent = settingsOpen ? "Ana Ekran" : "Ayarlar";
-      btn.className = `relative inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold shadow-sm active:scale-95 transition ${
-        settingsOpen ? "bg-brand hover:bg-brand-dark text-white" : "bg-gray-900 hover:bg-black text-white"
-      }`;
-      updateSettingsIndicatorDots();
-    }
-
-    function renderSettingsTabs() {
-      document.querySelectorAll(".stab-btn").forEach(btn => {
-        const active = btn.dataset.settingsTab === activeSettingsTab;
-        btn.classList.toggle("bg-gray-900", active);
-        btn.classList.toggle("text-white", active);
-        btn.classList.toggle("shadow-sm", active);
-        btn.classList.toggle("text-gray-700", !active);
-        btn.classList.toggle("hover:bg-gray-100", !active);
-      });
-      document.querySelectorAll(".stab-pane").forEach(pane => {
-        pane.classList.toggle("hidden", pane.id !== `stab-${activeSettingsTab}`);
-      });
-    }
-
-    function updateSettingsIndicatorDots() {
-      const anyErr = pages.some(p => getPageStatus(p.id).state === "error");
-      const anyPolling = pages.some(p => getPageStatus(p.id).isPolling);
-
-      const alertDot = document.getElementById("settingsAlertDot");
-      if (!settingsOpen && (hasUpdateDot || anyErr)) {
-        alertDot.classList.remove("hidden");
-        alertDot.className = `absolute -top-1 -right-1 w-3 h-3 rounded-full ring-2 ring-white animate-pulse ${anyErr ? "bg-red-500" : "bg-emerald-500"}`;
-      } else {
-        alertDot.classList.add("hidden");
-      }
-
-      document.getElementById("stabIntegrationsDot").className =
-        `w-2 h-2 rounded-full shrink-0 ${anyPolling ? "bg-emerald-500 animate-pulse" : anyErr ? "bg-red-500" : "bg-gray-300"}`;
-      document.getElementById("stabUpdatesDot").classList.toggle("hidden", !hasUpdateDot);
     }
 
     /* =========================================================
@@ -1598,6 +1961,7 @@
 
       const now = new Date();
       const timeStr = now.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+      const dateStr = now.toLocaleDateString("tr-TR");
       printHistory.unshift({
         id: Date.now(),
         pageId: targetPage.id,
@@ -1607,11 +1971,13 @@
         isGift: Boolean(isGift),
         noteReply: useNoteReply,
         fromTrendyol: isBackgroundAuto,
-        time: timeStr
+        time: timeStr,
+        date: dateStr
       });
-      if (printHistory.length > 15) printHistory = printHistory.slice(0, 15);
+      if (printHistory.length > 50) printHistory = printHistory.slice(0, 50);
       persistKey("history", printHistory);
       renderHistory();
+      renderHomeDashboard();
 
       const pageTag = pages.length > 1 ? `[${targetPage.brandName}] ` : "";
       toast(`🖨 ${pageTag}${label}${useNoteReply ? " (Notlu)" : ""} yazdırılıyor${upperName ? " · " + upperName : ""}`, "ok");
@@ -1625,12 +1991,194 @@
           nameInput.value = "";
           updateNameUI();
           setTimeout(() => {
-            if (!settingsOpen && window.matchMedia("(pointer:fine)").matches) nameInput.focus();
+            if (currentView === "coupon" && window.matchMedia("(pointer:fine)").matches) nameInput.focus();
           }, 300);
         } else {
           renderPreview();
         }
       }
+    }
+
+    /* =========================================================
+       ANA EKRAN (DASHBOARD) VE ALT SAYFA ÇİZİMLERİ
+       ========================================================= */
+    function renderHomeDashboard() {
+      const pg = getActivePage();
+      const brandUpper = toTurkishUpper(pg.brandName || "RESTORAN");
+      const anyPolling = pages.some(p => getPageStatus(p.id).isPolling);
+      const runningCount = pages.filter(p => getPageStatus(p.id).isPolling).length;
+      const anyErr = pages.some(p => getPageStatus(p.id).state === "error");
+      const w = Number(settings.width) === 58 ? 58 : 80;
+
+      document.getElementById("homeStoreIcon").textContent = pg.icon || "🍽️";
+      document.getElementById("homeGreetingTitle").textContent = brandUpper;
+
+      const homeSel = document.getElementById("homeStoreSelect");
+      homeSel.innerHTML = pages.map(p =>
+        `<option value="${esc(p.id)}" ${p.id === activePageId ? "selected" : ""}>${esc(p.icon || "🍽️")} ${esc(toTurkishUpper(p.brandName || "SAYFA"))}</option>`
+      ).join("");
+
+      const allBtn = document.getElementById("homeToggleAllPollBtn");
+      allBtn.textContent = anyPolling ? "⏹ Durdur" : "▶ Başlat";
+      allBtn.className = `px-3 py-2 rounded-xl text-xs font-extrabold active:scale-95 transition ${
+        anyPolling
+          ? "bg-red-50 hover:bg-red-100 text-red-700 border border-red-200"
+          : "bg-white hover:bg-slate-50 text-slate-700 border border-slate-200"
+      }`;
+
+      const liveDot = document.getElementById("homeBannerLiveDot");
+      const liveLabel = document.getElementById("homeBannerLiveLabel");
+      if (anyPolling) {
+        liveDot.className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse";
+        liveLabel.textContent = `Otomatik Entegrasyon Aktif (${runningCount} mağaza dinleniyor)`;
+      } else if (anyErr) {
+        liveDot.className = "w-2 h-2 rounded-full bg-red-500";
+        liveLabel.textContent = "Entegrasyon bağlantı hatası – kontrol edin";
+      } else {
+        liveDot.className = "w-2 h-2 rounded-full bg-gray-400";
+        liveLabel.textContent = hasApiCreds(pg) ? "Entegrasyon durduruldu" : "Entegrasyon için API bilgisi bekleniyor";
+      }
+
+      const giftEnabled = pg.giftEnabled !== false;
+      const giftModeLabel = !giftEnabled
+        ? "Kapalı (Doğrudan İkramsız)"
+        : pg.giftMode === "always" ? "Açık (Tümüne İkramlı)" : "Açık (Akıllı İçecek Filtresi)";
+
+      document.getElementById("homeBannerGiftInfo").textContent = `İkram kuralı: ${giftModeLabel}`;
+      document.getElementById("homeBannerPrinterInfo").textContent = `Termal yazıcı: ${w} mm · ${settings.copies} kopya`;
+      document.getElementById("tileCouponSub").textContent = `${brandUpper} · ${pg.couponAmount || "200 TL"} kupon basımı`;
+      document.getElementById("tilePrinterSub").textContent = `${w} mm · ${settings.copies} adet kopya`;
+
+      const tileGiftBadge = document.getElementById("tileGiftBadge");
+      tileGiftBadge.textContent = giftEnabled ? "Açık" : "Kapalı";
+      tileGiftBadge.className = `text-[11px] font-extrabold px-2.5 py-1 rounded-full ${
+        giftEnabled ? "bg-emerald-100 text-emerald-800" : "bg-gray-200 text-gray-700"
+      }`;
+      document.getElementById("tileGiftSub").textContent = giftModeLabel;
+
+      const tileOrdersBadge = document.getElementById("tileOrdersBadge");
+      const tileOrdersDot = document.getElementById("tileOrdersDot");
+      const tileOrdersText = document.getElementById("tileOrdersBadgeText");
+      if (anyPolling) {
+        tileOrdersBadge.className = "inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800";
+        tileOrdersDot.className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse";
+        tileOrdersText.textContent = `Aktif (${runningCount})`;
+      } else if (anyErr) {
+        tileOrdersBadge.className = "inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-red-100 text-red-700";
+        tileOrdersDot.className = "w-2 h-2 rounded-full bg-red-500";
+        tileOrdersText.textContent = "Hata";
+      } else {
+        tileOrdersBadge.className = "inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-gray-100 text-gray-600";
+        tileOrdersDot.className = "w-2 h-2 rounded-full bg-gray-400";
+        tileOrdersText.textContent = "Kapalı";
+      }
+
+      const todayStr = new Date().toLocaleDateString("tr-TR");
+      const todayList = printHistory.filter(h => !h.date || h.date === todayStr);
+      const giftCount = todayList.filter(h => h.isGift).length;
+      const stdCount = todayList.length - giftCount;
+      document.getElementById("homeStatTotal").textContent = String(todayList.length);
+      document.getElementById("homeStatGift").textContent = String(giftCount);
+      document.getElementById("homeStatStd").textContent = String(stdCount);
+      document.getElementById("homeStatStores").textContent = `${pages.length} mağaza kayıtlı`;
+      document.getElementById("homeUpdatePill").classList.toggle("hidden", !hasUpdateDot);
+    }
+
+    function renderOrdersView() {
+      const isDesktop = Boolean(window.electronAPI);
+      document.getElementById("ordersWebNotice").classList.toggle("hidden", isDesktop);
+
+      const anyPolling = pages.some(p => getPageStatus(p.id).isPolling);
+      const allBtn = document.getElementById("ordersToggleAllBtn");
+      allBtn.textContent = anyPolling ? "⏹ Tümünü Durdur" : "▶ Tümünü Başlat";
+      allBtn.className = `px-3.5 py-2 rounded-xl text-xs font-extrabold text-white active:scale-95 transition ${
+        anyPolling ? "bg-red-600 hover:bg-red-700" : "bg-emerald-600 hover:bg-emerald-700"
+      }`;
+
+      const cardsEl = document.getElementById("ordersStoreCards");
+      cardsEl.innerHTML = pages.map(p => {
+        const st = getPageStatus(p.id);
+        const active = p.id === activePageId;
+        const running = st.isPolling;
+        const err = st.state === "error";
+        const configured = hasApiCreds(p);
+
+        return `
+          <div class="bg-white border-2 ${active ? "border-brand" : "border-gray-200"} rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <button type="button" data-orders-select="${esc(p.id)}" class="flex items-center gap-2.5 text-left min-w-0">
+                <span class="w-10 h-10 rounded-xl bg-gray-100 text-xl grid place-items-center shrink-0">${esc(p.icon || "🍽️")}</span>
+                <div class="min-w-0">
+                  <div class="font-extrabold text-sm text-gray-900 truncate">${esc(toTurkishUpper(p.brandName || "SAYFA"))}</div>
+                  <div class="text-[11px] font-medium text-gray-500 truncate">${esc(st.message)}${st.lastCheck ? ` (${esc(st.lastCheck)})` : ""}</div>
+                </div>
+              </button>
+              <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md shrink-0 ${
+                running ? "bg-emerald-100 text-emerald-800" : err ? "bg-red-100 text-red-700" : "bg-gray-100 text-gray-600"
+              }">${running ? "Dinliyor" : err ? "Hata" : "Kapalı"}</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-gray-100">
+              <span class="text-[11px] font-bold text-gray-500">
+                ${p.giftEnabled === false ? "🧾 Doğrudan İkramsız" : p.giftMode === "always" ? "🎁 Hep İkramlı" : "🥤 Akıllı İkram"}
+              </span>
+              <div class="flex items-center gap-1.5">
+                ${configured
+                  ? `<button type="button" data-orders-toggle="${esc(p.id)}" class="px-3 py-1.5 rounded-lg text-xs font-extrabold text-white active:scale-95 transition ${running ? "bg-red-600 hover:bg-red-700" : "bg-emerald-600 hover:bg-emerald-700"}">${running ? "⏹ Durdur" : "▶ Başlat"}</button>`
+                  : `<button type="button" data-orders-config="${esc(p.id)}" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-brand hover:bg-brand-dark text-white active:scale-95 transition">API Ekle</button>`
+                }
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const activePg = getActivePage();
+      document.getElementById("ordersActiveStoreTag").textContent = `${activePg.icon || "🍽️"} ${toTurkishUpper(activePg.brandName || "RESTORAN")}`;
+      const list = getPageStatus(activePg.id).recentOrders || [];
+      renderOrdersListInto("ordersLiveList", list, activePg.id);
+    }
+
+    function renderReportsView() {
+      const total = printHistory.length;
+      const gift = printHistory.filter(h => h.isGift).length;
+      const std = total - gift;
+      const auto = printHistory.filter(h => h.fromTrendyol).length;
+      document.getElementById("repTotal").textContent = String(total);
+      document.getElementById("repGift").textContent = String(gift);
+      document.getElementById("repStd").textContent = String(std);
+      document.getElementById("repAuto").textContent = String(auto);
+      renderHistory();
+    }
+
+    function renderSettingsTabs() {
+      document.querySelectorAll(".stab-btn").forEach(btn => {
+        const active = btn.dataset.settingsTab === activeSettingsTab;
+        btn.classList.toggle("bg-gray-900", active);
+        btn.classList.toggle("text-white", active);
+        btn.classList.toggle("shadow-sm", active);
+        btn.classList.toggle("text-gray-700", !active);
+        btn.classList.toggle("hover:bg-gray-100", !active);
+      });
+      document.querySelectorAll(".stab-pane").forEach(pane => {
+        pane.classList.toggle("hidden", pane.id !== `stab-${activeSettingsTab}`);
+      });
+    }
+
+    function updateSettingsIndicatorDots() {
+      const anyErr = pages.some(p => getPageStatus(p.id).state === "error");
+      const anyPolling = pages.some(p => getPageStatus(p.id).isPolling);
+
+      const alertDot = document.getElementById("settingsAlertDot");
+      if (currentView !== "settings" && (hasUpdateDot || anyErr)) {
+        alertDot.classList.remove("hidden");
+        alertDot.className = `absolute -top-1 -right-1 w-3 h-3 rounded-full ring-2 ring-white animate-pulse ${anyErr ? "bg-red-500" : "bg-emerald-500"}`;
+      } else {
+        alertDot.classList.add("hidden");
+      }
+
+      document.getElementById("stabIntegrationsDot").className =
+        `w-2 h-2 rounded-full shrink-0 ${anyPolling ? "bg-emerald-500 animate-pulse" : anyErr ? "bg-red-500" : "bg-gray-300"}`;
+      document.getElementById("stabUpdatesDot").classList.toggle("hidden", !hasUpdateDot);
     }
 
     /* =========================================================
@@ -1696,14 +2244,6 @@
         enabled ? "bg-emerald-100 text-emerald-800" : "bg-gray-200 text-gray-600"
       }`;
 
-      const headerGiftPill = document.getElementById("headerGiftPill");
-      headerGiftPill.className = `hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-extrabold border active:scale-95 transition ${
-        enabled
-          ? "bg-orange-50 hover:bg-orange-100 text-orange-800 border-orange-200"
-          : "bg-gray-100 hover:bg-gray-200 text-gray-600 border-gray-200"
-      }`;
-      document.getElementById("headerGiftText").textContent = enabled ? "İkram: Açık" : "İkram: Kapalı";
-
       const ruleText = !enabled
         ? "Kapalı (Tüm siparişler doğrudan İkramsız)"
         : mode === "always"
@@ -1733,7 +2273,7 @@
             role="tab"
             aria-selected="${active}"
             data-select-page="${esc(p.id)}"
-            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition active:scale-95 ${
+            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition active:scale-95 ${
               active ? "bg-brand text-white shadow-sm" : "bg-gray-100 hover:bg-gray-200 text-gray-800"
             }"
           >
@@ -1748,20 +2288,6 @@
       storeSel.innerHTML = pages.map(p =>
         `<option value="${esc(p.id)}" ${p.id === activePageId ? "selected" : ""}>${esc(p.icon || "🍽️")} ${esc(toTurkishUpper(p.brandName || "SAYFA"))}</option>`
       ).join("");
-
-      const allBtn = document.getElementById("allPollToggleBtn");
-      if (window.electronAPI && pages.length > 1) {
-        allBtn.classList.remove("hidden");
-        allBtn.textContent = anyPolling ? "⏹ Tümünü Durdur" : "▶ Tümünü Başlat";
-        allBtn.dataset.any = anyPolling ? "1" : "0";
-        allBtn.className = `px-3 py-1.5 rounded-xl text-xs font-extrabold active:scale-95 transition ${
-          anyPolling
-            ? "bg-red-50 border border-red-200 text-red-700 hover:bg-red-100"
-            : "bg-emerald-50 border border-emerald-200 text-emerald-800 hover:bg-emerald-100"
-        }`;
-      } else {
-        allBtn.classList.add("hidden");
-      }
 
       document.getElementById("tyHeaderDot").className = `w-2.5 h-2.5 rounded-full ${
         anyPolling ? "bg-emerald-500 animate-pulse" : anyErr ? "bg-red-500" : "bg-gray-400"
@@ -1808,7 +2334,7 @@
       document.getElementById("tyPollSec").value = pg.pollSeconds || 20;
       document.getElementById("tyFirstNameOnly").checked = Boolean(pg.firstNameOnly);
       document.getElementById("tyAutoNoteReply").checked = Boolean(pg.autoNoteReply);
-      document.getElementById("tyAutoStart").checked = Boolean(pg.autoStart);
+      document.getElementById("tyAutoStart").checked = pg.autoStart !== false;
 
       applyTrendyolStatusUI(getPageStatus(pg.id));
     }
@@ -1827,6 +2353,8 @@
       fillTrendyolFormForActivePage();
       renderPreview();
       renderHistory();
+      renderHomeDashboard();
+      if (currentView === "orders") renderOrdersView();
     }
 
     function renderNoteReplyToggle() {
@@ -1906,25 +2434,18 @@
       });
 
       renderPreview();
+      renderHomeDashboard();
     }
 
-    function renderHistory() {
-      const box = document.getElementById("historyList");
-      const clearBtn = document.getElementById("clearHistoryBtn");
-      clearBtn.classList.toggle("hidden", printHistory.length === 0);
-
-      if (!printHistory.length) {
-        box.innerHTML = `<p class="text-xs text-gray-400 py-2 text-center">Henüz kupon yazdırılmadı.</p>`;
-        return;
-      }
-
-      box.innerHTML = printHistory.map((item, idx) => `
+    function buildHistoryRowsHtml(items) {
+      return items.map(({ item, idx }) => `
         <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-gray-50 border border-gray-100">
           <div class="min-w-0 flex items-center gap-1.5 flex-wrap">
             ${pages.length > 1 && item.pageName ? `<span class="text-[11px] font-extrabold px-1.5 py-0.5 rounded bg-white border border-gray-200 text-gray-700 shrink-0">${esc(item.pageIcon || "🍽️")} ${esc(item.pageName)}</span>` : ""}
             <span class="text-xs font-bold px-2 py-0.5 rounded-md shrink-0 ${item.isGift ? "bg-brand-light text-brand-dark border border-brand-mid" : "bg-gray-200 text-gray-800"}">
               ${item.isGift ? "🎁 İkramlı" : "🧾 İkramsız"}
             </span>
+            ${item.fromTrendyol ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 shrink-0">🛵 API</span>` : ""}
             ${item.noteReply ? `<span class="text-[11px] font-bold px-1.5 py-0.5 rounded-md shrink-0 bg-emerald-100 text-emerald-800">📝 Notlu</span>` : ""}
             <span class="font-bold text-gray-900 truncate">${esc(item.name || "İsimsiz")}</span>
             <span class="text-xs text-gray-400 shrink-0">${esc(item.time)}</span>
@@ -1934,10 +2455,29 @@
       `).join("");
     }
 
-    function renderTrendyolOrders(orders, pageId) {
-      const orderListEl = document.getElementById("tyOrderList");
+    function renderHistory() {
+      const fullBox = document.getElementById("historyList");
+      const miniBox = document.getElementById("couponHistoryList");
+      const clearBtn = document.getElementById("clearHistoryBtn");
+      clearBtn.classList.toggle("hidden", printHistory.length === 0);
+
+      if (!printHistory.length) {
+        const empty = `<p class="text-xs text-gray-400 py-3 text-center">Henüz kupon yazdırılmadı.</p>`;
+        fullBox.innerHTML = empty;
+        miniBox.innerHTML = empty;
+        return;
+      }
+
+      const indexed = printHistory.map((item, idx) => ({ item, idx }));
+      fullBox.innerHTML = buildHistoryRowsHtml(indexed);
+      miniBox.innerHTML = buildHistoryRowsHtml(indexed.slice(0, 6));
+    }
+
+    function renderOrdersListInto(elId, orders, pageId) {
+      const orderListEl = document.getElementById(elId);
+      if (!orderListEl) return;
       if (!Array.isArray(orders) || !orders.length) {
-        orderListEl.innerHTML = `<p class="text-xs text-gray-400 text-center py-2">Son 3 saatte eşleşen aktif Trendyol siparişi yok.</p>`;
+        orderListEl.innerHTML = `<p class="text-xs text-gray-400 text-center py-3">Son 3 saatte eşleşen aktif Trendyol siparişi yok.</p>`;
         orderListEl._orders = [];
         return;
       }
@@ -1964,6 +2504,9 @@
     function applyTrendyolStatusUI(st) {
       if (!st) return;
       renderPageTabs();
+      renderHomeDashboard();
+      if (currentView === "orders") renderOrdersView();
+
       if (st.pageId !== activePageId) return;
 
       const stateBadge = document.getElementById("tyStateBadge");
@@ -1978,11 +2521,11 @@
       pollBtn.textContent = st.isPolling ? "⏹ Durdur" : "▶ Başlat";
       pollBtn.className = `px-4 py-2 rounded-xl text-xs font-extrabold text-white active:scale-95 transition ${st.isPolling ? "bg-red-600 hover:bg-red-700" : "bg-emerald-600 hover:bg-emerald-700"}`;
       pollBtn.dataset.polling = st.isPolling ? "1" : "0";
-      if (st.recentOrders) renderTrendyolOrders(st.recentOrders, st.pageId);
+      if (st.recentOrders) renderOrdersListInto("tyOrderList", st.recentOrders, st.pageId);
     }
 
     /* =========================================================
-       GÜNCELLEME & GERİ DÖNÜŞ ARAYÜZÜ (Hem OTA Hem .EXE)
+       GÜNCELLEME & GERİ DÖNÜŞ ARAYÜZÜ
        ========================================================= */
     function showOtaError(msg) {
       const box = document.getElementById("otaErrorBox");
@@ -2074,6 +2617,8 @@
       bannerPayload = payload;
       hasUpdateDot = true;
       updateSettingsIndicatorDots();
+      renderHomeDashboard();
+
       const textEl = document.getElementById("updateBannerText");
       const btnEl = document.getElementById("bannerInstallBtn");
 
@@ -2093,8 +2638,8 @@
       const ok = await openConfirmModal({
         title: isRollback ? `Eski Sürüme Dön (${commit.shortSha})` : `Güncellemeyi Uygula (${commit.shortSha})`,
         message: isRollback
-          ? `“${commit.message}” sürümüne geri dönmek istiyor musunuz?\n\nTüm restoran, ikram ve API ayarlarınız korunur; arayüz 1 saniyede yenilenir.`
-          : `“${commit.message}” güncellemesi uygulansın mı?\n\nKurulum gerekmez, 1 saniyede yenilenir ve ayarlarınız korunur.`,
+          ? `“${commit.message}” sürümüne geri dönmek istiyor musunuz?\n\nTüm ayarlarınız korunur ve entegrasyonlar otomatik yeniden başlar.`
+          : `“${commit.message}” güncellemesi uygulansın mı?\n\n1 saniyede yenilenir, ayarlarınız korunur ve entegrasyonlar otomatik devam eder.`,
         okText: isRollback ? "⏪ Geri Dön" : "⚡ Şimdi Güncelle",
         danger: isRollback
       });
@@ -2127,19 +2672,81 @@
     /* =========================================================
        OLAY DİNLEYİCİLERİ
        ========================================================= */
-    document.getElementById("toggleSettingsPageBtn").addEventListener("click", () => {
-      if (settingsOpen) closeSettingsPage();
-      else openSettingsPage();
+    document.addEventListener("click", e => {
+      const goView = e.target.closest("[data-go-view]");
+      if (goView) {
+        navigateTo(goView.dataset.goView);
+        return;
+      }
+      const goSettings = e.target.closest("[data-go-settings]");
+      if (goSettings) {
+        navigateTo("settings", { tab: goSettings.dataset.goSettings });
+        return;
+      }
     });
-    document.getElementById("backToMainBtn").addEventListener("click", closeSettingsPage);
-    document.getElementById("headerGiftPill").addEventListener("click", () => openSettingsPage("gift"));
-    document.getElementById("quickOpenGiftSettings").addEventListener("click", () => openSettingsPage("gift"));
+
+    document.getElementById("brandHomeBtn").addEventListener("click", () => navigateTo("home"));
+    document.getElementById("headerHomeBtn").addEventListener("click", () => navigateTo("home"));
+    document.getElementById("headerSettingsBtn").addEventListener("click", () => navigateTo("settings", { tab: activeSettingsTab }));
+    document.getElementById("headerTrendyolPill").addEventListener("click", () => navigateTo("orders"));
+
+    document.getElementById("homeStoreSelect").addEventListener("change", e => selectPage(e.target.value));
+    document.getElementById("homeToggleAllPollBtn").addEventListener("click", toggleAllIntegrations);
+    document.getElementById("ordersToggleAllBtn").addEventListener("click", toggleAllIntegrations);
+
+    document.getElementById("ordersStoreCards").addEventListener("click", e => {
+      const sel = e.target.closest("[data-orders-select]");
+      if (sel) {
+        selectPage(sel.dataset.ordersSelect);
+        return;
+      }
+      const tog = e.target.closest("[data-orders-toggle]");
+      if (tog) {
+        const pid = tog.dataset.ordersToggle;
+        if (getPageStatus(pid).isPolling) {
+          stopPagePolling(pid, true);
+          toast("Dinleme durduruldu.");
+        } else {
+          startPagePolling(pid);
+          toast("Dinleme başlatıldı.", "ok");
+        }
+        return;
+      }
+      const cfg = e.target.closest("[data-orders-config]");
+      if (cfg) {
+        selectPage(cfg.dataset.ordersConfig);
+        navigateTo("settings", { tab: "integrations" });
+      }
+    });
+
+    document.getElementById("ordersRefreshNowBtn").addEventListener("click", async () => {
+      const pg = getActivePage();
+      if (!hasApiCreds(pg)) {
+        toast("Bu mağaza için API bilgisi girilmemiş.", "warn");
+        return navigateTo("settings", { tab: "integrations" });
+      }
+      const btn = document.getElementById("ordersRefreshNowBtn");
+      btn.disabled = true;
+      btn.textContent = "Kontrol ediliyor...";
+      try {
+        const packages = await fetchTrendyolPackages(pg);
+        const analyzed = packages.map(p => analyzeTrendyolPackage(p, pg)).filter(o => o.id);
+        ensurePoller(pg.id).status.recentOrders = analyzed.slice(0, 15);
+        renderOrdersView();
+        toast(`✓ Son 3 saatte ${analyzed.length} sipariş listelendi.`, "ok");
+      } catch (err) {
+        toast(err.message || "Siparişler çekilemedi.", "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🔄 Şimdi Kontrol Et";
+      }
+    });
+
     document.getElementById("tyJumpToGiftBtn").addEventListener("click", () => {
       activeSettingsTab = "gift";
       renderSettingsTabs();
       fillGiftSettingsForm();
     });
-    document.getElementById("headerTrendyolPill").addEventListener("click", () => openSettingsPage("integrations"));
 
     document.querySelectorAll(".stab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -2154,9 +2761,8 @@
         document.getElementById("newPageModal").classList.add("hidden");
         return;
       }
-      if (settingsOpen && document.getElementById("confirmModal").classList.contains("hidden")) {
-        closeSettingsPage();
-      }
+      if (!document.getElementById("confirmModal").classList.contains("hidden")) return;
+      if (currentView !== "home") navigateTo("home");
     });
 
     document.getElementById("pageTabs").addEventListener("click", e => {
@@ -2205,7 +2811,7 @@
         id: "page-" + Date.now(),
         brandName: toTurkishUpper(cur.brandName) + " 2",
         storeId: "",
-        autoStart: false
+        autoStart: true
       });
       pages.push(copy);
       activePageId = copy.id;
@@ -2271,6 +2877,7 @@
     const closeNewPageModal = () => newPageModal.classList.add("hidden");
 
     document.getElementById("addPageBtn").addEventListener("click", openNewPageModal);
+    document.getElementById("homeAddPageBtn").addEventListener("click", openNewPageModal);
     document.getElementById("settingsAddPageBtn").addEventListener("click", openNewPageModal);
     document.getElementById("closeNewPageModal").addEventListener("click", closeNewPageModal);
     document.getElementById("cancelNewPageBtn").addEventListener("click", closeNewPageModal);
@@ -2361,18 +2968,29 @@
       triggerPrint(previewMode === "gift", document.getElementById("customerName").value || "TEST", noteReplyOn, { silent: false });
     });
 
-    document.getElementById("historyList").addEventListener("click", e => {
+    const handleReprintClick = e => {
       const btn = e.target.closest("[data-reprint]");
       if (!btn) return;
       const item = printHistory[Number(btn.dataset.reprint)];
       if (!item) return;
       const pg = pages.find(p => p.id === item.pageId) || getActivePage();
       triggerPrint(item.isGift, item.name, Boolean(item.noteReply), { pageObj: pg });
-    });
-    document.getElementById("clearHistoryBtn").addEventListener("click", () => {
+    };
+    document.getElementById("historyList").addEventListener("click", handleReprintClick);
+    document.getElementById("couponHistoryList").addEventListener("click", handleReprintClick);
+
+    document.getElementById("clearHistoryBtn").addEventListener("click", async () => {
+      const ok = await openConfirmModal({
+        title: "Geçmişi Temizle",
+        message: "Tüm yazdırma geçmişi ve rapor sayaçları temizlensin mi?",
+        okText: "🗑 Temizle",
+        danger: true
+      });
+      if (!ok) return;
       printHistory = [];
       persistKey("history", printHistory);
-      renderHistory();
+      renderReportsView();
+      renderHomeDashboard();
       toast("Yazdırma geçmişi temizlendi.");
     });
 
@@ -2395,7 +3013,8 @@
     document.getElementById("tySaveBtn").addEventListener("click", async () => {
       const pg = readTrendyolFormIntoActivePage();
       await savePagesState();
-      if (getPageStatus(pg.id).isPolling) startPagePolling(pg.id);
+      if (pg.autoStart && hasApiCreds(pg)) startPagePolling(pg.id);
+      else if (getPageStatus(pg.id).isPolling) startPagePolling(pg.id);
       toast(`💾 ${pg.brandName} entegrasyon ayarları kaydedildi.`, "ok");
     });
 
@@ -2408,7 +3027,7 @@
         const packages = await fetchTrendyolPackages(tempPg);
         const analyzed = packages.map(p => analyzeTrendyolPackage(p, tempPg)).filter(o => o.id);
         toast(`✓ ${tempPg.brandName}: Son 3 saatte ${analyzed.length} sipariş bulundu.`, "ok");
-        renderTrendyolOrders(analyzed.slice(0, 12), tempPg.id);
+        renderOrdersListInto("tyOrderList", analyzed.slice(0, 12), tempPg.id);
       } catch (err) {
         toast(err.message || "Bağlantı başarısız.", "err");
       } finally {
@@ -2425,26 +3044,8 @@
       } else {
         readTrendyolFormIntoActivePage();
         await savePagesState();
-        startPagePolling(pg.id);
-        toast(`${pg.brandName} otomatik dinleme başlatıldı.`, "ok");
-      }
-    });
-
-    document.getElementById("allPollToggleBtn").addEventListener("click", () => {
-      const btn = document.getElementById("allPollToggleBtn");
-      if (btn.dataset.any === "1") {
-        pages.forEach(p => stopPagePolling(p.id, true));
-        toast("Tüm sayfaların otomatik dinlemesi durduruldu.");
-      } else {
-        let count = 0;
-        pages.forEach(p => {
-          if (p.supplierId && p.apiKey && p.apiSecret) {
-            startPagePolling(p.id);
-            count++;
-          }
-        });
-        if (count) toast(`▶ ${count} sayfa aynı anda dinlenmeye başladı.`, "ok");
-        else toast("Önce Ayarlar → Entegrasyonlar'dan en az bir sayfanın API bilgilerini kaydedin.", "warn");
+        if (startPagePolling(pg.id)) toast(`${pg.brandName} otomatik dinleme başlatıldı.`, "ok");
+        else toast("Önce Supplier ID, API Key ve API Secret alanlarını doldurun.", "err");
       }
     });
 
@@ -2456,17 +3057,29 @@
       toast(`${pg.brandName} sipariş hafızası sıfırlandı.`);
     });
 
-    document.getElementById("tyOrderList").addEventListener("click", e => {
+    const handleTyOrderPrint = e => {
       const btn = e.target.closest("[data-ty-print]");
-      const el = document.getElementById("tyOrderList");
-      if (!btn || !el._orders) return;
+      if (!btn) return;
+      const el = e.currentTarget;
+      if (!el._orders) return;
       const o = el._orders[Number(btn.dataset.tyPrint)];
       const pg = pages.find(p => p.id === el._pageId) || getActivePage();
       if (o) triggerPrint(o.isGift, o.customerName, o.autoNoteReply, { pageObj: pg });
-    });
+    };
+    document.getElementById("tyOrderList").addEventListener("click", handleTyOrderPrint);
+    document.getElementById("ordersLiveList").addEventListener("click", handleTyOrderPrint);
+
+    function updateClock() {
+      const el = document.getElementById("headerClock");
+      if (!el) return;
+      const now = new Date();
+      el.textContent = now.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+    }
+    setInterval(updateClock, 15000);
+    updateClock();
 
     /* =========================================================
-       BAŞLATMA
+       BAŞLATMA (AÇILIR AÇILMAZ ENTEGRASYONLAR OTOMATİK AÇILIR)
        ========================================================= */
     async function bootApp() {
       const isDesktop = Boolean(window.electronAPI);
@@ -2485,20 +3098,33 @@
       if (savedSettings && typeof savedSettings === "object") settings = { ...settings, ...savedSettings };
 
       const savedPages = loadedStore.pages || lsGet("feropos_pages", null) || lsGet("hp_kupon_pages_v1", null);
-      if (Array.isArray(savedPages) && savedPages.length) pages = savedPages.map(p => createDefaultPage(p));
+      if (Array.isArray(savedPages) && savedPages.length) {
+        pages = savedPages.map(p => createDefaultPage(p));
+      }
+
+      // Eski sürümden geçen kayıtlarda autoStart kapalı kalmışsa tek seferlik otomatik aç
+      if (!loadedStore.autoStartMigratedV151) {
+        let changed = false;
+        pages.forEach(p => {
+          if (p.autoStart !== true) {
+            p.autoStart = true;
+            changed = true;
+          }
+        });
+        if (changed) await persistKey("pages", pages);
+        await persistKey("autoStartMigratedV151", true);
+      }
 
       const savedActiveId = loadedStore.activePageId || lsGet("feropos_activePageId", null) || lsGet("hp_kupon_active_page_v1", null);
       activePageId = pages.some(p => p.id === savedActiveId) ? savedActiveId : pages[0].id;
 
       const savedHistory = loadedStore.history || lsGet("feropos_history", null) || lsGet("hp_kupon_history_v2", null);
-      if (Array.isArray(savedHistory)) printHistory = savedHistory.slice(0, 15);
+      if (Array.isArray(savedHistory)) printHistory = savedHistory.slice(0, 50);
 
       const savedPrinted = loadedStore.printedIds || lsGet("feropos_printedIds", []);
       if (Array.isArray(savedPrinted)) printedIds = new Set(savedPrinted.slice(-3000));
 
       if (isDesktop) {
-        document.getElementById("headerTrendyolPill").classList.remove("hidden");
-        document.getElementById("headerTrendyolPill").classList.add("inline-flex");
         document.getElementById("dialogTestPrintBtn").classList.remove("hidden");
 
         try {
@@ -2545,7 +3171,7 @@
         document.getElementById("bannerDismissBtn").addEventListener("click", () => {
           document.getElementById("updateBanner").classList.add("hidden");
         });
-        document.getElementById("bannerDetailsBtn").addEventListener("click", () => openSettingsPage("updates"));
+        document.getElementById("bannerDetailsBtn").addEventListener("click", () => navigateTo("settings", { tab: "updates" }));
         document.getElementById("bannerInstallBtn").addEventListener("click", () => {
           if (!bannerPayload) return;
           if (bannerPayload.type === "exe" && bannerPayload.latestRelease) handleExeInstall(bannerPayload.latestRelease);
@@ -2593,6 +3219,7 @@
             } else {
               hasUpdateDot = false;
               updateSettingsIndicatorDots();
+              renderHomeDashboard();
               toast("✓ FeroPos tamamen güncel.", "ok");
             }
           } finally {
@@ -2648,17 +3275,23 @@
         });
       }
 
-      renderSettingsPageVisibility();
-      renderSettingsTabs();
       renderNoteReplyToggle();
       renderSettingsUI();
       renderAllPageUI();
       updateNameUI();
+      navigateTo("home");
 
       if (isDesktop) {
+        // Program açılır açılmaz veya güncellenir güncellenmez tüm kayıtlı entegrasyonları otomatik başlat
+        let startedCount = 0;
         pages.forEach(p => {
-          if (p.autoStart && p.supplierId && p.apiKey && p.apiSecret) startPagePolling(p.id);
+          if (p.autoStart !== false && hasApiCreds(p)) {
+            if (startPagePolling(p.id)) startedCount++;
+          }
         });
+        if (startedCount > 0) {
+          toast(`🛵 ${startedCount} mağaza entegrasyonu otomatik başlatıldı.`, "ok");
+        }
         window.electronAPI.signalReady();
       }
     }
