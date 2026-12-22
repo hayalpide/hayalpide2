@@ -7,7 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="FeroPos">
-  <title>FeroPos</title>
+  <title>FeroPos v1.5.0</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23e8590c'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='56' fill='white'%3EF%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -34,7 +34,6 @@
     * { -webkit-tap-highlight-color: transparent; }
     body { background-color: #f3f4f6; color: #15181d; }
 
-    /* Gerçekçi termal kağıt önizleme efekti */
     .thermal-paper {
       background: #ffffff;
       box-shadow: 0 12px 32px -12px rgba(21, 24, 29, 0.2), 0 1px 3px rgba(21, 24, 29, 0.08);
@@ -61,7 +60,6 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Ctrl+P ile yazdırılırsa yalnızca fiş alanı çıkar (FeroPos arayüzü asla basılmaz) */
     #print-area { display: none; }
     @media print {
       body > *:not(#print-area) { display: none !important; }
@@ -86,7 +84,8 @@
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="font-black text-lg leading-tight tracking-tight text-gray-900">FeroPos</span>
-          <span id="headerActiveStoreBadge" class="hidden sm:inline-flex items-center gap-1 text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-gray-100 text-gray-700 border border-gray-200 truncate max-w-[190px]">
+          <span id="headerVersionTag" class="text-[11px] font-extrabold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">v1.5.0</span>
+          <span id="headerActiveStoreBadge" class="hidden sm:inline-flex items-center gap-1 text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-gray-100 text-gray-700 border border-gray-200 truncate max-w-[180px]">
             🍽️ RESTORAN ADINIZ
           </span>
         </div>
@@ -95,7 +94,6 @@
     </div>
 
     <div class="flex items-center gap-2 shrink-0">
-      <!-- Aktif Sayfa İkram Durumu Kısayolu -->
       <button
         type="button"
         id="headerGiftPill"
@@ -106,7 +104,6 @@
         <span id="headerGiftText">İkram: Açık</span>
       </button>
 
-      <!-- Canlı Entegrasyon Durum Göstergesi -->
       <button
         type="button"
         id="headerTrendyolPill"
@@ -117,7 +114,6 @@
         <span id="tyHeaderText" class="hidden lg:inline">Otomatik Kapalı</span>
       </button>
 
-      <!-- TEK MERKEZİ AYARLAR TUŞU -->
       <button
         type="button"
         id="toggleSettingsPageBtn"
@@ -131,19 +127,19 @@
     </div>
   </header>
 
-  <!-- ANLIK GÜNCELLEME BİLDİRİM ŞERİDİ (GitHub'da index.html değiştiğinde 1 sn'de güncelle) -->
+  <!-- ANLIK GÜNCELLEME BİLDİRİM ŞERİDİ (Hem index.html OTA hem de .exe sürüm için) -->
   <div id="updateBanner" class="hidden bg-emerald-600 text-white px-4 sm:px-6 py-2.5 shadow-sm">
     <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
       <div class="flex items-center gap-2 text-xs sm:text-sm font-bold min-w-0">
         <span class="text-base" aria-hidden="true">⚡</span>
-        <span id="updateBannerText" class="truncate">Yeni güncelleme hazır! 1 saniyede uygulayabilirsiniz.</span>
+        <span id="updateBannerText" class="truncate">Yeni güncelleme hazır!</span>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <button type="button" id="bannerInstallBtn" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-white text-emerald-800 hover:bg-emerald-50 active:scale-95 transition">
-          ⚡ Hemen Güncelle (1 sn)
+          ⚡ Hemen Güncelle
         </button>
         <button type="button" id="bannerDetailsBtn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white transition">
-          Geçmişi Gör
+          Detaylar
         </button>
         <button type="button" id="bannerDismissBtn" class="w-7 h-7 rounded-lg hover:bg-emerald-700 text-white/90 font-bold grid place-items-center" aria-label="Kapat">×</button>
       </div>
@@ -155,7 +151,6 @@
        ========================================================= -->
   <div id="mainView" class="flex-1 flex flex-col">
 
-    <!-- MAĞAZA / SAYFA GEÇİŞ ÇUBUĞU -->
     <div class="bg-white border-b border-gray-200 px-3 sm:px-6 py-2.5">
       <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 flex-1 min-w-0" id="pageTabs" role="tablist" aria-label="Restoran Sayfaları"></div>
@@ -170,14 +165,11 @@
       </div>
     </div>
 
-    <!-- ANA ÇALIŞMA ALANI -->
     <main class="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-6">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-        <!-- SOL KOLON -->
         <section class="lg:col-span-7 flex flex-col gap-4">
 
-          <!-- Hızlı Kupon Yazdırma Kartı -->
           <div class="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 shadow-sm">
             <div class="flex items-center justify-between gap-2 mb-4">
               <div class="flex items-center gap-2 min-w-0 flex-wrap">
@@ -191,7 +183,6 @@
               </span>
             </div>
 
-            <!-- Müşteri Adı Girişi -->
             <div class="mb-4">
               <label for="customerName" class="block text-sm font-bold text-gray-700 mb-2">
                 Müşteri Adı <span class="text-xs font-medium text-gray-400">(otomatik BÜYÜK HARFE çevrilir)</span>
@@ -219,7 +210,6 @@
               </p>
             </div>
 
-            <!-- Müşteri Notuna Cevap Anahtarı -->
             <div class="mb-5">
               <button
                 type="button"
@@ -243,7 +233,6 @@
               </button>
             </div>
 
-            <!-- İKİ ANA YAZDIRMA BUTONU -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <button
                 type="button"
@@ -266,7 +255,6 @@
               </button>
             </div>
 
-            <!-- Alt Bilgi ve Hızlı Ayarlar Kısayolu -->
             <div class="mt-4 pt-4 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500">
               <span id="copiesBadge" class="font-bold">1 adet kopya · 80 mm</span>
               <button type="button" id="quickOpenGiftSettings" class="font-bold text-brand-dark hover:underline">
@@ -275,7 +263,6 @@
             </div>
           </div>
 
-          <!-- Son Yazdırılanlar -->
           <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm">
             <div class="flex items-center justify-between gap-2 mb-3">
               <h2 class="text-sm font-extrabold text-gray-800">Son Yazdırılanlar</h2>
@@ -288,7 +275,6 @@
 
         </section>
 
-        <!-- SAĞ KOLON: CANLI FİŞ ÖNİZLEMESİ -->
         <section class="lg:col-span-5 flex flex-col items-center">
           <div class="w-full bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col items-center">
             <div class="w-full flex items-center justify-between gap-2 mb-4">
@@ -313,11 +299,9 @@
 
   <!-- =========================================================
        GÖRÜNÜM 2: MERKEZİ AYARLAR SAYFASI
-       Fiş · İkram · Yazıcı · Entegrasyonlar · Güncelleme
        ========================================================= -->
   <div id="settingsView" class="hidden flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-6">
 
-    <!-- Ayarlar Üst Çubuk -->
     <div class="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 shadow-sm mb-5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <button
@@ -344,7 +328,6 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-      <!-- Ayarlar Sol Kategori Menüsü -->
       <aside class="lg:col-span-3">
         <nav class="bg-white border border-gray-200 rounded-2xl p-2 shadow-sm flex lg:flex-col gap-1.5 overflow-x-auto no-scrollbar" aria-label="Ayarlar Kategorileri">
           <button type="button" data-settings-tab="receipt" class="stab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition text-left">
@@ -373,7 +356,6 @@
         </nav>
       </aside>
 
-      <!-- Ayarlar İçerik Alanı -->
       <div class="lg:col-span-9 flex flex-col gap-4">
 
         <!-- SEKME 1: FİŞ AYARLARI -->
@@ -442,7 +424,6 @@
               </div>
             </div>
 
-            <!-- Ayarlar İçi Canlı Fiş Önizlemesi -->
             <div class="xl:col-span-5 bg-white border border-gray-200 rounded-2xl p-4 shadow-sm flex flex-col items-center">
               <div class="w-full flex items-center justify-between gap-2 mb-3">
                 <span class="text-xs font-extrabold text-gray-700">Anlık Önizleme</span>
@@ -460,7 +441,7 @@
           </div>
         </section>
 
-        <!-- SEKME 2: İKRAM AYARI (Yeni!) -->
+        <!-- SEKME 2: İKRAM AYARI -->
         <section id="stab-gift" class="stab-pane hidden">
           <div class="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 shadow-sm">
             <div class="mb-5">
@@ -468,7 +449,6 @@
               <p class="text-xs text-gray-500 mt-0.5">Otomatik gelen siparişlerde ikramlı fiş çıkarılıp çıkarılmayacağını bu sayfaya özel olarak kontrol edin.</p>
             </div>
 
-            <!-- Ana Aç / Kapa Anahtarı -->
             <button
               type="button"
               id="toggleGiftSettingBtn"
@@ -490,37 +470,26 @@
               </span>
             </button>
 
-            <!-- İkram Kapalıyken Gösterilen Net Bilgi Kartı -->
             <div id="giftDisabledInfo" class="hidden rounded-2xl bg-gray-50 border border-gray-200 p-4 text-xs text-gray-700 leading-relaxed mb-4">
               <div class="font-extrabold text-gray-900 mb-1">🧾 Doğrudan İkramsız Mod Aktif</div>
               <p>İkram ayarı şu an <b>kapalı</b>. Otomatik gelen tüm siparişlerde sipariş içeriğine (içecek/menü) hiç bakılmadan, doğrudan <b>müşteri adıyla İkramsız kupon fişi</b> yazdırılır.</p>
             </div>
 
-            <!-- İkram Açıkken Gösterilen Alt Kurallar -->
             <div id="giftEnabledOptions" class="space-y-4">
               <div>
                 <span class="block text-xs font-bold text-gray-700 mb-2">İkram Fişi Nasıl Belirlensin?</span>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <button
-                    type="button"
-                    data-gift-mode="smart"
-                    class="gift-mode-btn p-3.5 rounded-xl border-2 text-left transition active:scale-[0.99]"
-                  >
+                  <button type="button" data-gift-mode="smart" class="gift-mode-btn p-3.5 rounded-xl border-2 text-left transition active:scale-[0.99]">
                     <div class="text-sm font-extrabold text-gray-900">🥤 İçecek / Menü Yoksa İkramlı</div>
                     <p class="text-xs text-gray-500 mt-1 leading-snug">Sipariş içeriğini okur; içecek veya içecekli menü <b>yoksa İkramlı</b>, varsa İkramsız fiş çıkarır.</p>
                   </button>
-                  <button
-                    type="button"
-                    data-gift-mode="always"
-                    class="gift-mode-btn p-3.5 rounded-xl border-2 text-left transition active:scale-[0.99]"
-                  >
+                  <button type="button" data-gift-mode="always" class="gift-mode-btn p-3.5 rounded-xl border-2 text-left transition active:scale-[0.99]">
                     <div class="text-sm font-extrabold text-gray-900">🎁 Tüm Siparişlere İkramlı</div>
                     <p class="text-xs text-gray-500 mt-1 leading-snug">Sipariş içeriğine bakmadan otomatik gelen her siparişe <b>İkramlı + Müşteri İsimli</b> fiş çıkarır.</p>
                   </button>
                 </div>
               </div>
 
-              <!-- Akıllı Filtre Kelimeleri -->
               <div id="giftKeywordsWrap" class="pt-2">
                 <label for="giftKeywordsInput" class="block text-xs font-bold text-gray-700 mb-1.5">
                   İkramsız Sayılacak İçecek & Özel Menü Kelimeleri <span class="text-gray-400 font-normal">(virgülle ayırın)</span>
@@ -604,7 +573,7 @@
           </div>
         </section>
 
-        <!-- SEKME 4: ENTEGRASYON AYARLARI (TRENDYOL API - Doğrudan index.html Motoru) -->
+        <!-- SEKME 4: ENTEGRASYON AYARLARI -->
         <section id="stab-integrations" class="stab-pane hidden">
           <div id="integrationsWebNotice" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-5 text-sm text-amber-900">
             <div class="font-extrabold mb-1">🖥️ Masaüstü Uygulaması Gerekli</div>
@@ -681,7 +650,6 @@
               </label>
             </div>
 
-            <!-- İkram Kuralı Özet Bandı -->
             <div class="mb-4 p-3 rounded-xl bg-gray-50 border border-gray-200 flex items-center justify-between gap-2 text-xs">
               <span id="tyGiftRuleSummary" class="font-semibold text-gray-700">🎁 İkram Kuralı: Açık (İçecek/menü yoksa ikramlı)</span>
               <button type="button" id="tyJumpToGiftBtn" class="font-extrabold text-brand-dark hover:underline shrink-0">İkram Ayarını Değiştir →</button>
@@ -702,23 +670,37 @@
           </div>
         </section>
 
-        <!-- SEKME 5: ANLIK index.html GÜNCELLEME & GERİ DÖNÜŞ -->
+        <!-- SEKME 5: ANLIK index.html + TAM .EXE GÜNCELLEME & GERİ DÖNÜŞ -->
         <section id="stab-updates" class="stab-pane hidden">
           <div id="updatesWebNotice" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-5 text-sm text-amber-900">
             <div class="font-extrabold mb-1">🖥️ Masaüstü Uygulaması Gerekli</div>
-            <p class="text-xs leading-relaxed">GitHub'dan 1 saniyede anlık güncelleme ve önceki sürüme geri dönüş (Rollback) özellikleri <b>FeroPos</b> masaüstü uygulamasında çalışır.</p>
+            <p class="text-xs leading-relaxed">GitHub'dan 1 saniyede anlık güncelleme ve önceki sürüme geri dönüş özellikleri <b>FeroPos</b> masaüstü uygulamasında çalışır.</p>
           </div>
 
           <div id="updaterPanel" class="hidden bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-4 border-b border-gray-100">
               <div>
                 <h2 class="text-base font-extrabold text-gray-900 flex items-center gap-2 flex-wrap">
-                  <span>⚡ Anlık Güncelleme & Geri Dönüş</span>
-                  <span id="otaActiveBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800">Çekirdek v1.4.0</span>
+                  <span>⚡ Güncelleme & Geri Dönüş</span>
+                  <span id="otaActiveBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800">v1.5.0</span>
                 </h2>
-                <p class="text-xs text-gray-500 mt-0.5">GitHub'da sadece <b>index.html</b> dosyasını güncelleyin; .exe beklemeden 1 saniyede uygulayın veya eski sürüme dönün.</p>
+                <p id="otaLastCheckText" class="text-xs text-gray-500 mt-0.5">GitHub'da sadece index.html güncellediğinizde 2 dakikada bir otomatik algılanır.</p>
               </div>
-              <button type="button" id="otaCheckNowBtn" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white active:scale-95 transition shrink-0">🔍 Güncellemeleri Kontrol Et</button>
+              <button type="button" id="otaCheckNowBtn" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white active:scale-95 transition shrink-0">🔍 Şimdi Kontrol Et</button>
+            </div>
+
+            <!-- Hata / Uyarı Kutusu (Bağlantı veya Gizli Repo Hatasını Net Gösterir) -->
+            <div id="otaErrorBox" class="hidden mb-4 p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-800 font-semibold leading-relaxed"></div>
+
+            <!-- .exe İndirme İlerleme Çubuğu -->
+            <div id="exeProgressWrap" class="hidden mb-4 p-3.5 rounded-xl bg-indigo-50 border border-indigo-200">
+              <div class="flex items-center justify-between text-xs font-extrabold text-indigo-900 mb-1.5">
+                <span id="exeProgressMsg">İndiriliyor...</span>
+                <span id="exeProgressPct">0%</span>
+              </div>
+              <div class="w-full h-2.5 bg-indigo-200 rounded-full overflow-hidden">
+                <div id="exeProgressBar" class="h-full bg-indigo-600 transition-all duration-200" style="width:0%"></div>
+              </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-3">
@@ -727,7 +709,7 @@
                 <input id="otaRepoInput" type="text" autocomplete="off" placeholder="hayalpide/hayalpide2" class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-gray-300 focus:border-emerald-500 outline-none">
               </div>
               <div class="sm:col-span-2">
-                <label for="otaBranchInput" class="block text-xs font-bold text-gray-700 mb-1">Dal (Branch)</label>
+                <label for="otaBranchInput" class="block text-xs font-bold text-gray-700 mb-1">Dal</label>
                 <input id="otaBranchInput" type="text" autocomplete="off" placeholder="main" class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-gray-300 focus:border-emerald-500 outline-none">
               </div>
               <div class="sm:col-span-4">
@@ -739,7 +721,11 @@
             <div class="flex flex-wrap gap-x-5 gap-y-2 mb-4">
               <label class="inline-flex items-center gap-2 text-xs font-bold text-gray-700 cursor-pointer select-none">
                 <input type="checkbox" id="otaAutoCheck" class="w-4 h-4 accent-emerald-600 rounded">
-                <span>Açılışta ve 15 dk'da bir yeni index.html güncellemesini otomatik kontrol et</span>
+                <span>Açılışta ve 2 dakikada bir otomatik kontrol et</span>
+              </label>
+              <label class="inline-flex items-center gap-2 text-xs font-bold text-gray-700 cursor-pointer select-none">
+                <input type="checkbox" id="otaSilentExe" class="w-4 h-4 accent-emerald-600 rounded">
+                <span>.exe güncellemelerini sormadan sessiz kur (/S)</span>
               </label>
             </div>
 
@@ -749,14 +735,25 @@
               <button type="button" id="otaClearCacheBtn" class="ml-auto text-xs font-semibold text-gray-400 hover:text-red-600 transition">Önbelleği temizle</button>
             </div>
 
-            <!-- GitHub index.html Sürüm Geçmişi -->
+            <!-- 1. BÖLÜM: ANLIK index.html GÜNCELLEMELERİ -->
             <div class="mt-4">
               <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-extrabold text-gray-700">GitHub <code>index.html</code> Geçmişi (Anlık Güncelle / Geri Dön)</span>
-                <span class="text-[11px] font-semibold text-gray-400">Hatalı güncellemede 8 sn içinde otomatik geri döner</span>
+                <span class="text-xs font-extrabold text-gray-800">⚡ Anlık Arayüz Güncellemeleri (<code>index.html</code> – 1 Saniye)</span>
+                <span class="text-[11px] font-semibold text-gray-400">Hatalı güncellemede 8 sn'de otomatik geri döner</span>
               </div>
-              <div id="otaCommitsList" class="space-y-2 max-h-72 overflow-y-auto">
-                <p class="text-xs text-gray-400 text-center py-3">“Güncellemeleri Kontrol Et” tuşuna basarak son güncellemeleri listeleyin.</p>
+              <div id="otaCommitsList" class="space-y-2 max-h-60 overflow-y-auto">
+                <p class="text-xs text-gray-400 text-center py-3">“Şimdi Kontrol Et” tuşuna basarak son güncellemeleri listeleyin.</p>
+              </div>
+            </div>
+
+            <!-- 2. BÖLÜM: TAM .EXE SÜRÜMLERİ (GitHub Releases) -->
+            <div class="mt-5 pt-4 border-t border-gray-100">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-extrabold text-gray-800">📦 Tam Uygulama Sürümleri (<code>.exe</code> – GitHub Releases)</span>
+                <span class="text-[11px] font-semibold text-gray-400">Çekirdek güncellemeleri için</span>
+              </div>
+              <div id="exeReleasesList" class="space-y-2 max-h-52 overflow-y-auto">
+                <p class="text-xs text-gray-400 text-center py-3">Kontrol edildiğinde yayınlanmış .exe sürümleri burada listelenir.</p>
               </div>
             </div>
           </div>
@@ -839,11 +836,8 @@
   <div id="print-area" aria-hidden="true"></div>
 
   <script>
-    /* =========================================================
-       KALICI DEPOLAMA VE YARDIMCILAR
-       Electron'da main.js'teki feropos-kv.json'a yazar (OTA
-       güncellemelerinde veri kaybı olmaz), tarayıcıda localStorage kullanır.
-       ========================================================= */
+    const UI_VERSION = "1.5.0";
+
     const DEFAULT_KEYWORDS_STR =
       "menü, menu, pepsi, yedigün, yedigun, ayran, soda, kola, cola, fanta, sprite, gazoz, şalgam, salgam, ice tea, lipton, fuse tea, içecek, icecek, 33 cl, 33cl, 1 lt, 1lt, 200 ml, 200ml, 330 ml, 50 cl, 50cl";
 
@@ -859,11 +853,9 @@
         couponSubtitle: "Bir sonraki siparişinizde geçerlidir.",
         giftRibbonText: "BU ÜRÜN BİZDEN SİZE İKRAMIMIZDIR",
         platformText: "Trendyol'da",
-        // İkram Ayarı (Varsayılan: Açık + Akıllı İçecek/Menü Filtresi)
         giftEnabled: true,
-        giftMode: "smart", // "smart" | "always"
+        giftMode: "smart",
         keywords: DEFAULT_KEYWORDS_STR,
-        // Trendyol Entegrasyon Ayarları
         supplierId: "",
         storeId: "",
         apiKey: "",
@@ -891,14 +883,12 @@
     function lsSet(key, value) {
       try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
     }
-
     async function persistKey(key, value) {
       lsSet("feropos_" + key, value);
       if (window.electronAPI && typeof window.electronAPI.storageSet === "function") {
         try { await window.electronAPI.storageSet(key, value); } catch {}
       }
     }
-
     function esc(v) {
       return String(v ?? "").replace(/[&<>"']/g, c => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -920,6 +910,10 @@
         return "";
       }
     }
+    function fmtMb(bytes) {
+      const b = Number(bytes) || 0;
+      return b > 0 ? (b / (1024 * 1024)).toFixed(1) + " MB" : "";
+    }
     function toBase64Utf8(str) {
       const bytes = new TextEncoder().encode(str);
       let bin = "";
@@ -928,7 +922,7 @@
     }
 
     /* =========================================================
-       UYGULAMA DURUMU
+       DURUM
        ========================================================= */
     let settings = { width: 80, copies: 1, big: false, autoClear: true, printMode: "roll297" };
     let pages = [createDefaultPage({ id: "restoran-1" })];
@@ -937,20 +931,20 @@
     let printedIds = new Set();
 
     let settingsOpen = false;
-    let activeSettingsTab = "receipt"; // receipt | gift | printer | integrations | updates
+    let activeSettingsTab = "receipt";
     let previewMode = "standard";
     let noteReplyOn = false;
 
-    const pollers = new Map(); // pageId -> { timer, isPolling, isFetching, firstPollSeeded, status }
+    const pollers = new Map();
     let availablePrinters = [];
-    let latestOtaCommit = null;
+    let bannerPayload = null; // { type: "ota" | "exe", data }
     let cachedCommits = [];
+    let cachedReleases = [];
     let hasUpdateDot = false;
 
     function getActivePage() {
       return pages.find(p => p.id === activePageId) || pages[0];
     }
-
     function ensurePoller(pageId) {
       if (!pollers.has(pageId)) {
         pollers.set(pageId, {
@@ -970,13 +964,12 @@
       }
       return pollers.get(pageId);
     }
-
     function getPageStatus(pageId) {
       return ensurePoller(pageId).status;
     }
 
     /* =========================================================
-       ÖZEL ONAY MODALI VE BİLDİRİM (TOAST)
+       MODAL & TOAST
        ========================================================= */
     function openConfirmModal({ title = "Onay", message = "", okText = "Onayla", danger = false }) {
       return new Promise(resolve => {
@@ -1027,9 +1020,7 @@
     }
 
     /* =========================================================
-       TRENDYOL API VE İKRAM ANALİZ MOTORU (Artık index.html içinde!)
-       İleride yeni platform veya kural eklemek için sadece index.html
-       güncellenir, .exe yeniden derlenmez.
+       TRENDYOL API VE İKRAM ANALİZ MOTORU
        ========================================================= */
     function collectLineTexts(lines) {
       const names = [];
@@ -1069,14 +1060,12 @@
       const fullName = [firstName, lastName].filter(Boolean).join(" ").trim();
       const displayName = toTurkishUpper(pageCfg.firstNameOnly && firstName ? firstName : fullName);
 
-      // Müşteri notu kontrolü
       const rawNote = String(pkg.customerNote || pkg.customer?.customerNote || pkg.note || "").trim();
       const foldedNote = foldTr(rawNote);
       const isMeaningfulNote =
         rawNote.length > 0 &&
         !/^(servis istiyorum|servis istemiyorum|çatal bıçak istemiyorum|catal bicak istemiyorum)\.?$/i.test(foldedNote);
 
-      // İKRAM AYARI KAPALIYSA: Sipariş içeriğini hiç okumadan doğrudan İkramsız + İsimli çıkar!
       if (pageCfg.giftEnabled === false) {
         return {
           id: pkgId,
@@ -1094,7 +1083,6 @@
         };
       }
 
-      // İKRAM AYARI AÇIK + "HER SİPARİŞE İKRAMLI" MODU
       if (pageCfg.giftMode === "always") {
         return {
           id: pkgId,
@@ -1112,7 +1100,6 @@
         };
       }
 
-      // İKRAM AYARI AÇIK + AKILLI FİLTRE (İçecek / Özel Menü Yoksa İkramlı)
       const allItemTexts = collectLineTexts(pkg.lines || pkg.items || []);
       const rawKeywords = String(pageCfg.keywords || DEFAULT_KEYWORDS_STR)
         .split(/[\n,;]+/)
@@ -1236,9 +1223,7 @@
 
         if (!poller.firstPollSeeded) {
           poller.firstPollSeeded = true;
-          for (const order of analyzed) {
-            printedIds.add(`${pageId}::${order.id}`);
-          }
+          for (const order of analyzed) printedIds.add(`${pageId}::${order.id}`);
           await savePrintedIds();
           updatePollerStatus(pageId, "running", `Bağlı · Yeni sipariş bekleniyor (${analyzed.length} mevcut atlandı)`, {
             recentOrders: analyzed.slice(0, 12)
@@ -1306,7 +1291,7 @@
     }
 
     /* =========================================================
-       AYARLAR SAYFASI AÇ / KAPAT VE SEKMELER
+       AYARLAR SAYFASI AÇ / KAPAT
        ========================================================= */
     function openSettingsPage(tabName = null) {
       settingsOpen = true;
@@ -1373,8 +1358,7 @@
     }
 
     /* =========================================================
-       TERMAL FİŞ SVG İKONLARI VE TASARIM MOTORU
-       (Fişte kesinlikle program adı FeroPos yer almaz)
+       TERMAL FİŞ SVG İKONLARI & TASARIM MOTORU
        ========================================================= */
     const SVG_ICONS = {
       servis: `<svg viewBox="0 0 24 24" class="ic" fill="none" stroke="#000" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="2.5" y="12" width="3.5" height="6" rx="1.5" fill="#000"/><rect x="18" y="12" width="3.5" height="6" rx="1.5" fill="#000"/><path d="M18 18a4 4 0 0 1-4 4h-2"/></svg>`,
@@ -1418,27 +1402,14 @@
           print-color-adjust: exact;
         }
         .slip + .slip { break-before: page; page-break-before: always; }
-        .logo {
-          font-family: Georgia, "Times New Roman", serif;
-          font-size: ${is58 ? "1.95em" : "2.25em"};
-          font-weight: 900;
-          letter-spacing: 0.4px;
-          line-height: 1.02;
-          margin: 0;
-          padding: 0;
-          word-break: break-word;
-        }
+        .logo { font-family: Georgia, "Times New Roman", serif; font-size: ${is58 ? "1.95em" : "2.25em"}; font-weight: 900; letter-spacing: 0.4px; line-height: 1.02; margin: 0; padding: 0; word-break: break-word; }
         .slogan-row { display: flex; align-items: center; justify-content: center; gap: 5px; margin: 3px 0 4px; }
         .slogan-row .line { flex: 1; height: 1.5px; background: #000; }
         .slogan { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 700; font-size: 0.9em; white-space: nowrap; }
         .dashed { border: 0; border-top: 1.5px dashed #000; margin: 4px 0 6px; }
         .greeting { font-size: ${is58 ? "1.28em" : "1.42em"}; font-weight: 900; letter-spacing: 0.2px; line-height: 1.12; margin: 0 0 4px; word-break: break-word; }
         .gift-ribbon-wrap { display: flex; align-items: center; justify-content: center; margin: 4px 0 5px; }
-        .gift-ribbon {
-          width: 100%; background: #000; color: #fff; padding: ${is58 ? "4px 3px" : "5px 4px"}; border-radius: 4px;
-          display: flex; align-items: center; justify-content: center; gap: 3px;
-          font-size: ${is58 ? "0.74em" : "0.84em"}; font-weight: 900; letter-spacing: 0.1px; line-height: 1.15;
-        }
+        .gift-ribbon { width: 100%; background: #000; color: #fff; padding: ${is58 ? "4px 3px" : "5px 4px"}; border-radius: 4px; display: flex; align-items: center; justify-content: center; gap: 3px; font-size: ${is58 ? "0.74em" : "0.84em"}; font-weight: 900; letter-spacing: 0.1px; line-height: 1.15; }
         .gift-ribbon .star { width: 0.95em; height: 0.95em; color: #fff; flex-shrink: 0; }
         .afiyet { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 900; font-size: ${is58 ? "1.38em" : "1.55em"}; line-height: 1.08; margin: 2px 0 3px; }
         .subtext { font-size: 0.92em; font-weight: 700; line-height: 1.26; margin: 0 0 6px; }
@@ -1663,7 +1634,7 @@
     }
 
     /* =========================================================
-       SAYFA VE İKRAM AYARLARI ARAYÜZ GÜNCELLEME
+       SAYFA VE İKRAM AYARLARI ARAYÜZÜ
        ========================================================= */
     async function savePagesState() {
       await persistKey("pages", pages);
@@ -1719,7 +1690,6 @@
         b.classList.toggle("bg-white", !active);
       });
 
-      // Sol menü, üst çubuk ve entegrasyon özetini güncelle
       const stabBadge = document.getElementById("stabGiftBadge");
       stabBadge.textContent = enabled ? "Açık" : "Kapalı";
       stabBadge.className = `text-[10px] font-extrabold px-1.5 py-0.5 rounded ${
@@ -2012,8 +1982,19 @@
     }
 
     /* =========================================================
-       ANLIK index.html OTA GÜNCELLEME LİSTESİ
+       GÜNCELLEME & GERİ DÖNÜŞ ARAYÜZÜ (Hem OTA Hem .EXE)
        ========================================================= */
+    function showOtaError(msg) {
+      const box = document.getElementById("otaErrorBox");
+      if (!msg) {
+        box.classList.add("hidden");
+        box.textContent = "";
+      } else {
+        box.textContent = "⚠️ " + msg;
+        box.classList.remove("hidden");
+      }
+    }
+
     function renderOtaCommitsList(commits) {
       cachedCommits = Array.isArray(commits) ? commits : [];
       const box = document.getElementById("otaCommitsList");
@@ -2050,12 +2031,59 @@
       }).join("");
     }
 
-    function showOtaBanner(commit) {
-      latestOtaCommit = commit;
+    function renderExeReleasesList(releases) {
+      cachedReleases = Array.isArray(releases) ? releases : [];
+      const box = document.getElementById("exeReleasesList");
+      if (!cachedReleases.length) {
+        box.innerHTML = `<p class="text-xs text-gray-400 text-center py-3">Yayınlanmış .exe sürümü bulunamadı.</p>`;
+        return;
+      }
+
+      box.innerHTML = cachedReleases.map((r, idx) => {
+        const isCurrent = r.comparison === 0;
+        const isNewer = r.comparison > 0;
+        const hasExe = Boolean(r.asset);
+
+        let actionHtml = `<span class="text-[11px] font-bold text-gray-400">.exe yok</span>`;
+        if (isCurrent) {
+          actionHtml = `<span class="text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg bg-indigo-100 text-indigo-800">✓ Yüklü</span>`;
+        } else if (hasExe && isNewer) {
+          actionHtml = `<button type="button" data-exe-install="${idx}" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white active:scale-95 transition">⬇️ Güncelle</button>`;
+        } else if (hasExe) {
+          actionHtml = `<button type="button" data-exe-install="${idx}" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-amber-500 hover:bg-amber-600 text-white active:scale-95 transition">⏪ Geri Dön</button>`;
+        }
+
+        return `
+          <div class="p-3 rounded-xl border ${isNewer ? "bg-emerald-50/70 border-emerald-200" : isCurrent ? "bg-indigo-50/60 border-indigo-200" : "bg-gray-50 border-gray-200"} flex items-center justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-extrabold text-gray-900">${esc(r.tag)}</span>
+                ${isNewer ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-600 text-white">YENİ</span>` : ""}
+                ${r.isCached ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white border border-gray-300 text-gray-700">💾 Önbellekte</span>` : ""}
+                ${r.asset?.size ? `<span class="text-[10px] text-gray-400">${esc(fmtMb(r.asset.size))}</span>` : ""}
+              </div>
+              <div class="text-[11px] text-gray-400 mt-0.5">${esc(fmtShortDateTime(r.publishedAt))}</div>
+            </div>
+            <div class="shrink-0">${actionHtml}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function showUpdateBanner(payload) {
+      bannerPayload = payload;
       hasUpdateDot = true;
       updateSettingsIndicatorDots();
-      document.getElementById("updateBannerText").textContent =
-        `Yeni güncelleme hazır (${commit.shortSha}): “${commit.message}” — 1 saniyede uygulayın!`;
+      const textEl = document.getElementById("updateBannerText");
+      const btnEl = document.getElementById("bannerInstallBtn");
+
+      if (payload.type === "exe" && payload.latestRelease) {
+        textEl.textContent = `Yeni FeroPos sürümü hazır (${payload.latestRelease.tag})!`;
+        btnEl.textContent = "⬇️ Kurulumu Başlat";
+      } else if (payload.latestCommit) {
+        textEl.textContent = `Yeni arayüz güncellemesi hazır (${payload.latestCommit.shortSha}): “${payload.latestCommit.message}”`;
+        btnEl.textContent = "⚡ 1 Saniyede Güncelle";
+      }
       document.getElementById("updateBanner").classList.remove("hidden");
     }
 
@@ -2066,7 +2094,7 @@
         title: isRollback ? `Eski Sürüme Dön (${commit.shortSha})` : `Güncellemeyi Uygula (${commit.shortSha})`,
         message: isRollback
           ? `“${commit.message}” sürümüne geri dönmek istiyor musunuz?\n\nTüm restoran, ikram ve API ayarlarınız korunur; arayüz 1 saniyede yenilenir.`
-          : `“${commit.message}” güncellemesi indirilsin mi?\n\nKurulum gerekmez, 1 saniyede uygulanır ve ayarlarınız korunur.`,
+          : `“${commit.message}” güncellemesi uygulansın mı?\n\nKurulum gerekmez, 1 saniyede yenilenir ve ayarlarınız korunur.`,
         okText: isRollback ? "⏪ Geri Dön" : "⚡ Şimdi Güncelle",
         danger: isRollback
       });
@@ -2074,8 +2102,25 @@
 
       toast("⚡ Güncelleme uygulanıyor...", "ok");
       const res = await window.electronAPI.otaInstall(commit);
+      if (!res || !res.ok) toast(res?.error || "Güncelleme uygulanamadı.", "err");
+    }
+
+    async function handleExeInstall(release) {
+      if (!release || !release.asset) return;
+      const isRollback = release.comparison < 0;
+      const ok = await openConfirmModal({
+        title: isRollback ? `Eski Sürüme Dön (${release.tag})` : `Tam Sürüm Güncelleme (${release.tag})`,
+        message: `${release.tag} kurulum dosyası indirilecek ve FeroPos yeniden başlatılacak.\n\nRestoran ve API ayarlarınız silinmez.`,
+        okText: isRollback ? "⏪ Geri Dön" : "⬇️ İndir ve Kur",
+        danger: isRollback
+      });
+      if (!ok) return;
+
+      document.getElementById("exeProgressWrap").classList.remove("hidden");
+      const res = await window.electronAPI.installExeRelease(release);
       if (!res || !res.ok) {
-        toast(res?.error || "Güncelleme uygulanamadı.", "err");
+        document.getElementById("exeProgressWrap").classList.add("hidden");
+        toast(res?.error || "Kurulum başlatılamadı.", "err");
       }
     }
 
@@ -2120,7 +2165,6 @@
     });
     document.getElementById("settingsStoreSelect").addEventListener("change", e => selectPage(e.target.value));
 
-    // --- Fiş Tasarımı Olayları ---
     ["pgIcon", "pgBrandName", "pgSlogan", "pgCouponTop", "pgCouponAmount", "pgCouponGift", "pgCouponSubtitle", "pgPlatformText", "pgGiftRibbon"].forEach(id => {
       document.getElementById(id).addEventListener("input", () => {
         const pg = getActivePage();
@@ -2187,7 +2231,6 @@
       toast(`🗑 ${cur.brandName} silindi.`);
     });
 
-    // --- İkram Ayarı Olayları ---
     document.getElementById("toggleGiftSettingBtn").addEventListener("click", async () => {
       const pg = getActivePage();
       pg.giftEnabled = pg.giftEnabled === false ? true : false;
@@ -2216,7 +2259,6 @@
       toast(`💾 ${pg.brandName} ikram ayarları kaydedildi.`, "ok");
     });
 
-    // --- Yeni Sayfa Modalı ---
     const newPageModal = document.getElementById("newPageModal");
     const openNewPageModal = () => {
       document.getElementById("npBrandName").value = "";
@@ -2256,7 +2298,6 @@
       toast(`✓ ${brand} eklendi!`, "ok");
     });
 
-    // --- Ana Ekran İsim & Baskı Olayları ---
     document.getElementById("customerName").addEventListener("input", updateNameUI);
     document.getElementById("clearNameBtn").addEventListener("click", () => {
       const input = document.getElementById("customerName");
@@ -2284,7 +2325,6 @@
       });
     });
 
-    // --- Yazıcı Ayarları Olayları ---
     document.querySelectorAll(".width-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         settings.width = Number(btn.dataset.width) === 58 ? 58 : 80;
@@ -2336,7 +2376,6 @@
       toast("Yazdırma geçmişi temizlendi.");
     });
 
-    // --- Trendyol Entegrasyon Olayları ---
     const readTrendyolFormIntoActivePage = () => {
       const pg = getActivePage();
       pg.supplierId = document.getElementById("tySupplierId").value.trim();
@@ -2427,7 +2466,7 @@
     });
 
     /* =========================================================
-       BAŞLATMA (Veri Yükleme + OTA Güncelleme + Otomatik Başlatma)
+       BAŞLATMA
        ========================================================= */
     async function bootApp() {
       const isDesktop = Boolean(window.electronAPI);
@@ -2437,21 +2476,16 @@
       document.getElementById("trendyolPanel").classList.toggle("hidden", !isDesktop);
       document.getElementById("updaterPanel").classList.toggle("hidden", !isDesktop);
 
-      // 1) Kalıcı verileri yükle
       let loadedStore = {};
       if (isDesktop && typeof window.electronAPI.storageGetAll === "function") {
         try { loadedStore = (await window.electronAPI.storageGetAll()) || {}; } catch {}
       }
 
       const savedSettings = loadedStore.settings || lsGet("feropos_settings", null) || lsGet("hp_kupon_settings_v2", null);
-      if (savedSettings && typeof savedSettings === "object") {
-        settings = { ...settings, ...savedSettings };
-      }
+      if (savedSettings && typeof savedSettings === "object") settings = { ...settings, ...savedSettings };
 
       const savedPages = loadedStore.pages || lsGet("feropos_pages", null) || lsGet("hp_kupon_pages_v1", null);
-      if (Array.isArray(savedPages) && savedPages.length) {
-        pages = savedPages.map(p => createDefaultPage(p));
-      }
+      if (Array.isArray(savedPages) && savedPages.length) pages = savedPages.map(p => createDefaultPage(p));
 
       const savedActiveId = loadedStore.activePageId || lsGet("feropos_activePageId", null) || lsGet("hp_kupon_active_page_v1", null);
       activePageId = pages.some(p => p.id === savedActiveId) ? savedActiveId : pages[0].id;
@@ -2462,13 +2496,11 @@
       const savedPrinted = loadedStore.printedIds || lsGet("feropos_printedIds", []);
       if (Array.isArray(savedPrinted)) printedIds = new Set(savedPrinted.slice(-3000));
 
-      // 2) Electron özel bileşenleri
       if (isDesktop) {
         document.getElementById("headerTrendyolPill").classList.remove("hidden");
         document.getElementById("headerTrendyolPill").classList.add("inline-flex");
         document.getElementById("dialogTestPrintBtn").classList.remove("hidden");
 
-        // Yazıcıları listele
         try {
           availablePrinters = await window.electronAPI.getPrinters();
           const sel = document.getElementById("tyPrinterSelect");
@@ -2476,31 +2508,38 @@
             availablePrinters.map(p => `<option value="${esc(p.name)}">${esc(p.displayName)}${p.isDefault ? " (Varsayılan)" : ""}</option>`).join("");
         } catch {}
 
-        // OTA durumunu yükle
         try {
           const ota = await window.electronAPI.otaGetState();
           if (ota) {
-            const label = ota.activeSource === "ota" && ota.activeSha
-              ? `Güncel (${ota.activeSha.slice(0, 7)}) · Çekirdek v${ota.appVersion}`
-              : `Gömülü · Çekirdek v${ota.appVersion}`;
-            document.getElementById("otaActiveBadge").textContent = label;
+            const ver = ota.appVersion || UI_VERSION;
+            document.getElementById("headerVersionTag").textContent =
+              ota.activeSource === "ota" && ota.activeSha ? `v${ver} · ${ota.activeSha.slice(0, 7)}` : `v${ver}`;
+            document.getElementById("otaActiveBadge").textContent =
+              ota.activeSource === "ota" && ota.activeSha
+                ? `Anlık (${ota.activeSha.slice(0, 7)}) · Çekirdek v${ver}`
+                : `Gömülü · Çekirdek v${ver}`;
+
             document.getElementById("otaRepoInput").value = ota.config?.repo || "hayalpide/hayalpide2";
             document.getElementById("otaBranchInput").value = ota.config?.branch || "main";
             document.getElementById("otaTokenInput").value = ota.config?.token || "";
             document.getElementById("otaAutoCheck").checked = ota.config?.autoCheck !== false;
+            document.getElementById("otaSilentExe").checked = Boolean(ota.config?.silentInstall);
+
+            if (ota.lastError) showOtaError(ota.lastError);
             if (Array.isArray(ota.commits) && ota.commits.length) renderOtaCommitsList(ota.commits);
+            if (Array.isArray(ota.releases) && ota.releases.length) renderExeReleasesList(ota.releases);
             if (ota.didFallback) {
               toast("⚠️ Son yüklenen arayüz hatalı olduğu için önceki çalışan sürüme otomatik dönüldü.", "warn");
             }
           }
         } catch {}
 
-        // OTA Olayları
         const readOtaForm = () => ({
           repo: document.getElementById("otaRepoInput").value.trim(),
           branch: document.getElementById("otaBranchInput").value.trim() || "main",
           token: document.getElementById("otaTokenInput").value.trim(),
-          autoCheck: document.getElementById("otaAutoCheck").checked
+          autoCheck: document.getElementById("otaAutoCheck").checked,
+          silentInstall: document.getElementById("otaSilentExe").checked
         });
 
         document.getElementById("bannerDismissBtn").addEventListener("click", () => {
@@ -2508,13 +2547,16 @@
         });
         document.getElementById("bannerDetailsBtn").addEventListener("click", () => openSettingsPage("updates"));
         document.getElementById("bannerInstallBtn").addEventListener("click", () => {
-          if (latestOtaCommit) handleOtaInstall(latestOtaCommit);
+          if (!bannerPayload) return;
+          if (bannerPayload.type === "exe" && bannerPayload.latestRelease) handleExeInstall(bannerPayload.latestRelease);
+          else if (bannerPayload.latestCommit) handleOtaInstall(bannerPayload.latestCommit);
         });
 
         document.getElementById("otaSaveCfgBtn").addEventListener("click", async () => {
           const res = await window.electronAPI.otaSaveConfig(readOtaForm());
           if (res?.ok) {
             document.getElementById("otaRepoInput").value = res.config.repo || "";
+            showOtaError("");
             toast("💾 Güncelleme ayarları kaydedildi.", "ok");
           }
         });
@@ -2523,26 +2565,39 @@
           const btn = document.getElementById("otaCheckNowBtn");
           btn.disabled = true;
           btn.textContent = "Kontrol ediliyor...";
+          showOtaError("");
           try {
             const cfg = readOtaForm();
             await window.electronAPI.otaSaveConfig(cfg);
-            const res = await window.electronAPI.otaCheck(cfg);
-            if (res.ok) {
-              renderOtaCommitsList(res.commits);
-              if (res.updateAvailable && res.latestCommit) {
-                showOtaBanner(res.latestCommit);
-                toast(`⚡ Yeni güncelleme hazır (${res.latestCommit.shortSha})!`, "ok");
-              } else {
-                hasUpdateDot = false;
-                updateSettingsIndicatorDots();
-                toast("✓ FeroPos en güncel index.html sürümünde.", "ok");
-              }
+            const [otaRes, exeRes] = await Promise.all([
+              window.electronAPI.otaCheck(cfg),
+              window.electronAPI.checkExeUpdates(cfg)
+            ]);
+
+            if (otaRes.checkedAt) {
+              document.getElementById("otaLastCheckText").textContent =
+                "Son kontrol: " + fmtShortDateTime(otaRes.checkedAt);
+            }
+            if (otaRes.commits) renderOtaCommitsList(otaRes.commits);
+            if (exeRes?.releases) renderExeReleasesList(exeRes.releases);
+
+            if (!otaRes.ok) {
+              showOtaError(otaRes.error || "GitHub kontrolü başarısız.");
+              toast(otaRes.error || "GitHub kontrolü başarısız.", "err");
+            } else if (exeRes?.ok && exeRes.updateAvailable && exeRes.latestRelease) {
+              showUpdateBanner({ type: "exe", latestRelease: exeRes.latestRelease });
+              toast(`📦 Yeni FeroPos sürümü hazır: ${exeRes.latestRelease.tag}`, "ok");
+            } else if (otaRes.updateAvailable && otaRes.latestCommit) {
+              showUpdateBanner({ type: "ota", latestCommit: otaRes.latestCommit });
+              toast(`⚡ Yeni arayüz güncellemesi hazır (${otaRes.latestCommit.shortSha})!`, "ok");
             } else {
-              toast(res.error || "GitHub kontrolü başarısız.", "err");
+              hasUpdateDot = false;
+              updateSettingsIndicatorDots();
+              toast("✓ FeroPos tamamen güncel.", "ok");
             }
           } finally {
             btn.disabled = false;
-            btn.textContent = "🔍 Güncellemeleri Kontrol Et";
+            btn.textContent = "🔍 Şimdi Kontrol Et";
           }
         });
 
@@ -2568,13 +2623,31 @@
           if (c) handleOtaInstall(c);
         });
 
-        window.electronAPI.onOtaAvailable(({ latestCommit, commits }) => {
-          if (Array.isArray(commits)) renderOtaCommitsList(commits);
-          if (latestCommit) showOtaBanner(latestCommit);
+        document.getElementById("exeReleasesList").addEventListener("click", e => {
+          const btn = e.target.closest("[data-exe-install]");
+          if (!btn) return;
+          const r = cachedReleases[Number(btn.dataset.exeInstall)];
+          if (r) handleExeInstall(r);
+        });
+
+        window.electronAPI.onOtaAvailable((payload) => {
+          if (Array.isArray(payload.commits)) renderOtaCommitsList(payload.commits);
+          if (Array.isArray(payload.releases)) renderExeReleasesList(payload.releases);
+          if (payload.type === "exe" && payload.latestRelease) {
+            showUpdateBanner({ type: "exe", latestRelease: payload.latestRelease });
+          } else if (payload.latestCommit) {
+            showUpdateBanner({ type: "ota", latestCommit: payload.latestCommit });
+          }
+        });
+
+        window.electronAPI.onExeUpdaterProgress(({ percent, message }) => {
+          document.getElementById("exeProgressWrap").classList.remove("hidden");
+          document.getElementById("exeProgressMsg").textContent = message || "İndiriliyor...";
+          document.getElementById("exeProgressPct").textContent = `${percent || 0}%`;
+          document.getElementById("exeProgressBar").style.width = `${percent || 0}%`;
         });
       }
 
-      // 3) İlk arayüz çizimi
       renderSettingsPageVisibility();
       renderSettingsTabs();
       renderNoteReplyToggle();
@@ -2582,14 +2655,10 @@
       renderAllPageUI();
       updateNameUI();
 
-      // 4) Otomatik başlat işaretli sayfaları başlat
       if (isDesktop) {
         pages.forEach(p => {
-          if (p.autoStart && p.supplierId && p.apiKey && p.apiSecret) {
-            startPagePolling(p.id);
-          }
+          if (p.autoStart && p.supplierId && p.apiKey && p.apiSecret) startPagePolling(p.id);
         });
-        // Ana sürece "arayüz hatasız açıldı" sinyali gönder (bozuk güncelleme korumasını kapatır)
         window.electronAPI.signalReady();
       }
     }
