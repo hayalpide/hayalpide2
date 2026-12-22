@@ -136,7 +136,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span class="font-black text-base sm:text-lg leading-tight tracking-tight text-gray-900">FeroPos</span>
-            <span id="headerVersionTag" class="hidden sm:inline text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">v1.8.1</span>
+            <span id="headerVersionTag" class="hidden sm:inline text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">v1.9.0</span>
           </div>
         </div>
       </button>
@@ -603,6 +603,9 @@
       </button>
       <h1 class="absolute left-1/2 -translate-x-1/2 text-lg font-semibold text-[#6b7785] pointer-events-none whitespace-nowrap">Online Sipariş</h1>
       <div class="flex items-center gap-1">
+        <button type="button" id="orderSoundBtn" aria-pressed="true" class="w-11 h-11 rounded-xl grid place-items-center hover:bg-gray-200/60 active:scale-95 transition">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.500 7 2.500 7h-17S6 15 6 9z"/><path d="M10 20a2.200 2.200 0 0 0 4 0"/><path id="orderSoundOffLine" class="hidden" d="M3.500 3.500l17 17"/></svg>
+        </button>
         <button type="button" id="ordersSampleReceiptBtn" title="Örnek fişi gör" aria-label="Örnek sipariş fişini gör" class="w-11 h-11 rounded-xl grid place-items-center text-[#8b97a4] hover:bg-gray-200/60 active:scale-95 transition">
           <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2v20l2.3-1.4L9.7 22l2.3-1.4 2.3 1.4 2.4-1.4L19 22V2l-2.3 1.4L14.3 2 12 3.4 9.7 2 7.3 3.4 5 2z"/><path d="M9 9h6M9 13h6"/></svg>
         </button>
@@ -1148,8 +1151,8 @@
                 </select>
               </div>
               <div>
-                <label for="tyPollSec" class="block text-xs font-bold text-gray-700 mb-1">Kontrol Aralığı (Saniye)</label>
-                <input id="tyPollSec" type="number" min="10" max="120" value="20" class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-gray-300 focus:border-brand outline-none">
+                <span class="block text-xs font-bold text-gray-700 mb-1">Sipariş Kontrolü</span>
+                <div class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-gray-200 bg-gray-50 text-gray-700">2 saniyede bir, sürekli</div>
               </div>
             </div>
 
@@ -4849,7 +4852,7 @@ if (HOST) {
 </html></script>
 
   <script>
-    const UI_VERSION = "1.8.1";
+    const UI_VERSION = "1.9.0";
 
     const DEFAULT_KEYWORDS_STR =
       "menü, menu, pepsi, yedigün, yedigun, ayran, soda, kola, cola, fanta, sprite, gazoz, şalgam, salgam, ice tea, lipton, fuse tea, içecek, icecek, 33 cl, 33cl, 1 lt, 1lt, 200 ml, 200ml, 330 ml, 50 cl, 50cl";
@@ -4875,7 +4878,6 @@ if (HOST) {
         apiSecret: "",
         executorEmail: "",
         agentName: "SelfIntegration",
-        pollSeconds: 20,
         triggerStatuses: "Created,Picking",
         printerName: "",
         firstNameOnly: true,
@@ -4906,6 +4908,12 @@ if (HOST) {
       return String(v ?? "").replace(/[&<>"']/g, c => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[c]));
+    }
+    // Ekran 2 saniyede bir tazelendiği için içerik aynıysa dokunulmaz (basılan tuş, açık liste bozulmaz)
+    function setHtml(el, html) {
+      if (el._html === html) return;
+      el._html = html;
+      el.innerHTML = html;
     }
     function foldTr(text) {
       return String(text || "").toLocaleLowerCase("tr-TR").replace(/ı/g, "i").replace(/İ/g, "i").trim();
@@ -4990,13 +4998,21 @@ if (HOST) {
     function ensurePoller(pageId) {
       if (!pollers.has(pageId)) {
         pollers.set(pageId, {
-          timer: null,
           isPolling: false,
           isFetching: false,
           firstPollSeeded: false,
           packages: new Map(),
           cursor: 0,
           lastFull: 0,
+          lastSync: 0,          // Bütün durumların son okunduğu an
+          lastOk: 0,
+          nextAt: 0,
+          gap: 2000,            // İki kontrol arası (Trendyol sınır koyarsa geçici olarak uzar)
+          failures: 0,
+          slowedAt: 0,
+          savedAt: 0,
+          historyAt: 0,
+          again: false,
           dayStart: 0,
           needFull: true,
           status: {
@@ -5533,13 +5549,13 @@ if (HOST) {
       };
     }
 
-    async function trendyolRequest(pageCfg, url, method = "GET", body = undefined) {
+    async function trendyolRequest(pageCfg, url, method = "GET", body = undefined, timeoutMs = 20000) {
       const isAction = method !== "GET";
       if (!window.electronAPI || typeof window.electronAPI.httpRequest !== "function") {
         throw new Error("Trendyol bağlantısı için FeroPos masaüstü uygulaması gereklidir.");
       }
       if (!hasApiCreds(pageCfg)) throw new Error("Supplier ID, API Key ve API Secret alanlarını doldurun.");
-      const res = (await window.electronAPI.httpRequest({ url, method, headers: buildTrendyolHeaders(pageCfg), body })) || {};
+      const res = (await window.electronAPI.httpRequest({ url, method, headers: buildTrendyolHeaders(pageCfg), body, timeoutMs })) || {};
       if (res.ok) return res;
       let msg = res.error || "";
       if (isAction && [403, 404, 409].includes(res.status)) {
@@ -5582,7 +5598,8 @@ if (HOST) {
     const syncDayStart = () => businessDayStart();
     const CARRY_OVER_MS = 3 * 60 * 60 * 1000;   // 06:00'da hâlâ açık olan siparişleri kaçırmamak için geriye bakış
 
-    async function fetchPackages(pageCfg, { start, end = 0, statuses = ALL_STATUSES, maxPages = 60, pause = 0 }) {
+    let endDateRequired = false;
+    async function fetchPackages(pageCfg, { start, end = 0, statuses = ALL_STATUSES, maxPages = 60, pause = 0, timeoutMs }) {
       const run = async (endMs) => {
         const params = new URLSearchParams({ packageStatuses: statuses, packageModificationStartDate: String(Math.floor(start)), size: "50" });
         if (endMs) params.set("packageModificationEndDate", String(Math.floor(endMs)));
@@ -5591,7 +5608,7 @@ if (HOST) {
         const all = new Map();
         for (let page = 0; page < maxPages; page++) {
           params.set("page", String(page));
-          const data = (await trendyolRequest(pageCfg, `${supplierUrl(pageCfg)}/packages?${params.toString()}`)).json;
+          const data = (await trendyolRequest(pageCfg, `${supplierUrl(pageCfg)}/packages?${params.toString()}`, "GET", undefined, timeoutMs)).json;
           const content = Array.isArray(data?.content) ? data.content : Array.isArray(data) ? data : [];
           content.forEach(p => { if (pkgKey(p)) all.set(pkgKey(p), p); });
           if (!content.length || !(page + 1 < Number(data?.totalPages || 0))) break;
@@ -5600,10 +5617,12 @@ if (HOST) {
         return [...all.values()];
       };
       try {
-        return await run(end);
+        return await run(end || (endDateRequired ? Date.now() : 0));
       } catch (err) {
-        if (err.status !== 400 || end) throw err;
-        return run(Date.now());   // Bitiş tarihi zorunlu tutulursa
+        if (err.status !== 400 || end || endDateRequired) throw err;
+        const list = await run(Date.now());   // Bitiş tarihi zorunlu tutulursa
+        endDateRequired = true;
+        return list;
       }
     }
 
@@ -5629,13 +5648,29 @@ if (HOST) {
           (await fetchPackages(pageCfg, { start })).forEach(p => poller.packages.set(pkgKey(p), p));
         }
       } catch (err) {
-        poller.needFull = true;
+        if (full) poller.needFull = true;
         throw err;
       }
+      poller.lastSync = Date.now();
       for (const p of poller.packages.values()) poller.cursor = Math.max(poller.cursor, pkgModifiedMs(p));
-      const list = [...poller.packages.values()];
-      await loadModifierGroupNames(pageCfg, list);
-      return list;
+      return [...poller.packages.values()];
+    }
+
+    // 2 saniyede bir çalışan hafif sorgu: yalnızca bekleyen ve hazırlanan siparişler
+    async function syncOpenPackages(pageCfg, poller) {
+      const list = await fetchPackages(pageCfg, { start: syncDayStart() - CARRY_OVER_MS, statuses: "Created,Picking", timeoutMs: 8000 });
+      const open = new Set();
+      let changed = false;
+      for (const p of list) {
+        const key = pkgKey(p);
+        const known = poller.packages.get(key);
+        open.add(key);
+        if (known && (pkgModifiedMs(p) < pkgModifiedMs(known) || JSON.stringify(known) === JSON.stringify(p))) continue;
+        poller.packages.set(key, p);
+        changed = true;
+      }
+      const moved = [...poller.packages].some(([key, p]) => !open.has(key) && ["created", "picking"].includes(String(p.packageStatus).toLowerCase()));
+      return { changed, moved };
     }
 
     /* ---------- Fiş numarası: bütün platformlar TEK sayaç ----------
@@ -5885,7 +5920,7 @@ if (HOST) {
       await trendyolRequest(pageCfg, url, "PUT", {
         packageId: order.id,
         preparationTime: Math.max(5, Math.min(120, Number(onlineOrderConfig.prepMinutes) || 20))
-      });
+      }, 10000);
       acceptErrors.delete(order.id);
       setLocalStatus(order, "Picking");
     }
@@ -6069,6 +6104,78 @@ if (HOST) {
       return review;
     }
 
+    /* ---------- Kartta müşteri puanı ----------
+       Müşterinin önceki siparişlerine verdiği puanların ortalaması. Arka planda okunur, kabulü bekletmez. */
+    const RATING_TTL_MS = 30 * 60 * 1000;
+    const RATING_MAX_ORDERS = 60;
+    const ratings = new Map();           // "satıcı:şube|müşteri" → { average, count, past, failed, at, busy }
+    const ratingQueue = [];
+    let ratingWorkers = 0;
+
+    function pastOrdersOf(pageCfg, pkg) {
+      const self = orderNumberOf(pkg);
+      return [...(customerLedger.get(ledgerKey(pageCfg, pkg))?.get(customerIdOf(pkg)) || [])].filter(([no]) => no !== self);
+    }
+    const ratingKey = (pageCfg, pkg) => `${ledgerKey(pageCfg, pkg)}|${customerIdOf(pkg)}`;
+
+    function requestRating(o, pageCfg) {
+      const pkg = packageOf(o);
+      if (!pkg || !customerIdOf(pkg)) return;
+      const storeId = String(pkg.storeId ?? pageCfg.storeId ?? "").trim();
+      if (!storeId || reviewsOffScopes.has(ledgerKey(pageCfg, pkg))) return;
+      const past = pastOrdersOf(pageCfg, pkg);
+      if (!past.length) return;
+      const key = ratingKey(pageCfg, pkg);
+      const known = ratings.get(key);
+      if (known?.busy) return;
+      const age = known ? Date.now() - known.at : Infinity;
+      if (known && (known.failed ? age < 2 * 60 * 1000 : known.past === past.length && age < RATING_TTL_MS)) return;
+      ratings.set(key, { count: 0, at: 0, ...known, busy: true });
+      const job = { key, pageCfg, storeId, keyBase: ledgerKey(pageCfg, pkg), past };
+      if (o.bucket === "new" || Date.now() - o.createdAt < 5 * 60 * 1000) ratingQueue.unshift(job);   // Yeni gelen öne geçer
+      else ratingQueue.push(job);
+      while (ratingWorkers < 2 && ratingWorkers < ratingQueue.length) runRatingQueue();
+    }
+
+    async function runRatingQueue() {
+      ratingWorkers++;
+      while (ratingQueue.length) {
+        const job = ratingQueue.shift();
+        const list = [...job.past].sort((a, b) => b[1] - a[1]).slice(0, RATING_MAX_ORDERS);
+        const scores = [];
+        let failed = false;
+        try {
+          for (const [no, at] of list) {
+            if (reviewsOffScopes.has(job.keyBase)) break;
+            const review = await loadReview(job.pageCfg, job.keyBase, job.storeId, no, at);
+            if (review?.average) scores.push(review.average);
+          }
+        } catch (err) {
+          if (err.status === 403 || err.status === 404) reviewsOffScopes.add(job.keyBase);
+          failed = true;
+        }
+        const average = scores.length ? scores.reduce((a, n) => a + n, 0) / scores.length : 0;
+        ratings.set(job.key, { average, count: scores.length, past: job.past.length, failed, at: Date.now() });
+        refreshOrderScreens();
+      }
+      ratingWorkers--;
+    }
+
+    // Kartın mevcut satırına sığar, kartın boyunu değiştirmez
+    function ratingHtml(o, pkg) {
+      const pageCfg = pages.find(p => p.id === o.pageId);
+      if (o.isPhone || !pkg || !pageCfg || !customerIdOf(pkg) || !pastOrdersOf(pageCfg, pkg).length) return "";
+      const mute = (text, title) => `<span class="text-xs font-semibold text-[#64748b] whitespace-nowrap" title="${title}">${text}</span>`;
+      if (reviewsOffScopes.has(ledgerKey(pageCfg, pkg))) return mute("Puan alınamıyor", "Trendyol bu restoran için değerlendirme bilgisini vermiyor");
+      const r = ratings.get(ratingKey(pageCfg, pkg));
+      if (!r || (r.busy && !r.at)) return o.bucket === "done" ? "" : mute("★ …", "Puanları okunuyor");
+      if (r.failed && !r.count) return "";
+      if (!r.count) return mute("Puan vermemiş", "Önceki siparişlerini değerlendirmemiş");
+      const color = r.average >= 4 ? "text-[#237a5d]" : r.average >= 3 ? "text-amber-700" : "text-red-700";
+      return `<span class="text-sm font-bold ${color} tabular-nums whitespace-nowrap" title="Önceki siparişlerine verdiği puanların ortalaması (${r.count} değerlendirme)">★ ${(Math.round(r.average * 10) / 10).toFixed(1).replace(".", ",")} <span class="text-xs font-semibold">(${r.count})</span></span>`;
+    }
+
+
     const isAutoAcceptOn = () => Boolean(onlineOrderConfig.enabled && onlineOrderConfig.autoAccept);
     const isAutoReceiptOn = () => Boolean(onlineOrderConfig.enabled && onlineOrderConfig.autoPrintOrderReceipt);
 
@@ -6113,18 +6220,24 @@ if (HOST) {
       return true;
     }
 
-    async function tryAutoAccept(order, pageCfg) {
+    // Bağlantı sorununda sipariş kabul edilene kadar denenir; Trendyol'un kesin reddinde birkaç denemeden sonra durulur
+    const isTransientError = status => !status || status === 408 || status === 429 || status >= 500;
+    function mayAutoAccept(order) {
       if (order.bucket !== "new" || !isAutoAcceptOn() || acceptInFlight.has(order.id)) return false;
       const prev = acceptErrors.get(order.id);
-      if (prev && prev.count >= MAX_ACCEPT_TRIES) return false;
+      return !prev || ((prev.transient || prev.count < MAX_ACCEPT_TRIES) && Date.now() >= (prev.nextAt || 0));
+    }
+
+    async function tryAutoAccept(order, pageCfg) {
+      if (!mayAutoAccept(order)) return false;
       acceptInFlight.add(order.id);
       try {
         await acceptTrendyolOrder(pageCfg, order);
         toast(`✅ Sipariş kabul edildi (#${order.orderCode})`, "ok");
         return true;
       } catch (err) {
-        const count = (prev?.count || 0) + 1;
-        acceptErrors.set(order.id, { count, message: err.message });
+        const count = (acceptErrors.get(order.id)?.count || 0) + 1;
+        acceptErrors.set(order.id, { count, message: err.message, transient: isTransientError(err.status), nextAt: Date.now() + Math.min(15000, 1000 * 2 ** count) });
         if (count === 1 || count === MAX_ACCEPT_TRIES) toast(`⚠️ #${order.orderCode} otomatik kabul edilemedi: ${err.message}`, "err");
         return false;
       } finally {
@@ -6146,58 +6259,198 @@ if (HOST) {
       }
     }
 
-    async function pollPageOnce(pageId) {
-      const pageCfg = pages.find(p => p.id === pageId);
+    /* ---------- Sipariş sesi ----------
+       Dosya gerektirmez, bilgisayarda üretilir. Yaklaşık 2 saniye sürer. */
+    let soundCtx = null;
+    let soundFreeAt = 0;
+    function composeOrderSound(ctx, at) {
+      const master = ctx.createGain();
+      const limiter = ctx.createDynamicsCompressor();
+      master.gain.value = 0.7;
+      master.connect(limiter).connect(ctx.destination);
+      const note = (freq, start) => [[freq, "triangle", 0.8], [freq * 2, "sine", 0.35]].forEach(([f, type, level]) => {
+        const osc = ctx.createOscillator();
+        const env = ctx.createGain();
+        osc.type = type;
+        osc.frequency.value = f;
+        env.gain.setValueAtTime(0.0001, start);
+        env.gain.exponentialRampToValueAtTime(level, start + 0.012);
+        env.gain.exponentialRampToValueAtTime(0.0001, start + 0.54);
+        osc.connect(env).connect(master);
+        osc.start(start);
+        osc.stop(start + 0.55);
+      });
+      for (const loop of [0, 0.98]) [880, 1174.66, 1479.98].forEach((f, i) => note(f, at + loop + i * 0.22));
+    }
+    function playOrderSound() {
+      try {
+        soundCtx = soundCtx || new AudioContext();
+        if (Date.now() < soundFreeAt - 1000) return;   // Aynı anda gelen siparişlerde sesler üst üste binmesin
+        soundFreeAt = Date.now() + 2000;
+        const start = () => composeOrderSound(soundCtx, soundCtx.currentTime + 0.03);
+        if (soundCtx.state === "running") start();
+        else soundCtx.resume().then(start).catch(() => {});
+      } catch {}
+    }
+
+    const heardIds = new Set();
+    function ringForNewOrders(orders, firstRun) {
+      let ring = false;
+      for (const o of orders) {
+        if (heardIds.has(o.id)) continue;
+        heardIds.add(o.id);
+        // Açılışta yalnızca hâlâ onay bekleyen sipariş varsa çalar; sonrasında gelen her sipariş bir kez çalar
+        if (o.bucket === "new" || (!firstRun && o.bucket !== "done" && Date.now() - o.createdAt < RESUME_WINDOW_MS)) ring = true;
+      }
+      if (ring && onlineOrderConfig.sound !== false) playOrderSound();
+    }
+
+    // Eldeki sipariş listesini işler: ses, kabul, fiş. Kabul isteği her şeyden önce ve hepsi için aynı anda gider.
+    async function processPackages(pageCfg, poller, stillActive) {
+      const pageId = pageCfg.id;
+      const packages = [...poller.packages.values()];
+      const orders = analyzePackages(packages, pageCfg);
+      const handledBefore = printedIds.size + orderReceiptPrintedIds.size;
+      const firstRun = !poller.firstPollSeeded;
+      if (firstRun) {
+        poller.firstPollSeeded = true;
+        seedExistingOrders(pageId, orders);
+      }
+      const accepting = new Map([...orders].reverse().filter(mayAutoAccept).map(o => [o.id, { status: o.status, done: tryAutoAccept(o, pageCfg) }]));
+      ringForNewOrders(orders, firstRun);
+      poller.status.recentOrders = orders;
+      if (accepting.size) refreshOrderScreens();
+
+      const namesBefore = modifierGroupNames[pageId];
+      await loadModifierGroupNames(pageCfg, packages);
+      if (modifierGroupNames[pageId] !== namesBefore) {   // Fişe seçenek başlıkları da yazılsın
+        const fresh = new Map(analyzePackages(packages, pageCfg).map(o => [o.id, o.detailedItems]));
+        orders.forEach(o => { o.detailedItems = fresh.get(o.id) || o.detailedItems; });
+      }
+
+      let accepted = 0;
+      let printed = 0;
+      for (const order of [...orders].reverse()) {
+        const job = accepting.get(order.id);
+        if (!job && !stillActive()) continue;
+        const originalStatus = job ? job.status : order.status;
+        if (job && await job.done) accepted++;
+        if (autoPrintReceiptIfNeeded(order, pageCfg)) printed++;
+        if (autoPrintCouponIfNeeded(order, pageCfg, originalStatus)) printed++;
+        if (order.bucket === "new" && !notifiedNewIds.has(order.id)) {
+          notifiedNewIds.add(order.id);
+          if (!isAutoAcceptOn()) toast(`🛍️ Yeni sipariş: #${order.orderCode} · ${fmtTl(order.totalPrice)}`, "ok");
+        }
+      }
+
+      // Diske yalnızca gerektiğinde yazılır (2 saniyede bir değil)
+      lastPollAt[pageId] = Date.now();
+      if (printedIds.size + orderReceiptPrintedIds.size !== handledBefore) {
+        await savePrintedIds();
+        await persistKey("lastPollAt", lastPollAt);
+      }
+      archiveDelivered(pageCfg, packages);
+      orders.filter(o => o.bucket !== "done").forEach(o => requestRating(o, pageCfg));
+      return { orders, accepted, printed };
+    }
+
+    const SYNC_MS = 10 * 1000;           // Bütün durumlar (yolda, teslim, iptal) bu aralıkla okunur
+    const MIN_GAP_MS = 2000;             // Yeni sipariş kontrolü: 2 saniyede bir
+    const MAX_GAP_MS = 6000;
+
+    function pollPageOnce(pageId) {
       const poller = ensurePoller(pageId);
-      if (!pageCfg || !poller.isPolling || poller.isFetching) return;
+      if (poller.isFetching) { poller.again = true; return poller.running; }
+      poller.running = runPoll(pageId, poller);
+      return poller.running;
+    }
+
+    async function runPoll(pageId, poller) {
+      const pageCfg = pages.find(p => p.id === pageId);
+      if (!pageCfg || !poller.isPolling) return;
       const stillActive = () => poller.isPolling && pages.includes(pageCfg);
+      const startedAt = Date.now();
 
       poller.isFetching = true;
+      poller.again = false;
       try {
-        const packages = await syncDayPackages(pageCfg, poller);
-        poller.synced = true;
-        await waitForAllSources();
-        if (!stillActive()) return;
-        const orders = analyzePackages(packages, pageCfg);
-        archiveDelivered(pageCfg, packages);
-        if (!poller.firstPollSeeded) {
-          poller.firstPollSeeded = true;
-          seedExistingOrders(pageId, orders);
+        const runs = [];
+        const needsDayList = !poller.firstPollSeeded || poller.dayStart !== syncDayStart() || startedAt - poller.lastOk > 90 * 1000;
+        let syncDue = needsDayList;
+        if (!needsDayList) {
+          const { changed, moved } = await syncOpenPackages(pageCfg, poller);
+          if (!stillActive()) return;
+          if (changed || (poller.status.recentOrders || []).some(mayAutoAccept)) runs.push(await processPackages(pageCfg, poller, stillActive));
+          const age = Date.now() - poller.lastSync;
+          syncDue = poller.needFull || age >= SYNC_MS || (moved && age >= 2 * MIN_GAP_MS);
         }
-
-        let accepted = 0;
-        let printed = 0;
-        for (const order of [...orders].reverse()) {
-          if (!stillActive()) break;
-          const originalStatus = order.status;
-          if (await tryAutoAccept(order, pageCfg)) accepted++;
-          if (autoPrintReceiptIfNeeded(order, pageCfg)) printed++;
-          if (autoPrintCouponIfNeeded(order, pageCfg, originalStatus)) printed++;
-          if (order.bucket === "new" && !notifiedNewIds.has(order.id)) {
-            notifiedNewIds.add(order.id);
-            if (!isAutoAcceptOn()) toast(`🛍️ Yeni sipariş: #${order.orderCode} · ${fmtTl(order.totalPrice)}`, "ok");
+        if (syncDue) {
+          await syncDayPackages(pageCfg, poller, needsDayList);
+          poller.synced = true;
+          await waitForAllSources();
+          if (!stillActive()) return;
+          runs.push(await processPackages(pageCfg, poller, stillActive));
+          if (Date.now() - poller.historyAt > 20 * 1000) {
+            poller.historyAt = Date.now();
+            const hist = scopeState(pageCfg);
+            if (hist.done && hist.newest >= poller.dayStart) hist.newest = Date.now();
+            else loadCustomerHistory(pageId);
           }
         }
 
-        const hist = scopeState(pageCfg);
-        if (hist.done && hist.newest >= poller.dayStart) hist.newest = Date.now();
-        else loadCustomerHistory(pageId);
+        poller.lastOk = lastPollAt[pageId] = Date.now();
+        poller.failures = 0;
+        if (poller.gap > MIN_GAP_MS && Date.now() - poller.slowedAt > 2 * 60 * 1000) {
+          poller.gap -= 1000;
+          poller.slowedAt = Date.now();
+        }
+        if (Date.now() - poller.savedAt > 15 * 1000) {
+          poller.savedAt = Date.now();
+          await persistKey("lastPollAt", lastPollAt);
+        }
+        if (!stillActive()) return;
 
-        lastPollAt[pageId] = Date.now();
-        await persistKey("lastPollAt", lastPollAt);
-        await savePrintedIds();
-        if (!pages.includes(pageCfg)) return;
-
+        const accepted = runs.reduce((a, r) => a + r.accepted, 0);
+        const printed = runs.reduce((a, r) => a + r.printed, 0);
         const summary = [accepted ? `${accepted} sipariş kabul edildi` : "", printed ? `${printed} fiş yazdırıldı` : ""].filter(Boolean).join(", ");
-        const extra = { recentOrders: orders };
-        if (poller.isPolling) updatePollerStatus(pageId, "running", `Bağlı · ${summary || "Yeni sipariş bekleniyor"}`, extra);
+        if (runs.length || poller.status.state !== "running") {
+          updatePollerStatus(pageId, "running", `Bağlı · ${summary || "Yeni sipariş bekleniyor"}`, runs.length ? { recentOrders: runs[runs.length - 1].orders } : {});
+        }
       } catch (err) {
         poller.synced = true;   // Bağlanamayan restoran diğerlerini bekletmesin
-        if (stillActive()) updatePollerStatus(pageId, "error", err.message || "Bağlantı hatası");
+        poller.failures++;
+        if (err.status === 429) {   // Trendyol sınır koydu: kontrol aralığı kısa süre uzar, sonra 2 saniyeye döner
+          poller.gap = Math.min(MAX_GAP_MS, poller.gap + 1000);
+          poller.slowedAt = Date.now();
+        }
+        // Tek seferlik aksaklıkta kırmızı uyarı yanıp sönmesin
+        const brief = isTransientError(err.status) && poller.failures < 3 && Date.now() - poller.lastOk < 15 * 1000;
+        if (stillActive() && !brief) updatePollerStatus(pageId, "error", err.message || "Bağlantı hatası");
       } finally {
         poller.isFetching = false;
+        const lastErr = poller.failures;
+        const delay = !lastErr ? poller.gap : poller.status.state === "error" && lastErr > 5 ? 10 * 1000 : Math.max(poller.gap, Math.min(10 * 1000, 2000 * lastErr));
+        poller.nextAt = poller.again ? 0 : lastErr ? Date.now() + delay : startedAt + delay;
       }
     }
+
+    /* Saat: pencere küçültüldüğünde tarayıcı sayfa zamanlayıcılarını yavaşlatır.
+       Bu yüzden vuruşlar ayrı bir iş parçacığından gelir. */
+    function pollDuePages() {
+      const now = Date.now();
+      for (const [pageId, poller] of pollers) {
+        if (poller.isPolling && !poller.isFetching && now >= poller.nextAt) pollPageOnce(pageId);
+      }
+    }
+    (function startPollClock() {
+      const fallback = () => setInterval(pollDuePages, 250);
+      try {
+        const worker = new Worker(URL.createObjectURL(new Blob(["setInterval(() => postMessage(0), 250)"], { type: "text/javascript" })));
+        let failed = false;
+        worker.onmessage = pollDuePages;
+        worker.onerror = () => { if (!failed) { failed = true; fallback(); } };
+      } catch { fallback(); }
+    })();
 
     function startPagePolling(pageId) {
       const pageCfg = pages.find(p => p.id === pageId);
@@ -6206,23 +6459,15 @@ if (HOST) {
       const poller = ensurePoller(pageId);
       poller.isPolling = true;
       poller.firstPollSeeded = false;
-      Object.assign(poller, { packages: new Map(), cursor: 0, lastFull: 0, needFull: true });
-      const sec = Math.max(10, Math.min(120, Number(pageCfg.pollSeconds) || 20));
-      updatePollerStatus(pageId, "running", `Trendyol'a bağlanılıyor (${sec} sn aralıkla)...`);
+      Object.assign(poller, { packages: new Map(), cursor: 0, lastFull: 0, needFull: true, failures: 0, gap: MIN_GAP_MS, nextAt: 0 });
+      updatePollerStatus(pageId, "running", "Trendyol'a bağlanılıyor...");
       pollPageOnce(pageId);
-      poller.timer = setInterval(() => pollPageOnce(pageId), sec * 1000);
       return true;
     }
 
     function stopPagePolling(pageId, notify = true) {
       const poller = pollers.get(pageId);
-      if (poller) {
-        if (poller.timer) {
-          clearInterval(poller.timer);
-          poller.timer = null;
-        }
-        poller.isPolling = false;
-      }
+      if (poller) poller.isPolling = false;
       if (notify) updatePollerStatus(pageId, "idle", "Otomatik dinleme kapalı");
     }
 
@@ -6732,9 +6977,9 @@ if (HOST) {
       document.getElementById("homeGreetingTitle").textContent = brandUpper;
 
       const homeSel = document.getElementById("homeStoreSelect");
-      homeSel.innerHTML = pages.map(p =>
+      setHtml(homeSel, pages.map(p =>
         `<option value="${esc(p.id)}" ${p.id === activePageId ? "selected" : ""}>${esc(p.icon || "🍽️")} ${esc(toTurkishUpper(p.brandName || "SAYFA"))}</option>`
-      ).join("");
+      ).join(""));
 
       const allBtn = document.getElementById("homeToggleAllPollBtn");
       allBtn.textContent = anyPolling ? "⏹ Durdur" : "▶ Başlat";
@@ -6825,6 +7070,14 @@ if (HOST) {
       const on = Boolean(c.enabled);
       setSwitchUI("toggleOnlineSystemBtn", "onlineSystemTrack", "onlineSystemKnob", on, "translate-x-8");
       setSwitchUI("toggleAutoCouponReceiptBtn", "autoCouponReceiptTrack", "autoCouponReceiptKnob", Boolean(c.autoPrintCouponReceipt), "translate-x-6");
+      const soundBtn = document.getElementById("orderSoundBtn");
+      const soundOn = c.sound !== false;
+      soundBtn.setAttribute("aria-pressed", String(soundOn));
+      soundBtn.title = soundOn ? "Sipariş sesi açık (kapatmak için basın)" : "Sipariş sesi kapalı (açmak için basın)";
+      soundBtn.setAttribute("aria-label", "Yeni sipariş sesi");
+      soundBtn.classList.toggle("text-[#237a5d]", soundOn);
+      soundBtn.classList.toggle("text-[#8b97a4]", !soundOn);
+      document.getElementById("orderSoundOffLine").classList.toggle("hidden", soundOn);
       document.getElementById("onlineSystemOptions").classList.toggle("hidden", !on);
       document.getElementById("autoAcceptCheck").checked = Boolean(c.autoAccept);
       document.getElementById("autoOrderReceiptCheck").checked = Boolean(c.autoPrintOrderReceipt);
@@ -7063,16 +7316,16 @@ if (HOST) {
         bar.className = "hidden";
       } else if (!configured.length) {
         bar.className = base + "bg-amber-50 border border-amber-200 text-amber-900";
-        bar.innerHTML = `<span>Siparişleri görmek için Trendyol API bilgilerinizi girin.</span>${btn('data-go-settings="integrations"', "API bilgisi ekle")}`;
+        setHtml(bar, `<span>Siparişleri görmek için Trendyol API bilgilerinizi girin.</span>${btn('data-go-settings="integrations"', "API bilgisi ekle")}`);
       } else if (failed.length) {
         bar.className = base + "bg-red-50 border border-red-200 text-red-800";
-        bar.innerHTML = `<span class="min-w-0">${failed.map(p => `<b>${esc(p.brandName)}</b>: ${esc(getPageStatus(p.id).message)}`).join("<br>")}</span>${btn('data-go-settings="integrations"', "API ayarları")}`;
+        setHtml(bar, `<span class="min-w-0">${failed.map(p => `<b>${esc(p.brandName)}</b>: ${esc(getPageStatus(p.id).message)}`).join("<br>")}</span>${btn('data-go-settings="integrations"', "API ayarları")}`);
       } else if (idle.length) {
         bar.className = base + "bg-amber-50 border border-amber-200 text-amber-900";
-        bar.innerHTML = `<span>${idle.length === configured.length ? "Sipariş dinleme kapalı, yeni siparişler buraya düşmez." : `${idle.map(p => esc(p.brandName)).join(", ")} dinlenmiyor.`}</span>${btn("data-orders-start", "▶ Dinlemeyi başlat")}`;
+        setHtml(bar, `<span>${idle.length === configured.length ? "Sipariş dinleme kapalı, yeni siparişler buraya düşmez." : `${idle.map(p => esc(p.brandName)).join(", ")} dinlenmiyor.`}</span>${btn("data-orders-start", "▶ Dinlemeyi başlat")}`);
       } else if (phoneLost) {
         bar.className = base + "bg-amber-50 border border-amber-200 text-amber-900";
-        bar.innerHTML = `<span>${phone.state === "error" ? "FeroJet'e bağlanılamadı, telefon siparişleri görünmüyor." : "Telefon siparişlerini görmek için FeroJet'e giriş yapın."}</span>${btn('data-go-view="courier"', "FeroJet'i aç")}`;
+        setHtml(bar, `<span>${phone.state === "error" ? "FeroJet'e bağlanılamadı, telefon siparişleri görünmüyor." : "Telefon siparişlerini görmek için FeroJet'e giriş yapın."}</span>${btn('data-go-view="courier"', "FeroJet'i aç")}`);
       } else {
         bar.className = "hidden";
       }
@@ -7173,7 +7426,10 @@ if (HOST) {
             </span>
             <span class="mt-2 flex items-center justify-between gap-3">
               <span class="text-sm text-[#5b6978] truncate">${esc(o.paymentTypeLabel)}</span>
-              <span class="text-base font-bold text-[#1f3247] tabular-nums shrink-0">${fmtMoney(o.totalPrice)}</span>
+              <span class="flex items-center gap-3 shrink-0">
+                ${ratingHtml(o, pkg)}
+                <span class="text-base font-bold text-[#1f3247] tabular-nums">${fmtMoney(o.totalPrice)}</span>
+              </span>
             </span>
           </button>
           ${orderErrorsHtml(o)}
@@ -7279,7 +7535,7 @@ if (HOST) {
           <div class="text-base font-bold text-[#1f3247] tabular-nums shrink-0">${fmtMoney(it.lineTotal)}</div>
         </li>`).join("");
 
-      document.getElementById("orderDetailTop").innerHTML = `
+      setHtml(document.getElementById("orderDetailTop"), `
         <section class="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div class="min-w-0">
@@ -7319,7 +7575,7 @@ if (HOST) {
             ${orderAction(o, "preview", "Fişi gör", light)}
             ${o.isPhone ? (o.bucket === "done" ? "" : orderAction(o, "courier", "Kurye seç", light) + (orderTabOf(o) === "preparing" ? "" : orderAction(o, "cancel", "Siparişi iptal et", "bg-white border border-red-300 hover:bg-red-50 text-red-700"))) + (o.raw.mapUrl ? orderAction(o, "map", "Haritada gör", light) : "") : orderAction(o, "coupon", `${o.isGift ? "İkramlı" : "İkramsız"} kupon yazdır`, light)}
           </div>
-        </section>`;
+        </section>`);
     }
 
     function renderOrderDetailCustomer() {
@@ -7437,14 +7693,14 @@ if (HOST) {
         `<button type="button" data-orders-filter="${esc(id)}" aria-pressed="${active}" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap border transition active:scale-95 ${
           active ? "bg-slate-800 text-white border-slate-800" : "bg-white text-slate-700 border-gray-200 hover:bg-gray-50"
         }">${dot}${label}</button>`;
-      document.getElementById("ordersStoreCards").innerHTML = pages.length + (phoneOn ? 1 : 0) < 2 ? "" :
+      setHtml(document.getElementById("ordersStoreCards"), pages.length + (phoneOn ? 1 : 0) < 2 ? "" :
         chip("all", "Tümü", ordersStoreFilter === "all") +
         pages.map(p => {
           const st = getPageStatus(p.id);
           const dot = `<span class="w-2 h-2 rounded-full ${st.state === "error" ? "bg-red-500" : st.isPolling ? "bg-emerald-500" : "bg-gray-300"}"></span>`;
           return chip(p.id, `${esc(p.icon || "🍽️")} ${esc(toTurkishUpper(p.brandName || "SAYFA"))}`, ordersStoreFilter === p.id, dot);
         }).join("") +
-        (phoneOn ? chip(PHONE_PAGE, "📞 Telefon ve masa", ordersStoreFilter === PHONE_PAGE, `<span class="w-2 h-2 rounded-full bg-emerald-500"></span>`) : "");
+        (phoneOn ? chip(PHONE_PAGE, "📞 Telefon ve masa", ordersStoreFilter === PHONE_PAGE, `<span class="w-2 h-2 rounded-full bg-emerald-500"></span>`) : ""));
 
       const day = dayCounts();
       document.getElementById("dayCountTotal").textContent = String(day.total);
@@ -7480,10 +7736,10 @@ if (HOST) {
       const list = all.filter(o => orderTabOf(o) === activeOrdersTab);
       const listEl = document.getElementById("ordersLiveList");
       if (list.length) {
-        listEl.innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start">${list.slice(0, 150).map(buildOrderCardHtml).join("")}</div>`;
+        setHtml(listEl, `<div class="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start">${list.slice(0, 150).map(buildOrderCardHtml).join("")}</div>`);
         return;
       }
-      listEl.innerHTML = `
+      setHtml(listEl, `
         <div class="py-14 text-center">
           <svg class="w-36 h-36 mx-auto" viewBox="0 0 120 120" aria-hidden="true">
             <path d="M42 38V32a18 18 0 0 1 36 0v6" fill="none" stroke="#8b97a4" stroke-width="7" stroke-linecap="round"/>
@@ -7493,7 +7749,7 @@ if (HOST) {
             <path d="M21 27l14 14M35 27 21 41" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
           </svg>
           <div class="text-xl font-extrabold text-[#6b7785] mt-3">Sipariş Bulunamadı</div>
-        </div>`;
+        </div>`);
     }
 
     function renderReportsView() {
@@ -7618,7 +7874,7 @@ if (HOST) {
       const runningCount = pages.filter(p => getPageStatus(p.id).isPolling).length;
       const anyErr = pages.some(p => getPageStatus(p.id).state === "error");
 
-      box.innerHTML = pages.map(p => {
+      setHtml(box, pages.map(p => {
         const active = p.id === activePageId;
         const st = getPageStatus(p.id);
         const dotColor = st.state === "running"
@@ -7640,12 +7896,12 @@ if (HOST) {
             ${window.electronAPI ? `<span class="w-2 h-2 rounded-full ${active && st.state === "idle" ? "bg-white/60" : dotColor}"></span>` : ""}
           </button>
         `;
-      }).join("");
+      }).join(""));
 
       const storeSel = document.getElementById("settingsStoreSelect");
-      storeSel.innerHTML = pages.map(p =>
+      setHtml(storeSel, pages.map(p =>
         `<option value="${esc(p.id)}" ${p.id === activePageId ? "selected" : ""}>${esc(p.icon || "🍽️")} ${esc(toTurkishUpper(p.brandName || "SAYFA"))}</option>`
-      ).join("");
+      ).join(""));
 
       document.getElementById("tyHeaderDot").className = `w-2.5 h-2.5 rounded-full ${
         anyPolling ? "bg-emerald-500 animate-pulse" : anyErr ? "bg-red-500" : "bg-gray-400"
@@ -7689,7 +7945,6 @@ if (HOST) {
       document.getElementById("tyEmail").value = pg.executorEmail || "";
       document.getElementById("tyPrinterSelect").value = pg.printerName || "";
       document.getElementById("tyStatuses").value = pg.triggerStatuses || "Created,Picking";
-      document.getElementById("tyPollSec").value = pg.pollSeconds || 20;
       document.getElementById("tyFirstNameOnly").checked = Boolean(pg.firstNameOnly);
       document.getElementById("tyAutoNoteReply").checked = Boolean(pg.autoNoteReply);
       document.getElementById("tyAutoStart").checked = pg.autoStart !== false;
@@ -7837,11 +8092,11 @@ if (HOST) {
       const orderListEl = document.getElementById(elId);
       if (!orderListEl) return;
       if (!Array.isArray(orders) || !orders.length) {
-        orderListEl.innerHTML = `<p class="text-xs text-gray-400 text-center py-3">Bugün Trendyol siparişi yok.</p>`;
+        setHtml(orderListEl, `<p class="text-xs text-gray-400 text-center py-3">Bugün Trendyol siparişi yok.</p>`);
         orderListEl._orders = [];
         return;
       }
-      orderListEl.innerHTML = orders.map((o, i) => `
+      setHtml(orderListEl, orders.map((o, i) => `
         <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-gray-50 border border-gray-200 text-xs">
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 flex-wrap">
@@ -7856,7 +8111,7 @@ if (HOST) {
           </div>
           <button type="button" data-ty-print="${i}" class="shrink-0 px-2.5 py-1.5 rounded-lg font-bold bg-white border border-gray-300 text-gray-800 hover:bg-gray-100 active:scale-95 transition">🖨 Bas</button>
         </div>
-      `).join("");
+      `).join(""));
       orderListEl._orders = orders;
       orderListEl._pageId = pageId;
     }
@@ -8071,10 +8326,18 @@ if (HOST) {
       acceptErrors.clear();
       if (onlineOrderConfig.enabled) startAllConfigured();
       await saveOnlineOrderConfig();
-      if (onlineOrderConfig.enabled) pages.forEach(p => pollPageOnce(p.id));   // Bekleyenleri 20 sn beklemeden işle
+      if (onlineOrderConfig.enabled) pages.forEach(p => pollPageOnce(p.id));   // Bekleyenleri hemen işle
     }
 
     document.getElementById("toggleOnlineSystemBtn").addEventListener("click", toggleOnlineOrderSystem);
+
+    document.getElementById("orderSoundBtn").addEventListener("click", async () => {
+      onlineOrderConfig.sound = onlineOrderConfig.sound === false;
+      if (onlineOrderConfig.sound) playOrderSound();
+      toast(onlineOrderConfig.sound ? "🔔 Sipariş sesi açıldı." : "🔕 Sipariş sesi kapatıldı.", onlineOrderConfig.sound ? "ok" : "dark");
+      await persistKey("onlineOrderConfig", onlineOrderConfig);
+      renderOnlineOrderControlsUI();
+    });
 
     const bindAutomationCheck = (id, key) => document.getElementById(id).addEventListener("change", async e => {
       onlineOrderConfig[key] = e.target.checked;
@@ -8144,14 +8407,18 @@ if (HOST) {
       let failed = 0;
       for (const pg of targets) {
         if (getPageStatus(pg.id).isPolling) {
-          ensurePoller(pg.id).needFull = true;
+          const poller = ensurePoller(pg.id);
+          await poller.running;
+          poller.needFull = true;
           await pollPageOnce(pg.id);
-          if (getPageStatus(pg.id).state === "error") failed++;
+          if (poller.failures) { failed++; toast(`${pg.brandName}: bağlantı kurulamadı, yeniden deneniyor.`, "err"); }
           continue;
         }
         try {   // Dinleme kapalıysa yalnızca listele: kabul etme, yazdırma
           const poller = ensurePoller(pg.id);
-          poller.status.recentOrders = analyzePackages(await syncDayPackages(pg, poller, true), pg);
+          const packages = await syncDayPackages(pg, poller, true);
+          await loadModifierGroupNames(pg, packages);
+          poller.status.recentOrders = analyzePackages(packages, pg);
         } catch (err) {
           failed++;
           toast(`${pg.brandName}: ${err.message}`, "err");
@@ -8541,7 +8808,6 @@ if (HOST) {
       pg.executorEmail = document.getElementById("tyEmail").value.trim();
       pg.printerName = document.getElementById("tyPrinterSelect").value;
       pg.triggerStatuses = document.getElementById("tyStatuses").value;
-      pg.pollSeconds = Number(document.getElementById("tyPollSec").value) || 20;
       pg.firstNameOnly = document.getElementById("tyFirstNameOnly").checked;
       pg.autoNoteReply = document.getElementById("tyAutoNoteReply").checked;
       pg.autoStart = document.getElementById("tyAutoStart").checked;
