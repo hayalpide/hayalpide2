@@ -5,7 +5,8 @@ const fs = require("fs");
 /* =========================================================
    YEREL DOSYA YOLLARI (Firebase olmadan tamamen bilgisayarda)
    ========================================================= */
-const CONFIG_FILE = () => path.join(app.getPath("userData"), "trendyol-config.json");
+const PAGES_FILE = () => path.join(app.getPath("userData"), "pages-config.json");
+const LEGACY_CONFIG_FILE = () => path.join(app.getPath("userData"), "trendyol-config.json");
 const PRINTED_FILE = () => path.join(app.getPath("userData"), "printed-orders.json");
 
 // Menünüzdeki içecekler ve içecekli fırsat menüleri için varsayılan kelimeler
@@ -46,30 +47,49 @@ const DEFAULT_DRINK_KEYWORDS = [
   "50cl"
 ];
 
-const DEFAULT_CONFIG = {
-  supplierId: "",
-  storeId: "",
-  apiKey: "",
-  apiSecret: "",
-  executorEmail: "",
-  agentName: "HayalPideSelfIntegration",
-  pollSeconds: 20,
-  triggerStatuses: "Created,Picking", // Yeni gelen veya onaylanan siparişler
-  printerName: "",                    // Boş bırakılırsa Windows varsayılan yazıcısı
-  printMode: "roll297",               // "roll297" (önerilen) | "auto" | "driver"
-  firstNameOnly: true,                // "AHMET YILMAZ" -> "AHMET"
-  autoNoteReply: false,               // Siparişte müşteri notu varsa not kutusunu otomatik ekle
-  autoStart: false,                   // Program açılınca otomatik dinlemeye başla
-  keywords: DEFAULT_DRINK_KEYWORDS.join(", ")
-};
+function createDefaultPage(overrides = {}) {
+  return {
+    id: overrides.id || "page-" + Date.now(),
+    // Marka ve Fiş Tasarım Bilgileri
+    brandName: "HAYAL PİDE",
+    slogan: "Geleneksel Lezzet, Modern Dokunuş",
+    icon: "🥙",
+    couponAmount: "200 TL",
+    couponTopText: "5 YILDIZLI YORUMUNUZA",
+    couponGiftText: "KUPON HEDİYE!",
+    couponSubtitle: "Bir sonraki siparişinizde geçerlidir.",
+    giftRibbonText: "BU ÜRÜN BİZDEN SİZE İKRAMIMIZDIR",
+    platformText: "Trendyol'da",
+    // Trendyol API Bilgileri (Her sayfa bağımsız bağlanır)
+    supplierId: "",
+    storeId: "",
+    apiKey: "",
+    apiSecret: "",
+    executorEmail: "",
+    agentName: "HayalPideSelfIntegration",
+    pollSeconds: 20,
+    triggerStatuses: "Created,Picking",
+    printerName: "",
+    firstNameOnly: true,
+    autoNoteReply: false,
+    autoStart: false,
+    keywords: DEFAULT_DRINK_KEYWORDS.join(", "),
+    ...overrides
+  };
+}
 
 let mainWindow = null;
-let pollTimer = null;
-let isPolling = false;
-let isFetching = false;
-let firstPollSeeded = false;
-let config = { ...DEFAULT_CONFIG };
+let storeData = {
+  printMode: "roll297",
+  pages: [createDefaultPage({ id: "hayal-pide" })]
+};
 let printedIds = new Set();
+
+// Her sayfa için bağımsız dinleme durumu (pageId -> { timer, isPolling, isFetching, firstPollSeeded, status })
+const pollers = new Map();
+
+// Eşzamanlı gelen siparişlerin termal yazıcıda çakışmaması için sıralı baskı kuyruğu
+let printQueue = Promise.resolve();
 
 /* =========================================================
    YARDIMCI FONKSİYONLAR
@@ -93,15 +113,65 @@ function writeJsonSafe(filePath, data) {
 }
 
 function loadLocalData() {
-  config = { ...DEFAULT_CONFIG, ...readJsonSafe(CONFIG_FILE(), {}) };
+  const savedStore = readJsonSafe(PAGES_FILE(), null);
+  if (savedStore && Array.isArray(savedStore.pages) && savedStore.pages.length > 0) {
+    storeData = {
+      printMode: savedStore.printMode || "roll297",
+      pages: savedStore.pages.map((p) => createDefaultPage(p))
+    };
+  } else {
+    // Eski tek sayfalık trendyol-config.json varsa ilk sayfaya otomatik aktar
+    const legacy = readJsonSafe(LEGACY_CONFIG_FILE(), null);
+    if (legacy && typeof legacy === "object") {
+      storeData = {
+        printMode: legacy.printMode || "roll297",
+        pages: [createDefaultPage({ ...legacy, id: "hayal-pide" })]
+      };
+    } else {
+      storeData = {
+        printMode: "roll297",
+        pages: [createDefaultPage({ id: "hayal-pide" })]
+      };
+    }
+    writeJsonSafe(PAGES_FILE(), storeData);
+  }
+
   const savedIds = readJsonSafe(PRINTED_FILE(), []);
-  printedIds = new Set(Array.isArray(savedIds) ? savedIds.slice(-1500) : []);
+  printedIds = new Set(Array.isArray(savedIds) ? savedIds.slice(-3000) : []);
+}
+
+function saveStore() {
+  writeJsonSafe(PAGES_FILE(), storeData);
 }
 
 function savePrintedIds() {
-  const list = [...printedIds].slice(-1500);
+  const list = [...printedIds].slice(-3000);
   printedIds = new Set(list);
   writeJsonSafe(PRINTED_FILE(), list);
+}
+
+function getPageById(pageId) {
+  return storeData.pages.find((p) => p.id === pageId) || null;
+}
+
+function ensurePoller(pageId) {
+  if (!pollers.has(pageId)) {
+    pollers.set(pageId, {
+      timer: null,
+      isPolling: false,
+      isFetching: false,
+      firstPollSeeded: false,
+      status: {
+        pageId,
+        state: "idle",
+        message: "Otomatik dinleme kapalı",
+        isPolling: false,
+        lastCheck: "",
+        recentOrders: []
+      }
+    });
+  }
+  return pollers.get(pageId);
 }
 
 function foldTr(text) {
@@ -116,15 +186,24 @@ function toUpperTr(text) {
   return String(text || "").trim().replace(/\s+/g, " ").toLocaleUpperCase("tr-TR");
 }
 
-function sendStatus(state, message, extra = {}) {
+function sendStatus(pageId, state, message, extra = {}) {
+  const poller = ensurePoller(pageId);
+  const payload = {
+    ...poller.status,
+    pageId,
+    state, // "idle" | "running" | "error"
+    message,
+    isPolling: poller.isPolling,
+    lastCheck: new Date().toLocaleTimeString("tr-TR", {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit"
+    }),
+    ...extra
+  };
+  poller.status = payload;
   if (mainWindow && !mainWindow.isDestroyed()) {
-    mainWindow.webContents.send("trendyol:status", {
-      state, // "idle" | "running" | "error"
-      message,
-      isPolling,
-      lastCheck: new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
-      ...extra
-    });
+    mainWindow.webContents.send("trendyol:status", payload);
   }
 }
 
@@ -279,23 +358,25 @@ async function fetchTrendyolPackages(cfg) {
 }
 
 /* =========================================================
-   OTOMATİK SİPARİŞ DİNLEME DÖNGÜSÜ (POLLING)
+   SAYFA BAZLI BAĞIMSIZ SİPARİŞ DİNLEME DÖNGÜSÜ (MULTI-POLLING)
    ========================================================= */
-async function pollOnce() {
-  if (!isPolling || isFetching) return;
-  isFetching = true;
+async function pollPageOnce(pageId) {
+  const pageCfg = getPageById(pageId);
+  const poller = ensurePoller(pageId);
+  if (!pageCfg || !poller.isPolling || poller.isFetching) return;
 
+  poller.isFetching = true;
   try {
-    const packages = await fetchTrendyolPackages(config);
-    const analyzed = packages.map((p) => analyzeTrendyolPackage(p, config)).filter((o) => o.id);
+    const packages = await fetchTrendyolPackages(pageCfg);
+    const analyzed = packages.map((p) => analyzeTrendyolPackage(p, pageCfg)).filter((o) => o.id);
 
-    if (!firstPollSeeded) {
-      firstPollSeeded = true;
+    if (!poller.firstPollSeeded) {
+      poller.firstPollSeeded = true;
       for (const order of analyzed) {
-        printedIds.add(order.id);
+        printedIds.add(`${pageId}::${order.id}`);
       }
       savePrintedIds();
-      sendStatus("running", `Bağlı · Yeni sipariş bekleniyor (${analyzed.length} mevcut sipariş atlandı)`, {
+      sendStatus(pageId, "running", `Bağlı · Yeni sipariş bekleniyor (${analyzed.length} mevcut atlandı)`, {
         recentOrders: analyzed.slice(0, 12)
       });
       return;
@@ -303,18 +384,21 @@ async function pollOnce() {
 
     let printedCount = 0;
     for (const order of analyzed) {
-      if (printedIds.has(order.id)) continue;
+      const compositeKey = `${pageId}::${order.id}`;
+      // Eski tek sayfa hafızasında düz ID varsa da tekrar basma
+      if (printedIds.has(compositeKey) || printedIds.has(order.id)) continue;
 
-      printedIds.add(order.id);
+      printedIds.add(compositeKey);
       savePrintedIds();
       printedCount++;
 
       if (mainWindow && !mainWindow.isDestroyed()) {
-        mainWindow.webContents.send("trendyol:order", order);
+        mainWindow.webContents.send("trendyol:order", { pageId, order });
       }
     }
 
     sendStatus(
+      pageId,
       "running",
       printedCount > 0
         ? `Bağlı · ${printedCount} yeni sipariş yazdırıldı`
@@ -322,46 +406,71 @@ async function pollOnce() {
       { recentOrders: analyzed.slice(0, 12) }
     );
   } catch (err) {
-    console.error("Trendyol sorgu hatası:", err.message);
-    sendStatus("error", err.message);
+    console.error(`[${pageCfg.brandName}] Trendyol sorgu hatası:`, err.message);
+    sendStatus(pageId, "error", err.message);
   } finally {
-    isFetching = false;
+    poller.isFetching = false;
   }
 }
 
-function startPolling() {
-  stopPolling();
-  isPolling = true;
-  firstPollSeeded = false;
-  const sec = Math.max(10, Math.min(120, Number(config.pollSeconds) || 20));
-  sendStatus("running", `Trendyol'a bağlanılıyor (${sec} sn aralıkla)...`);
-  pollOnce();
-  pollTimer = setInterval(pollOnce, sec * 1000);
+function startPagePolling(pageId) {
+  const pageCfg = getPageById(pageId);
+  if (!pageCfg) return { ok: false, error: "Sayfa bulunamadı." };
+
+  stopPagePolling(pageId, false);
+  const poller = ensurePoller(pageId);
+  poller.isPolling = true;
+  poller.firstPollSeeded = false;
+
+  const sec = Math.max(10, Math.min(120, Number(pageCfg.pollSeconds) || 20));
+  sendStatus(pageId, "running", `Trendyol'a bağlanılıyor (${sec} sn aralıkla)...`);
+  pollPageOnce(pageId);
+  poller.timer = setInterval(() => pollPageOnce(pageId), sec * 1000);
+  return { ok: true };
 }
 
-function stopPolling() {
-  if (pollTimer) {
-    clearInterval(pollTimer);
-    pollTimer = null;
+function stopPagePolling(pageId, notify = true) {
+  const poller = pollers.get(pageId);
+  if (poller) {
+    if (poller.timer) {
+      clearInterval(poller.timer);
+      poller.timer = null;
+    }
+    poller.isPolling = false;
   }
-  isPolling = false;
-  sendStatus("idle", "Otomatik dinleme kapalı");
+  if (notify) {
+    sendStatus(pageId, "idle", "Otomatik dinleme kapalı");
+  }
+}
+
+function startAllPolling() {
+  let started = 0;
+  for (const p of storeData.pages) {
+    if (p.supplierId && p.apiKey && p.apiSecret) {
+      startPagePolling(p.id);
+      started++;
+    }
+  }
+  return { ok: true, started };
+}
+
+function stopAllPolling() {
+  for (const p of storeData.pages) {
+    stopPagePolling(p.id, true);
+  }
+  return { ok: true };
 }
 
 /* =========================================================
-   SESSİZ TERMAL YAZDIRMA MOTORU (Üst boşluk & yarım kesme düzeltmeli)
-
-   ÖNEMLİ DÜZELTMELER:
-   1. margins: { marginType: "none" } kullanılıyor ("custom" yerine).
-   2. scaleFactor verilmiyor (Windows %125/%150 ekran ölçeğinde kayma yapmasın).
-   3. Varsayılan "roll297" modunda sayfa 80x297 mm gönderilir:
-      - Windows termal sürücünün 80x297 mm formuna birebir uyduğu için
-        Chromium sayfayı dikeyde ortalamaz (üstteki 5 cm boşluk kalkar).
-      - 297 mm yükseklik sayesinde 130 mm'lik fiş asla 200 TL ortasında kesilmez.
-      - Termal yazıcı son siyah satırdan ("HAYAL PİDE") hemen sonra keser.
-   4. Yazıcınız 297 mm'de alttan boş kağıt veriyorsa Ayarlardan "auto"
-      modunu seçebilirsiniz (+25 mm güvenli pay ile dinamik ölçüm yapar).
+   SESSİZ TERMAL YAZDIRMA MOTORU (Sıralı Kuyruk + Boşluk Düzeltmeli)
    ========================================================= */
+function enqueuePrint(job) {
+  const next = printQueue.then(() => printHtmlSilently(job));
+  // Hata olsa bile sonraki baskıların kuyruğu tıkanmasın
+  printQueue = next.catch(() => {});
+  return next;
+}
+
 async function printHtmlSilently({
   html,
   widthMm = 80,
@@ -388,7 +497,6 @@ async function printHtmlSilently({
 
     printWin.webContents.once("did-finish-load", async () => {
       try {
-        // Yerleşimin tamamlanması için 2 kare bekle ve gerçek fiş yüksekliğini ölç
         const measuredPx = await printWin.webContents.executeJavaScript(`
           new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => {
             const slips = [...document.querySelectorAll('.slip')];
@@ -399,7 +507,6 @@ async function printHtmlSilently({
           })))
         `);
 
-        // Dinamik ölçüm modu için +25 mm güvenlik payı (asla yarım kesilmesin)
         const autoHeightMm = Math.max(140, Math.ceil((measuredPx * 25.4) / 96) + 25);
         const mode = printMode === "auto" || printMode === "driver" ? printMode : "roll297";
 
@@ -482,10 +589,14 @@ function registerIpc() {
 
   ipcMain.handle("print:silent", async (_event, payload) => {
     try {
-      const targetPrinter = payload.printerName !== undefined ? payload.printerName : config.printerName;
-      const mode = payload.printMode || config.printMode || "roll297";
+      const pageCfg = payload.pageId ? getPageById(payload.pageId) : null;
+      const targetPrinter =
+        payload.printerName !== undefined
+          ? payload.printerName
+          : pageCfg?.printerName || "";
+      const mode = payload.printMode || storeData.printMode || "roll297";
       const silent = payload.silent !== undefined ? Boolean(payload.silent) : true;
-      return await printHtmlSilently({
+      return await enqueuePrint({
         html: payload.html,
         widthMm: Number(payload.widthMm) === 58 ? 58 : 80,
         printerName: targetPrinter || "",
@@ -497,24 +608,68 @@ function registerIpc() {
     }
   });
 
-  ipcMain.handle("trendyol:get-config", () => ({
-    ...config,
-    isPolling,
-    printedCount: printedIds.size
+  ipcMain.handle("pages:list", () => {
+    return storeData.pages.map((p) => {
+      const poller = ensurePoller(p.id);
+      return {
+        ...p,
+        _status: poller.status
+      };
+    });
+  });
+
+  ipcMain.handle("pages:save", (_event, pageInput) => {
+    if (!pageInput || !pageInput.id) {
+      return { ok: false, error: "Geçersiz sayfa verisi." };
+    }
+    const idx = storeData.pages.findIndex((p) => p.id === pageInput.id);
+    const cleanPage = createDefaultPage(
+      idx >= 0 ? { ...storeData.pages[idx], ...pageInput } : pageInput
+    );
+    delete cleanPage._status;
+
+    if (idx >= 0) {
+      storeData.pages[idx] = cleanPage;
+    } else {
+      storeData.pages.push(cleanPage);
+    }
+    saveStore();
+
+    // Eğer bu sayfa aktif dinliyorsa yeni ayarlarla yeniden başlat
+    const poller = pollers.get(cleanPage.id);
+    if (poller && poller.isPolling) {
+      startPagePolling(cleanPage.id);
+    }
+    return { ok: true, page: cleanPage };
+  });
+
+  ipcMain.handle("pages:delete", (_event, pageId) => {
+    if (storeData.pages.length <= 1) {
+      return { ok: false, error: "En az 1 sayfa kalmalıdır." };
+    }
+    stopPagePolling(pageId, false);
+    pollers.delete(pageId);
+    storeData.pages = storeData.pages.filter((p) => p.id !== pageId);
+    saveStore();
+    return { ok: true };
+  });
+
+  ipcMain.handle("settings:get", () => ({
+    printMode: storeData.printMode || "roll297"
   }));
 
-  ipcMain.handle("trendyol:save-config", (_event, nextCfg) => {
-    config = { ...config, ...nextCfg };
-    writeJsonSafe(CONFIG_FILE(), config);
-    if (isPolling) {
-      startPolling();
+  ipcMain.handle("settings:save", (_event, patch) => {
+    if (patch && patch.printMode) {
+      storeData.printMode = patch.printMode;
+      saveStore();
     }
     return { ok: true };
   });
 
   ipcMain.handle("trendyol:test", async (_event, tempCfg) => {
     try {
-      const testCfg = { ...config, ...(tempCfg || {}) };
+      const base = tempCfg?.id ? getPageById(tempCfg.id) : null;
+      const testCfg = createDefaultPage({ ...(base || {}), ...(tempCfg || {}) });
       const packages = await fetchTrendyolPackages(testCfg);
       const analyzed = packages.map((p) => analyzeTrendyolPackage(p, testCfg)).filter((o) => o.id);
       return {
@@ -527,18 +682,23 @@ function registerIpc() {
     }
   });
 
-  ipcMain.handle("trendyol:start", () => {
-    startPolling();
+  ipcMain.handle("trendyol:start", (_event, pageId) => startPagePolling(pageId));
+  ipcMain.handle("trendyol:stop", (_event, pageId) => {
+    stopPagePolling(pageId, true);
     return { ok: true };
   });
+  ipcMain.handle("trendyol:start-all", () => startAllPolling());
+  ipcMain.handle("trendyol:stop-all", () => stopAllPolling());
 
-  ipcMain.handle("trendyol:stop", () => {
-    stopPolling();
-    return { ok: true };
-  });
-
-  ipcMain.handle("trendyol:clear-printed", () => {
-    printedIds.clear();
+  ipcMain.handle("trendyol:clear-printed", (_event, pageId) => {
+    if (pageId) {
+      const prefix = `${pageId}::`;
+      for (const k of [...printedIds]) {
+        if (k.startsWith(prefix)) printedIds.delete(k);
+      }
+    } else {
+      printedIds.clear();
+    }
     savePrintedIds();
     return { ok: true };
   });
@@ -549,11 +709,11 @@ function registerIpc() {
    ========================================================= */
 function createWindow() {
   mainWindow = new BrowserWindow({
-    width: 1240,
-    height: 860,
+    width: 1260,
+    height: 880,
     minWidth: 920,
     minHeight: 660,
-    title: "Hayal Pide | Kupon Fişi Yazdırıcı",
+    title: "Hayal Pide | Çoklu Sayfa Kupon Yazdırıcı",
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
@@ -565,8 +725,10 @@ function createWindow() {
   mainWindow.loadFile(path.join(__dirname, "index.html"));
 
   mainWindow.webContents.once("did-finish-load", () => {
-    if (config.autoStart && config.supplierId && config.apiKey && config.apiSecret) {
-      startPolling();
+    for (const p of storeData.pages) {
+      if (p.autoStart && p.supplierId && p.apiKey && p.apiSecret) {
+        startPagePolling(p.id);
+      }
     }
   });
 }
@@ -582,6 +744,6 @@ app.whenReady().then(() => {
 });
 
 app.on("window-all-closed", () => {
-  stopPolling();
+  stopAllPolling();
   if (process.platform !== "darwin") app.quit();
 });
