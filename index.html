@@ -131,14 +131,19 @@
   <!-- ÜST ÇUBUK -->
   <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-gray-200/80 px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
     <div class="flex items-center gap-3 min-w-0">
-      <button type="button" id="brandHomeBtn" class="flex items-center gap-2.5 text-left group min-w-0" title="Ana Ekrana Dön">
+      <button type="button" id="brandHomeBtn" class="flex items-center gap-2.5 text-left group min-w-0" title="Ana Sayfaya Dön">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand to-brand-dark text-white font-black text-lg grid place-items-center shadow-sm shrink-0 group-active:scale-95 transition">F</div>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span class="font-black text-base sm:text-lg leading-tight tracking-tight text-gray-900">FeroPos</span>
-            <span id="headerVersionTag" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">v1.8.0</span>
+            <span id="headerVersionTag" class="hidden sm:inline text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">v1.8.1</span>
           </div>
         </div>
+      </button>
+
+      <button type="button" id="headerHomeBtn" class="hidden inline-flex items-center gap-1.5 min-h-[38px] px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-brand hover:bg-brand-dark text-white whitespace-nowrap shrink-0 active:scale-95 transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5"/><path d="M11 5l-7 7 7 7"/></svg>
+        Ana Sayfa
       </button>
 
       <span id="headerActiveStoreBadge" class="hidden md:inline-flex items-center gap-1.5 text-xs font-extrabold px-2.5 py-1 rounded-lg bg-gray-100 text-gray-700 border border-gray-200/80 truncate max-w-[200px]">
@@ -160,15 +165,6 @@
 
       <!-- Canlı Saat -->
       <span id="headerClock" class="hidden lg:inline-flex items-center text-xs font-bold text-gray-500 px-2.5 py-1.5 rounded-xl bg-gray-50 border border-gray-200/80 tabular-nums">--:--</span>
-
-      <!-- Ana Ekran / Ayarlar Hızlı Geçiş -->
-      <button
-        type="button"
-        id="headerHomeBtn"
-        class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gray-100 hover:bg-gray-200 text-gray-800 active:scale-95 transition"
-      >
-        🏠 <span>Ana Ekran</span>
-      </button>
 
       <button
         type="button"
@@ -435,7 +431,7 @@
               <span id="tileCourierBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">Bağlanıyor</span>
             </div>
             <div class="mt-3">
-              <div class="text-sm sm:text-base font-extrabold text-slate-900">KuryeTakip</div>
+              <div class="text-sm sm:text-base font-extrabold text-slate-900">FeroJet</div>
               <div class="text-[11px] font-semibold text-slate-500 mt-0.5">Telefon siparişi & kurye</div>
             </div>
           </button>
@@ -456,7 +452,7 @@
       <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
           <button type="button" data-go-view="home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-gray-100 hover:bg-gray-200 text-gray-800 active:scale-95 transition shrink-0">
-            ← Ana Ekran
+            ← Ana Sayfa
           </button>
           <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5" id="pageTabs" role="tablist" aria-label="Restoran Sayfaları"></div>
         </div>
@@ -738,11 +734,11 @@
   </div>
 
   <!-- =========================================================
-       SAYFA 3C: KURYETAKİP (telefon ve masa siparişi, kurye, menü, gün sonu)
+       SAYFA 3C: FEROJET (telefon ve masa siparişi, kurye, menü, gün sonu)
        ========================================================= -->
   <div id="view-courier" class="app-view hidden flex-1 w-full">
     <div id="courierError" class="hidden max-w-xl mx-auto mt-16 px-6 text-center">
-      <h1 class="text-xl font-extrabold text-slate-900">KuryeTakip açılamadı</h1>
+      <h1 class="text-xl font-extrabold text-slate-900">FeroJet açılamadı</h1>
       <p class="text-sm text-slate-600 mt-2">İnternet bağlantısını kontrol edin. Bağlantı gelince kendiliğinden tekrar denenir.</p>
       <button type="button" id="courierRetryBtn" class="mt-5 min-h-[42px] px-5 rounded-xl text-sm font-bold bg-gray-900 hover:bg-black text-white">Tekrar dene</button>
     </div>
@@ -756,7 +752,7 @@
     <div class="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 shadow-sm mb-5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <button type="button" data-go-view="home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-gray-100 hover:bg-gray-200 text-gray-800 active:scale-95 transition shrink-0">
-          ← Ana Ekran
+          ← Ana Sayfa
         </button>
         <div class="min-w-0">
           <h1 class="text-lg sm:text-xl font-extrabold text-gray-900 leading-tight truncate">📊 Raporlar & Yazdırma Geçmişi</h1>
@@ -807,7 +803,7 @@
           data-go-view="home"
           class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-gray-100 hover:bg-gray-200 text-gray-800 active:scale-95 transition shrink-0"
         >
-          ← Ana Ekran
+          ← Ana Sayfa
         </button>
         <div class="min-w-0">
           <h1 class="text-lg sm:text-xl font-extrabold text-gray-900 leading-tight truncate">⚙️ Ayarlar</h1>
@@ -1407,7 +1403,7 @@
   <!-- CTRL+P YEDEK YAZDIRMA ALANI -->
   <div id="print-area" aria-hidden="true"></div>
 
-  <!-- KURYETAKİP PROGRAMI: aşağıdaki gömülü sayfa, KuryeTakip ekranında çalışır -->
+  <!-- FEROJET PROGRAMI: aşağıdaki gömülü sayfa, FeroJet ekranında çalışır -->
   <script type="text/plain" id="courierAppSource"><!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -1418,10 +1414,10 @@
 <meta name="format-detection" content="telephone=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Hayal Pide">
-<meta name="description" content="Hayal Pide POS ve paket servis yönetim sistemi">
-<title>Hayal Pide | POS & Paket Servis</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A5%99%3C/text%3E%3C/svg%3E">
+<meta name="apple-mobile-web-app-title" content="FeroJet">
+<meta name="description" content="FeroJet: telefon siparişi, paket servis ve kurye yönetimi">
+<title>FeroJet | Paket Servis & Kurye</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%B5%3C/text%3E%3C/svg%3E">
 <style>
 :root{
   --paper:#f3f4f6;--card:#fff;--soft:#f7f8fa;--soft2:#eef0f3;
@@ -1449,6 +1445,10 @@ h1,h2,h3,h4{margin:0}
 .hidden{display:none!important}
 :focus-visible{outline:3px solid rgba(232,89,12,.35);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+html.in-host{--hh:50px}
+html.in-host .topbar .brand-mark{width:32px;height:32px;font-size:17px}
+html.in-host .topbar .brand{font-size:17px}
 
 /* ---------- Giriş ---------- */
 .login{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:20px;background:var(--paper)}
@@ -1498,6 +1498,7 @@ h1,h2,h3,h4{margin:0}
 .link-btn{color:var(--muted);font-size:12.5px;font-weight:650;padding:3px 2px;text-decoration:underline;text-underline-offset:2px}
 .link-btn:hover{color:var(--ink)}
 .link-btn.danger:hover{color:var(--red)}
+.foot-pay{display:none}
 .icon-btn{width:34px;height:34px;border-radius:9px;display:inline-grid;place-items:center;border:1px solid var(--line2);background:#fff;font-size:14px}
 .icon-btn:hover{background:var(--soft)}
 
@@ -1882,12 +1883,55 @@ kbd{font:600 11px/1 ui-monospace,Menlo,Consolas,monospace;background:var(--soft2
 
 /* ---------- Duyarlı düzen ---------- */
 @media (max-width:1320px){
-  .pos{grid-template-columns:340px minmax(0,1fr);grid-template-areas:"cust cat" "cart cat"}
-  .pos-cart{position:static}
   .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
-@media (max-width:1100px){
+/* Geniş ekranda sipariş ekranı pencereye sığar: üç sütun kendi içinde kayar, toplam ve onay düğmesi hep görünür */
+@media (min-width:1201px){
+  body.on-new main{padding:12px 18px 14px}
+  #page-new:not(.hidden){display:flex;flex-direction:column;height:calc(100dvh - var(--hh) - 26px)}
+  #page-new .page-head{margin-bottom:10px;align-items:center;flex-wrap:nowrap}
+  #page-new .page-head>div:first-child{display:flex;align-items:baseline;gap:14px;min-width:0}
+  #page-new .page-title{font-size:20px;white-space:nowrap}
+  #page-new .page-sub{margin:0;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pos{flex:1;min-height:0;grid-template-rows:minmax(0,1fr);align-items:stretch;gap:14px}
+  .pos>.panel{margin-top:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+  .pos .catbar{top:-16px}
+  .pos .catbar{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:5px;padding:8px 16px}
+  .pos .catbar .chip{min-height:34px;padding:3px 6px;font-size:12px;gap:4px}
+  .pos>.pos-cart{position:static;display:flex;flex-direction:column;overflow:hidden;padding:0}
+  .pos-cart>.panel-head{padding:14px 16px 0;margin-bottom:8px}
+  .cart-scroll{flex:1;min-height:0;overflow-y:auto;padding:0 16px 14px;overscroll-behavior:contain;scrollbar-width:thin}
+  .cart-scroll .cart-list{max-height:none;overflow:visible}
+  .cart-scroll .empty-cart{padding:14px 10px}
+  .cart-foot{flex-shrink:0;padding:8px 16px 14px;border-top:1px solid var(--line);background:#fff;box-shadow:0 -10px 18px -16px rgba(21,24,29,.4)}
+  .cart-foot .totals{border-top:0;margin-top:0;padding-top:0}
+  .cart-foot .tot-grand{margin-top:0}
+  .cart-foot .totals:has(#discRow.hidden) .tot-row{display:none}
+  .foot-pay{display:flex;align-items:center;gap:6px;width:100%;min-height:32px;font-size:13.5px;color:var(--ink2);text-align:left}
+  .foot-pay span{margin-left:auto;font-size:12.5px;font-weight:650;color:var(--brand-d);text-decoration:underline;text-underline-offset:2px}
+  .pos-cart>.panel-head{flex-wrap:nowrap}
+  .pos-cart>.panel-head h3,.pos-cart>.panel-head .link-btn{white-space:nowrap}
+  .cart-scroll .cart-row{padding:7px 0;gap:1px 10px}
+  .cart-foot .submit-row{margin:2px 0 6px}
+}
+@media (min-width:1201px) and (max-width:1440px){
+  :root{--nav:196px}
+  .pos{grid-template-columns:270px minmax(0,1fr) 310px;gap:12px}
+  #cartCount{display:none}
+  .pos .catbar{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
+}
+@media (max-width:1200px){
   :root{--nav:76px}
+  .pos{grid-template-columns:320px minmax(0,1fr);grid-template-areas:"cust cat" "cart cat"}
+  .pos>.panel{margin-top:0}
+  .pos-cart{position:static}
+  body.has-cartbar main{padding-bottom:96px}
+  body.has-cartbar .toasts{bottom:92px}
+  .cart-bar{position:fixed;left:calc(var(--nav) + 14px);right:14px;bottom:12px;z-index:44;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--ink);color:#fff;border-radius:14px;padding:10px 10px 10px 16px;box-shadow:0 14px 34px -12px rgba(0,0,0,.5)}
+  .cart-bar b{font-size:17px}
+  .cart-bar small{display:block;font-size:12px;color:#c3c8d0;font-weight:600}
+  .cb-btns{display:flex;gap:8px;flex-shrink:0}
+  .cb-ghost{color:#fff;border-color:rgba(255,255,255,.35)}
   .sidebar{padding:12px 8px}
   .nav-group,.side-foot,.nav-label{display:none}
   .nav-btn{justify-content:center;padding:10px 0}
@@ -1993,7 +2037,7 @@ body.role-courier .toasts{top:calc(var(--hh) + 10px);bottom:auto}
 <\!-- GİRİŞ -->
 <div id="login" class="login">
   <div class="login-card">
-    <div class="brand"><div class="brand-mark" aria-hidden="true">🥙</div><div>Hayal Pide<small>POS ve paket servis</small></div></div>
+    <div class="brand"><div class="brand-mark" aria-hidden="true">🛵</div><div>FeroJet<small>POS ve paket servis</small></div></div>
     <h1>Giriş yap</h1>
     <p>Yönetici ve kuryeler aynı ekrandan giriş yapar. Ekran rolünüze göre açılır.</p>
     <form id="loginForm" novalidate>
@@ -2002,7 +2046,7 @@ body.role-courier .toasts{top:calc(var(--hh) + 10px);bottom:auto}
       <button id="loginBtn" type="submit" class="btn btn-primary btn-block btn-lg">Giriş yap</button>
     </form>
     <div id="loginErr" class="err-text" role="alert"></div>
-    <div class="login-foot"><button type="button" class="link-btn" data-act="forgot">Şifremi unuttum</button><span>v3.3</span></div>
+    <div class="login-foot"><button type="button" class="link-btn" data-act="forgot">Şifremi unuttum</button><span>v3.4</span></div>
   </div>
 </div>
 
@@ -2010,7 +2054,7 @@ body.role-courier .toasts{top:calc(var(--hh) + 10px);bottom:auto}
 <div id="app" class="app hidden">
   <header class="topbar">
     <div class="tb-left">
-      <div class="brand"><div class="brand-mark" aria-hidden="true">🥙</div><div>Hayal Pide<small id="roleCaption">POS ve paket servis</small></div></div>
+      <div class="brand"><div class="brand-mark" aria-hidden="true">🛵</div><div>FeroJet<small id="roleCaption">POS ve paket servis</small></div></div>
     </div>
     <div class="tb-right">
       <span id="clock" class="clock"></span>
@@ -2063,6 +2107,7 @@ body.role-courier .toasts{top:calc(var(--hh) + 10px);bottom:auto}
 
           <div id="cartPanel" class="panel pos-cart">
             <div class="panel-head"><h3><span class="step">3</span>Sepet ve ödeme <span id="cartCount" class="pill"></span></h3><button type="button" class="link-btn" data-act="clear-cart">Sepeti boşalt</button></div>
+            <div class="cart-scroll">
             <div id="cartList" class="cart-list"></div>
             <div class="field" style="margin-top:14px"><span class="lbl">Ödeme yöntemi</span><div id="payGrid" class="pay-grid" role="radiogroup" aria-label="Ödeme yöntemi"></div>
               <div id="cashBox" class="cash-box">
@@ -2077,13 +2122,17 @@ body.role-courier .toasts{top:calc(var(--hh) + 10px);bottom:auto}
               <div class="field"><label for="courier">Teslimat</label><select id="courier"></select></div>
             </div>
             <div class="field mb0"><label for="orderNote">Sipariş notu</label><div id="noteTags" class="note-tags"></div><textarea id="orderNote" rows="2" placeholder="Mutfak ve kurye bu notu görür"></textarea></div>
+            </div>
+            <div class="cart-foot">
             <div class="totals">
               <div class="tot-row"><span>Ara toplam</span><span id="subTotal">₺0</span></div>
               <div id="discRow" class="tot-row hidden"><span>İndirim</span><span id="discTotal">−₺0</span></div>
               <div class="tot-grand"><span>Toplam</span><strong id="grandTotal">₺0</strong></div>
             </div>
+            <button type="button" class="foot-pay" data-act="goto-pay">Ödeme: <b id="footPay">Nakit</b><span>Değiştir</span></button>
             <div class="submit-row"><label class="check"><input type="checkbox" id="printOnCreate" checked> Fiş yazdır</label><span class="muted small" id="courierHint"></span></div>
             <button id="createOrder" type="button" class="btn btn-primary btn-xl btn-block" data-act="create-order">Siparişi onayla</button>
+            </div>
           </div>
         </div>
       </section>
@@ -2193,7 +2242,7 @@ body.role-courier .toasts{top:calc(var(--hh) + 10px);bottom:auto}
     </main>
   </div>
   <nav id="bottomNav" class="bottom-nav" aria-label="Alt menü"></nav>
-  <div id="cartBar" class="cart-bar hidden"><div><small id="cartBarCount">0 ürün</small><b id="cartBarTotal">₺0</b></div><button type="button" class="btn btn-primary" data-act="goto-cart">Sepete git</button></div>
+  <div id="cartBar" class="cart-bar hidden"><div><small id="cartBarCount">0 ürün</small><b id="cartBarTotal">₺0</b></div><span class="cb-btns"><button type="button" class="btn cb-ghost" data-act="goto-cart">Sepet</button><button type="button" class="btn btn-primary" data-act="create-order">Onayla</button></span></div>
 </div>
 
 <\!-- MODAL -->
@@ -2213,6 +2262,10 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/12.2.1/firebas
 import { getAuth, initializeAuth, inMemoryPersistence, signInWithEmailAndPassword, onAuthStateChanged, signOut, createUserWithEmailAndPassword, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js";
 import { getDatabase, ref, set, update, remove, onValue, get, push, runTransaction, serverTimestamp, onDisconnect } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-database.js";
 
+/* =========================================================
+   KURULUM: FeroJet başka bir restorana kurulurken yalnızca bu bölüm değişir.
+   Her restoranın kendi Firebase projesi olmalıdır; yoksa siparişler birbirine karışır.
+   ========================================================= */
 const firebaseConfig = {
   apiKey: "AIzaSyBaAUdtandBzmWyNLkdnhsfXVpNDnOlS24",
   authDomain: "hayal-pide-paket-servis.firebaseapp.com",
@@ -2222,11 +2275,17 @@ const firebaseConfig = {
   messagingSenderId: "551700082149",
   appId: "1:551700082149:web:6d7f5aea7f8c51ff55930c"
 };
+// Yönetici hesabının Firebase kullanıcı kimliği (UID)
 const ADMIN = "Rmf7DZGAsLRuQ00JAJOwERvPIGC3";
+// İlk kurulumda eklenecek kurye; istemiyorsanız "" yapın
 const DEFAULT_COURIER = "EkrRQkpLKXby9vDwlmap6EA6ZkD3";
+// Ayarlar ekranında kayıt yoksa fişte kullanılacak bilgiler
+const RESTAURANT = { name: "HAYAL PİDE", city: "İstanbul", district: "Bahçelievler" };
 
 /* FeroPos masaüstü programının içinde açıldıysa oradaki köprü; tarayıcıda veya telefonda açıldıysa null */
 const HOST = (() => { try { return window.parent !== window && window.parent.FeroHost ? window.parent.FeroHost : null; } catch { return null; } })();
+
+if (HOST) document.documentElement.classList.add("in-host");
 
 const fbApp = initializeApp(firebaseConfig);
 const auth = getAuth(fbApp);
@@ -2260,7 +2319,7 @@ const ORDER_TYPES = {
   masa: { label: "Masa siparişi", icon: "🍽️" }
 };
 const DEFAULT_SETTINGS = {
-  shop: { name: "HAYAL PİDE", phone: "", address: "", city: "İstanbul", district: "Bahçelievler", footer: "Afiyet olsun! Bizi tercih ettiğiniz için teşekkürler." },
+  shop: { name: RESTAURANT.name, phone: "", address: "", city: RESTAURANT.city, district: RESTAURANT.district, footer: "Afiyet olsun! Bizi tercih ettiğiniz için teşekkürler." },
   receipt: { width: 80, copies: 1, kitchen: false, big: false },
   catOrder: []
 };
@@ -2752,7 +2811,7 @@ function openModal({ title, body, saveText = "Kaydet", saveClass = "btn-primary"
   document.body.classList.add("modal-open");
   modalState = { onSave, onClose };
   requestAnimationFrame(() => {
-    if (!isDesktop()) return;
+    if (!isDesktop() || $("modalBody").contains(document.activeElement)) return;   // yazmaya başlandıysa imleç başka kutuya atlamasın
     const f = $("modalBody").querySelector("[autofocus], input:not([type=checkbox]):not([type=radio]), textarea");
     if (f) f.focus();
   });
@@ -3032,7 +3091,7 @@ onAuthStateChanged(auth, user => {
   if (!user) {
     document.body.classList.remove("role-admin", "role-courier", "has-cartbar");
     $("login").classList.remove("hidden"); $("app").classList.add("hidden");
-    cart = []; closeModal(); document.title = "Hayal Pide | POS & Paket Servis";
+    cart = []; closeModal(); document.title = "FeroJet | Paket Servis & Kurye";
     if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
     stopSfx(); updateAudioBar(); feedHost();
     return;
@@ -3148,7 +3207,7 @@ function markSelf(id) { selfOps.add(id); setTimeout(() => selfOps.delete(id), 80
 function onCouriers(v) {
   // Varsayılan kurye yalnızca hiç kurye görülmemiş ilk kurulumda eklenir; son kurye silinince geri gelmez
   if (v) { courierSeeded = true; if (isAdmin && !lsGet("hp_seen_couriers", false)) lsSet("hp_seen_couriers", true); }
-  else if (isAdmin && !courierSeeded && !lsGet("hp_seen_couriers", false)) {
+  else if (DEFAULT_COURIER && isAdmin && !courierSeeded && !lsGet("hp_seen_couriers", false)) {
     courierSeeded = true;
     set(ref(db, `couriers/${DEFAULT_COURIER}`), { name: "Kurye 1", active: true, createdAt: Date.now() }).catch(e => console.warn("Varsayılan kurye eklenemedi", e));
   }
@@ -3240,7 +3299,7 @@ function buildNav() {
     if (n.group) side += `<div class="nav-group">${esc(n.group)}</div>`;
     side += `<button type="button" class="nav-btn" data-act="nav" data-nav="${n.id}" title="${esc(n.label)}"><span class="nav-ic" aria-hidden="true">${n.icon}</span><span class="nav-label">${esc(n.label)}</span>${badgeHTML(n)}</button>`;
   }
-  $("sidebar").innerHTML = side + `<div class="side-foot">Hayal Pide POS<br>Paket servis sistemi</div>`;
+  $("sidebar").innerHTML = side + `<div class="side-foot">FeroJet<br>Paket servis ve kurye</div>`;
   const items = isAdmin ? ADMIN_NAV.filter(n => n.primary) : COURIER_NAV;
   let bn = items.map(n => `<button type="button" class="bn-btn" data-act="nav" data-nav="${n.id}"><span class="nav-ic" aria-hidden="true">${n.icon}</span><span>${esc(n.short || n.label)}</span>${badgeHTML(n)}</button>`).join("");
   if (isAdmin) bn += `<button type="button" class="bn-btn" data-act="more" id="moreBtn"><span class="nav-ic" aria-hidden="true">☰</span><span>Diğer</span></button>`;
@@ -3252,6 +3311,7 @@ function openMore() {
 function showPage(pid) {
   if (!validPage(pid)) pid = isAdmin ? "new" : "pool";
   page = pid;
+  document.body.classList.toggle("on-new", pid === "new");
   document.querySelectorAll("main > .page").forEach(s => s.classList.toggle("hidden", s.id !== "page-" + pid));
   document.querySelectorAll("[data-nav]").forEach(b => b.classList.toggle("active", b.dataset.nav === pid));
   const more = $("moreBtn"); if (more) more.classList.toggle("active", !ADMIN_NAV.find(n => n.id === pid)?.primary);
@@ -3292,11 +3352,11 @@ function updateBadges() {
     const live = all.filter(isActive).length;
     setBadge("live", live);
     setBadge("online", Object.values(couriers).filter(c => c?.online && c.active !== false).length);
-    document.title = live ? `(${live}) Hayal Pide` : "Hayal Pide | POS & Paket Servis";
+    document.title = live ? `(${live}) FeroJet` : "FeroJet | Paket Servis & Kurye";
   } else {
     const pool = all.filter(isPool).length, mine = all.filter(o => isActive(o) && o.courierId === myUid()).length;
     setBadge("pool", pool); setBadge("mine", mine);
-    document.title = pool ? `(${pool}) Havuz · Hayal Pide` : "Kurye · Hayal Pide";
+    document.title = pool ? `(${pool}) Havuz · FeroJet` : "Kurye · FeroJet";
   }
 }
 
@@ -3393,12 +3453,12 @@ function updateCartBar() {
   const show = isAdmin && page === "new" && cart.length > 0;
   $("cartBar").classList.toggle("hidden", !show);
   document.body.classList.toggle("has-cartbar", show);
-  if (show) { const t = cartTotals(); $("cartBarCount").textContent = `${t.count} ürün`; $("cartBarTotal").textContent = money(t.total); }
+  if (show) { const t = cartTotals(); $("cartBarCount").textContent = `${t.count} ürün · ${payment}`; $("cartBarTotal").textContent = money(t.total); }
 }
 function payGridHTML(selected, act) {
   return PAYMENTS.map(p => `<button type="button" class="pay-btn ${p.id === selected ? "on" : ""}" data-act="${act}" data-pay="${esc(p.id)}" role="radio" aria-checked="${p.id === selected}" style="--tone:${p.tone}">${p.icon ? `<span class="pay-ic" aria-hidden="true">${p.icon}</span>` : ""}<span>${esc(p.id)}</span></button>`).join("");
 }
-function renderPayGrid() { $("payGrid").innerHTML = payGridHTML(payment, "pay"); $("cashBox").classList.toggle("hidden", payment !== "Nakit"); }
+function renderPayGrid() { $("payGrid").innerHTML = payGridHTML(payment, "pay"); $("cashBox").classList.toggle("hidden", payment !== "Nakit"); $("footPay").textContent = payment; }
 function renderNoteTags() { $("noteTags").innerHTML = NOTE_TAGS.map(t => `<button type="button" class="tag" data-act="note-tag" data-tag="${esc(t)}">${esc(t)}</button>`).join(""); }
 function addNoteTag(tag) {
   const el = $("orderNote"); const cur = el.value.trim();
@@ -3549,6 +3609,7 @@ function resetPOS() {
   $("courier").value = "";
   closeSuggest(); lsSet("hp_draft", null);
   renderPOS();
+  document.querySelectorAll("#page-new .panel, #page-new .cart-scroll").forEach(el => { el.scrollTop = 0; });
 }
 
 /* ---------- Sipariş oluşturma ---------- */
@@ -4376,7 +4437,7 @@ function renderSettings() {
 }
 async function saveSettings() {
   if (!$("setName")) return;
-  const shop = { name: $("setName").value.trim() || "HAYAL PİDE", phone: $("setPhone").value.trim(), address: $("setAddr").value.trim(), city: tidy($("setCity").value, 40) || DEFAULT_SETTINGS.shop.city, district: tidy($("setDistrict").value, 40), footer: $("setFooter").value.trim() };
+  const shop = { name: $("setName").value.trim() || RESTAURANT.name, phone: $("setPhone").value.trim(), address: $("setAddr").value.trim(), city: tidy($("setCity").value, 40) || DEFAULT_SETTINGS.shop.city, district: tidy($("setDistrict").value, 40), footer: $("setFooter").value.trim() };
   const width = $("setWidth").querySelector(".on")?.dataset.w === "58" ? 58 : 80;
   const receipt = { width, copies: num($("setCopies").value) || 1, kitchen: $("setKitchen").checked, big: $("setBig").checked };
   try { await commit(update(ref(db, "settings"), { shop, receipt })); settings.shop = shop; settings.receipt = receipt; settingsDirty = false; toast("Ayarlar kaydedildi.", "ok"); }
@@ -4459,7 +4520,7 @@ function customerReceipt(o) {
   const sub = num(o.subtotal) || items.reduce((a, i) => a + i.price * i.qty, 0);
   const courier = o.courierName || (o.courierId ? courierNameOf(o.courierId) : "");
   const masa = isMasa(o);   // masa fişinde boş müşteri, telefon ve adres satırları basılmaz
-  return `<div class="c b xl">${esc(s.name || "HAYAL PİDE")}</div>
+  return `<div class="c b xl">${esc(s.name || RESTAURANT.name)}</div>
     ${s.address ? `<div class="c s">${esc(s.address)}</div>` : ""}${s.phone ? `<div class="c s">Tel: ${esc(s.phone)}</div>` : ""}
     <div class="c b l mt">${masa ? "MASA SİPARİŞİ" : "PAKET SERVİS"} ${esc(orderNoText(o))}</div>
     <hr>
@@ -4494,7 +4555,7 @@ function reportReceipt(s, title, dateStr) {
   const payRows = PAYMENTS.map(p => s.pay[safeKey(p.id)]).filter(Boolean).concat(Object.values(s.pay).filter(v => !PAYMENTS.some(p => p.id === v.name)));
   const prods = Object.values(s.prod).sort((a, b) => b.qty - a.qty);
   const tt = s.types || typeTotals(s.delivered);
-  return `<div class="c b xl">${esc(shop.name || "HAYAL PİDE")}</div><div class="c b m">${esc(title)}</div><div class="c s">${esc(dateStr)}</div><hr>
+  return `<div class="c b xl">${esc(shop.name || RESTAURANT.name)}</div><div class="c b m">${esc(title)}</div><div class="c s">${esc(dateStr)}</div><hr>
     <div class="kv"><span>Teslim edilen</span><span>${s.deliveredCount}</span></div>
     <div class="kv"><span>İptal</span><span>${s.cancelledCount} (${esc(money(s.cancelledAmount))})</span></div>
     ${s.act.length ? `<div class="kv"><span>Açık sipariş</span><span>${s.act.length} (${esc(money(s.activeAmount))})</span></div>` : ""}
@@ -4586,6 +4647,8 @@ const ACTIONS = {
   cat: el => {
     selectedCat = el.dataset.cat; $("productSearch").value = "";
     renderCategories(); renderCatalog();
+    const col = document.querySelector("#page-new .pos-cat");
+    if (getComputedStyle(col).overflowY === "auto") { col.scrollTop = 0; return; }   // geniş ekranda sütun kendi içinde kayar
     const bar = $("categories"), top = bar.getBoundingClientRect().top;
     if (top <= parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hh")) + 2) $("productSearch").scrollIntoView({ block: "start" });
   },
@@ -4604,6 +4667,7 @@ const ACTIONS = {
   "clear-cart": async () => { if (!cart.length) return; if (await confirmBox("Sepetteki tüm ürünler kaldırılsın mı?", { title: "Sepeti boşalt", okText: "Boşalt", danger: true })) { cart = []; renderCart(); renderCatalog(); } },
   "reset-order": async () => { if (await confirmBox("Müşteri bilgileri ve sepet temizlensin mi?", { title: "Formu sıfırla", okText: "Sıfırla", danger: true })) resetPOS(); },
   "create-order": () => createOrder(),
+  "goto-pay": () => $("payGrid").scrollIntoView({ behavior: "smooth", block: "center" }),
   "goto-cart": () => $("cartPanel").scrollIntoView({ behavior: "smooth", block: "start" }),
   detail: el => openDetail(el.dataset.id),
   print: el => { const o = findOrder(el.dataset.id); if (o) printOrder(o); },
@@ -4748,7 +4812,7 @@ function feedHost() {
     for (const o of todaysOrders()) list.set(o.id, o);
     for (const o of Object.values(orders)) if (isActive(o)) list.set(o.id, o);   // dünden kalan açık siparişler
   }
-  HOST.feed({ state, shop: settings.shop.name || "HAYAL PİDE", orders: [...list.values()].map(hostOrder) });
+  HOST.feed({ state, shop: settings.shop.name || RESTAURANT.name, orders: [...list.values()].map(hostOrder) });
 }
 if (HOST) {
   document.addEventListener("click", e => {
@@ -4785,7 +4849,7 @@ if (HOST) {
 </html></script>
 
   <script>
-    const UI_VERSION = "1.8.0";
+    const UI_VERSION = "1.8.1";
 
     const DEFAULT_KEYWORDS_STR =
       "menü, menu, pepsi, yedigün, yedigun, ayran, soda, kola, cola, fanta, sprite, gazoz, şalgam, salgam, ice tea, lipton, fuse tea, içecek, icecek, 33 cl, 33cl, 1 lt, 1lt, 200 ml, 200ml, 330 ml, 50 cl, 50cl";
@@ -5577,7 +5641,7 @@ if (HOST) {
     /* ---------- Fiş numarası: bütün platformlar TEK sayaç ----------
        Numara, sipariş ilk görüldüğünde verilir ve bir daha değişmez (basılmış fişle hep aynı kalır).
        İptal edilen sipariş sayılmaz; son numara iptal olursa sıradaki sipariş o numarayı alır.
-       orderNumbers: { paketId: [numara, işGünü, iptalMi] } · phoneMax: KuryeTakip'in bugünkü son numarası */
+       orderNumbers: { paketId: [numara, işGünü, iptalMi] } · phoneMax: FeroJet'in bugünkü son numarası */
     let orderNumbers = {};
     let phoneMax = [0, 0];               // [numara, işGünü]
     let numbersSaveTimer = null;
@@ -5615,7 +5679,7 @@ if (HOST) {
       }, 300);
     }
 
-    // Açılışta tüm restoranlar ve KuryeTakip okunmadan numara dağıtılmaz; yoksa ilk bağlanan platform 1'den başlardı
+    // Açılışta tüm restoranlar ve FeroJet okunmadan numara dağıtılmaz; yoksa ilk bağlanan platform 1'den başlardı
     const NUMBERING_WAIT_MS = 12000;
     let numberingOpen = false;
     async function waitForAllSources() {
@@ -6787,7 +6851,7 @@ if (HOST) {
     }
 
     /* =========================================================
-       KURYETAKİP: telefon ve masa siparişleri
+       FEROJET: telefon ve masa siparişleri
        Program aşağıdaki gömülü sayfada çalışır (Firebase girişi, kurye havuzu, menü, gün sonu).
        Siparişleri buraya aktarır; Online Sipariş ekranındaki sekmelerde ve ortak sayaçta görünür.
        ========================================================= */
@@ -6801,7 +6865,7 @@ if (HOST) {
       Object.assign(phone, { state: "loading", app: null });
       const frame = document.createElement("iframe");
       frame.id = "courierFrame";
-      frame.title = "KuryeTakip";
+      frame.title = "FeroJet";
       frame.allow = "clipboard-write";
       frame.className = "block w-full h-full border-0";
       frame.addEventListener("load", () => {
@@ -6860,7 +6924,7 @@ if (HOST) {
       if (o.status === "yolda") return "Shipped";
       return phoneReadyIds.has(o.id) ? "Invoiced" : "Picking";
     }
-    // KuryeTakip siparişini diğer siparişlerle aynı biçime çevirir
+    // FeroJet siparişini diğer siparişlerle aynı biçime çevirir
     function toPhoneOrder(o) {
       const status = phoneStatusOf(o);
       return {
@@ -6922,7 +6986,7 @@ if (HOST) {
     async function runPhoneAction(o, action, reason) {
       const id = o.raw.id;
       const app = phone.app;
-      if (phone.state !== "ready") return toast("KuryeTakip bağlı değil.", "warn");
+      if (phone.state !== "ready") return toast("FeroJet bağlı değil.", "warn");
       if (action === "receipt") return app.print(id);
       if (action === "preview") return openPhoneReceiptPreview(o);
       if (action === "map") return void (window.FeroHost.openUrl(o.raw.mapUrl) || window.open(o.raw.mapUrl, "_blank", "noopener"));
@@ -7008,7 +7072,7 @@ if (HOST) {
         bar.innerHTML = `<span>${idle.length === configured.length ? "Sipariş dinleme kapalı, yeni siparişler buraya düşmez." : `${idle.map(p => esc(p.brandName)).join(", ")} dinlenmiyor.`}</span>${btn("data-orders-start", "▶ Dinlemeyi başlat")}`;
       } else if (phoneLost) {
         bar.className = base + "bg-amber-50 border border-amber-200 text-amber-900";
-        bar.innerHTML = `<span>${phone.state === "error" ? "KuryeTakip'e bağlanılamadı, telefon siparişleri görünmüyor." : "Telefon siparişlerini görmek için KuryeTakip'e giriş yapın."}</span>${btn('data-go-view="courier"', "KuryeTakip'i aç")}`;
+        bar.innerHTML = `<span>${phone.state === "error" ? "FeroJet'e bağlanılamadı, telefon siparişleri görünmüyor." : "Telefon siparişlerini görmek için FeroJet'e giriş yapın."}</span>${btn('data-go-view="courier"', "FeroJet'i aç")}`;
       } else {
         bar.className = "hidden";
       }
