@@ -1,7 +1,7 @@
 {
 "name": "feropos",
-"version": "1.4.0",
-"description": "FeroPos - Anlik index.html Guncellemeli Coklu Restoran Kupon ve Otomatik Fis Sistemi",
+"version": "1.5.0",
+"description": "FeroPos - Anlik index.html ve Surum Guncellemeli Coklu Restoran Kupon Sistemi",
 "main": "main.js",
 "scripts": {
 "start": "electron .",
