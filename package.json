@@ -1,7 +1,7 @@
 {
 "name": "feropos",
 "version": "1.4.0",
-"description": "FeroPos - Çoklu Restoran Kupon Fişi Yazdırıcı, Otomatik Baskı ve Canlı Sürüm Yöneticisi",
+"description": "FeroPos - Anlik index.html Guncellemeli Coklu Restoran Kupon ve Otomatik Fis Sistemi",
 "main": "main.js",
 "scripts": {
 "start": "electron .",
