@@ -60,4 +60,4 @@ jobs:
             echo "HATA: dist klasorunde .exe dosyasi olusmadi!"
             exit 1
           fi
-          gh release create "${{ steps.meta.outputs.tag }}" "${files[@]}" --title "Hayal Pide Kupon ${{ steps.meta.outputs.tag }}" --generate-notes
+          gh release create "${{ steps.meta.outputs.tag }}" "${files[@]}" --title "FeroPos ${{ steps.meta.outputs.tag }}" --generate-notes
