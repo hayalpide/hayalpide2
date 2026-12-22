@@ -12,7 +12,7 @@ const OTA_DIR = () => path.join(app.getPath("userData"), "ui-versions");
 const OTA_MANIFEST_FILE = () => path.join(app.getPath("userData"), "ui-manifest.json");
 const EXE_CACHE_DIR = () => path.join(app.getPath("userData"), "exe-cache");
 
-// Eski surumlerden kayipsiz veri aktarimi icin yollar
+// Eski surumlerden kayipsiz veri aktarimi
 const LEGACY_PAGES_FILE = () => path.join(app.getPath("userData"), "pages-config.json");
 const LEGACY_PRINTED_FILE = () => path.join(app.getPath("userData"), "printed-orders.json");
 const OLD_APP_DIR = () => path.join(app.getPath("appData"), "hayal-pide-kupon");
@@ -45,6 +45,10 @@ let otaCheckTimer = null;
 let readyWatchdog = null;
 let lastCheckedCommits = [];
 let lastCheckedReleases = [];
+let lastOtaCheckAt = 0;
+let lastOtaError = "";
+let cachedCommitsEtag = "";
+let cachedLatestBlobSha = "";
 let isInstallingExe = false;
 
 /* =========================================================
@@ -79,7 +83,6 @@ function initStorageAndMigrate() {
   ensureDir(app.getPath("userData"));
   ensureDir(OTA_DIR());
 
-  // 1) OTA Manifest yukle
   const savedManifest = readJsonSafe(OTA_MANIFEST_FILE(), null);
   if (savedManifest && typeof savedManifest === "object") {
     otaManifest = {
@@ -91,7 +94,18 @@ function initStorageAndMigrate() {
     if (!otaManifest.config.branch) otaManifest.config.branch = DEFAULT_OTA_CONFIG.branch;
   }
 
-  // 2) KV deposunu yukle; yoksa eski v1.2 / v1.3 verilerini otomatik aktar
+  // Yeni .exe surumu kurulduysa (orn. 1.4.0 -> 1.5.0), eski OTA onbellegi yeni gomulu arayuzu ezmesin
+  const curVer = app.getVersion();
+  if (otaManifest.bundledAppVersion && otaManifest.bundledAppVersion !== curVer) {
+    otaManifest.activeSource = "bundled";
+    otaManifest.activeSha = "";
+    otaManifest.activeMessage = `Gomulu v${curVer}`;
+    otaManifest.activeDate = "";
+    otaManifest.didFallback = false;
+  }
+  otaManifest.bundledAppVersion = curVer;
+  writeJsonAtomic(OTA_MANIFEST_FILE(), otaManifest);
+
   const savedKv = readJsonSafe(KV_FILE(), null);
   if (savedKv && typeof savedKv === "object") {
     kvStore = savedKv;
@@ -135,6 +149,8 @@ function initStorageAndMigrate() {
 
 /* =========================================================
    ANLIK index.html OTA GUNCELLEME & GERI DONUS (1 SANIYE)
+   ETag + no-store kullanarak hem aninda yakalar hem GitHub
+   hiz limitine takilmaz.
    ========================================================= */
 function normalizeRepo(raw) {
   let s = String(raw || "").trim();
@@ -207,15 +223,39 @@ function pruneOtaCache(keepCount = 15) {
   }
 }
 
-function githubHeaders(token, accept = "application/vnd.github+json") {
+function githubHeaders(token, accept = "application/vnd.github+json", extra = {}) {
   const h = {
     Accept: accept,
-    "User-Agent": `FeroPos/${app.getVersion()}`
+    "Cache-Control": "no-cache",
+    "User-Agent": `FeroPos/${app.getVersion()}`,
+    ...extra
   };
   if (token && String(token).trim()) {
     h.Authorization = `Bearer ${String(token).trim()}`;
   }
   return h;
+}
+
+function decorateCommits(rawList, isExactMatchWithLatest) {
+  return (Array.isArray(rawList) ? rawList : []).map((c, idx) => {
+    const sha = String(c.sha || "");
+    const cachedPath = getOtaHtmlPath(sha);
+    const isCached = Boolean(cachedPath && fs.existsSync(cachedPath));
+    const isActive =
+      (otaManifest.activeSource === "ota" && otaManifest.activeSha === sha) ||
+      (otaManifest.activeSource === "bundled" && idx === 0 && isExactMatchWithLatest);
+
+    return {
+      sha,
+      shortSha: sha.slice(0, 7),
+      message: String(c.message || c.commit?.message || "Arayuz guncellemesi").split("\n")[0].trim(),
+      date: c.date || c.commit?.author?.date || c.commit?.committer?.date || "",
+      author: c.author?.name || c.commit?.author?.name || c.author?.login || (typeof c.author === "string" ? c.author : ""),
+      isLatest: idx === 0,
+      isActive,
+      isCached
+    };
+  });
 }
 
 async function checkOtaUpdates(silent = false, overrideCfg = null) {
@@ -225,58 +265,68 @@ async function checkOtaUpdates(silent = false, overrideCfg = null) {
     const branch = String(cfg.branch || "main").trim() || "main";
     if (!repo) throw new Error("GitHub deposu girilmedi (orn: hayalpide/hayalpide2).");
 
-    // 1) index.html degisiklik gecmisini (son 15 commit) cek
     const commitsUrl = `https://api.github.com/repos/${repo}/commits?path=index.html&sha=${encodeURIComponent(branch)}&per_page=15`;
-    const cRes = await fetch(commitsUrl, { headers: githubHeaders(cfg.token) });
-    if (cRes.status === 404) {
-      throw new Error(`Repo veya "${branch}" dalinda index.html bulunamadi (${repo}).`);
-    }
-    if (cRes.status === 401 || cRes.status === 403) {
-      throw new Error(`GitHub erisim hatasi (${cRes.status}). Gizli repo ise Token girin.`);
-    }
-    if (!cRes.ok) throw new Error(`GitHub API hatasi (${cRes.status})`);
+    const extraHeaders = silent && cachedCommitsEtag && lastCheckedCommits.length
+      ? { "If-None-Match": cachedCommitsEtag }
+      : {};
 
-    const rawCommits = await cRes.json();
-    if (!Array.isArray(rawCommits) || !rawCommits.length) {
-      return { ok: true, updateAvailable: false, commits: [], latestCommit: null };
-    }
+    const cRes = await fetch(commitsUrl, {
+      cache: "no-store",
+      headers: githubHeaders(cfg.token, "application/vnd.github+json", extraHeaders)
+    });
 
-    // 2) En son index.html dosyasinin Git blob SHA'sini al (birebir eslesme kontrolu)
-    let latestBlobSha = "";
-    try {
-      const metaUrl = `https://api.github.com/repos/${repo}/contents/index.html?ref=${encodeURIComponent(branch)}`;
-      const mRes = await fetch(metaUrl, { headers: githubHeaders(cfg.token) });
-      if (mRes.ok) {
-        const metaJson = await mRes.json();
-        latestBlobSha = String(metaJson?.sha || "");
+    lastOtaCheckAt = Date.now();
+
+    let rawCommits = null;
+    let changed = false;
+
+    if (cRes.status === 304 && lastCheckedCommits.length) {
+      rawCommits = lastCheckedCommits;
+    } else {
+      if (cRes.status === 404) {
+        throw new Error(`Repo veya "${branch}" dalinda index.html bulunamadi (${repo}). Gizli repo ise Token girin.`);
       }
-    } catch {}
+      if (cRes.status === 401 || cRes.status === 403) {
+        const rem = cRes.headers.get("x-ratelimit-remaining");
+        if (rem === "0") {
+          throw new Error("GitHub saatlik istek limiti doldu. Token eklerseniz limit 5000'e cikar.");
+        }
+        throw new Error(`GitHub erisim hatasi (${cRes.status}). Gizli repo ise Token girin.`);
+      }
+      if (!cRes.ok) throw new Error(`GitHub API hatasi (${cRes.status})`);
+
+      const newEtag = cRes.headers.get("etag") || "";
+      if (newEtag) cachedCommitsEtag = newEtag;
+      rawCommits = await cRes.json();
+      changed = true;
+    }
+
+    if (!Array.isArray(rawCommits) || !rawCommits.length) {
+      lastOtaError = "";
+      return { ok: true, updateAvailable: false, commits: [], latestCommit: null, checkedAt: lastOtaCheckAt };
+    }
+
+    // Yalnızca yeni commit varsa veya ilk kez kontrol ediliyorsa blob SHA'yi cek
+    const latestSha = String(rawCommits[0]?.sha || "");
+    if (changed || !cachedLatestBlobSha || (lastCheckedCommits[0] && lastCheckedCommits[0].sha !== latestSha)) {
+      try {
+        const metaUrl = `https://api.github.com/repos/${repo}/contents/index.html?ref=${encodeURIComponent(branch)}`;
+        const mRes = await fetch(metaUrl, { cache: "no-store", headers: githubHeaders(cfg.token) });
+        if (mRes.ok) {
+          const metaJson = await mRes.json();
+          cachedLatestBlobSha = String(metaJson?.sha || "");
+        }
+      } catch {}
+    }
 
     const activePath = getActiveHtmlPath();
     const localBlobShas = computeGitBlobShas(activePath);
-    const isExactMatchWithLatest = Boolean(latestBlobSha && localBlobShas.has(latestBlobSha));
+    const isExactMatchWithLatest = Boolean(cachedLatestBlobSha && localBlobShas.has(cachedLatestBlobSha));
 
-    const commits = rawCommits.map((c, idx) => {
-      const sha = String(c.sha || "");
-      const cachedPath = getOtaHtmlPath(sha);
-      const isCached = Boolean(cachedPath && fs.existsSync(cachedPath));
-      const isActive =
-        (otaManifest.activeSource === "ota" && otaManifest.activeSha === sha) ||
-        (otaManifest.activeSource === "bundled" && idx === 0 && isExactMatchWithLatest);
-
-      return {
-        sha,
-        shortSha: sha.slice(0, 7),
-        message: String(c.commit?.message || "Arayuz guncellemesi").split("\n")[0].trim(),
-        date: c.commit?.author?.date || c.commit?.committer?.date || "",
-        author: c.commit?.author?.name || c.author?.login || "",
-        isLatest: idx === 0,
-        isActive,
-        isCached
-      };
-    });
-
+    const commits = decorateCommits(rawCommits, isExactMatchWithLatest);
     lastCheckedCommits = commits;
+    lastOtaError = "";
+
     const latestCommit = commits[0] || null;
     const updateAvailable = Boolean(
       latestCommit &&
@@ -286,6 +336,7 @@ async function checkOtaUpdates(silent = false, overrideCfg = null) {
 
     if (updateAvailable && mainWindow && !mainWindow.isDestroyed()) {
       mainWindow.webContents.send("ota:available", {
+        type: "ota",
         latestCommit,
         commits,
         activeSha: otaManifest.activeSha,
@@ -299,11 +350,17 @@ async function checkOtaUpdates(silent = false, overrideCfg = null) {
       latestCommit,
       commits,
       activeSha: otaManifest.activeSha,
-      activeSource: otaManifest.activeSource
+      activeSource: otaManifest.activeSource,
+      checkedAt: lastOtaCheckAt
     };
   } catch (err) {
-    if (!silent) return { ok: false, error: err.message, commits: lastCheckedCommits };
-    return { ok: false, error: err.message };
+    lastOtaError = err.message || "GitHub kontrol hatasi";
+    return {
+      ok: false,
+      error: lastOtaError,
+      commits: lastCheckedCommits,
+      checkedAt: lastOtaCheckAt
+    };
   }
 }
 
@@ -319,15 +376,13 @@ async function installOtaCommit(commitInfo) {
     ensureDir(OTA_DIR());
     const targetPath = getOtaHtmlPath(sha);
 
-    // Yerel onbellekte yoksa GitHub'dan o commit'in tam index.html icerigini indir
     if (!fs.existsSync(targetPath)) {
       const rawUrl = `https://api.github.com/repos/${repo}/contents/index.html?ref=${encodeURIComponent(sha)}`;
       const res = await fetch(rawUrl, {
+        cache: "no-store",
         headers: githubHeaders(cfg.token, "application/vnd.github.raw+json")
       });
-      if (!res.ok) {
-        throw new Error(`index.html indirilemedi (HTTP ${res.status}).`);
-      }
+      if (!res.ok) throw new Error(`index.html indirilemedi (HTTP ${res.status}).`);
       const htmlText = await res.text();
       if (htmlText.length < 500 || !/<html[\s>]/i.test(htmlText) || !/<\/html>/i.test(htmlText)) {
         throw new Error("Indirilen dosya gecerli bir HTML sayfasi degil, islem iptal edildi.");
@@ -338,7 +393,6 @@ async function installOtaCommit(commitInfo) {
       fs.renameSync(tmp, targetPath);
     }
 
-    // Bir onceki calisan surumu guvenlik yedegi olarak sakla
     if (otaManifest.activeSha !== sha) {
       otaManifest.previousSha = otaManifest.activeSha;
       otaManifest.previousSource = otaManifest.activeSource;
@@ -355,7 +409,9 @@ async function installOtaCommit(commitInfo) {
     writeJsonAtomic(OTA_MANIFEST_FILE(), otaManifest);
     pruneOtaCache(15);
 
-    // Pencereyi 1 saniyede yeni index.html ile yeniden yukle
+    // Gecmis listesini aninda guncelle ki yeniden yuklenince "Yuklu" rozeti dogru gorunsun
+    lastCheckedCommits = decorateCommits(lastCheckedCommits, false);
+
     loadActiveUiIntoWindow();
     return { ok: true, sha };
   } catch (err) {
@@ -366,10 +422,11 @@ async function installOtaCommit(commitInfo) {
 function resetToBundledUi() {
   otaManifest.activeSource = "bundled";
   otaManifest.activeSha = "";
-  otaManifest.activeMessage = "Gomulu Surum";
+  otaManifest.activeMessage = `Gomulu v${app.getVersion()}`;
   otaManifest.activeDate = "";
   otaManifest.didFallback = false;
   writeJsonAtomic(OTA_MANIFEST_FILE(), otaManifest);
+  lastCheckedCommits = decorateCommits(lastCheckedCommits, false);
   loadActiveUiIntoWindow();
   return { ok: true };
 }
@@ -378,7 +435,6 @@ function armWatchdog() {
   clearWatchdog();
   if (otaManifest.activeSource !== "ota") return;
 
-  // Yeni yuklenen index.html 8 saniye icinde signalReady() cagirmazsa onceki calisan surume otomatik don
   readyWatchdog = setTimeout(() => {
     console.warn("OTA index.html hazir sinyali vermedi! Onceki calisan surume otomatik donuluyor...");
     const prevPath = otaManifest.previousSha ? getOtaHtmlPath(otaManifest.previousSha) : "";
@@ -390,7 +446,7 @@ function armWatchdog() {
     } else {
       otaManifest.activeSource = "bundled";
       otaManifest.activeSha = "";
-      otaManifest.activeMessage = "Gomulu Surum";
+      otaManifest.activeMessage = `Gomulu v${app.getVersion()}`;
       otaManifest.activeDate = "";
     }
     otaManifest.didFallback = true;
@@ -413,18 +469,33 @@ function loadActiveUiIntoWindow() {
   mainWindow.loadFile(target);
 }
 
+async function runCombinedAutoCheck() {
+  const otaRes = await checkOtaUpdates(true);
+  // Yeni bir .exe cekirdek surumu varsa (orn. 1.5.0 -> 1.6.0) onu da kontrol et
+  const exeRes = await checkExeReleases(null, true);
+  if (exeRes.ok && exeRes.updateAvailable && exeRes.latestRelease && mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send("ota:available", {
+      type: "exe",
+      latestRelease: exeRes.latestRelease,
+      releases: exeRes.releases,
+      commits: otaRes.commits || lastCheckedCommits
+    });
+  }
+}
+
 function setupOtaAutoCheckTimer() {
   if (otaCheckTimer) {
     clearInterval(otaCheckTimer);
     otaCheckTimer = null;
   }
   if (otaManifest.config?.autoCheck && normalizeRepo(otaManifest.config?.repo)) {
-    otaCheckTimer = setInterval(() => checkOtaUpdates(true), 15 * 60 * 1000); // 15 dk'da bir kontrol
+    // ETag kullandigi icin 2 dakikada bir kontrol rate limit harcamaz
+    otaCheckTimer = setInterval(() => runCombinedAutoCheck(), 2 * 60 * 1000);
   }
 }
 
 /* =========================================================
-   ISTEGE BAGLI TAM .EXE SURUM GUNCELLEME (YEDEK)
+   TAM .EXE SURUM GUNCELLEME & GERI DONUS (GitHub Releases)
    ========================================================= */
 function parseVersionParts(v) {
   return String(v || "").replace(/^v/i, "").split("-")[0].split(".").map((n) => parseInt(n, 10) || 0);
@@ -445,13 +516,14 @@ function pickWindowsInstaller(assets) {
   return exes.find((a) => /setup/i.test(a.name)) || exes.find((a) => !/portable/i.test(a.name)) || exes[0];
 }
 
-async function checkExeReleases(overrideCfg = null) {
+async function checkExeReleases(overrideCfg = null, silent = false) {
   try {
     const cfg = { ...otaManifest.config, ...(overrideCfg || {}) };
     const repo = normalizeRepo(cfg.repo);
     if (!repo) throw new Error("GitHub deposu girilmedi.");
 
     const res = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=10`, {
+      cache: "no-store",
       headers: githubHeaders(cfg.token)
     });
     if (!res.ok) throw new Error(`GitHub Release API hatasi (${res.status})`);
@@ -464,12 +536,18 @@ async function checkExeReleases(overrideCfg = null) {
         const tag = String(r.tag_name || r.name || "").trim();
         const version = tag.replace(/^v/i, "");
         const asset = pickWindowsInstaller(r.assets);
+        const safeName = asset
+          ? `${tag.replace(/[^a-zA-Z0-9._-]/g, "_")}__${asset.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`
+          : "";
+        const isCached = Boolean(safeName && fs.existsSync(path.join(EXE_CACHE_DIR(), safeName)));
+
         return {
           tag,
           version,
           notes: String(r.body || "").trim(),
           publishedAt: r.published_at || r.created_at || "",
           comparison: compareVersions(version, curVer),
+          isCached,
           asset: asset
             ? {
                 name: asset.name,
@@ -482,8 +560,16 @@ async function checkExeReleases(overrideCfg = null) {
       });
 
     lastCheckedReleases = releases;
-    return { ok: true, currentVersion: curVer, releases };
+    const latestRelease = releases.find((r) => r.comparison > 0 && r.asset) || null;
+    return {
+      ok: true,
+      currentVersion: curVer,
+      updateAvailable: Boolean(latestRelease),
+      latestRelease,
+      releases
+    };
   } catch (err) {
+    if (!silent) return { ok: false, error: err.message, releases: lastCheckedReleases };
     return { ok: false, error: err.message, releases: lastCheckedReleases };
   }
 }
@@ -508,10 +594,12 @@ async function installExeRelease(releaseInfo) {
       const token = String(otaManifest.config?.token || "").trim();
       const useApi = Boolean(token && asset.apiUrl);
       const url = useApi ? asset.apiUrl : asset.browserUrl || asset.apiUrl;
-      const headers = useApi ? githubHeaders(token, "application/octet-stream") : { "User-Agent": `FeroPos/${app.getVersion()}` };
+      const headers = useApi
+        ? githubHeaders(token, "application/octet-stream")
+        : { "User-Agent": `FeroPos/${app.getVersion()}` };
 
       sendProg({ percent: 0, message: `${tag} indiriliyor...` });
-      const res = await fetch(url, { headers, redirect: "follow" });
+      const res = await fetch(url, { headers, redirect: "follow", cache: "no-store" });
       if (!res.ok || !res.body) throw new Error(`Indirme hatasi (${res.status})`);
 
       const total = Number(res.headers.get("content-length")) || Number(asset.size) || 0;
@@ -525,7 +613,7 @@ async function installExeRelease(releaseInfo) {
         if (done) break;
         writer.write(Buffer.from(value));
         down += value.byteLength;
-        if (Date.now() - lastT > 200) {
+        if (Date.now() - lastT > 180) {
           lastT = Date.now();
           const pct = total > 0 ? Math.min(99, Math.round((down / total) * 100)) : 50;
           sendProg({ percent: pct, message: `${tag} indiriliyor (%${pct})` });
@@ -553,13 +641,11 @@ async function installExeRelease(releaseInfo) {
 }
 
 /* =========================================================
-   EVRENSEL CORS'SUZ HTTP ISTEMCISI (index.html icin)
+   EVRENSEL CORS'SUZ HTTP ISTEMCISI
    ========================================================= */
 async function performHttpRequest(opts = {}) {
   const url = String(opts.url || "").trim();
-  if (!/^https?:\/\//i.test(url)) {
-    return { ok: false, status: 0, error: "Gecersiz URL" };
-  }
+  if (!/^https?:\/\//i.test(url)) return { ok: false, status: 0, error: "Gecersiz URL" };
 
   const controller = new AbortController();
   const timeoutMs = Math.max(2000, Math.min(60000, Number(opts.timeoutMs) || 20000));
@@ -569,6 +655,7 @@ async function performHttpRequest(opts = {}) {
     const fetchOpts = {
       method: String(opts.method || "GET").toUpperCase(),
       headers: opts.headers && typeof opts.headers === "object" ? opts.headers : {},
+      cache: "no-store",
       signal: controller.signal
     };
     if (opts.body !== undefined && opts.body !== null && fetchOpts.method !== "GET" && fetchOpts.method !== "HEAD") {
@@ -578,17 +665,9 @@ async function performHttpRequest(opts = {}) {
     const res = await fetch(url, fetchOpts);
     const text = await res.text();
     let json = null;
-    try {
-      json = JSON.parse(text);
-    } catch {}
+    try { json = JSON.parse(text); } catch {}
 
-    return {
-      ok: res.ok,
-      status: res.status,
-      statusText: res.statusText,
-      text,
-      json
-    };
+    return { ok: res.ok, status: res.status, statusText: res.statusText, text, json };
   } catch (err) {
     return {
       ok: false,
@@ -601,7 +680,7 @@ async function performHttpRequest(opts = {}) {
 }
 
 /* =========================================================
-   SESSIZ TERMAL YAZDIRMA MOTORU (Sirali Kuyruk + Bosluk Cozumu)
+   SESSIZ TERMAL YAZDIRMA MOTORU
    ========================================================= */
 function enqueuePrint(job) {
   const next = printQueue.then(() => printHtmlSilently(job));
@@ -609,13 +688,7 @@ function enqueuePrint(job) {
   return next;
 }
 
-async function printHtmlSilently({
-  html,
-  widthMm = 80,
-  printerName = "",
-  printMode = "roll297",
-  silent = true
-}) {
+async function printHtmlSilently({ html, widthMm = 80, printerName = "", printMode = "roll297", silent = true }) {
   return new Promise((resolve, reject) => {
     const contentWidthPx = Math.ceil((widthMm * 96) / 25.4);
     const printWin = new BrowserWindow({
@@ -623,15 +696,10 @@ async function printHtmlSilently({
       useContentSize: true,
       width: contentWidthPx,
       height: 1600,
-      webPreferences: {
-        sandbox: true,
-        contextIsolation: true
-      }
+      webPreferences: { sandbox: true, contextIsolation: true }
     });
 
-    const cleanup = () => {
-      if (!printWin.isDestroyed()) printWin.close();
-    };
+    const cleanup = () => { if (!printWin.isDestroyed()) printWin.close(); };
 
     printWin.webContents.once("did-finish-load", async () => {
       try {
@@ -661,11 +729,7 @@ async function printHtmlSilently({
         await printWin.webContents.executeJavaScript(`
           (() => {
             let st = document.getElementById('dynPageSize');
-            if (!st) {
-              st = document.createElement('style');
-              st.id = 'dynPageSize';
-              document.head.appendChild(st);
-            }
+            if (!st) { st = document.createElement('style'); st.id = 'dynPageSize'; document.head.appendChild(st); }
             st.textContent = ${JSON.stringify(pageCss)};
           })()
         `);
@@ -676,10 +740,7 @@ async function printHtmlSilently({
           landscape: false,
           margins: { marginType: "none" }
         };
-
-        if (targetHeightMm !== null) {
-          printOptions.pageSize = { width: widthMm * 1000, height: targetHeightMm * 1000 };
-        }
+        if (targetHeightMm !== null) printOptions.pageSize = { width: widthMm * 1000, height: targetHeightMm * 1000 };
         if (printerName) printOptions.deviceName = printerName;
 
         printWin.webContents.print(printOptions, (success, failureReason) => {
@@ -703,7 +764,7 @@ async function printHtmlSilently({
 }
 
 /* =========================================================
-   IPC KANALLARI (Evrensel ve Kalici)
+   IPC KANALLARI
    ========================================================= */
 function registerIpc() {
   ipcMain.handle("app:info", () => ({
@@ -769,7 +830,6 @@ function registerIpc() {
     }
   });
 
-  // --- Anlik index.html OTA Kanallari ---
   ipcMain.handle("ota:state", () => ({
     appVersion: app.getVersion(),
     isPackaged: app.isPackaged,
@@ -778,8 +838,11 @@ function registerIpc() {
     activeMessage: otaManifest.activeMessage,
     activeDate: otaManifest.activeDate,
     didFallback: Boolean(otaManifest.didFallback),
+    lastCheckedAt: lastOtaCheckAt,
+    lastError: lastOtaError,
     config: { ...DEFAULT_OTA_CONFIG, ...(otaManifest.config || {}) },
-    commits: lastCheckedCommits
+    commits: lastCheckedCommits,
+    releases: lastCheckedReleases
   }));
 
   ipcMain.handle("ota:save-config", (_e, cfg) => {
@@ -790,6 +853,8 @@ function registerIpc() {
       repo: normalizeRepo(cfg?.repo || ""),
       branch: String(cfg?.branch || "main").trim() || "main"
     };
+    cachedCommitsEtag = "";
+    cachedLatestBlobSha = "";
     writeJsonAtomic(OTA_MANIFEST_FILE(), otaManifest);
     setupOtaAutoCheckTimer();
     return { ok: true, config: otaManifest.config };
@@ -806,14 +871,18 @@ function registerIpc() {
           if (f !== activeName) fs.unlinkSync(path.join(OTA_DIR(), f));
         }
       }
+      if (fs.existsSync(EXE_CACHE_DIR())) {
+        for (const f of fs.readdirSync(EXE_CACHE_DIR())) {
+          fs.unlinkSync(path.join(EXE_CACHE_DIR(), f));
+        }
+      }
       return { ok: true };
     } catch (err) {
       return { ok: false, error: err.message };
     }
   });
 
-  // --- Yedek .exe Release Kanallari ---
-  ipcMain.handle("exe-updater:check", (_e, overrideCfg) => checkExeReleases(overrideCfg));
+  ipcMain.handle("exe-updater:check", (_e, overrideCfg) => checkExeReleases(overrideCfg, false));
   ipcMain.handle("exe-updater:install", (_e, rel) => installExeRelease(rel));
 }
 
@@ -826,7 +895,7 @@ function createWindow() {
     height: 880,
     minWidth: 920,
     minHeight: 660,
-    title: `FeroPos (v${app.getVersion()})`,
+    title: `FeroPos v${app.getVersion()}`,
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
@@ -839,8 +908,16 @@ function createWindow() {
 
   mainWindow.webContents.once("did-finish-load", () => {
     if (otaManifest.config?.autoCheck && normalizeRepo(otaManifest.config?.repo)) {
-      setTimeout(() => checkOtaUpdates(true), 3000);
+      setTimeout(() => runCombinedAutoCheck(), 2500);
       setupOtaAutoCheckTimer();
+    }
+  });
+
+  // Uygulamaya geri donuldugunde 45 sn gectiyse hizlica yeni guncelleme var mi bak
+  mainWindow.on("focus", () => {
+    if (!otaManifest.config?.autoCheck || !normalizeRepo(otaManifest.config?.repo)) return;
+    if (Date.now() - lastOtaCheckAt > 45 * 1000) {
+      runCombinedAutoCheck();
     }
   });
 }
