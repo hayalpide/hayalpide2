@@ -56,7 +56,7 @@ const DEFAULT_CONFIG = {
   pollSeconds: 20,
   triggerStatuses: "Created,Picking", // Yeni gelen veya onaylanan siparişler
   printerName: "",                    // Boş bırakılırsa Windows varsayılan yazıcısı
-  useDriverPageSize: false,           // Bazı termal yazıcı sürücülerinde üst boşluğu önlemek için
+  printMode: "roll297",               // "roll297" (önerilen) | "auto" | "driver"
   firstNameOnly: true,                // "AHMET YILMAZ" -> "AHMET"
   autoNoteReply: false,               // Siparişte müşteri notu varsa not kutusunu otomatik ekle
   autoStart: false,                   // Program açılınca otomatik dinlemeye başla
@@ -99,7 +99,6 @@ function loadLocalData() {
 }
 
 function savePrintedIds() {
-  // Dosya sonsuza kadar büyümesin diye son 1500 sipariş kimliğini tut
   const list = [...printedIds].slice(-1500);
   printedIds = new Set(list);
   writeJsonSafe(PRINTED_FILE(), list);
@@ -131,8 +130,6 @@ function sendStatus(state, message, extra = {}) {
 
 /* =========================================================
    İÇECEK VE İÇECEKLİ MENÜ ANALİZ MOTORU
-   Siparişteki tüm ana ürün adlarını ve alt opsiyonları (modifierProducts)
-   tarar. Eşleşme varsa İKRAMSIZ, yoksa İKRAMLI kararı verir.
    ========================================================= */
 function collectLineTexts(lines) {
   const names = [];
@@ -142,7 +139,6 @@ function collectLineTexts(lines) {
       if (!item || typeof item !== "object") continue;
       const title = item.name || item.productName || item.title || item.merchantSku || "";
       if (title) names.push(String(title).trim());
-      // Trendyol Go Yemek menü içi içecek seçimleri genellikle modifierProducts içinde gelir
       if (Array.isArray(item.modifierProducts)) walk(item.modifierProducts);
       if (Array.isArray(item.extraIngredients)) walk(item.extraIngredients);
       if (Array.isArray(item.options)) walk(item.options);
@@ -157,7 +153,6 @@ function analyzeTrendyolPackage(pkg, cfg) {
   const pkgId = String(pkg.id || pkg.packageId || pkg.orderNumber || "");
   const orderNumber = String(pkg.orderNumber || pkg.orderCode || pkgId);
 
-  // Müşteri adını olası tüm Trendyol Go / Uber Eats alanlarından güvenli şekilde çek
   const firstName =
     pkg.customer?.firstName ||
     pkg.customer?.customerFirstName ||
@@ -174,10 +169,8 @@ function analyzeTrendyolPackage(pkg, cfg) {
   const fullName = [firstName, lastName].filter(Boolean).join(" ").trim();
   const displayName = toUpperTr(cfg.firstNameOnly && firstName ? firstName : fullName);
 
-  // Ürün ve opsiyon adlarını topla
   const allItemTexts = collectLineTexts(pkg.lines || pkg.items || []);
 
-  // Kullanıcının ayarladığı anahtar kelimeler
   const rawKeywords = String(cfg.keywords || DEFAULT_DRINK_KEYWORDS.join(","))
     .split(/[\n,;]+/)
     .map((k) => foldTr(k))
@@ -186,7 +179,6 @@ function analyzeTrendyolPackage(pkg, cfg) {
   let matchedReason = "";
   for (const text of allItemTexts) {
     const folded = foldTr(text);
-    // "Su (50 cl)" veya tek başına "su" kontrolü ("su böreği" / "kuşbaşı" eşleşmesin diye kelime sınırı)
     if (/\bsu\b/.test(folded) && !/boreg|börek/.test(folded)) {
       matchedReason = `${text} (Su)`;
       break;
@@ -200,7 +192,6 @@ function analyzeTrendyolPackage(pkg, cfg) {
     if (matchedReason) break;
   }
 
-  // Müşteri notu kontrolü (sadece "Servis istiyorum/istemiyorum" gibi standart çatal-bıçak notlarını ele)
   const rawNote = String(pkg.customerNote || pkg.customer?.customerNote || pkg.note || "").trim();
   const foldedNote = foldTr(rawNote);
   const isMeaningfulNote =
@@ -208,7 +199,7 @@ function analyzeTrendyolPackage(pkg, cfg) {
     !/^(servis istiyorum|servis istemiyorum|çatal bıçak istemiyorum|catal bicak istemiyorum)\.?$/i.test(foldedNote);
 
   const hasDrinkOrMenu = Boolean(matchedReason);
-  const isGift = !hasDrinkOrMenu; // İçecek / içecekli menü YOKSA ikramlı!
+  const isGift = !hasDrinkOrMenu;
 
   return {
     id: pkgId,
@@ -228,7 +219,6 @@ function analyzeTrendyolPackage(pkg, cfg) {
 
 /* =========================================================
    TRENDYOL GO YEMEK API İSTEĞİ
-   Resmi Endpoint: https://api.tgoapis.com/integrator/order/meal/suppliers/{supplierId}/packages
    ========================================================= */
 async function fetchTrendyolPackages(cfg) {
   const supplierId = String(cfg.supplierId || "").trim();
@@ -242,7 +232,6 @@ async function fetchTrendyolPackages(cfg) {
     throw new Error("Supplier ID, API Key ve API Secret alanlarını doldurun.");
   }
 
-  // Son 3 saatlik siparişleri sorgula (eski günlerin siparişlerini çekmemek için)
   const now = Date.now();
   const startDate = now - 3 * 60 * 60 * 1000;
 
@@ -286,8 +275,7 @@ async function fetchTrendyolPackages(cfg) {
   }
 
   const data = await res.json();
-  const list = Array.isArray(data?.content) ? data.content : Array.isArray(data) ? data : [];
-  return list;
+  return Array.isArray(data?.content) ? data.content : Array.isArray(data) ? data : [];
 }
 
 /* =========================================================
@@ -301,7 +289,6 @@ async function pollOnce() {
     const packages = await fetchTrendyolPackages(config);
     const analyzed = packages.map((p) => analyzeTrendyolPackage(p, config)).filter((o) => o.id);
 
-    // İlk açılışta mevcut eski siparişleri "görüldü" say ki bir anda 15 eski fiş basılmasın
     if (!firstPollSeeded) {
       firstPollSeeded = true;
       for (const order of analyzed) {
@@ -318,12 +305,10 @@ async function pollOnce() {
     for (const order of analyzed) {
       if (printedIds.has(order.id)) continue;
 
-      // Yeni sipariş yakalandı! Çift baskıyı önlemek için hemen işaretle
       printedIds.add(order.id);
       savePrintedIds();
       printedCount++;
 
-      // Arayüze gönder; arayüz hem geçmişe ekleyecek hem de sessiz baskıyı tetikleyecek
       if (mainWindow && !mainWindow.isDestroyed()) {
         mainWindow.webContents.send("trendyol:order", order);
       }
@@ -364,17 +349,33 @@ function stopPolling() {
 }
 
 /* =========================================================
-   SESSİZ TERMAL YAZDIRMA (Pencere açmadan doğrudan yazıcıya)
+   SESSİZ TERMAL YAZDIRMA MOTORU (Üst boşluk & yarım kesme düzeltmeli)
+
+   ÖNEMLİ DÜZELTMELER:
+   1. margins: { marginType: "none" } kullanılıyor ("custom" yerine).
+   2. scaleFactor verilmiyor (Windows %125/%150 ekran ölçeğinde kayma yapmasın).
+   3. Varsayılan "roll297" modunda sayfa 80x297 mm gönderilir:
+      - Windows termal sürücünün 80x297 mm formuna birebir uyduğu için
+        Chromium sayfayı dikeyde ortalamaz (üstteki 5 cm boşluk kalkar).
+      - 297 mm yükseklik sayesinde 130 mm'lik fiş asla 200 TL ortasında kesilmez.
+      - Termal yazıcı son siyah satırdan ("HAYAL PİDE") hemen sonra keser.
+   4. Yazıcınız 297 mm'de alttan boş kağıt veriyorsa Ayarlardan "auto"
+      modunu seçebilirsiniz (+25 mm güvenli pay ile dinamik ölçüm yapar).
    ========================================================= */
-async function printHtmlSilently({ html, widthMm = 80, printerName = "", useDriverPageSize = false }) {
+async function printHtmlSilently({
+  html,
+  widthMm = 80,
+  printerName = "",
+  printMode = "roll297",
+  silent = true
+}) {
   return new Promise((resolve, reject) => {
-    // 80mm ≈ 302px, 58mm ≈ 219px (96 DPI) — tam kağıt genişliğinde ölçüm için
     const contentWidthPx = Math.ceil((widthMm * 96) / 25.4);
     const printWin = new BrowserWindow({
       show: false,
       useContentSize: true,
       width: contentWidthPx,
-      height: 1200,
+      height: 1600,
       webPreferences: {
         sandbox: true,
         contextIsolation: true
@@ -387,24 +388,31 @@ async function printHtmlSilently({ html, widthMm = 80, printerName = "", useDriv
 
     printWin.webContents.once("did-finish-load", async () => {
       try {
-        // Font ve SVG yerleşiminin tamamlanması için 2 kare bekle, sonra gerçek yüksekliği ölç
-        const heightPx = await printWin.webContents.executeJavaScript(`
+        // Yerleşimin tamamlanması için 2 kare bekle ve gerçek fiş yüksekliğini ölç
+        const measuredPx = await printWin.webContents.executeJavaScript(`
           new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => {
             const slips = [...document.querySelectorAll('.slip')];
             const bodyH = Math.ceil(document.body.scrollHeight || 0);
-            if (!slips.length) return r(Math.max(120, bodyH));
+            if (!slips.length) return r(Math.max(150, bodyH));
             const maxSlipH = Math.max(...slips.map(s => Math.ceil(s.getBoundingClientRect().height)));
-            r(Math.max(120, maxSlipH, bodyH));
+            r(Math.max(150, maxSlipH, bodyH));
           })))
         `);
 
-        // Alt kısım asla yarım kesilmesin diye +16 mm güvenlik payı ekle
-        const heightMm = Math.ceil((heightPx * 25.4) / 96) + 16;
+        // Dinamik ölçüm modu için +25 mm güvenlik payı (asla yarım kesilmesin)
+        const autoHeightMm = Math.max(140, Math.ceil((measuredPx * 25.4) / 96) + 25);
+        const mode = printMode === "auto" || printMode === "driver" ? printMode : "roll297";
 
-        // @page kuralını doğrudan pencere içine yaz (üst boşluğu sıfırla)
-        const pageCss = useDriverPageSize
-          ? `@page { margin: 0 !important; }`
-          : `@page { size: ${widthMm}mm ${heightMm}mm; margin: 0 !important; }`;
+        let targetHeightMm = 297;
+        let pageCss = `@page { size: ${widthMm}mm 297mm; margin: 0 !important; }`;
+
+        if (mode === "auto") {
+          targetHeightMm = autoHeightMm;
+          pageCss = `@page { size: ${widthMm}mm ${autoHeightMm}mm; margin: 0 !important; }`;
+        } else if (mode === "driver") {
+          targetHeightMm = null;
+          pageCss = `@page { margin: 0 !important; }`;
+        }
 
         await printWin.webContents.executeJavaScript(`
           (() => {
@@ -419,24 +427,18 @@ async function printHtmlSilently({ html, widthMm = 80, printerName = "", useDriv
         `);
 
         const printOptions = {
-          silent: true,
+          silent: Boolean(silent),
           printBackground: true,
           landscape: false,
-          scaleFactor: 100,
           margins: {
-            marginType: "custom",
-            top: 0,
-            bottom: 0,
-            left: 0,
-            right: 0
+            marginType: "none"
           }
         };
 
-        // Sürücü modu kapalıysa tam ölçülen kağıt boyutunu gönder
-        if (!useDriverPageSize) {
+        if (targetHeightMm !== null) {
           printOptions.pageSize = {
             width: widthMm * 1000,
-            height: heightMm * 1000
+            height: targetHeightMm * 1000
           };
         }
 
@@ -446,8 +448,8 @@ async function printHtmlSilently({ html, widthMm = 80, printerName = "", useDriv
 
         printWin.webContents.print(printOptions, (success, failureReason) => {
           cleanup();
-          if (success) resolve({ ok: true, heightMm });
-          else reject(new Error(failureReason || "Yazıcı yanıt vermedi."));
+          if (success) resolve({ ok: true, heightMm: targetHeightMm || autoHeightMm, mode });
+          else reject(new Error(failureReason || "Yazdırma iptal edildi veya yazıcı yanıt vermedi."));
         });
       } catch (err) {
         cleanup();
@@ -481,12 +483,14 @@ function registerIpc() {
   ipcMain.handle("print:silent", async (_event, payload) => {
     try {
       const targetPrinter = payload.printerName !== undefined ? payload.printerName : config.printerName;
-      const driverMode = payload.useDriverPageSize !== undefined ? Boolean(payload.useDriverPageSize) : Boolean(config.useDriverPageSize);
+      const mode = payload.printMode || config.printMode || "roll297";
+      const silent = payload.silent !== undefined ? Boolean(payload.silent) : true;
       return await printHtmlSilently({
         html: payload.html,
         widthMm: Number(payload.widthMm) === 58 ? 58 : 80,
         printerName: targetPrinter || "",
-        useDriverPageSize: driverMode
+        printMode: mode,
+        silent
       });
     } catch (err) {
       return { ok: false, error: err.message };
@@ -503,7 +507,6 @@ function registerIpc() {
     config = { ...config, ...nextCfg };
     writeJsonSafe(CONFIG_FILE(), config);
     if (isPolling) {
-      // Yeni ayarlarla döngüyü yeniden başlat
       startPolling();
     }
     return { ok: true };
