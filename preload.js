@@ -1,50 +1,38 @@
 const { contextBridge, ipcRenderer } = require("electron");
 
 /**
- * Ana süreç (main.js) ile arayüz (index.html) arasındaki güvenli köprü.
- * Çoklu sayfa / mağaza yönetimi, Trendyol dinleme ve GitHub güncelleme / geri dönüş desteği içerir.
+ * Evrensel ve kalıcı IPC köprüsü.
+ * Tüm iş mantığı (Trendyol, ikram ayarı, yeni entegrasyonlar vb.) artık index.html içindedir;
+ * bu dosya bir daha güncellenmeye gerek kalmadan tüm yeni özellikleri destekler.
  */
 contextBridge.exposeInMainWorld("electronAPI", {
-  // Sistemdeki Windows yazıcılarını listeler
-  getPrinters: () => ipcRenderer.invoke("printers:list"),
-
-  // Gizli pencerede sıraya alarak sessiz termal baskı alır
-  printSilent: (payload) => ipcRenderer.invoke("print:silent", payload),
-
-  // Çoklu sayfa (mağaza) yönetimi
-  getPages: () => ipcRenderer.invoke("pages:list"),
-  savePage: (page) => ipcRenderer.invoke("pages:save", page),
-  deletePage: (pageId) => ipcRenderer.invoke("pages:delete", pageId),
-  getGlobalSettings: () => ipcRenderer.invoke("settings:get"),
-  saveGlobalSettings: (patch) => ipcRenderer.invoke("settings:save", patch),
-
-  // Sayfa bazlı Trendyol API testi ve otomatik dinleme kontrolleri
-  testTrendyolConnection: (pageCfg) => ipcRenderer.invoke("trendyol:test", pageCfg),
-  startPagePolling: (pageId) => ipcRenderer.invoke("trendyol:start", pageId),
-  stopPagePolling: (pageId) => ipcRenderer.invoke("trendyol:stop", pageId),
-  startAllPolling: () => ipcRenderer.invoke("trendyol:start-all"),
-  stopAllPolling: () => ipcRenderer.invoke("trendyol:stop-all"),
-  clearPrintedHistory: (pageId) => ipcRenderer.invoke("trendyol:clear-printed", pageId),
-
-  // GitHub Otomatik Güncelleme ve Önceki Sürüme Geri Dönüş (Rollback)
-  getUpdaterState: () => ipcRenderer.invoke("updater:state"),
-  saveUpdaterConfig: (cfg) => ipcRenderer.invoke("updater:save-config", cfg),
-  checkUpdates: (overrideCfg) => ipcRenderer.invoke("updater:check", overrideCfg),
-  installRelease: (releaseInfo) => ipcRenderer.invoke("updater:install", releaseInfo),
-  clearUpdateCache: () => ipcRenderer.invoke("updater:clear-cache"),
+  // Uygulama bilgisi ve açılış güvenlik onayı (otomatik geri dönüş koruması için)
+  getAppInfo: () => ipcRenderer.invoke("app:info"),
+  notifyBootOk: () => ipcRenderer.invoke("app:boot-ok"),
   openExternalUrl: (url) => ipcRenderer.invoke("app:open-external", url),
 
-  // Ana süreçten arayüze gelen canlı olaylar
-  onTrendyolStatus: (cb) => {
-    const handler = (_event, data) => cb(data);
-    ipcRenderer.on("trendyol:status", handler);
-    return () => ipcRenderer.removeListener("trendyol:status", handler);
-  },
-  onTrendyolOrder: (cb) => {
-    const handler = (_event, payload) => cb(payload);
-    ipcRenderer.on("trendyol:order", handler);
-    return () => ipcRenderer.removeListener("trendyol:order", handler);
-  },
+  // Evrensel HTTP istemcisi (CORS kısıtlaması olmadan Trendyol / diğer API'ler için)
+  httpRequest: (opts) => ipcRenderer.invoke("http:request", opts),
+
+  // Kalıcı yerel JSON depolama (güncellemelerde ve geri dönüşlerde silinmez)
+  storageRead: (name) => ipcRenderer.invoke("storage:read", name),
+  storageWrite: (name, data) => ipcRenderer.invoke("storage:write", name, data),
+  importLegacyData: () => ipcRenderer.invoke("storage:import-legacy"),
+
+  // Termal yazıcı listeleme ve sıralı sessiz baskı
+  getPrinters: () => ipcRenderer.invoke("printers:list"),
+  printSilent: (payload) => ipcRenderer.invoke("print:silent", payload),
+
+  // Canlı index.html güncellemesi + Tam .exe güncellemesi + Geri dönüş (Rollback)
+  getUpdaterState: () => ipcRenderer.invoke("updater:state"),
+  saveUpdaterConfig: (cfg) => ipcRenderer.invoke("updater:save-config", cfg),
+  checkAllUpdates: (overrideCfg) => ipcRenderer.invoke("updater:check-all", overrideCfg),
+  applyWebUpdate: (commitInfo) => ipcRenderer.invoke("updater:apply-web", commitInfo),
+  resetWebUpdate: () => ipcRenderer.invoke("updater:reset-web"),
+  installRelease: (releaseInfo) => ipcRenderer.invoke("updater:install-release", releaseInfo),
+  clearUpdateCache: () => ipcRenderer.invoke("updater:clear-cache"),
+
+  // Ana süreçten arayüze gelen güncelleme olayları
   onUpdaterAvailable: (cb) => {
     const handler = (_event, payload) => cb(payload);
     ipcRenderer.on("updater:available", handler);
