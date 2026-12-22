@@ -11,16 +11,13 @@ const LEGACY_CONFIG_FILE = () => path.join(app.getPath("userData"), "trendyol-co
 const PRINTED_FILE = () => path.join(app.getPath("userData"), "printed-orders.json");
 const UPDATE_CACHE_DIR = () => path.join(app.getPath("userData"), "updates-cache");
 
-// Menünüzdeki içecekler ve içecekli fırsat menüleri için varsayılan kelimeler
+// Eski sürüm (hayal-pide-kupon) klasöründeki ayarları FeroPos'a kayıpsız aktarmak için yol
+const PREV_APP_USERDATA = () => path.join(app.getPath("appData"), "hayal-pide-kupon");
+
+// Her restoran için genel varsayılan içecek ve menü kelimeleri (sayfa bazında düzenlenebilir)
 const DEFAULT_DRINK_KEYWORDS = [
   "menü",
   "menu",
-  "yılbaşı özel",
-  "kanka",
-  "süper menü",
-  "aile menü",
-  "öğrenci menü",
-  "on numara",
   "pepsi",
   "yedigün",
   "yedigun",
@@ -52,9 +49,9 @@ const DEFAULT_DRINK_KEYWORDS = [
 function createDefaultPage(overrides = {}) {
   return {
     id: overrides.id || "page-" + Date.now(),
-    brandName: "HAYAL PİDE",
+    brandName: "RESTORAN ADINIZ",
     slogan: "Geleneksel Lezzet, Modern Dokunuş",
-    icon: "🥙",
+    icon: "🍽️",
     couponAmount: "200 TL",
     couponTopText: "5 YILDIZLI YORUMUNUZA",
     couponGiftText: "KUPON HEDİYE!",
@@ -66,7 +63,7 @@ function createDefaultPage(overrides = {}) {
     apiKey: "",
     apiSecret: "",
     executorEmail: "",
-    agentName: "HayalPideSelfIntegration",
+    agentName: "SelfIntegration",
     pollSeconds: 20,
     triggerStatuses: "Created,Picking",
     printerName: "",
@@ -79,17 +76,17 @@ function createDefaultPage(overrides = {}) {
 }
 
 const DEFAULT_UPDATER = {
-  repo: "",            // Örn: "kullaniciadi/hayal-pide-kupon"
-  token: "",           // Sadece gizli (private) GitHub reposu için isteğe bağlı
-  autoCheck: true,     // Açılışta ve 30 dakikada bir kontrol et
-  silentInstall: false // İşaretliyse NSIS kurulum penceresi göstermeden (/S) kurar
+  repo: "hayalpide/hayalpide2", // Varsayılan GitHub deposu (Ayarlar'dan değiştirilebilir)
+  token: "",                    // Sadece gizli (private) GitHub reposu için isteğe bağlı
+  autoCheck: true,              // Açılışta ve 30 dakikada bir kontrol et
+  silentInstall: false          // İşaretliyse NSIS kurulum penceresi göstermeden (/S) kurar
 };
 
 let mainWindow = null;
 let storeData = {
   printMode: "roll297",
   updater: { ...DEFAULT_UPDATER },
-  pages: [createDefaultPage({ id: "hayal-pide" })]
+  pages: [createDefaultPage({ id: "restoran-1" })]
 };
 let printedIds = new Set();
 
@@ -121,11 +118,32 @@ function writeJsonSafe(filePath, data) {
 }
 
 function loadLocalData() {
+  // Eski sürümden (hayal-pide-kupon) FeroPos'a ilk geçişte kayıtlı restoran ve API verilerini otomatik taşı
+  try {
+    if (!fs.existsSync(PAGES_FILE())) {
+      const oldDir = PREV_APP_USERDATA();
+      const oldPages = path.join(oldDir, "pages-config.json");
+      const oldLegacy = path.join(oldDir, "trendyol-config.json");
+      const oldPrinted = path.join(oldDir, "printed-orders.json");
+      const curDir = app.getPath("userData");
+      if (!fs.existsSync(curDir)) fs.mkdirSync(curDir, { recursive: true });
+      if (fs.existsSync(oldPages)) fs.copyFileSync(oldPages, PAGES_FILE());
+      else if (fs.existsSync(oldLegacy)) fs.copyFileSync(oldLegacy, LEGACY_CONFIG_FILE());
+      if (fs.existsSync(oldPrinted) && !fs.existsSync(PRINTED_FILE())) {
+        fs.copyFileSync(oldPrinted, PRINTED_FILE());
+      }
+    }
+  } catch (err) {
+    console.warn("Eski ayarlar aktarılırken uyarı:", err.message);
+  }
+
   const savedStore = readJsonSafe(PAGES_FILE(), null);
   if (savedStore && Array.isArray(savedStore.pages) && savedStore.pages.length > 0) {
+    const mergedUpdater = { ...DEFAULT_UPDATER, ...(savedStore.updater || {}) };
+    if (!mergedUpdater.repo) mergedUpdater.repo = DEFAULT_UPDATER.repo;
     storeData = {
       printMode: savedStore.printMode || "roll297",
-      updater: { ...DEFAULT_UPDATER, ...(savedStore.updater || {}) },
+      updater: mergedUpdater,
       pages: savedStore.pages.map((p) => createDefaultPage(p))
     };
   } else {
@@ -134,13 +152,13 @@ function loadLocalData() {
       storeData = {
         printMode: legacy.printMode || "roll297",
         updater: { ...DEFAULT_UPDATER },
-        pages: [createDefaultPage({ ...legacy, id: "hayal-pide" })]
+        pages: [createDefaultPage({ ...legacy, id: "restoran-1" })]
       };
     } else {
       storeData = {
         printMode: "roll297",
         updater: { ...DEFAULT_UPDATER },
-        pages: [createDefaultPage({ id: "hayal-pide" })]
+        pages: [createDefaultPage({ id: "restoran-1" })]
       };
     }
     writeJsonSafe(PAGES_FILE(), storeData);
@@ -312,7 +330,7 @@ async function fetchGithubReleases(cfgOverride = null) {
 
   const headers = {
     Accept: "application/vnd.github+json",
-    "User-Agent": `HayalPideKupon/${app.getVersion()}`
+    "User-Agent": `FeroPos/${app.getVersion()}`
   };
   if (cfg.token && cfg.token.trim()) {
     headers.Authorization = `Bearer ${cfg.token.trim()}`;
@@ -444,7 +462,7 @@ async function downloadAndInstallRelease(releaseInfo) {
       const downloadUrl = useApiAsset ? asset.apiUrl : asset.browserUrl || asset.apiUrl;
 
       const headers = {
-        "User-Agent": `HayalPideKupon/${app.getVersion()}`
+        "User-Agent": `FeroPos/${app.getVersion()}`
       };
       if (useApiAsset) {
         headers.Authorization = `Bearer ${token}`;
@@ -644,8 +662,8 @@ async function fetchTrendyolPackages(cfg) {
   const apiKey = String(cfg.apiKey || "").trim();
   const apiSecret = String(cfg.apiSecret || "").trim();
   const storeId = String(cfg.storeId || "").trim();
-  const executorEmail = String(cfg.executorEmail || "").trim() || "pos@hayalpide.local";
-  const agentName = String(cfg.agentName || "HayalPideSelfIntegration").trim();
+  const executorEmail = String(cfg.executorEmail || "").trim() || "pos@restaurant.local";
+  const agentName = String(cfg.agentName || "SelfIntegration").trim();
 
   if (!supplierId || !apiKey || !apiSecret) {
     throw new Error("Supplier ID, API Key ve API Secret alanlarını doldurun.");
@@ -1057,7 +1075,7 @@ function createWindow() {
     height: 880,
     minWidth: 920,
     minHeight: 660,
-    title: `Hayal Pide | Çoklu Sayfa Kupon Yazdırıcı (v${app.getVersion()})`,
+    title: `FeroPos (v${app.getVersion()})`,
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
