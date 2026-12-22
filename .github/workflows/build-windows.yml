@@ -13,48 +13,42 @@ runs-on: windows-latest
 steps:
 - name: Kodu cek
 uses: actions/checkout@v4
-- name: package.json surumunu oku
-id: meta
-shell: pwsh
-run: |
-￼tag = "v$($pkg.version)"
-"tag=$tag" \vert{} Out-File -FilePath ￼
-￼($pkg.version)" \vert{} Out-File -FilePath $env:GITHUB_OUTPUT -Append
-Write-Host "Hedef surum: $tag"
-- name: Bu surum daha once yayinlandi mi kontrol et
-id: check
-shell: pwsh
-env:
-GH_TOKEN: ￼
-￼
-￼{{ steps.meta.outputs.tag }}" 2>$null
-if ($LASTEXITCODE -eq 0) {
-Write-Host "Surum ${{ steps.meta.outputs.tag }} zaten yayinda. Yeni .exe icin package.json version numarasini artirin."
-"exists=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
-} else {
-"exists=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
-}
-exit 0
 - name: Node.js kur
-if: steps.check.outputs.exists == 'false'
 uses: actions/setup-node@v4
 with:
 node-version: 20
+- name: Surumu kontrol et
+id: meta
+shell: bash
+env:
+GH_TOKEN: ￼
+￼
+￼(node -p "require('./package.json').version" | tr -d '\r\n')
+TAG="v${VERSION}"
+echo "tag=${TAG}" >> "￼
+￼{TAG}" >/dev/null 2>&1; then
+echo "exists=true" >> "$GITHUB_OUTPUT"
+echo "Surum ${TAG} zaten yayinda. Yeni .exe icin package.json version degerini artirin."
+else
+echo "exists=false" >> "$GITHUB_OUTPUT"
+echo "Yeni surum derlenecek: ${TAG}"
+fi
 - name: Bagimliliklari yukle
-if: steps.check.outputs.exists == 'false'
+if: steps.meta.outputs.exists == 'false'
 run: npm install
 - name: Windows .exe kurulum dosyasini derle
-if: steps.check.outputs.exists == 'false'
+if: steps.meta.outputs.exists == 'false'
 run: npm run build
-- name: GitHub Release olustur ve .exe dosyalarini yukle
-if: steps.check.outputs.exists == 'false'
-shell: pwsh
+- name: GitHub Release olustur ve .exe yukle
+if: steps.meta.outputs.exists == 'false'
+shell: bash
 env:
-GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-run: |
-files = Get-ChildItem -Path dist -Filter *.exe \vert{} ForEach-Object {_.FullName }
-if (-not files) {
+GH_TOKEN: ￼
 ￼
-}
-￼{{ steps.meta.outputs.tag }}" $files ⁠--title "Hayal Pide Kupon ${{ steps.meta.outputs.tag }}"⁠
---generate-notes
+￼
+￼
+if [ ${#files[@]} -eq 0 ]; then
+￼
+￼
+￼
+gh release create "${{ steps.meta.outputs.tag }}" "{files[@]}" --title "Hayal Pide Kupon ${{ steps.meta.outputs.tag }}" --generate-notes
