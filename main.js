@@ -5,21 +5,19 @@ const path = require("path");
 const fs = require("fs");
 
 /* =========================================================
-   KALICI VERİ VE ÖNBELLEK YOLLARI
+   KALICI YEREL DOSYA YOLLARI (Guncellemede asla silinmez)
    ========================================================= */
-const userDataDir = () => app.getPath("userData");
-const safeStoragePath = (name) => {
-  const clean = String(name || "data").replace(/[^a-zA-Z0-9._-]/g, "");
-  return path.join(userDataDir(), clean.endsWith(".json") ? clean : `${clean}.json`);
-};
+const KV_FILE = () => path.join(app.getPath("userData"), "feropos-kv.json");
+const OTA_DIR = () => path.join(app.getPath("userData"), "ui-versions");
+const OTA_MANIFEST_FILE = () => path.join(app.getPath("userData"), "ui-manifest.json");
+const EXE_CACHE_DIR = () => path.join(app.getPath("userData"), "exe-cache");
 
-const UPDATER_CFG_FILE = () => path.join(userDataDir(), "updater-config.json");
-const UI_STATE_FILE = () => path.join(userDataDir(), "ui-state.json");
-const UI_VERSIONS_DIR = () => path.join(userDataDir(), "ui-versions");
-const EXE_CACHE_DIR = () => path.join(userDataDir(), "updates-cache");
-const BUNDLED_INDEX = () => path.join(__dirname, "index.html");
+// Eski surumlerden kayipsiz veri aktarimi icin yollar
+const LEGACY_PAGES_FILE = () => path.join(app.getPath("userData"), "pages-config.json");
+const LEGACY_PRINTED_FILE = () => path.join(app.getPath("userData"), "printed-orders.json");
+const OLD_APP_DIR = () => path.join(app.getPath("appData"), "hayal-pide-kupon");
 
-const DEFAULT_UPDATER_CFG = {
+const DEFAULT_OTA_CONFIG = {
   repo: "hayalpide/hayalpide2",
   branch: "main",
   token: "",
@@ -28,164 +26,115 @@ const DEFAULT_UPDATER_CFG = {
 };
 
 let mainWindow = null;
-let updaterConfig = { ...DEFAULT_UPDATER_CFG };
-let uiState = {
-  bundledVersion: "",
-  activeFile: null,
-  activeSha: null,
-  activeShortSha: null,
+let kvStore = {};
+let otaManifest = {
+  config: { ...DEFAULT_OTA_CONFIG },
+  activeSource: "bundled", // "bundled" | "ota"
+  activeSha: "",
   activeMessage: "",
   activeDate: "",
-  previousFile: null,
-  previousSha: null,
-  previousShortSha: null,
+  previousSha: "",
+  previousSource: "bundled",
   previousMessage: "",
   previousDate: "",
-  pendingVerify: false,
-  lastRollbackNotice: ""
+  didFallback: false
 };
 
 let printQueue = Promise.resolve();
-let updateCheckTimer = null;
-let bootWatchdogTimer = null;
+let otaCheckTimer = null;
+let readyWatchdog = null;
+let lastCheckedCommits = [];
+let lastCheckedReleases = [];
 let isInstallingExe = false;
-let lastWebCommits = [];
-let lastReleases = [];
 
 /* =========================================================
-   DOSYA YARDIMCILARI VE ESKİ SÜRÜM VERİ KURTARMA (MİGRASYON)
+   GUVENLI DOSYA OKUMA / ATOMIK YAZMA
    ========================================================= */
-function ensureDir(dir) {
-  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+function ensureDir(dirPath) {
+  if (!fs.existsSync(dirPath)) fs.mkdirSync(dirPath, { recursive: true });
 }
 
-function readJsonSafe(filePath, fallback = null) {
+function readJsonSafe(filePath, fallback) {
   try {
     if (!fs.existsSync(filePath)) return fallback;
     return JSON.parse(fs.readFileSync(filePath, "utf8"));
   } catch (err) {
-    console.warn("JSON okunamadı:", filePath, err.message);
+    console.warn("JSON okunamadi:", filePath, err.message);
     return fallback;
   }
 }
 
-function writeJsonSafe(filePath, data) {
+function writeJsonAtomic(filePath, data) {
   try {
     ensureDir(path.dirname(filePath));
-    fs.writeFileSync(filePath, JSON.stringify(data, null, 2), "utf8");
-    return true;
+    const tmp = filePath + ".tmp";
+    fs.writeFileSync(tmp, JSON.stringify(data, null, 2), "utf8");
+    fs.renameSync(tmp, filePath);
   } catch (err) {
-    console.error("JSON yazılamadı:", filePath, err.message);
-    return false;
+    console.error("JSON yazilamadi:", filePath, err.message);
   }
 }
 
-function hasRealPagesData(data) {
-  if (!data || typeof data !== "object") return false;
-  const pages = Array.isArray(data.pages) ? data.pages : [];
-  return pages.some(
-    (p) =>
-      p &&
-      (String(p.supplierId || "").trim() ||
-        String(p.apiKey || "").trim() ||
-        String(p.apiSecret || "").trim() ||
-        (String(p.brandName || "").trim() &&
-          String(p.brandName).trim().toUpperCase() !== "RESTORAN ADINIZ"))
-  );
-}
+function initStorageAndMigrate() {
+  ensureDir(app.getPath("userData"));
+  ensureDir(OTA_DIR());
 
-/**
- * v1.2.0 ("Hayal Pide Kupon") veya geliştirici klasöründeki ("hayal-pide-kupon")
- * tüm Trendyol API entegrasyonlarını ve sayfa ayarlarını kayıpsız olarak FeroPos'a aktarır.
- */
-function importLegacyData(force = false) {
-  const curPagesFile = safeStoragePath("pages-config.json");
-  const curPrintedFile = safeStoragePath("printed-orders.json");
-  const curData = readJsonSafe(curPagesFile, null);
-
-  if (!force && hasRealPagesData(curData)) {
-    return { ok: true, imported: false, reason: "Mevcut ayarlar zaten yüklü." };
+  // 1) OTA Manifest yukle
+  const savedManifest = readJsonSafe(OTA_MANIFEST_FILE(), null);
+  if (savedManifest && typeof savedManifest === "object") {
+    otaManifest = {
+      ...otaManifest,
+      ...savedManifest,
+      config: { ...DEFAULT_OTA_CONFIG, ...(savedManifest.config || {}) }
+    };
+    if (!otaManifest.config.repo) otaManifest.config.repo = DEFAULT_OTA_CONFIG.repo;
+    if (!otaManifest.config.branch) otaManifest.config.branch = DEFAULT_OTA_CONFIG.branch;
   }
 
-  const appDataRoot = app.getPath("appData");
-  const candidateDirs = [
-    path.join(appDataRoot, "Hayal Pide Kupon"),
-    path.join(appDataRoot, "hayal-pide-kupon"),
-    path.join(appDataRoot, "feropos")
-  ].filter((d) => path.resolve(d) !== path.resolve(userDataDir()));
-
-  for (const dir of candidateDirs) {
-    if (!fs.existsSync(dir)) continue;
-
-    // 1) Çoklu sayfa dosyası (v1.2.0+)
-    const oldPagesPath = path.join(dir, "pages-config.json");
-    const oldPagesData = readJsonSafe(oldPagesPath, null);
-    if (hasRealPagesData(oldPagesData)) {
-      writeJsonSafe(curPagesFile, oldPagesData);
-      if (oldPagesData.updater?.repo) {
-        updaterConfig = { ...DEFAULT_UPDATER_CFG, ...updaterConfig, ...oldPagesData.updater };
-        writeJsonSafe(UPDATER_CFG_FILE(), updaterConfig);
+  // 2) KV deposunu yukle; yoksa eski v1.2 / v1.3 verilerini otomatik aktar
+  const savedKv = readJsonSafe(KV_FILE(), null);
+  if (savedKv && typeof savedKv === "object") {
+    kvStore = savedKv;
+  } else {
+    kvStore = {};
+    const candidates = [
+      LEGACY_PAGES_FILE(),
+      path.join(OLD_APP_DIR(), "pages-config.json"),
+      path.join(app.getPath("userData"), "trendyol-config.json"),
+      path.join(OLD_APP_DIR(), "trendyol-config.json")
+    ];
+    for (const file of candidates) {
+      const data = readJsonSafe(file, null);
+      if (!data || typeof data !== "object") continue;
+      if (Array.isArray(data.pages) && data.pages.length) {
+        kvStore.pages = data.pages;
+        if (data.printMode) kvStore.settings = { ...(kvStore.settings || {}), printMode: data.printMode };
+        if (data.updater && data.updater.repo) {
+          otaManifest.config = { ...otaManifest.config, ...data.updater };
+        }
+        break;
+      } else if (data.supplierId || data.apiKey) {
+        kvStore.pages = [{ id: "restoran-1", ...data }];
+        break;
       }
-      const oldPrinted = path.join(dir, "printed-orders.json");
-      if (fs.existsSync(oldPrinted)) {
-        try {
-          fs.copyFileSync(oldPrinted, curPrintedFile);
-        } catch {}
-      }
-      return { ok: true, imported: true, source: path.basename(dir), count: oldPagesData.pages.length };
     }
 
-    // 2) Tek mağazalı eski dosya (v1.1)
-    const oldLegacyPath = path.join(dir, "trendyol-config.json");
-    const oldLegacy = readJsonSafe(oldLegacyPath, null);
-    if (oldLegacy && (oldLegacy.supplierId || oldLegacy.apiKey)) {
-      const converted = {
-        printMode: oldLegacy.printMode || "roll297",
-        pages: [{ id: "restoran-1", brandName: "HAYAL PİDE", icon: "🥙", giftEnabled: true, ...oldLegacy }]
-      };
-      writeJsonSafe(curPagesFile, converted);
-      const oldPrinted = path.join(dir, "printed-orders.json");
-      if (fs.existsSync(oldPrinted)) {
-        try {
-          fs.copyFileSync(oldPrinted, curPrintedFile);
-        } catch {}
+    const printedCandidates = [LEGACY_PRINTED_FILE(), path.join(OLD_APP_DIR(), "printed-orders.json")];
+    for (const pf of printedCandidates) {
+      const pList = readJsonSafe(pf, null);
+      if (Array.isArray(pList) && pList.length) {
+        kvStore.printedIds = pList.slice(-3000);
+        break;
       }
-      return { ok: true, imported: true, source: path.basename(dir), count: 1 };
     }
+
+    writeJsonAtomic(KV_FILE(), kvStore);
+    writeJsonAtomic(OTA_MANIFEST_FILE(), otaManifest);
   }
-
-  return { ok: true, imported: false, reason: "Eski klasörlerde aktarılacak yeni veri bulunamadı." };
-}
-
-function loadSystemConfigs() {
-  ensureDir(userDataDir());
-  importLegacyData(false);
-
-  const savedUpd = readJsonSafe(UPDATER_CFG_FILE(), null);
-  updaterConfig = { ...DEFAULT_UPDATER_CFG, ...(savedUpd || {}) };
-  if (!updaterConfig.repo) updaterConfig.repo = DEFAULT_UPDATER_CFG.repo;
-  if (!updaterConfig.branch) updaterConfig.branch = DEFAULT_UPDATER_CFG.branch;
-
-  const savedUi = readJsonSafe(UI_STATE_FILE(), null);
-  if (savedUi && typeof savedUi === "object") {
-    uiState = { ...uiState, ...savedUi };
-  }
-
-  // Yeni bir .exe kurulduysa eski sıcak index.html önbelleğini sıfırla ki yeni .exe'nin dosyası açılsın
-  if (uiState.bundledVersion && uiState.bundledVersion !== app.getVersion()) {
-    uiState.activeFile = null;
-    uiState.activeSha = null;
-    uiState.activeShortSha = null;
-    uiState.activeMessage = "";
-    uiState.activeDate = "";
-    uiState.pendingVerify = false;
-  }
-  uiState.bundledVersion = app.getVersion();
-  writeJsonSafe(UI_STATE_FILE(), uiState);
 }
 
 /* =========================================================
-   GITHUB CANLI ARAYÜZ (index.html) + .EXE GÜNCELLEME MOTORU
+   ANLIK index.html OTA GUNCELLEME & GERI DONUS (1 SANIYE)
    ========================================================= */
 function normalizeRepo(raw) {
   let s = String(raw || "").trim();
@@ -196,62 +145,299 @@ function normalizeRepo(raw) {
   return parts.length >= 2 ? `${parts[0]}/${parts[1]}` : "";
 }
 
-function githubHeaders(token = "", accept = "application/vnd.github+json") {
+function getBundledHtmlPath() {
+  return path.join(__dirname, "index.html");
+}
+
+function getOtaHtmlPath(sha) {
+  const safe = String(sha || "").replace(/[^a-fA-F0-9_-]/g, "");
+  return safe ? path.join(OTA_DIR(), `${safe}.html`) : "";
+}
+
+function getActiveHtmlPath() {
+  if (otaManifest.activeSource === "ota" && otaManifest.activeSha) {
+    const p = getOtaHtmlPath(otaManifest.activeSha);
+    if (p && fs.existsSync(p)) return p;
+  }
+  return getBundledHtmlPath();
+}
+
+function computeGitBlobShas(filePath) {
+  try {
+    const rawBuf = fs.readFileSync(filePath);
+    const shaRaw = crypto
+      .createHash("sha1")
+      .update(Buffer.from(`blob ${rawBuf.length}\0`, "utf8"))
+      .update(rawBuf)
+      .digest("hex");
+
+    const lfBuf = Buffer.from(rawBuf.toString("utf8").replace(/\r\n/g, "\n"), "utf8");
+    const shaLf = crypto
+      .createHash("sha1")
+      .update(Buffer.from(`blob ${lfBuf.length}\0`, "utf8"))
+      .update(lfBuf)
+      .digest("hex");
+
+    return new Set([shaRaw, shaLf]);
+  } catch {
+    return new Set();
+  }
+}
+
+function pruneOtaCache(keepCount = 15) {
+  try {
+    ensureDir(OTA_DIR());
+    const activeName = otaManifest.activeSha ? `${otaManifest.activeSha}.html` : "";
+    const prevName = otaManifest.previousSha ? `${otaManifest.previousSha}.html` : "";
+    const files = fs
+      .readdirSync(OTA_DIR())
+      .filter((f) => f.endsWith(".html"))
+      .map((f) => {
+        const p = path.join(OTA_DIR(), f);
+        return { f, p, mtime: fs.statSync(p).mtimeMs };
+      })
+      .sort((a, b) => b.mtime - a.mtime);
+
+    for (const item of files.slice(keepCount)) {
+      if (item.f === activeName || item.f === prevName) continue;
+      fs.unlinkSync(item.p);
+    }
+  } catch (err) {
+    console.warn("OTA onbellek temizlenemedi:", err.message);
+  }
+}
+
+function githubHeaders(token, accept = "application/vnd.github+json") {
   const h = {
     Accept: accept,
     "User-Agent": `FeroPos/${app.getVersion()}`
   };
-  if (token && token.trim()) h.Authorization = `Bearer ${token.trim()}`;
+  if (token && String(token).trim()) {
+    h.Authorization = `Bearer ${String(token).trim()}`;
+  }
   return h;
 }
 
-function computeGitBlobSha(buf) {
-  return crypto
-    .createHash("sha1")
-    .update(`blob ${buf.length}\0`)
-    .update(buf)
-    .digest("hex");
-}
-
-function getCurrentRunningIndexPath() {
-  if (uiState.activeFile && fs.existsSync(uiState.activeFile)) {
-    return uiState.activeFile;
-  }
-  return BUNDLED_INDEX();
-}
-
-function getCurrentIndexBlobShas() {
+async function checkOtaUpdates(silent = false, overrideCfg = null) {
   try {
-    const filePath = getCurrentRunningIndexPath();
-    const raw = fs.readFileSync(filePath);
-    const lf = Buffer.from(raw.toString("utf8").replace(/\r\n/g, "\n"), "utf8");
+    const cfg = { ...otaManifest.config, ...(overrideCfg || {}) };
+    const repo = normalizeRepo(cfg.repo);
+    const branch = String(cfg.branch || "main").trim() || "main";
+    if (!repo) throw new Error("GitHub deposu girilmedi (orn: hayalpide/hayalpide2).");
+
+    // 1) index.html degisiklik gecmisini (son 15 commit) cek
+    const commitsUrl = `https://api.github.com/repos/${repo}/commits?path=index.html&sha=${encodeURIComponent(branch)}&per_page=15`;
+    const cRes = await fetch(commitsUrl, { headers: githubHeaders(cfg.token) });
+    if (cRes.status === 404) {
+      throw new Error(`Repo veya "${branch}" dalinda index.html bulunamadi (${repo}).`);
+    }
+    if (cRes.status === 401 || cRes.status === 403) {
+      throw new Error(`GitHub erisim hatasi (${cRes.status}). Gizli repo ise Token girin.`);
+    }
+    if (!cRes.ok) throw new Error(`GitHub API hatasi (${cRes.status})`);
+
+    const rawCommits = await cRes.json();
+    if (!Array.isArray(rawCommits) || !rawCommits.length) {
+      return { ok: true, updateAvailable: false, commits: [], latestCommit: null };
+    }
+
+    // 2) En son index.html dosyasinin Git blob SHA'sini al (birebir eslesme kontrolu)
+    let latestBlobSha = "";
+    try {
+      const metaUrl = `https://api.github.com/repos/${repo}/contents/index.html?ref=${encodeURIComponent(branch)}`;
+      const mRes = await fetch(metaUrl, { headers: githubHeaders(cfg.token) });
+      if (mRes.ok) {
+        const metaJson = await mRes.json();
+        latestBlobSha = String(metaJson?.sha || "");
+      }
+    } catch {}
+
+    const activePath = getActiveHtmlPath();
+    const localBlobShas = computeGitBlobShas(activePath);
+    const isExactMatchWithLatest = Boolean(latestBlobSha && localBlobShas.has(latestBlobSha));
+
+    const commits = rawCommits.map((c, idx) => {
+      const sha = String(c.sha || "");
+      const cachedPath = getOtaHtmlPath(sha);
+      const isCached = Boolean(cachedPath && fs.existsSync(cachedPath));
+      const isActive =
+        (otaManifest.activeSource === "ota" && otaManifest.activeSha === sha) ||
+        (otaManifest.activeSource === "bundled" && idx === 0 && isExactMatchWithLatest);
+
+      return {
+        sha,
+        shortSha: sha.slice(0, 7),
+        message: String(c.commit?.message || "Arayuz guncellemesi").split("\n")[0].trim(),
+        date: c.commit?.author?.date || c.commit?.committer?.date || "",
+        author: c.commit?.author?.name || c.author?.login || "",
+        isLatest: idx === 0,
+        isActive,
+        isCached
+      };
+    });
+
+    lastCheckedCommits = commits;
+    const latestCommit = commits[0] || null;
+    const updateAvailable = Boolean(
+      latestCommit &&
+        !isExactMatchWithLatest &&
+        !(otaManifest.activeSource === "ota" && otaManifest.activeSha === latestCommit.sha)
+    );
+
+    if (updateAvailable && mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send("ota:available", {
+        latestCommit,
+        commits,
+        activeSha: otaManifest.activeSha,
+        activeSource: otaManifest.activeSource
+      });
+    }
+
     return {
-      raw: computeGitBlobSha(raw),
-      lf: computeGitBlobSha(lf)
+      ok: true,
+      updateAvailable,
+      latestCommit,
+      commits,
+      activeSha: otaManifest.activeSha,
+      activeSource: otaManifest.activeSource
     };
-  } catch {
-    return { raw: "", lf: "" };
+  } catch (err) {
+    if (!silent) return { ok: false, error: err.message, commits: lastCheckedCommits };
+    return { ok: false, error: err.message };
   }
 }
 
-function parseVersionParts(v) {
-  const cleaned = String(v || "").trim().replace(/^v/i, "").split("-")[0];
-  return cleaned.split(".").map((n) => parseInt(n, 10) || 0);
+async function installOtaCommit(commitInfo) {
+  try {
+    const sha = String(commitInfo?.sha || "").trim();
+    if (!sha) throw new Error("Gecersiz surum kimligi (SHA).");
+
+    const cfg = { ...otaManifest.config, ...(commitInfo?.config || {}) };
+    const repo = normalizeRepo(cfg.repo);
+    if (!repo) throw new Error("GitHub deposu ayarli degil.");
+
+    ensureDir(OTA_DIR());
+    const targetPath = getOtaHtmlPath(sha);
+
+    // Yerel onbellekte yoksa GitHub'dan o commit'in tam index.html icerigini indir
+    if (!fs.existsSync(targetPath)) {
+      const rawUrl = `https://api.github.com/repos/${repo}/contents/index.html?ref=${encodeURIComponent(sha)}`;
+      const res = await fetch(rawUrl, {
+        headers: githubHeaders(cfg.token, "application/vnd.github.raw+json")
+      });
+      if (!res.ok) {
+        throw new Error(`index.html indirilemedi (HTTP ${res.status}).`);
+      }
+      const htmlText = await res.text();
+      if (htmlText.length < 500 || !/<html[\s>]/i.test(htmlText) || !/<\/html>/i.test(htmlText)) {
+        throw new Error("Indirilen dosya gecerli bir HTML sayfasi degil, islem iptal edildi.");
+      }
+
+      const tmp = targetPath + ".tmp";
+      fs.writeFileSync(tmp, htmlText, "utf8");
+      fs.renameSync(tmp, targetPath);
+    }
+
+    // Bir onceki calisan surumu guvenlik yedegi olarak sakla
+    if (otaManifest.activeSha !== sha) {
+      otaManifest.previousSha = otaManifest.activeSha;
+      otaManifest.previousSource = otaManifest.activeSource;
+      otaManifest.previousMessage = otaManifest.activeMessage;
+      otaManifest.previousDate = otaManifest.activeDate;
+    }
+
+    otaManifest.activeSource = "ota";
+    otaManifest.activeSha = sha;
+    otaManifest.activeMessage = String(commitInfo?.message || "GitHub Guncellemesi");
+    otaManifest.activeDate = String(commitInfo?.date || new Date().toISOString());
+    otaManifest.didFallback = false;
+
+    writeJsonAtomic(OTA_MANIFEST_FILE(), otaManifest);
+    pruneOtaCache(15);
+
+    // Pencereyi 1 saniyede yeni index.html ile yeniden yukle
+    loadActiveUiIntoWindow();
+    return { ok: true, sha };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
 }
 
+function resetToBundledUi() {
+  otaManifest.activeSource = "bundled";
+  otaManifest.activeSha = "";
+  otaManifest.activeMessage = "Gomulu Surum";
+  otaManifest.activeDate = "";
+  otaManifest.didFallback = false;
+  writeJsonAtomic(OTA_MANIFEST_FILE(), otaManifest);
+  loadActiveUiIntoWindow();
+  return { ok: true };
+}
+
+function armWatchdog() {
+  clearWatchdog();
+  if (otaManifest.activeSource !== "ota") return;
+
+  // Yeni yuklenen index.html 8 saniye icinde signalReady() cagirmazsa onceki calisan surume otomatik don
+  readyWatchdog = setTimeout(() => {
+    console.warn("OTA index.html hazir sinyali vermedi! Onceki calisan surume otomatik donuluyor...");
+    const prevPath = otaManifest.previousSha ? getOtaHtmlPath(otaManifest.previousSha) : "";
+    if (otaManifest.previousSource === "ota" && prevPath && fs.existsSync(prevPath)) {
+      otaManifest.activeSource = "ota";
+      otaManifest.activeSha = otaManifest.previousSha;
+      otaManifest.activeMessage = otaManifest.previousMessage || "Onceki Surum";
+      otaManifest.activeDate = otaManifest.previousDate || "";
+    } else {
+      otaManifest.activeSource = "bundled";
+      otaManifest.activeSha = "";
+      otaManifest.activeMessage = "Gomulu Surum";
+      otaManifest.activeDate = "";
+    }
+    otaManifest.didFallback = true;
+    writeJsonAtomic(OTA_MANIFEST_FILE(), otaManifest);
+    loadActiveUiIntoWindow();
+  }, 8000);
+}
+
+function clearWatchdog() {
+  if (readyWatchdog) {
+    clearTimeout(readyWatchdog);
+    readyWatchdog = null;
+  }
+}
+
+function loadActiveUiIntoWindow() {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  const target = getActiveHtmlPath();
+  armWatchdog();
+  mainWindow.loadFile(target);
+}
+
+function setupOtaAutoCheckTimer() {
+  if (otaCheckTimer) {
+    clearInterval(otaCheckTimer);
+    otaCheckTimer = null;
+  }
+  if (otaManifest.config?.autoCheck && normalizeRepo(otaManifest.config?.repo)) {
+    otaCheckTimer = setInterval(() => checkOtaUpdates(true), 15 * 60 * 1000); // 15 dk'da bir kontrol
+  }
+}
+
+/* =========================================================
+   ISTEGE BAGLI TAM .EXE SURUM GUNCELLEME (YEDEK)
+   ========================================================= */
+function parseVersionParts(v) {
+  return String(v || "").replace(/^v/i, "").split("-")[0].split(".").map((n) => parseInt(n, 10) || 0);
+}
 function compareVersions(a, b) {
   const pa = parseVersionParts(a);
   const pb = parseVersionParts(b);
-  const len = Math.max(pa.length, pb.length, 3);
-  for (let i = 0; i < len; i++) {
-    const na = pa[i] || 0;
-    const nb = pb[i] || 0;
-    if (na > nb) return 1;
-    if (na < nb) return -1;
+  for (let i = 0; i < Math.max(pa.length, pb.length, 3); i++) {
+    if ((pa[i] || 0) > (pb[i] || 0)) return 1;
+    if ((pa[i] || 0) < (pb[i] || 0)) return -1;
   }
   return 0;
 }
-
 function pickWindowsInstaller(assets) {
   if (!Array.isArray(assets)) return null;
   const exes = assets.filter((a) => a && typeof a.name === "string" && a.name.toLowerCase().endsWith(".exe"));
@@ -259,410 +445,102 @@ function pickWindowsInstaller(assets) {
   return exes.find((a) => /setup/i.test(a.name)) || exes.find((a) => !/portable/i.test(a.name)) || exes[0];
 }
 
-function safeCacheFileName(tag, assetName) {
-  const cleanTag = String(tag || "ver").replace(/[^a-zA-Z0-9._-]/g, "_");
-  const cleanAsset = String(assetName || "installer.exe").replace(/[^a-zA-Z0-9._-]/g, "_");
-  return `${cleanTag}__${cleanAsset}`;
-}
-
-function getCachedExePath(tag, assetName, expectedSize = 0) {
-  const fullPath = path.join(EXE_CACHE_DIR(), safeCacheFileName(tag, assetName));
-  if (!fs.existsSync(fullPath)) return null;
+async function checkExeReleases(overrideCfg = null) {
   try {
-    const st = fs.statSync(fullPath);
-    if (st.size < 1024 * 100) return null;
-    if (expectedSize > 0 && st.size !== expectedSize) return null;
-    return fullPath;
-  } catch {
-    return null;
-  }
-}
+    const cfg = { ...otaManifest.config, ...(overrideCfg || {}) };
+    const repo = normalizeRepo(cfg.repo);
+    if (!repo) throw new Error("GitHub deposu girilmedi.");
 
-function pruneDirFiles(dir, ext, keepCount = 8) {
-  try {
-    if (!fs.existsSync(dir)) return;
-    const activeResolved = uiState.activeFile ? path.resolve(uiState.activeFile) : "";
-    const prevResolved = uiState.previousFile ? path.resolve(uiState.previousFile) : "";
-    const files = fs
-      .readdirSync(dir)
-      .filter((f) => f.endsWith(ext))
-      .map((f) => {
-        const p = path.join(dir, f);
-        return { p, mtime: fs.statSync(p).mtimeMs };
-      })
-      .sort((a, b) => b.mtime - a.mtime);
-
-    for (const old of files.slice(keepCount)) {
-      const rp = path.resolve(old.p);
-      if (rp === activeResolved || rp === prevResolved) continue;
-      fs.unlinkSync(old.p);
-    }
-  } catch {}
-}
-
-async function fetchWebCommitsAndBlob(cfg) {
-  const repo = normalizeRepo(cfg.repo);
-  const branch = String(cfg.branch || "main").trim() || "main";
-  const token = String(cfg.token || "").trim();
-  const headers = githubHeaders(token);
-
-  const [commitsRes, contentRes] = await Promise.all([
-    fetch(`https://api.github.com/repos/${repo}/commits?path=index.html&sha=${encodeURIComponent(branch)}&per_page=12`, {
-      method: "GET",
-      headers
-    }),
-    fetch(`https://api.github.com/repos/${repo}/contents/index.html?ref=${encodeURIComponent(branch)}`, {
-      method: "GET",
-      headers
-    })
-  ]);
-
-  if (commitsRes.status === 404) {
-    throw new Error(`Repo veya index.html bulunamadı (${repo}). Gizli repo ise GitHub Token girin.`);
-  }
-  if (commitsRes.status === 401 || commitsRes.status === 403) {
-    throw new Error(`GitHub erişim hatası (${commitsRes.status}). Token veya limit kontrolü yapın.`);
-  }
-  if (!commitsRes.ok) {
-    throw new Error(`GitHub API hatası (${commitsRes.status})`);
-  }
-
-  const rawCommits = await commitsRes.json();
-  const contentMeta = contentRes.ok ? await contentRes.json() : null;
-  const remoteBlobSha = String(contentMeta?.sha || "");
-  const localShas = getCurrentIndexBlobShas();
-
-  const commits = (Array.isArray(rawCommits) ? rawCommits : []).map((c, idx) => {
-    const sha = String(c.sha || "");
-    const shortSha = sha.slice(0, 7);
-    const fullMsg = String(c.commit?.message || "").trim();
-    const firstLine = fullMsg.split(/\r?\n/)[0] || "Arayüz güncellemesi";
-    const date = c.commit?.committer?.date || c.commit?.author?.date || "";
-    const cachedFile = path.join(UI_VERSIONS_DIR(), `${shortSha}.html`);
-
-    const isLatest = idx === 0;
-    const matchesBlob = isLatest && Boolean(remoteBlobSha && (remoteBlobSha === localShas.raw || remoteBlobSha === localShas.lf));
-    const isCurrent = Boolean((uiState.activeSha && uiState.activeSha === sha) || (!uiState.activeSha && matchesBlob));
-
-    return {
-      sha,
-      shortSha,
-      message: firstLine,
-      date,
-      isLatest,
-      isCurrent,
-      isCached: fs.existsSync(cachedFile)
-    };
-  });
-
-  // Eğer aktif sha yoksa ama en son sürümle blob SHA eşleşiyorsa ilk satırı yüklü işaretle
-  const latestCommit = commits[0] || null;
-  const webUpdateAvailable = Boolean(
-    latestCommit &&
-      !latestCommit.isCurrent &&
-      !(remoteBlobSha && (remoteBlobSha === localShas.raw || remoteBlobSha === localShas.lf))
-  );
-
-  lastWebCommits = commits;
-  return { commits, latestCommit, webUpdateAvailable };
-}
-
-async function fetchGithubReleases(cfg) {
-  const repo = normalizeRepo(cfg.repo);
-  const token = String(cfg.token || "").trim();
-  const res = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=10`, {
-    method: "GET",
-    headers: githubHeaders(token)
-  });
-  if (!res.ok) return [];
-  const rawList = await res.json();
-  if (!Array.isArray(rawList)) return [];
-
-  const currentVersion = app.getVersion();
-  const formatted = rawList
-    .filter((r) => r && !r.draft)
-    .map((r) => {
-      const tag = String(r.tag_name || r.name || "").trim();
-      const version = tag.replace(/^v/i, "");
-      const asset = pickWindowsInstaller(r.assets);
-      const cmp = compareVersions(version, currentVersion);
-      return {
-        id: r.id,
-        tag,
-        version,
-        name: String(r.name || tag),
-        notes: String(r.body || "").trim(),
-        publishedAt: r.published_at || r.created_at || "",
-        isPrerelease: Boolean(r.prerelease),
-        comparison: cmp,
-        asset: asset
-          ? {
-              name: asset.name,
-              size: Number(asset.size) || 0,
-              apiUrl: asset.url,
-              browserUrl: asset.browser_download_url
-            }
-          : null,
-        isCached: Boolean(asset && getCachedExePath(tag, asset.name, asset.size))
-      };
+    const res = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=10`, {
+      headers: githubHeaders(cfg.token)
     });
+    if (!res.ok) throw new Error(`GitHub Release API hatasi (${res.status})`);
 
-  lastReleases = formatted;
-  return formatted;
-}
-
-async function checkAllUpdatesAndNotify(silent = false, overrideCfg = null) {
-  const cfg = { ...updaterConfig, ...(overrideCfg || {}) };
-  const repo = normalizeRepo(cfg.repo);
-  if (!repo) {
-    return { ok: false, error: "GitHub deposu girilmedi. Örn: hayalpide/hayalpide2" };
-  }
-
-  try {
-    const [{ commits, latestCommit, webUpdateAvailable }, releases] = await Promise.all([
-      fetchWebCommitsAndBlob(cfg),
-      fetchGithubReleases(cfg).catch(() => lastReleases)
-    ]);
-
-    const currentVersion = app.getVersion();
-    const latestRelease = releases.find((r) => !r.isPrerelease && r.asset) || releases[0] || null;
-    const exeUpdateAvailable = Boolean(latestRelease && latestRelease.comparison > 0);
-
-    const payload = {
-      ok: true,
-      currentVersion,
-      uiState,
-      webUpdateAvailable,
-      latestWebCommit: latestCommit,
-      webCommits: commits,
-      exeUpdateAvailable,
-      latestRelease,
-      releases
-    };
-
-    if ((webUpdateAvailable || exeUpdateAvailable) && mainWindow && !mainWindow.isDestroyed()) {
-      mainWindow.webContents.send("updater:available", payload);
-    }
-
-    return payload;
-  } catch (err) {
-    if (!silent) {
-      return {
-        ok: false,
-        error: err.message,
-        currentVersion: app.getVersion(),
-        uiState,
-        webCommits: lastWebCommits,
-        releases: lastReleases
-      };
-    }
-    return { ok: false, error: err.message };
-  }
-}
-
-function sendUpdateProgress(payload) {
-  if (mainWindow && !mainWindow.isDestroyed()) {
-    mainWindow.webContents.send("updater:progress", payload);
-  }
-}
-
-/**
- * Yalnızca index.html dosyasını 1 saniyede indirip uygular ve pencereyi yeniler.
- * Eğer yeni index.html bozuksa 7 saniyelik bekçi (watchdog) otomatik olarak eski sürüme döner.
- */
-async function applyWebUpdate(commitInfo) {
-  if (!commitInfo || !commitInfo.sha) {
-    return { ok: false, error: "Geçersiz sürüm bilgisi." };
-  }
-
-  const repo = normalizeRepo(updaterConfig.repo);
-  if (!repo) return { ok: false, error: "GitHub deposu ayarlı değil." };
-
-  const sha = String(commitInfo.sha).trim();
-  const shortSha = sha.slice(0, 7);
-  const versionsDir = UI_VERSIONS_DIR();
-  ensureDir(versionsDir);
-  const targetFile = path.join(versionsDir, `${shortSha}.html`);
-
-  try {
-    if (!fs.existsSync(targetFile)) {
-      sendUpdateProgress({
-        stage: "downloading",
-        percent: 35,
-        message: `Yeni arayüz (${shortSha}) indiriliyor...`
+    const raw = await res.json();
+    const curVer = app.getVersion();
+    const releases = (Array.isArray(raw) ? raw : [])
+      .filter((r) => r && !r.draft)
+      .map((r) => {
+        const tag = String(r.tag_name || r.name || "").trim();
+        const version = tag.replace(/^v/i, "");
+        const asset = pickWindowsInstaller(r.assets);
+        return {
+          tag,
+          version,
+          notes: String(r.body || "").trim(),
+          publishedAt: r.published_at || r.created_at || "",
+          comparison: compareVersions(version, curVer),
+          asset: asset
+            ? {
+                name: asset.name,
+                size: Number(asset.size) || 0,
+                apiUrl: asset.url,
+                browserUrl: asset.browser_download_url
+              }
+            : null
+        };
       });
 
-      const token = String(updaterConfig.token || "").trim();
-      const apiUrl = `https://api.github.com/repos/${repo}/contents/index.html?ref=${encodeURIComponent(sha)}`;
-      const res = await fetch(apiUrl, {
-        method: "GET",
-        headers: githubHeaders(token, "application/vnd.github.raw+json")
-      });
-
-      if (!res.ok) {
-        throw new Error(`index.html indirilemedi (HTTP ${res.status}).`);
-      }
-
-      const htmlText = await res.text();
-      if (!/<!doctype\s+html/i.test(htmlText) || !/<\/html>/i.test(htmlText) || htmlText.length < 1000) {
-        throw new Error("İndirilen index.html dosyası eksik veya bozuk görünüyor. İşlem iptal edildi.");
-      }
-
-      fs.writeFileSync(targetFile, htmlText, "utf8");
-      pruneDirFiles(versionsDir, ".html", 12);
-    }
-
-    sendUpdateProgress({
-      stage: "applying",
-      percent: 90,
-      message: `${shortSha} uygulanıyor, sayfa yenileniyor...`
-    });
-
-    const prevFile = uiState.activeFile && fs.existsSync(uiState.activeFile) ? uiState.activeFile : null;
-    uiState = {
-      ...uiState,
-      previousFile: prevFile,
-      previousSha: uiState.activeSha || null,
-      previousShortSha: uiState.activeShortSha || null,
-      previousMessage: uiState.activeMessage || "",
-      previousDate: uiState.activeDate || "",
-      activeFile: targetFile,
-      activeSha: sha,
-      activeShortSha: shortSha,
-      activeMessage: String(commitInfo.message || ""),
-      activeDate: String(commitInfo.date || ""),
-      pendingVerify: true,
-      lastRollbackNotice: ""
-    };
-    writeJsonSafe(UI_STATE_FILE(), uiState);
-
-    loadCurrentUiIntoWindow(true);
-    return { ok: true, shortSha };
+    lastCheckedReleases = releases;
+    return { ok: true, currentVersion: curVer, releases };
   } catch (err) {
-    sendUpdateProgress({ stage: "error", percent: 0, message: `Güncelleme hatası: ${err.message}` });
-    return { ok: false, error: err.message };
+    return { ok: false, error: err.message, releases: lastCheckedReleases };
   }
 }
 
-function resetWebUpdateToBundled() {
-  uiState = {
-    ...uiState,
-    activeFile: null,
-    activeSha: null,
-    activeShortSha: null,
-    activeMessage: "",
-    activeDate: "",
-    pendingVerify: false,
-    lastRollbackNotice: ""
-  };
-  writeJsonSafe(UI_STATE_FILE(), uiState);
-  loadCurrentUiIntoWindow(false);
-  return { ok: true };
-}
-
-function loadCurrentUiIntoWindow(armWatchdog = false) {
-  if (!mainWindow || mainWindow.isDestroyed()) return;
-  if (bootWatchdogTimer) {
-    clearTimeout(bootWatchdogTimer);
-    bootWatchdogTimer = null;
-  }
-
-  const targetPath = getCurrentRunningIndexPath();
-  mainWindow.loadFile(targetPath);
-
-  if (armWatchdog && uiState.activeFile) {
-    bootWatchdogTimer = setTimeout(() => {
-      if (!uiState.pendingVerify) return;
-      console.error("Yeni index.html 7 saniyede yanıt vermedi, önceki sürüme geri dönülüyor!");
-      const fallbackFile =
-        uiState.previousFile && fs.existsSync(uiState.previousFile) ? uiState.previousFile : null;
-      uiState = {
-        ...uiState,
-        activeFile: fallbackFile,
-        activeSha: fallbackFile ? uiState.previousSha : null,
-        activeShortSha: fallbackFile ? uiState.previousShortSha : null,
-        activeMessage: fallbackFile ? uiState.previousMessage : "",
-        activeDate: fallbackFile ? uiState.previousDate : "",
-        pendingVerify: false,
-        lastRollbackNotice: "Yeni arayüz başlatılamadığı için otomatik olarak önceki çalışan sürüme dönüldü."
-      };
-      writeJsonSafe(UI_STATE_FILE(), uiState);
-      loadCurrentUiIntoWindow(false);
-    }, 7000);
-  }
-}
-
-async function downloadAndInstallExeRelease(releaseInfo) {
-  if (isInstallingExe) return { ok: false, error: "Zaten bir .exe kurulumu indiriliyor." };
-  if (!releaseInfo || !releaseInfo.asset) return { ok: false, error: "Bu sürümde .exe dosyası yok." };
+async function installExeRelease(releaseInfo) {
+  if (isInstallingExe) return { ok: false, error: "Zaten bir kurulum indiriliyor." };
+  if (!releaseInfo?.asset) return { ok: false, error: "Bu surumde .exe dosyasi yok." };
 
   isInstallingExe = true;
   const { tag, asset } = releaseInfo;
+  const sendProg = (p) => {
+    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send("exe-updater:progress", p);
+  };
 
   try {
-    const cacheDir = EXE_CACHE_DIR();
-    ensureDir(cacheDir);
-    let finalPath = getCachedExePath(tag, asset.name, asset.size);
+    ensureDir(EXE_CACHE_DIR());
+    const safeName = `${tag.replace(/[^a-zA-Z0-9._-]/g, "_")}__${asset.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+    const finalPath = path.join(EXE_CACHE_DIR(), safeName);
 
-    if (finalPath) {
-      sendUpdateProgress({ stage: "ready", percent: 100, message: `${tag} önbellekten başlatılıyor...` });
-    } else {
-      const targetPath = path.join(cacheDir, safeCacheFileName(tag, asset.name));
-      const tmpPath = targetPath + ".tmp";
-      if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath);
+    if (!fs.existsSync(finalPath)) {
+      const tmp = finalPath + ".tmp";
+      const token = String(otaManifest.config?.token || "").trim();
+      const useApi = Boolean(token && asset.apiUrl);
+      const url = useApi ? asset.apiUrl : asset.browserUrl || asset.apiUrl;
+      const headers = useApi ? githubHeaders(token, "application/octet-stream") : { "User-Agent": `FeroPos/${app.getVersion()}` };
 
-      const token = String(updaterConfig.token || "").trim();
-      const useApiAsset = Boolean(token && asset.apiUrl);
-      const downloadUrl = useApiAsset ? asset.apiUrl : asset.browserUrl || asset.apiUrl;
-      const headers = githubHeaders(useApiAsset ? token : "", useApiAsset ? "application/octet-stream" : "*/*");
+      sendProg({ percent: 0, message: `${tag} indiriliyor...` });
+      const res = await fetch(url, { headers, redirect: "follow" });
+      if (!res.ok || !res.body) throw new Error(`Indirme hatasi (${res.status})`);
 
-      sendUpdateProgress({ stage: "downloading", percent: 0, message: `${tag} (.exe) indiriliyor...` });
-      const res = await fetch(downloadUrl, { method: "GET", headers, redirect: "follow" });
-      if (!res.ok || !res.body) throw new Error(`İndirme başarısız (${res.status}).`);
-
-      const totalBytes = Number(res.headers.get("content-length")) || Number(asset.size) || 0;
-      const writer = fs.createWriteStream(tmpPath);
+      const total = Number(res.headers.get("content-length")) || Number(asset.size) || 0;
+      const writer = fs.createWriteStream(tmp);
       const reader = res.body.getReader();
-      let downloaded = 0;
-      let lastReport = 0;
+      let down = 0;
+      let lastT = 0;
 
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
         writer.write(Buffer.from(value));
-        downloaded += value.byteLength;
-        const now = Date.now();
-        if (now - lastReport > 180) {
-          lastReport = now;
-          const pct = totalBytes > 0 ? Math.min(99, Math.round((downloaded / totalBytes) * 100)) : 50;
-          const mbDown = (downloaded / (1024 * 1024)).toFixed(1);
-          const mbTot = totalBytes > 0 ? (totalBytes / (1024 * 1024)).toFixed(1) : "?";
-          sendUpdateProgress({
-            stage: "downloading",
-            percent: pct,
-            message: `${tag} indiriliyor: ${mbDown} / ${mbTot} MB (%${pct})`
-          });
+        down += value.byteLength;
+        if (Date.now() - lastT > 200) {
+          lastT = Date.now();
+          const pct = total > 0 ? Math.min(99, Math.round((down / total) * 100)) : 50;
+          sendProg({ percent: pct, message: `${tag} indiriliyor (%${pct})` });
         }
       }
-
-      await new Promise((resolve, reject) => {
-        writer.on("finish", resolve);
-        writer.on("error", reject);
+      await new Promise((r, j) => {
+        writer.on("finish", r);
+        writer.on("error", j);
         writer.end();
       });
-
-      fs.renameSync(tmpPath, targetPath);
-      finalPath = targetPath;
-      pruneDirFiles(cacheDir, ".exe", 6);
+      fs.renameSync(tmp, finalPath);
     }
 
-    sendUpdateProgress({
-      stage: "launching",
-      percent: 100,
-      message: `${tag} kurulumu başlatılıyor...`
-    });
-
-    const args = updaterConfig.silentInstall ? ["/S"] : [];
+    sendProg({ percent: 100, message: `${tag} kurulumu baslatiliyor...` });
+    const args = otaManifest.config?.silentInstall ? ["/S"] : [];
     const child = spawn(finalPath, args, { detached: true, stdio: "ignore", windowsHide: false });
     child.unref();
 
@@ -670,23 +548,60 @@ async function downloadAndInstallExeRelease(releaseInfo) {
     return { ok: true };
   } catch (err) {
     isInstallingExe = false;
-    sendUpdateProgress({ stage: "error", percent: 0, message: `Kurulum hatası: ${err.message}` });
     return { ok: false, error: err.message };
   }
 }
 
-function setupAutoUpdateTimer() {
-  if (updateCheckTimer) {
-    clearInterval(updateCheckTimer);
-    updateCheckTimer = null;
+/* =========================================================
+   EVRENSEL CORS'SUZ HTTP ISTEMCISI (index.html icin)
+   ========================================================= */
+async function performHttpRequest(opts = {}) {
+  const url = String(opts.url || "").trim();
+  if (!/^https?:\/\//i.test(url)) {
+    return { ok: false, status: 0, error: "Gecersiz URL" };
   }
-  if (updaterConfig.autoCheck && normalizeRepo(updaterConfig.repo)) {
-    updateCheckTimer = setInterval(() => checkAllUpdatesAndNotify(true), 15 * 60 * 1000);
+
+  const controller = new AbortController();
+  const timeoutMs = Math.max(2000, Math.min(60000, Number(opts.timeoutMs) || 20000));
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    const fetchOpts = {
+      method: String(opts.method || "GET").toUpperCase(),
+      headers: opts.headers && typeof opts.headers === "object" ? opts.headers : {},
+      signal: controller.signal
+    };
+    if (opts.body !== undefined && opts.body !== null && fetchOpts.method !== "GET" && fetchOpts.method !== "HEAD") {
+      fetchOpts.body = typeof opts.body === "string" ? opts.body : JSON.stringify(opts.body);
+    }
+
+    const res = await fetch(url, fetchOpts);
+    const text = await res.text();
+    let json = null;
+    try {
+      json = JSON.parse(text);
+    } catch {}
+
+    return {
+      ok: res.ok,
+      status: res.status,
+      statusText: res.statusText,
+      text,
+      json
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      status: 0,
+      error: err.name === "AbortError" ? "Istek zaman asimina ugradi." : err.message
+    };
+  } finally {
+    clearTimeout(timer);
   }
 }
 
 /* =========================================================
-   SESSİZ TERMAL YAZDIRMA MOTORU (Sıralı Kuyruk + Boşluk Düzeltmeli)
+   SESSIZ TERMAL YAZDIRMA MOTORU (Sirali Kuyruk + Bosluk Cozumu)
    ========================================================= */
 function enqueuePrint(job) {
   const next = printQueue.then(() => printHtmlSilently(job));
@@ -761,6 +676,7 @@ async function printHtmlSilently({
           landscape: false,
           margins: { marginType: "none" }
         };
+
         if (targetHeightMm !== null) {
           printOptions.pageSize = { width: widthMm * 1000, height: targetHeightMm * 1000 };
         }
@@ -769,7 +685,7 @@ async function printHtmlSilently({
         printWin.webContents.print(printOptions, (success, failureReason) => {
           cleanup();
           if (success) resolve({ ok: true, heightMm: targetHeightMm || autoHeightMm, mode });
-          else reject(new Error(failureReason || "Yazdırma iptal edildi veya yazıcı yanıt vermedi."));
+          else reject(new Error(failureReason || "Yazdirma iptal edildi veya yazici yanit vermedi."));
         });
       } catch (err) {
         cleanup();
@@ -779,7 +695,7 @@ async function printHtmlSilently({
 
     printWin.webContents.once("did-fail-load", (_e, _code, desc) => {
       cleanup();
-      reject(new Error("Yazdırma sayfası yüklenemedi: " + desc));
+      reject(new Error("Yazdirma sayfasi yuklenemedi: " + desc));
     });
 
     printWin.loadURL("data:text/html;charset=utf-8," + encodeURIComponent(html));
@@ -787,70 +703,48 @@ async function printHtmlSilently({
 }
 
 /* =========================================================
-   EVRENSEL IPC KANALLARI
+   IPC KANALLARI (Evrensel ve Kalici)
    ========================================================= */
 function registerIpc() {
-  ipcMain.handle("app:info", () => {
-    const notice = uiState.lastRollbackNotice || "";
-    if (notice) {
-      uiState.lastRollbackNotice = "";
-      writeJsonSafe(UI_STATE_FILE(), uiState);
-    }
-    return {
-      version: app.getVersion(),
-      isPackaged: app.isPackaged,
-      uiState,
-      rollbackNotice: notice
-    };
-  });
+  ipcMain.handle("app:info", () => ({
+    version: app.getVersion(),
+    isPackaged: app.isPackaged,
+    platform: process.platform,
+    activeSource: otaManifest.activeSource,
+    activeSha: otaManifest.activeSha,
+    activeMessage: otaManifest.activeMessage,
+    activeDate: otaManifest.activeDate,
+    didFallback: Boolean(otaManifest.didFallback)
+  }));
 
-  ipcMain.handle("app:boot-ok", () => {
-    if (bootWatchdogTimer) {
-      clearTimeout(bootWatchdogTimer);
-      bootWatchdogTimer = null;
-    }
-    if (uiState.pendingVerify) {
-      uiState.pendingVerify = false;
-      writeJsonSafe(UI_STATE_FILE(), uiState);
+  ipcMain.handle("app:ready", () => {
+    clearWatchdog();
+    if (otaManifest.didFallback) {
+      otaManifest.didFallback = false;
+      writeJsonAtomic(OTA_MANIFEST_FILE(), otaManifest);
     }
     return { ok: true };
   });
 
-  ipcMain.handle("app:open-external", (_event, url) => {
+  ipcMain.handle("app:open-external", (_e, url) => {
     if (typeof url === "string" && /^https?:\/\//i.test(url)) shell.openExternal(url);
   });
 
-  // Evrensel HTTP isteği (index.html her türlü API ile CORS olmadan konuşabilir)
-  ipcMain.handle("http:request", async (_event, opts = {}) => {
-    try {
-      const url = String(opts.url || "").trim();
-      if (!/^https?:\/\//i.test(url)) throw new Error("Geçersiz URL.");
-      const method = String(opts.method || "GET").toUpperCase();
-      const headers = opts.headers && typeof opts.headers === "object" ? opts.headers : {};
-      const fetchOpts = { method, headers };
-      if (opts.body !== undefined && opts.body !== null && method !== "GET" && method !== "HEAD") {
-        fetchOpts.body = typeof opts.body === "string" ? opts.body : JSON.stringify(opts.body);
-      }
-      const res = await fetch(url, fetchOpts);
-      const text = await res.text();
-      let json = null;
-      try {
-        json = JSON.parse(text);
-      } catch {}
-      return { ok: res.ok, status: res.status, text, json };
-    } catch (err) {
-      return { ok: false, status: 0, error: err.message, text: "", json: null };
-    }
+  ipcMain.handle("http:request", (_e, opts) => performHttpRequest(opts));
+
+  ipcMain.handle("storage:get", (_e, key) => (key in kvStore ? kvStore[key] : null));
+  ipcMain.handle("storage:set", (_e, { key, value }) => {
+    kvStore[key] = value;
+    writeJsonAtomic(KV_FILE(), kvStore);
+    return { ok: true };
   });
+  ipcMain.handle("storage:delete", (_e, key) => {
+    delete kvStore[key];
+    writeJsonAtomic(KV_FILE(), kvStore);
+    return { ok: true };
+  });
+  ipcMain.handle("storage:all", () => kvStore);
 
-  // Kalıcı yerel JSON depolama
-  ipcMain.handle("storage:read", (_event, name) => readJsonSafe(safeStoragePath(name), null));
-  ipcMain.handle("storage:write", (_event, name, data) => ({
-    ok: writeJsonSafe(safeStoragePath(name), data)
-  }));
-  ipcMain.handle("storage:import-legacy", () => importLegacyData(true));
-
-  // Yazıcılar ve sessiz baskı
   ipcMain.handle("printers:list", async () => {
     if (!mainWindow) return [];
     const list = await mainWindow.webContents.getPrintersAsync();
@@ -861,12 +755,12 @@ function registerIpc() {
     }));
   });
 
-  ipcMain.handle("print:silent", async (_event, payload) => {
+  ipcMain.handle("print:silent", async (_e, payload) => {
     try {
       return await enqueuePrint({
         html: payload.html,
         widthMm: Number(payload.widthMm) === 58 ? 58 : 80,
-        printerName: payload.printerName || "",
+        printerName: String(payload.printerName || ""),
         printMode: payload.printMode || "roll297",
         silent: payload.silent !== undefined ? Boolean(payload.silent) : true
       });
@@ -875,42 +769,41 @@ function registerIpc() {
     }
   });
 
-  // Güncelleme & Geri Dönüş
-  ipcMain.handle("updater:state", () => ({
-    currentVersion: app.getVersion(),
+  // --- Anlik index.html OTA Kanallari ---
+  ipcMain.handle("ota:state", () => ({
+    appVersion: app.getVersion(),
     isPackaged: app.isPackaged,
-    config: updaterConfig,
-    uiState,
-    webCommits: lastWebCommits,
-    releases: lastReleases
+    activeSource: otaManifest.activeSource,
+    activeSha: otaManifest.activeSha,
+    activeMessage: otaManifest.activeMessage,
+    activeDate: otaManifest.activeDate,
+    didFallback: Boolean(otaManifest.didFallback),
+    config: { ...DEFAULT_OTA_CONFIG, ...(otaManifest.config || {}) },
+    commits: lastCheckedCommits
   }));
 
-  ipcMain.handle("updater:save-config", (_event, cfg) => {
-    updaterConfig = {
-      ...DEFAULT_UPDATER_CFG,
-      ...updaterConfig,
+  ipcMain.handle("ota:save-config", (_e, cfg) => {
+    otaManifest.config = {
+      ...DEFAULT_OTA_CONFIG,
+      ...(otaManifest.config || {}),
       ...(cfg || {}),
-      repo: normalizeRepo(cfg?.repo || "") || DEFAULT_UPDATER_CFG.repo,
+      repo: normalizeRepo(cfg?.repo || ""),
       branch: String(cfg?.branch || "main").trim() || "main"
     };
-    writeJsonSafe(UPDATER_CFG_FILE(), updaterConfig);
-    setupAutoUpdateTimer();
-    return { ok: true, config: updaterConfig };
+    writeJsonAtomic(OTA_MANIFEST_FILE(), otaManifest);
+    setupOtaAutoCheckTimer();
+    return { ok: true, config: otaManifest.config };
   });
 
-  ipcMain.handle("updater:check-all", (_event, overrideCfg) => checkAllUpdatesAndNotify(false, overrideCfg));
-  ipcMain.handle("updater:apply-web", (_event, commitInfo) => applyWebUpdate(commitInfo));
-  ipcMain.handle("updater:reset-web", () => resetWebUpdateToBundled());
-  ipcMain.handle("updater:install-release", (_event, releaseInfo) => downloadAndInstallExeRelease(releaseInfo));
-
-  ipcMain.handle("updater:clear-cache", () => {
+  ipcMain.handle("ota:check", (_e, overrideCfg) => checkOtaUpdates(false, overrideCfg));
+  ipcMain.handle("ota:install", (_e, commitInfo) => installOtaCommit(commitInfo));
+  ipcMain.handle("ota:reset-bundled", () => resetToBundledUi());
+  ipcMain.handle("ota:clear-cache", () => {
     try {
-      for (const dir of [EXE_CACHE_DIR(), UI_VERSIONS_DIR()]) {
-        if (!fs.existsSync(dir)) continue;
-        for (const f of fs.readdirSync(dir)) {
-          const p = path.join(dir, f);
-          if (uiState.activeFile && path.resolve(p) === path.resolve(uiState.activeFile)) continue;
-          fs.unlinkSync(p);
+      const activeName = otaManifest.activeSha ? `${otaManifest.activeSha}.html` : "";
+      if (fs.existsSync(OTA_DIR())) {
+        for (const f of fs.readdirSync(OTA_DIR())) {
+          if (f !== activeName) fs.unlinkSync(path.join(OTA_DIR(), f));
         }
       }
       return { ok: true };
@@ -918,10 +811,14 @@ function registerIpc() {
       return { ok: false, error: err.message };
     }
   });
+
+  // --- Yedek .exe Release Kanallari ---
+  ipcMain.handle("exe-updater:check", (_e, overrideCfg) => checkExeReleases(overrideCfg));
+  ipcMain.handle("exe-updater:install", (_e, rel) => installExeRelease(rel));
 }
 
 /* =========================================================
-   PENCERE OLUŞTURMA
+   PENCERE OLUSTURMA
    ========================================================= */
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -934,23 +831,22 @@ function createWindow() {
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,
-      nodeIntegration: false,
-      backgroundThrottling: false // Arka plandayken Trendyol zamanlayıcıları durmasın
+      nodeIntegration: false
     }
   });
 
-  loadCurrentUiIntoWindow(Boolean(uiState.pendingVerify));
+  loadActiveUiIntoWindow();
 
   mainWindow.webContents.once("did-finish-load", () => {
-    if (updaterConfig.autoCheck && normalizeRepo(updaterConfig.repo)) {
-      setTimeout(() => checkAllUpdatesAndNotify(true), 3500);
-      setupAutoUpdateTimer();
+    if (otaManifest.config?.autoCheck && normalizeRepo(otaManifest.config?.repo)) {
+      setTimeout(() => checkOtaUpdates(true), 3000);
+      setupOtaAutoCheckTimer();
     }
   });
 }
 
 app.whenReady().then(() => {
-  loadSystemConfigs();
+  initStorageAndMigrate();
   registerIpc();
   createWindow();
 
@@ -960,7 +856,7 @@ app.whenReady().then(() => {
 });
 
 app.on("window-all-closed", () => {
-  if (updateCheckTimer) clearInterval(updateCheckTimer);
-  if (bootWatchdogTimer) clearTimeout(bootWatchdogTimer);
+  clearWatchdog();
+  if (otaCheckTimer) clearInterval(otaCheckTimer);
   if (process.platform !== "darwin") app.quit();
 });
