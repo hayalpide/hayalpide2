@@ -273,17 +273,17 @@
 
           <!-- Seçenekler -->
           <div class="flex flex-wrap gap-x-5 gap-y-2 mb-4">
-            <label class="inline-flex items-center gap-2 text-xs font-bold text-gray-700 cursor-pointer select-none">
-              <input type="checkbox" id="tyFirstNameOnly" class="w-4 h-4 accent-brand rounded">
-              <span>Sadece ilk adı yaz (Örn: AHMET)</span>
+          <div class="mb-4 space-y-2.5">
+            <label class="inline-flex items-center gap-2.5 text-sm font-semibold text-gray-700 cursor-pointer select-none">
+              <input type="checkbox" id="bigFontCheck" class="w-4 h-4 accent-brand rounded">
+              <span>Büyük yazı tipi (daha iri baskı)</span>
             </label>
-            <label class="inline-flex items-center gap-2 text-xs font-bold text-gray-700 cursor-pointer select-none">
-              <input type="checkbox" id="tyAutoNoteReply" class="w-4 h-4 accent-brand rounded">
-              <span>Müşteri notu varsa not cevabını otomatik ekle</span>
-            </label>
-            <label class="inline-flex items-center gap-2 text-xs font-bold text-gray-700 cursor-pointer select-none">
-              <input type="checkbox" id="tyAutoStart" class="w-4 h-4 accent-brand rounded">
-              <span>Uygulama açılınca otomatik başlat</span>
+            <label class="flex items-start gap-2.5 text-sm font-semibold text-gray-700 cursor-pointer select-none">
+              <input type="checkbox" id="driverPageSizeCheck" class="w-4 h-4 mt-0.5 accent-brand rounded shrink-0">
+              <span>
+                Üstte boşluk kalıyorsa: Yazıcı sürücüsü kağıt boyutunu kullan
+                <span class="block text-xs font-normal text-gray-500">Özel sayfa boyutu göndermeden doğrudan 0 mm'den başlatır (üst boşluk / yarım kesme sorununu çözer).</span>
+              </span>
             </label>
           </div>
 
@@ -422,7 +422,7 @@
 
     // Varsayılan ayarlar (POS ile uyumlu)
     let settings = Object.assign(
-      { width: 80, copies: 1, big: false, autoClear: true },
+      { width: 80, copies: 1, big: false, autoClear: true, useDriverPageSize: true },
       lsGet(STORAGE_KEY_SETTINGS, {})
     );
     let previewMode = "standard"; // "standard" (ikramsız) | "gift" (ikramlı)
@@ -498,12 +498,12 @@
         .slip {
           width: ${inner}mm;
           margin: 0 auto;
-          padding: ${is58 ? "2mm 0 3mm" : "2.5mm 0 3.5mm"};
+          padding: ${forPreview ? (is58 ? "2mm 0 3mm" : "2.5mm 0 3.5mm") : "0 0 2mm"};
           background: #fff;
           color: #000;
           font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
           font-size: ${baseFont}px;
-          line-height: 1.28;
+          line-height: 1.24;
           text-align: center;
           overflow: hidden;
           -webkit-print-color-adjust: exact;
@@ -519,17 +519,35 @@
         /* Üst Logo ve Slogan */
         .logo {
           font-family: Georgia, "Times New Roman", serif;
-          font-size: ${is58 ? "2.15em" : "2.45em"};
+          font-size: ${is58 ? "2.1em" : "2.35em"};
           font-weight: 900;
           letter-spacing: 0.5px;
-          line-height: 1.02;
+          line-height: 1;
           margin: 0;
+          padding-top: 0;
         }
         .slogan-row {
           display: flex;
           align-items: center;
           justify-content: center;
           gap: 5px;
+          margin: 3px 0 4px;
+        }
+        .slogan-row .line {
+          flex: 1;
+          height: 1.5px;
+          background: #000;
+        }
+        .slogan {
+          font-family: Georgia, "Times New Roman", serif;
+          font-style: italic;
+          font-weight: 700;
+          font-size: 0.92em;
+          white-space: nowrap;
+        }
+        .dashed {
+          border: 0;
+          border-top: 1.5px dashed #000;
           margin: 4px 0 6px;
         }
         .slogan-row .line {
@@ -881,8 +899,12 @@
 
       // Electron masaüstü uygulamasındaysak pencere açmadan doğrudan sessiz termal baskı al
       if (window.electronAPI && typeof window.electronAPI.printSilent === "function") {
-        const fullHtml = `<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><title>${esc(title)}</title><style>@page{margin:0}${css}</style></head><body>${bodyHtml}</body></html>`;
-        window.electronAPI.printSilent({ html: fullHtml, widthMm: w }).then(res => {
+        const fullHtml = `<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><title>${esc(title)}</title><style>@page{margin:0!important}${css}</style></head><body>${bodyHtml}</body></html>`;
+        window.electronAPI.printSilent({
+          html: fullHtml,
+          widthMm: w,
+          useDriverPageSize: Boolean(settings.useDriverPageSize)
+        }).then(res => {
           if (!res || !res.ok) {
             toast("Sessiz yazdırma hatası: " + (res?.error || "Yazıcıya ulaşılamadı"), "err");
           }
@@ -915,7 +937,7 @@
         try {
           const slips = [...doc.querySelectorAll(".slip")];
           const maxPx = Math.max(60, ...slips.map(s => s.getBoundingClientRect().height));
-          const mm = Math.ceil((maxPx * 25.4) / 96) + 4; // +4 mm pay: taşma olup ikinci sayfa açılmasın
+          const mm = Math.ceil((maxPx * 25.4) / 96) + 12; // Alt kısım kesilmesin diye güvenli pay
           doc.getElementById("pageSize").textContent = `@page{size:${w}mm ${mm}mm;margin:0}`;
           setMainPrintSize(w, mm);
 
@@ -1071,6 +1093,7 @@
       document.getElementById("copiesBadge").textContent = `${settings.copies} adet kopya`;
       document.getElementById("copiesSelect").value = String(settings.copies);
       document.getElementById("bigFontCheck").checked = Boolean(settings.big);
+      document.getElementById("driverPageSizeCheck").checked = Boolean(settings.useDriverPageSize);
       document.getElementById("autoClearCheck").checked = Boolean(settings.autoClear);
 
       document.querySelectorAll(".width-btn").forEach(btn => {
@@ -1182,6 +1205,11 @@
 
     document.getElementById("bigFontCheck").addEventListener("change", e => {
       settings.big = e.target.checked;
+      saveSettings();
+    });
+
+    document.getElementById("driverPageSizeCheck").addEventListener("change", e => {
+      settings.useDriverPageSize = e.target.checked;
       saveSettings();
     });
 
