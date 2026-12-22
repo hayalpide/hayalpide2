@@ -2,7 +2,7 @@ const { contextBridge, ipcRenderer } = require("electron");
 
 /**
  * Ana süreç (main.js) ile arayüz (index.html) arasındaki güvenli köprü.
- * Çoklu sayfa / mağaza yönetimi ve eşzamanlı Trendyol dinleme desteği içerir.
+ * Çoklu sayfa / mağaza yönetimi, Trendyol dinleme ve GitHub güncelleme / geri dönüş desteği içerir.
  */
 contextBridge.exposeInMainWorld("electronAPI", {
   // Sistemdeki Windows yazıcılarını listeler
@@ -26,6 +26,14 @@ contextBridge.exposeInMainWorld("electronAPI", {
   stopAllPolling: () => ipcRenderer.invoke("trendyol:stop-all"),
   clearPrintedHistory: (pageId) => ipcRenderer.invoke("trendyol:clear-printed", pageId),
 
+  // GitHub Otomatik Güncelleme ve Önceki Sürüme Geri Dönüş (Rollback)
+  getUpdaterState: () => ipcRenderer.invoke("updater:state"),
+  saveUpdaterConfig: (cfg) => ipcRenderer.invoke("updater:save-config", cfg),
+  checkUpdates: (overrideCfg) => ipcRenderer.invoke("updater:check", overrideCfg),
+  installRelease: (releaseInfo) => ipcRenderer.invoke("updater:install", releaseInfo),
+  clearUpdateCache: () => ipcRenderer.invoke("updater:clear-cache"),
+  openExternalUrl: (url) => ipcRenderer.invoke("app:open-external", url),
+
   // Ana süreçten arayüze gelen canlı olaylar
   onTrendyolStatus: (cb) => {
     const handler = (_event, data) => cb(data);
@@ -36,5 +44,15 @@ contextBridge.exposeInMainWorld("electronAPI", {
     const handler = (_event, payload) => cb(payload);
     ipcRenderer.on("trendyol:order", handler);
     return () => ipcRenderer.removeListener("trendyol:order", handler);
+  },
+  onUpdaterAvailable: (cb) => {
+    const handler = (_event, payload) => cb(payload);
+    ipcRenderer.on("updater:available", handler);
+    return () => ipcRenderer.removeListener("updater:available", handler);
+  },
+  onUpdaterProgress: (cb) => {
+    const handler = (_event, payload) => cb(payload);
+    ipcRenderer.on("updater:progress", handler);
+    return () => ipcRenderer.removeListener("updater:progress", handler);
   }
 });
