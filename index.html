@@ -91,7 +91,7 @@
 
     /* Online Sipariş durum sekmeleri */
     .order-tab-btn {
-      display: flex; align-items: center; justify-content: center; gap: clamp(8px, 2.5vw, 28px);
+      display: flex; align-items: center; justify-content: center; gap: clamp(6px, 1.2vw, 16px); line-height: 1.2; text-align: center;
       min-height: 52px; padding: 8px 10px; border-radius: 12px;
       font-size: 15px; font-weight: 600; color: #64748b;
       transition: background-color 0.15s ease, color 0.15s ease;
@@ -104,10 +104,11 @@
       background: #75818f; color: #fff;
     }
     .order-tab-btn.is-active .order-tab-count { background: #fff; color: #15181d; }
-    @media (max-width: 480px) {
-      .order-tab-btn { font-size: 13px; gap: 6px; padding: 8px 4px; }
-      .order-tab-count { min-width: 26px; padding: 2px 7px; }
+    @media (max-width: 640px) {
+      .order-tab-btn { flex-direction: column; justify-content: space-between; font-size: 12px; gap: 5px; padding: 8px 2px; }
+      .order-tab-count { min-width: 28px; padding: 1px 7px; }
     }
+    summary::-webkit-details-marker { display: none; }
     button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid #2a8f6d; outline-offset: 2px; }
 
     #print-area { display: none; }
@@ -135,7 +136,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span class="font-black text-base sm:text-lg leading-tight tracking-tight text-gray-900">FeroPos</span>
-            <span id="headerVersionTag" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">v1.6.2</span>
+            <span id="headerVersionTag" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">v1.7.0</span>
           </div>
         </div>
       </button>
@@ -661,19 +662,24 @@
     </div>
 
     <!-- DURUM SEKMELERİ -->
-    <div class="bg-[#f0f1f8] rounded-2xl p-2 mb-3 grid grid-cols-3 gap-1.5" role="tablist" aria-label="Sipariş durumları">
+    <div class="bg-[#f0f1f8] rounded-2xl p-2 mb-3 grid grid-cols-4 gap-1.5" role="tablist" aria-label="Sipariş durumları">
       <button type="button" role="tab" data-order-tab="new" class="order-tab-btn">
-        <svg class="w-6 h-6 hidden sm:block" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.5 6.5V6a3.5 3.5 0 0 1 7 0v.5H19a1 1 0 0 1 1 .9l1 12.5a2 2 0 0 1-2 2.1H7a2 2 0 0 1-2-2.1l.6-7.6A5 5 0 0 0 9.9 6.5zm1.8 0h3.4V6a1.7 1.7 0 0 0-3.4 0z"/><path d="M4.6 3.2v1.5H3.1a.9.9 0 0 0 0 1.8h1.5V8a.9.9 0 0 0 1.8 0V6.500h1.5a.9.9 0 0 0 0-1.8H6.400V3.200a.9.9 0 0 0-1.800 0z"/></svg>
+        <svg class="w-6 h-6 hidden lg:block" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.5 6.5V6a3.5 3.5 0 0 1 7 0v.5H19a1 1 0 0 1 1 .9l1 12.5a2 2 0 0 1-2 2.1H7a2 2 0 0 1-2-2.1l.6-7.6A5 5 0 0 0 9.9 6.5zm1.8 0h3.4V6a1.7 1.7 0 0 0-3.4 0z"/><path d="M4.6 3.2v1.5H3.1a.9.9 0 0 0 0 1.8h1.5V8a.9.9 0 0 0 1.8 0V6.500h1.5a.9.9 0 0 0 0-1.8H6.400V3.200a.9.9 0 0 0-1.800 0z"/></svg>
         <span>Yeni</span>
         <span id="tabCountNew" class="order-tab-count">0</span>
       </button>
       <button type="button" role="tab" data-order-tab="preparing" class="order-tab-btn">
-        <svg class="w-6 h-6 hidden sm:block" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 3h6a1 1 0 0 1 1 1v1h3a1 1 0 0 1 1 1v2H4V6a1 1 0 0 1 1-1h3V4a1 1 0 0 1 1-1z"/><path fill-rule="evenodd" d="M4 9.500h16V11h1.500a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H20v3a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-3H2.500a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1H4zm8 1.500a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm.8 1.600v2.100l1.300 1.300-1.100 1.100-1.800-1.800v-2.700z"/></svg>
+        <svg class="w-6 h-6 hidden lg:block" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 3h6a1 1 0 0 1 1 1v1h3a1 1 0 0 1 1 1v2H4V6a1 1 0 0 1 1-1h3V4a1 1 0 0 1 1-1z"/><path fill-rule="evenodd" d="M4 9.500h16V11h1.500a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H20v3a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-3H2.500a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1H4zm8 1.500a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm.8 1.600v2.100l1.300 1.300-1.100 1.100-1.800-1.800v-2.700z"/></svg>
         <span>Hazırlanıyor</span>
         <span id="tabCountPreparing" class="order-tab-count">0</span>
       </button>
+      <button type="button" role="tab" data-order-tab="waiting" class="order-tab-btn">
+        <svg class="w-6 h-6 hidden lg:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h11l1.200 12H3.800z"/><path d="M7.500 9V7a3 3 0 0 1 6 0"/><circle cx="18" cy="6" r="4.200" fill="currentColor" stroke="none"/><path d="M18 4v2.200l1.400.9" stroke="#fff" stroke-width="1.300"/></svg>
+        <span>Kurye Bekliyor</span>
+        <span id="tabCountWaiting" class="order-tab-count">0</span>
+      </button>
       <button type="button" role="tab" data-order-tab="shipped" class="order-tab-btn">
-        <svg class="w-6 h-6 hidden sm:block" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 2a5 5 0 0 1 5 5c0 3.300-5 7.500-5 7.500S4 10.300 4 7a5 5 0 0 1 5-5zm0 3.200a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600z"/><path d="M14.500 11.500 21 14.500l-4 3 2.500 4.500H4l2-3.500 7-2.500z"/></svg>
+        <svg class="w-6 h-6 hidden lg:block" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 2a5 5 0 0 1 5 5c0 3.300-5 7.500-5 7.500S4 10.300 4 7a5 5 0 0 1 5-5zm0 3.200a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600z"/><path d="M14.500 11.500 21 14.500l-4 3 2.500 4.500H4l2-3.500 7-2.500z"/></svg>
         <span>Yolda</span>
         <span id="tabCountShipped" class="order-tab-count">0</span>
       </button>
@@ -692,7 +698,7 @@
     <p id="ordersHistoryNote" class="hidden mb-3 px-1 text-xs font-medium text-[#64748b]"></p>
 
     <!-- SİPARİŞ KARTLARI / BOŞ DURUM -->
-    <div id="ordersLiveList" class="space-y-3"></div>
+    <div id="ordersLiveList"></div>
 
     <!-- Kupon (puan) fişi: ana şalterden bağımsız -->
     <button type="button" id="toggleAutoCouponReceiptBtn" role="switch" aria-checked="true" class="mt-6 w-full flex items-center justify-between gap-4 text-left px-5 py-3 rounded-2xl border border-gray-200 bg-white">
@@ -704,6 +710,21 @@
         <span id="autoCouponReceiptKnob" class="inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform translate-x-1"></span>
       </span>
     </button>
+  </div>
+
+  <!-- =========================================================
+       SAYFA 3B: SİPARİŞ DETAYI & MÜŞTERİ GEÇMİŞİ
+       ========================================================= -->
+  <div id="view-order" class="app-view hidden flex-1 w-full max-w-5xl mx-auto px-3 sm:px-6 pb-10">
+    <div class="relative flex items-center justify-between h-16 mb-3 border-b border-gray-200">
+      <button type="button" data-go-view="orders" aria-label="Sipariş listesine dön" class="w-11 h-11 rounded-xl grid place-items-center text-[#8b97a4] hover:bg-gray-200/60 active:scale-95 transition">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5"/><path d="M11 5l-7 7 7 7"/></svg>
+      </button>
+      <h1 class="absolute left-1/2 -translate-x-1/2 text-lg font-semibold text-[#6b7785] pointer-events-none whitespace-nowrap">Sipariş Detayı</h1>
+      <span class="w-11"></span>
+    </div>
+    <div id="orderDetailTop"></div>
+    <div id="orderDetailCustomer" class="mt-4"></div>
   </div>
 
   <!-- =========================================================
@@ -1313,6 +1334,24 @@
     </div>
   </div>
 
+  <!-- SİPARİŞ İPTAL MODALI -->
+  <div id="cancelOrderModal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="cancelOrderTitle">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden border border-gray-200">
+      <div class="px-5 py-4 border-b border-gray-100">
+        <h3 id="cancelOrderTitle" class="text-base font-extrabold text-gray-900">Siparişi iptal et</h3>
+        <p class="text-sm text-slate-600 mt-1">Siparişin tamamı Trendyol'da iptal edilir. Bu işlem geri alınamaz.</p>
+      </div>
+      <div class="flex-1 overflow-y-auto p-5">
+        <div class="text-sm font-bold text-slate-800 mb-2">İptal nedeni seçin</div>
+        <div id="cancelReasonList" class="space-y-2"></div>
+      </div>
+      <div class="px-5 py-3.5 bg-gray-50 border-t border-gray-100 flex justify-end gap-2">
+        <button type="button" id="cancelOrderCloseBtn" class="min-h-[42px] px-4 rounded-xl text-sm font-bold bg-white border border-gray-300 text-gray-700 hover:bg-gray-100">Vazgeç</button>
+        <button type="button" id="cancelOrderConfirmBtn" disabled class="min-h-[42px] px-4 rounded-xl text-sm font-bold bg-red-600 hover:bg-red-700 text-white disabled:opacity-40">Siparişi iptal et</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ÖZEL ONAY MODALI -->
   <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden border border-gray-200">
@@ -1336,7 +1375,7 @@
   <div id="print-area" aria-hidden="true"></div>
 
   <script>
-    const UI_VERSION = "1.6.2";
+    const UI_VERSION = "1.7.0";
 
     const DEFAULT_KEYWORDS_STR =
       "menü, menu, pepsi, yedigün, yedigun, ayran, soda, kola, cola, fanta, sprite, gazoz, şalgam, salgam, ice tea, lipton, fuse tea, içecek, icecek, 33 cl, 33cl, 1 lt, 1lt, 200 ml, 200ml, 330 ml, 50 cl, 50cl";
@@ -1445,10 +1484,13 @@
     const acceptErrors = new Map();
     const acceptInFlight = new Set();
     const readyErrors = new Map();
+    const cancelErrors = new Map();
+    const reviewsOffScopes = new Set();  // Değerlendirme servisi kapalı olan restoranlar
+    let cancelTarget = null;
     const receiptErrors = new Set();
     const notifiedNewIds = new Set();
     const menuFetchedAt = new Map();
-    let activeOrdersTab = "new";        // "new" | "preparing" | "shipped" | "done"
+    let activeOrdersTab = "new";        // "new" | "preparing" | "waiting" | "shipped" | "done"
     let ordersStoreFilter = "all";      // "all" | sayfa
     let modalPreviewOrder = null;
     let modalPreviewPage = null;
@@ -1503,7 +1545,7 @@
        NAVİGASYON (HER MODÜL AYRI SAYFA)
        ========================================================= */
     function navigateTo(viewName, opts = {}) {
-      const valid = ["home", "coupon", "orders", "reports", "settings"];
+      const valid = ["home", "coupon", "orders", "order", "reports", "settings"];
       currentView = valid.includes(viewName) ? viewName : "home";
       if (currentView === "settings" && opts.tab) {
         activeSettingsTab = opts.tab;
@@ -1526,6 +1568,9 @@
         }
       } else if (currentView === "orders") {
         renderOrdersView();
+      } else if (currentView === "order") {
+        renderOrderDetailTop();
+        renderOrderDetailCustomer();
       } else if (currentView === "reports") {
         renderReportsView();
       } else if (currentView === "settings") {
@@ -1843,7 +1888,7 @@
       const s = String(rawStatus || "").toLowerCase();
       if (s === "created") return { text: "Yeni", cls: "bg-emerald-100 text-emerald-800" };
       if (s === "picking") return { text: "Hazırlanıyor", cls: "bg-amber-100 text-amber-900" };
-      if (s === "invoiced") return { text: "Hazır, kurye bekliyor", cls: "bg-sky-100 text-sky-900" };
+      if (s === "invoiced") return { text: "Kurye bekliyor", cls: "bg-sky-100 text-sky-900" };
       if (s === "shipped") return { text: "Yolda", cls: "bg-indigo-100 text-indigo-800" };
       if (s === "delivered") return { text: "Teslim edildi", cls: "bg-gray-100 text-gray-700" };
       if (["cancelled", "unsupplied", "returned"].includes(s)) return { text: "İptal", cls: "bg-red-100 text-red-800" };
@@ -1974,7 +2019,7 @@
     }
 
     // Kabul/hazır bildirimi az önce gönderildiyse, Trendyol listesi güncellenene kadar yeni durumu koru
-    const STATUS_RANK = { created: 0, picking: 1, invoiced: 2, shipped: 3 };
+    const STATUS_RANK = { created: 0, picking: 1, invoiced: 2, shipped: 3, delivered: 4, cancelled: 9, unsupplied: 9 };
     function applyLocalStatus(order) {
       const loc = localStatus.get(order.id);
       if (!loc) return order;
@@ -2224,6 +2269,7 @@
           try {
             const list = await fetchPackages(pageCfg, { start, end, statuses: "Delivered", pause: HISTORY_PAUSE_MS });
             list.forEach(p => { if (noteCustomerOrder(pageCfg, p)) st.total++; });
+            archiveDelivered(pageCfg, list);
             failures = 0;
             await wait(HISTORY_PAUSE_MS);
             return list.length;
@@ -2279,7 +2325,7 @@
         const pkg = poller.packages.get(o.id);
         if (pkg) o.customerOrderCount = customerOrderNumber(pageCfg, pkg);
       }
-      if (currentView === "orders") renderOrdersView();
+      refreshOrderScreens();
     }
 
     // Sipariş, seçenek başlığını ("Porsiyon Seçimi" gibi) içermiyorsa menüden bir kez okunur
@@ -2328,6 +2374,40 @@
       readyErrors.delete(order.id);
       await trendyolRequest(pageCfg, `${supplierUrl(pageCfg)}/packages/invoiced`, "PUT", { packageId: order.id });
       setLocalStatus(order, "Invoiced");
+      return confirmPackageStatus(
+        pageCfg, order,
+        st => (STATUS_RANK[st.toLowerCase()] ?? 9) >= STATUS_RANK.invoiced,
+        "Trendyol isteği aldı ama siparişi hâlâ “hazırlanıyor” gösteriyor. Tekrar deneyin."
+      );
+    }
+
+    /* =========================================================
+       SİPARİŞ İPTALİ
+       ========================================================= */
+    const CANCEL_REASONS = [
+      { id: 621, text: "Tedarik problemi" },
+      { id: 622, text: "Mağaza kapalı" },
+      { id: 623, text: "Mağaza siparişi hazırlayamıyor" },
+      { id: 627, text: "Sipariş karışıklığı" },
+      { id: 624, text: "Yüksek yoğunluk / Kurye yok", ownCourierOnly: true },
+      { id: 626, text: "Alan dışı", ownCourierOnly: true }
+    ];
+
+    async function cancelTrendyolOrder(pageCfg, order, reasonId) {
+      cancelErrors.delete(order.id);
+      const pkg = ensurePoller(pageCfg.id).packages.get(order.id);
+      const itemIdList = (Array.isArray(pkg?.lines) ? pkg.lines : [])
+        .flatMap(l => (Array.isArray(l?.items) ? l.items : []))
+        .filter(i => i && !i.isCancelled && i.packageItemId)
+        .map(i => String(i.packageItemId));
+      if (!itemIdList.length) throw new Error("Siparişin ürün bilgisi alınamadı. Listeyi yenileyip tekrar deneyin.");
+      await trendyolRequest(pageCfg, `${supplierUrl(pageCfg)}/packages/unsupplied`, "PUT", { packageId: order.id, itemIdList, reasonId });
+      setLocalStatus(order, "UnSupplied");
+      return confirmPackageStatus(pageCfg, order, s => isCancelledStatus(s), "Trendyol isteği aldı ama siparişi hâlâ iptal göstermiyor. Panelden kontrol edin.");
+    }
+
+    // İşlemden sonra siparişi Trendyol'dan tek tek sorgulayıp durumun gerçekten değiştiğini doğrular
+    async function confirmPackageStatus(pageCfg, order, isOk, failMessage) {
       let seen = "";
       for (const delay of READY_CHECK_MS) {
         await wait(delay);
@@ -2335,8 +2415,7 @@
           const data = (await trendyolRequest(pageCfg, `${supplierUrl(pageCfg)}/packages/${encodeURIComponent(order.id)}`)).json;
           const pkg = Array.isArray(data?.content) ? data.content[0] : data;
           seen = String(pkg?.packageStatus || "");
-          if (!seen) continue;
-          if ((STATUS_RANK[seen.toLowerCase()] ?? 9) >= STATUS_RANK.invoiced) {
+          if (seen && isOk(seen)) {
             ensurePoller(pageCfg.id).packages.set(order.id, pkg);
             return "confirmed";
           }
@@ -2345,7 +2424,128 @@
       if (!seen) return "unknown";
       localStatus.delete(order.id);
       setOrderStatus(order, seen);
-      throw new Error("Trendyol isteği aldı ama siparişi hâlâ “hazırlanıyor” gösteriyor. Tekrar deneyin.");
+      throw new Error(failMessage);
+    }
+
+    /* =========================================================
+       SİPARİŞ İÇERİĞİ VE DEĞERLENDİRME ARŞİVİ
+       Bu bilgisayarda (IndexedDB) tutulur; silinirse Trendyol'dan yeniden okunur.
+       ========================================================= */
+    const TGO_REVIEW_BASE = "https://api.tgoapis.com/integrator/review/meal/suppliers";
+    const archive = {
+      mem: { orders: new Map(), reviews: new Map() },
+      db: null,
+      open() {
+        if (!this.db) {
+          this.db = new Promise(resolve => {
+            try {
+              const req = indexedDB.open("feropos-archive", 1);
+              req.onupgradeneeded = () => { req.result.createObjectStore("orders"); req.result.createObjectStore("reviews"); };
+              req.onsuccess = () => resolve(req.result);
+              req.onerror = req.onblocked = () => resolve(null);
+            } catch { resolve(null); }
+          });
+        }
+        return this.db;
+      },
+      async get(store, key) {
+        if (this.mem[store].has(key)) return this.mem[store].get(key);
+        const db = await this.open();
+        if (!db) return undefined;
+        return new Promise(resolve => {
+          try {
+            const req = db.transaction(store).objectStore(store).get(key);
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(undefined);
+          } catch { resolve(undefined); }
+        });
+      },
+      async put(store, entries) {
+        if (!entries.length) return;
+        for (const [k, v] of entries) this.mem[store].set(k, v);
+        if (this.mem[store].size > 3000) this.mem[store] = new Map([...this.mem[store]].slice(-1500));
+        const db = await this.open();
+        if (!db) return;
+        try {
+          const os = db.transaction(store, "readwrite").objectStore(store);
+          for (const [k, v] of entries) os.put(v, k);
+        } catch {}
+      }
+    };
+
+    const orderNumberOf = pkg => String(pkg.orderNumber || pkgKey(pkg));
+    const archiveKey = (pageCfg, pkg) => `${ledgerKey(pageCfg, pkg)}|${orderNumberOf(pkg)}`;
+
+    function summarizePackage(pkg, pageCfg) {
+      const discounts = parseDiscounts(pkg);
+      const items = parseDetailedOrderLines(pkg, modifierGroupNames[pageCfg.id], discounts.reduce((a, d) => a + d.amount, 0));
+      return {
+        at: pkgCreatedMs(pkg),
+        code: String(pkg.orderCode ?? ""),
+        status: String(pkg.packageStatus || ""),
+        total: reconcileTotals(items, discounts, pkg.totalPrice).total,
+        pay: mapPaymentType(pkg),
+        note: String(pkg.customerNote || "").trim(),
+        items: items.map(it => ({ qty: it.qty, name: it.name, total: it.lineTotal, detail: itemDetailText(it) }))
+      };
+    }
+
+    const archivedIds = new Set();
+    function archiveDelivered(pageCfg, packages) {
+      const fresh = packages.filter(p => String(p?.packageStatus).toLowerCase() === "delivered" && !archivedIds.has(pkgKey(p)));
+      fresh.forEach(p => archivedIds.add(pkgKey(p)));
+      return archive.put("orders", fresh.map(p => [archiveKey(pageCfg, p), summarizePackage(p, pageCfg)]));
+    }
+
+    async function withRetry(fn) {
+      for (let i = 0; ; i++) {
+        try { return await fn(); } catch (err) {
+          if (i >= 3 || (err.status !== 429 && err.status !== 0 && !(err.status >= 500))) throw err;
+          await wait(2000 * (i + 1));
+        }
+      }
+    }
+
+    // Geçmiş bir siparişin içeriği: önce arşiv, sonra o saat aralığı Trendyol'dan
+    async function loadPastOrder(pageCfg, keyBase, orderNo, at) {
+      const key = `${keyBase}|${orderNo}`;
+      const saved = await archive.get("orders", key);
+      if (saved) return saved;
+      const today = [...ensurePoller(pageCfg.id).packages.values()].find(p => orderNumberOf(p) === orderNo);
+      if (today) return summarizePackage(today, pageCfg);
+      for (const hours of [4, 36]) {
+        const list = await withRetry(() => fetchPackages(pageCfg, {
+          start: at - 60 * 1000, end: Math.min(at + hours * 3600 * 1000, Date.now()), statuses: hours === 4 ? "Delivered" : "Shipped,Delivered"
+        }));
+        await archiveDelivered(pageCfg, list);
+        const hit = list.find(p => orderNumberOf(p) === orderNo);
+        if (hit) return summarizePackage(hit, pageCfg);
+      }
+      return null;
+    }
+
+    // Bir siparişe yapılan değerlendirme (yoksa null). Müşteri 7 gün içinde değerlendirebilir.
+    async function loadReview(pageCfg, keyBase, storeId, orderNo, at) {
+      const key = `${keyBase}|${orderNo}`;
+      const saved = await archive.get("reviews", key);
+      if (saved !== undefined) return saved.review;
+      const url = `${TGO_REVIEW_BASE}/${encodeURIComponent(String(pageCfg.supplierId).trim())}/stores/${encodeURIComponent(storeId)}/reviews/filter?page=0&size=20&orderParentId=${encodeURIComponent(orderNo)}`;
+      const data = (await withRetry(() => trendyolRequest(pageCfg, url))).json;
+      const list = Array.isArray(data?.content) ? data.content : Array.isArray(data) ? data : data?.reviewId ? [data] : [];
+      const r = list.find(x => String(x?.orderParentId) === orderNo);   // Başka siparişin yorumu asla gösterilmesin
+      const review = r ? {
+        at: toMs(r.createdDate),
+        flavor: Number(r.rating?.flavorScore) || 0,
+        service: Number(r.rating?.serviceScore) || 0,
+        delivery: Number(r.rating?.deliveryScore) || 0,
+        average: Number(r.rating?.average) || 0,
+        text: String(r.comment?.text || "").trim(),
+        answer: String(r.comment?.restaurantAnswer?.text || "").trim(),
+        answerStatus: String(r.comment?.restaurantAnswer?.status || "").toUpperCase()
+      } : null;
+      const answerFinal = !review || !review.text || ["APPROVED", "REJECTED"].includes(review.answerStatus);
+      if (answerFinal && Date.now() - at > 8 * DAY_MS) await archive.put("reviews", [[key, { review }]]);
+      return review;
     }
 
     const isAutoAcceptOn = () => Boolean(onlineOrderConfig.enabled && onlineOrderConfig.autoAccept);
@@ -2436,6 +2636,7 @@
         const packages = await syncDayPackages(pageCfg, poller);
         if (!stillActive()) return;
         const orders = analyzePackages(packages, pageCfg);
+        archiveDelivered(pageCfg, packages);
         if (!poller.firstPollSeeded) {
           poller.firstPollSeeded = true;
           seedExistingOrders(pageId, orders);
@@ -2520,7 +2721,7 @@
         }
       }
       renderHomeDashboard();
-      if (currentView === "orders") renderOrdersView();
+      refreshOrderScreens();
     }
 
     async function savePrintedIds() {
@@ -2536,7 +2737,7 @@
       await persistKey("onlineOrderConfig", onlineOrderConfig);
       renderOnlineOrderControlsUI();
       renderHomeDashboard();
-      if (currentView === "orders") renderOrdersView();
+      refreshOrderScreens();
     }
 
     /* =========================================================
@@ -2688,7 +2889,7 @@
       const hadError = receiptErrors.has(order.id);
       if (ok) receiptErrors.delete(order.id);
       else receiptErrors.add(order.id);
-      if (currentView === "orders" && hadError === ok) renderOrdersView();
+      if (hadError === ok) refreshOrderScreens();
       return ok;
     }
 
@@ -3138,61 +3339,336 @@
       }
     }
 
-    function buildOrderCardHtml(o) {
-      const st = statusBadgeTurkish(o.status);
-      const busy = acceptInFlight.has(o.id);
-      const acceptErr = acceptErrors.get(o.id);
-      const items = (o.detailedItems || []).map(it => {
-        const detail = [
-          ...(it.modifierGroups || []).flatMap(g => g.options.map(op => op.name).filter(n => !/^istemiyorum$/i.test(n))),
-          ...(it.extraIngredients || []).map(e => `+ ${e.name}`),
-          ...(it.removedIngredients || []).map(r => `${r} çıkar`),
-          ...(it.note ? [`Not: ${it.note}`] : [])
-        ].join(", ");
-        return `
-          <li class="flex items-start justify-between gap-3">
-            <div class="min-w-0">
-              <div class="text-sm font-semibold text-slate-900"><span class="tabular-nums">${it.qty} ×</span> ${esc(it.name)}</div>
-              ${detail ? `<div class="text-xs text-slate-600 mt-0.5 leading-relaxed">${esc(detail)}</div>` : ""}
-            </div>
-            <div class="text-sm font-semibold text-slate-700 tabular-nums shrink-0">${fmtTl(it.lineTotal)}</div>
-          </li>`;
-      }).join("");
-      const action = (kind, text, cls, disabled = false) =>
-        `<button type="button" data-ord-action="${kind}" data-ord-id="${esc(o.id)}" ${disabled ? "disabled" : ""} class="min-h-[42px] px-4 rounded-xl text-sm font-bold active:scale-95 transition disabled:opacity-60 ${cls}">${text}</button>`;
-      const light = "bg-gray-100 hover:bg-gray-200 text-slate-800";
+    const fmtMoney = v => `₺${(Number(v) || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    const fmtDay = ms => new Date(ms).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
+    const fmtHour = ms => fmtReceiptTime(ms).slice(0, 5);
 
+    // Ekrandaki sekme: otomasyon "preparing" grubunu kullanmaya devam eder, ekranda hazır olanlar ayrılır
+    const orderTabOf = o => (String(o.status).toLowerCase() === "invoiced" ? "waiting" : o.bucket);
+
+    function itemDetailText(it) {
+      return [
+        ...(it.modifierGroups || []).flatMap(g => g.options.map(op => op.name).filter(n => !/^istemiyorum$/i.test(foldTr(n)))),
+        ...(it.extraIngredients || []).map(e => `+ ${e.name}`),
+        ...(it.removedIngredients || []).map(r => `${r} çıkar`),
+        ...(it.note ? [`Not: ${it.note}`] : [])
+      ].join(", ");
+    }
+
+    function sourceAppOf(pkg) {
+      const app = String(pkg?.userInformation?.appName || "").toLowerCase();
+      return { trendyol: "Trendyol", trendyolgo: "Trendyol Go", galaxy: "GetirYemek", ubereats: "Uber Eats" }[app] || "Trendyol Go";
+    }
+
+    function courierTextOf(o, pkg) {
+      if (pkg?.storePickupSelected) return "Gel-Al, müşteri teslim alacak";
+      if (o.deliveryType === "STORE") return "Restoran kuryesi";
+      const tab = orderTabOf(o);
+      if (tab === "shipped" || tab === "done" || tab === "new") return "Trendyol kuryesi";
+      if (pkg?.isCourierNearby) return "Kurye yakında";
+      const min = toMs(pkg?.estimatedPickupTimeMin);
+      const max = toMs(pkg?.estimatedPickupTimeMax);
+if (pkg?.pickupEtaState === "SUCCESS" && min) return max > min ? `Kurye ${fmtHour(min)}–${fmtHour(max)} arası gelir` : `Kurye ${fmtHour(min)} gibi gelir`;
+      if (pkg?.pickupEtaState === "FAILED") return "Kurye henüz atanmadı";
+      return "Trendyol kuryesi";
+    }
+
+    const packageOf = o => pollers.get(o.pageId)?.packages.get(o.id);
+
+    function orderAction(o, kind, text, cls, disabled = false) {
+      return `<button type="button" data-ord-action="${kind}" data-ord-id="${esc(o.id)}" ${disabled ? "disabled" : ""} class="min-h-[42px] px-4 rounded-xl text-sm font-bold active:scale-[0.98] transition disabled:opacity-60 ${cls}">${text}</button>`;
+    }
+    function mainOrderActions(o) {
+      const busy = acceptInFlight.has(o.id);
+      const status = String(o.status).toLowerCase();
+      if (o.bucket !== "new" && status !== "picking") return "";
+      const main = o.bucket === "new" ? ["accept", "Kabul Et"] : ["ready", "Hazırlandı"];
+      return orderAction(o, "cancel", "İptal Et", "bg-[#c2540a] hover:bg-[#a34507] text-white basis-1/4 grow", busy) +
+        orderAction(o, main[0], busy ? "Gönderiliyor..." : main[1], "bg-[#2a8f6d] hover:bg-[#237a5d] text-white basis-3/5 grow-[3]", busy);
+    }
+
+    function orderErrorsHtml(o) {
+      const box = (text, extra = "") => `<div class="mt-3 px-3 py-2.5 rounded-xl bg-red-50 border border-red-200 text-sm font-semibold text-red-800 flex flex-wrap items-center justify-between gap-2"><span class="min-w-0">${text}</span>${extra}</div>`;
+      const status = String(o.status).toLowerCase();
+      let html = "";
+      if (acceptErrors.has(o.id) && o.bucket === "new") html += box(`Kabul edilemedi: ${esc(acceptErrors.get(o.id).message)}`);
+      if (readyErrors.has(o.id) && status === "picking") html += box(`Hazır bildirilemedi: ${esc(readyErrors.get(o.id))}`);
+      if (cancelErrors.has(o.id) && (o.bucket === "new" || o.bucket === "preparing")) html += box(`İptal edilemedi: ${esc(cancelErrors.get(o.id))}`);
+      if (receiptErrors.has(o.id)) html += box("Sipariş fişi yazdırılamadı.", orderAction(o, "receipt", "Tekrar yazdır", "bg-white border border-red-300 text-red-800"));
+      return html;
+    }
+
+    const PERSON_ICON = `<svg class="w-5 h-5 shrink-0 text-[#55677a]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7.500" r="4.500"/><path d="M3.500 20.500c0-4 3.800-6.500 8.500-6.500s8.500 2.500 8.500 6.500z"/></svg>`;
+
+    function buildOrderCardHtml(o) {
+      const pkg = packageOf(o);
+      const actions = mainOrderActions(o);
+      const done = o.bucket === "done" ? statusBadgeTurkish(o.status) : null;
       return `
-        <article class="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5">
-          <div class="flex items-start justify-between gap-3">
+        <article class="bg-[#f0f1f8] rounded-2xl p-4">
+          <button type="button" data-ord-open="${esc(o.id)}" aria-label="${esc(o.receiptCustomerName)} siparişinin detayını aç" class="w-full text-left rounded-xl">
+            <span class="flex items-center justify-between gap-3">
+              <span class="flex items-center gap-2.5 min-w-0">
+                <span class="w-8 h-8 rounded-lg bg-white grid place-items-center text-lg shrink-0" aria-hidden="true">${esc(o.pageIcon)}</span>
+                <span class="min-w-0">
+                  <span class="block text-sm font-semibold text-[#5b6978] truncate">${esc(o.storeName)}</span>
+                  <span class="block text-xs text-[#64748b]">${esc(sourceAppOf(pkg))}</span>
+                </span>
+              </span>
+              <span class="text-sm font-medium text-[#5b6978] tabular-nums shrink-0">${fmtHour(o.createdAt)}</span>
+            </span>
+            <span class="mt-3 flex items-center justify-between gap-3">
+              <span class="flex items-center gap-2 min-w-0">
+                ${PERSON_ICON}
+                <span class="text-base font-bold text-[#1f3247] truncate">${esc(o.receiptCustomerName)}</span>
+                ${o.customerOrderCount ? `<span class="text-xs font-semibold text-[#5b6978] shrink-0">${o.customerOrderCount}. sipariş</span>` : ""}
+              </span>
+              <span class="min-w-[44px] text-center px-2.5 py-1 rounded-md bg-[#55677a] text-white text-sm font-bold tabular-nums shrink-0" title="Fiş numarası">${esc(o.receiptNo)}</span>
+            </span>
+            <span class="mt-2 flex items-center justify-between gap-3 text-sm text-[#5b6978]">
+              <span class="min-w-0 truncate">${esc(courierTextOf(o, pkg))}</span>
+              ${done ? `<span class="text-xs font-bold px-2 py-0.5 rounded-md shrink-0 ${done.cls}">${esc(done.text)}</span>` : ""}
+              ${o.customerNote && !done ? `<span class="inline-flex items-center gap-1.5 font-semibold text-[#1d5fa8] shrink-0"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v12l-6 6H5z"/><path d="M9 8h6M9 12h4"/></svg>Not</span>` : ""}
+            </span>
+            <span class="mt-2 flex items-center justify-between gap-3">
+              <span class="text-sm text-[#5b6978] truncate">${esc(o.paymentTypeLabel)}</span>
+              <span class="text-base font-bold text-[#1f3247] tabular-nums shrink-0">${fmtMoney(o.totalPrice)}</span>
+            </span>
+          </button>
+          ${orderErrorsHtml(o)}
+          ${actions ? `<div class="mt-3 flex gap-2.5">${actions}</div>` : ""}
+        </article>`;
+    }
+
+    // Sipariş ekranlarından hangisi açıksa onu tazeler
+    function refreshOrderScreens() {
+      if (currentView === "orders") renderOrdersView();
+      else if (currentView === "order") renderOrderDetailTop();
+    }
+
+    /* =========================================================
+       SİPARİŞ DETAYI & MÜŞTERİ GEÇMİŞİ EKRANI
+       ========================================================= */
+    let detail = null;   // { order, pkg, past: [{ no, at, data, review, state }], reviewsOff, open:Set, token }
+
+    function openOrderDetail(o) {
+      const pageCfg = pages.find(p => p.id === o.pageId);
+      const pkg = packageOf(o);
+      if (!pageCfg) return;
+      detail = { order: o, pkg, past: [], reviewsOff: false, open: new Set(), token: Symbol("detay"), customerId: pkg ? customerIdOf(pkg) : "" };
+      navigateTo("order");
+      loadCustomerDetail(pageCfg, detail);
+    }
+
+    async function loadCustomerDetail(pageCfg, d) {
+      if (!d.pkg || !d.customerId) return renderOrderDetailCustomer();
+      const keyBase = ledgerKey(pageCfg, d.pkg);
+      const storeId = String(d.pkg.storeId ?? pageCfg.storeId ?? "").trim();
+      const self = orderNumberOf(d.pkg);
+      d.past = [...(customerLedger.get(keyBase)?.get(d.customerId) || [])]
+        .filter(([no]) => no !== self)
+        .map(([no, at]) => ({ no, at, data: undefined, review: undefined }))
+        .sort((a, b) => b.at - a.at);
+      if (reviewsOffScopes.has(keyBase) || !storeId) d.reviewsOff = true;
+      renderOrderDetailCustomer();
+
+      const alive = () => detail === d && currentView === "order";
+      let renderTimer = null;
+      const renderSoon = () => {
+        if (!renderTimer) renderTimer = setTimeout(() => { renderTimer = null; if (alive()) renderOrderDetailCustomer(); }, 150);
+      };
+      const queue = [...d.past];
+      const worker = async () => {
+        while (queue.length && alive()) {
+          const row = queue.shift();
+          const [data, review] = await Promise.all([
+            loadPastOrder(pageCfg, keyBase, row.no, row.at).catch(() => null),
+            d.reviewsOff ? null : loadReview(pageCfg, keyBase, storeId, row.no, row.at).catch(err => {
+              if (err.status === 403 || err.status === 404) { d.reviewsOff = true; reviewsOffScopes.add(keyBase); }
+              else d.reviewsFailed = true;
+              return null;
+            })
+          ]);
+          row.data = data;
+          row.review = review;
+          renderSoon();
+        }
+      };
+      await Promise.all([worker(), worker(), worker()]);
+      if (alive()) renderOrderDetailCustomer();
+    }
+
+    const starsHtml = (score, size = "text-base") => {
+      const n = Math.max(0, Math.min(5, Math.round(score)));
+      return `<span class="${size} tracking-wide whitespace-nowrap" role="img" aria-label="5 üzerinden ${esc(String(score).replace(".", ","))}"><span class="text-amber-500">${"★".repeat(n)}</span><span class="text-gray-300">${"★".repeat(5 - n)}</span></span>`;
+    };
+
+    function renderOrderDetailTop() {
+      if (!detail) return navigateTo("orders");
+      const live = getAllCollectedOrders().find(x => x.id === detail.order.id);
+      if (live) { detail.order = live; detail.pkg = packageOf(live) || detail.pkg; }
+      const o = detail.order;
+      const pkg = detail.pkg;
+      const st = statusBadgeTurkish(o.status);
+      const actions = mainOrderActions(o);
+      const light = "bg-white border border-gray-300 hover:bg-gray-50 text-slate-800";
+      const phone = String(pkg?.callCenterPhone || "").trim();
+      const callCode = String(pkg?.address?.pinCode || "").trim() || o.orderNumber;
+      const fact = (label, value) => value ? `<div class="min-w-0"><dt class="text-xs text-[#64748b]">${label}</dt><dd class="text-sm font-semibold text-[#1f3247] break-words">${value}</dd></div>` : "";
+
+      const items = (o.detailedItems || []).map(it => `
+        <li class="py-3 first:pt-0 flex items-start justify-between gap-4">
+          <div class="min-w-0">
+            <div class="text-base font-bold text-[#1f3247]"><span class="inline-block min-w-[2.2em] text-[#237a5d] tabular-nums">${it.qty} ×</span>${esc(it.name)}</div>
+            <div class="pl-[2.2em] mt-1 space-y-0.5 text-sm text-[#475569]">
+              ${(it.modifierGroups || []).map(g => `<div>${g.groupName ? `<span class="text-[#64748b]">${esc(g.groupName)}:</span> ` : ""}${g.options.map(op => `${esc(op.name)}${op.price > 0 ? ` (${fmtMoney(op.price)})` : ""}`).join(", ")}</div>`).join("")}
+              ${(it.extraIngredients || []).map(e => `<div class="font-semibold">+ ${esc(e.name)}${e.price > 0 ? ` (${fmtMoney(e.price)})` : ""}</div>`).join("")}
+              ${(it.removedIngredients || []).map(r => `<div class="font-bold text-red-700">Çıkar: ${esc(r)}</div>`).join("")}
+              ${it.note ? `<div class="font-semibold">Not: ${esc(it.note)}</div>` : ""}
+            </div>
+          </div>
+          <div class="text-base font-bold text-[#1f3247] tabular-nums shrink-0">${fmtMoney(it.lineTotal)}</div>
+        </li>`).join("");
+
+      document.getElementById("orderDetailTop").innerHTML = `
+        <section class="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6">
+          <div class="flex flex-wrap items-start justify-between gap-3">
             <div class="min-w-0">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-xl font-extrabold text-slate-900 tabular-nums">#${esc(o.orderCode)}</span>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-2xl font-extrabold text-[#1f3247]">${esc(o.receiptCustomerName)}</h2>
                 <span class="text-xs font-bold px-2 py-1 rounded-lg ${st.cls}">${esc(st.text)}</span>
               </div>
-              <div class="text-sm font-semibold text-slate-800 mt-1">${esc(o.receiptCustomerName)}${o.customerOrderCount ? ` · ${o.customerOrderCount}. siparişi` : ""}</div>
-              <div class="text-xs text-slate-600 mt-0.5">${esc(fmtReceiptTime(o.createdAt).slice(0, 5))} · Fiş no ${esc(o.receiptNo)}${pages.length > 1 ? ` · ${esc(o.pageIcon)} ${esc(o.storeName)}` : ""}</div>
+              <div class="text-sm text-[#5b6978] mt-1">${esc(o.pageIcon || "")} ${esc(o.storeName)} · ${esc(sourceAppOf(pkg))}</div>
             </div>
-            <div class="text-right shrink-0">
-              <div class="text-xl font-extrabold text-slate-900 tabular-nums">${fmtTl(o.totalPrice)}</div>
-              <div class="text-xs font-semibold text-slate-600 mt-1">${esc(o.paymentTypeLabel)}</div>
+            <div class="min-w-[52px] text-center px-3 py-1.5 rounded-lg bg-[#55677a] text-white text-xl font-bold tabular-nums" title="Fiş numarası">${esc(o.receiptNo)}</div>
+          </div>
+
+          ${o.customerNote ? `<div class="mt-4 px-4 py-3 rounded-xl bg-amber-50 border border-amber-200 text-base font-semibold text-amber-950">Müşteri notu: ${esc(o.customerNote)}</div>` : ""}
+
+          <h3 class="mt-5 mb-3 text-base font-bold text-[#1f3247]">Sipariş içeriği</h3>
+          <ul class="divide-y divide-gray-100">${items || `<li class="text-sm text-slate-500">Ürün detayı yok</li>`}</ul>
+          <div class="border-t border-gray-200 pt-3 space-y-1.5">
+            ${(o.discounts || []).map(d => `<div class="flex justify-between gap-4 text-sm text-[#475569]"><span>${esc(d.name)}</span><span class="tabular-nums shrink-0">-${fmtMoney(d.amount)}</span></div>`).join("")}
+            <div class="flex justify-between gap-4 items-baseline"><span class="text-base font-bold text-[#1f3247]">Toplam</span><span class="text-2xl font-extrabold text-[#1f3247] tabular-nums">${fmtMoney(o.totalPrice)}</span></div>
+          </div>
+
+          <dl class="mt-5 pt-4 border-t border-gray-200 grid grid-cols-2 sm:grid-cols-4 gap-x-5 gap-y-3">
+            ${fact("Onay kodu", esc(o.orderCode))}
+            ${fact("Sipariş saati", `${fmtHour(o.createdAt)}, ${esc(fmtDay(o.createdAt))}`)}
+            ${fact("Ödeme", esc(o.paymentTypeLabel))}
+            ${fact("Teslimat", esc(courierTextOf(o, pkg)))}
+            ${fact("Sipariş numarası", esc(o.orderNumber))}
+            ${phone ? fact("Müşteriyi arama", `${esc(phone)}<span class="block text-xs font-medium text-[#64748b]">Kod: ${esc(callCode)}</span>`) : ""}
+            ${o.deliveryType === "STORE" ? fact("Adres", esc(o.addressLine)) : ""}
+          </dl>
+
+          ${orderErrorsHtml(o)}
+          ${actions ? `<div class="mt-5 flex gap-2.5">${actions}</div>` : ""}
+          <div class="mt-3 flex flex-wrap gap-2.5">
+            ${orderAction(o, "receipt", "Fiş yazdır", "bg-gray-900 hover:bg-black text-white")}
+            ${orderAction(o, "preview", "Fişi gör", light)}
+            ${orderAction(o, "coupon", `${o.isGift ? "İkramlı" : "İkramsız"} kupon yazdır`, light)}
+          </div>
+        </section>`;
+    }
+
+    function renderOrderDetailCustomer() {
+      const box = document.getElementById("orderDetailCustomer");
+      const d = detail;
+      if (!d) { box.innerHTML = ""; return; }
+      const pageCfg = pages.find(p => p.id === d.order.pageId);
+      const card = "bg-white border border-gray-200 rounded-2xl p-4 sm:p-5";
+      if (!d.customerId) {
+        box.innerHTML = `<section class="${card} text-sm text-[#475569]">Trendyol bu siparişte müşteri numarası göndermedi, geçmiş siparişler gösterilemiyor.</section>`;
+        return;
+      }
+
+      const loaded = d.past.filter(r => r.data !== undefined);
+      const found = loaded.filter(r => r.data);
+      const missing = loaded.length - found.length;
+      const loading = loaded.length < d.past.length;
+      const scanning = pageCfg && historyRunning.has(scopeKey(pageCfg)) && !scopeState(pageCfg).done;
+      const reviews = d.past.filter(r => r.review);
+      const counted = !isCancelledStatus(d.order.status);
+      const spent = found.reduce((a, r) => a + r.data.total, counted ? d.order.totalPrice : 0);
+      const spentCount = found.length + (counted ? 1 : 0);
+      const first = d.past.length ? d.past[d.past.length - 1].at : d.order.createdAt;
+      const avgRating = reviews.length ? reviews.reduce((a, r) => a + r.review.average, 0) / reviews.length : 0;
+
+      const products = new Map();
+      const addProduct = (name, qty) => products.set(name, (products.get(name) || 0) + qty);
+      (d.order.detailedItems || []).forEach(it => addProduct(it.name, it.qty));
+      found.forEach(r => r.data.items.forEach(it => addProduct(it.name, it.qty)));
+      const favs = [...products].sort((a, b) => b[1] - a[1]).slice(0, 5);
+
+      const stat = (label, value, sub = "") => `<div class="min-w-0"><div class="text-xs text-[#64748b]">${label}</div><div class="text-lg font-bold text-[#1f3247] tabular-nums">${value}</div>${sub ? `<div class="text-xs text-[#64748b]">${sub}</div>` : ""}</div>`;
+      const waitText = `<span class="text-sm font-medium text-[#64748b]">yükleniyor</span>`;
+
+      const reviewCard = r => `
+        <li class="py-4 first:pt-0 last:pb-0">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="flex items-center gap-2">${starsHtml(r.review.average, "text-lg")}<span class="text-sm font-bold text-[#1f3247]">${esc(String(Math.round(r.review.average * 10) / 10).replace(".", ","))}</span></span>
+            <span class="text-xs text-[#64748b]">${esc(fmtDay(r.review.at || r.at))}</span>
+          </div>
+          <div class="mt-1 text-xs font-medium text-[#475569]">Lezzet ${r.review.flavor || "-"} · Servis ${r.review.service || "-"} · Teslimat ${r.review.delivery || "-"}</div>
+          ${r.review.text ? `<p class="mt-2 text-sm text-[#1f3247] leading-relaxed">“${esc(r.review.text)}”</p>` : `<p class="mt-2 text-sm text-[#64748b]">Yorum yazmamış, yalnızca puan vermiş.</p>`}
+          ${r.review.answer ? `<p class="mt-2 px-3 py-2 rounded-lg bg-gray-100 text-sm text-[#334155]"><b>Cevabınız${r.review.answerStatus === "REJECTED" ? " (Trendyol reddetti)" : r.review.answerStatus === "WAITING_FOR_APPROVE" ? " (onay bekliyor)" : ""}:</b> ${esc(r.review.answer)}</p>` : ""}
+          ${r.data?.items?.length ? `<p class="mt-2 text-xs text-[#64748b]">${esc(r.data.items.map(i => `${i.qty} × ${i.name}`).join(", "))}</p>` : ""}
+        </li>`;
+
+      const pastRow = r => {
+        if (r.data === undefined) return `<li class="py-3 text-sm text-[#64748b]">${esc(fmtDay(r.at))} · yükleniyor...</li>`;
+        if (!r.data) return `<li class="py-3 text-sm text-[#64748b]">${esc(fmtDay(r.at))}, ${fmtHour(r.at)} · içeriği Trendyol'dan alınamadı</li>`;
+        return `
+          <li><details data-past="${esc(r.no)}" ${d.open.has(r.no) ? "open" : ""} class="group">
+            <summary class="list-none cursor-pointer py-3 flex items-start justify-between gap-3">
+              <span class="min-w-0">
+                <span class="block text-sm font-bold text-[#1f3247]">${esc(fmtDay(r.at))}, ${fmtHour(r.at)}</span>
+                <span class="block text-sm text-[#5b6978] truncate group-open:hidden">${esc(r.data.items.map(i => `${i.qty} × ${i.name}`).join(", "))}</span>
+                ${r.review ? starsHtml(r.review.average, "text-sm") : ""}
+              </span>
+              <span class="flex items-center gap-2 shrink-0"><span class="text-sm font-bold text-[#1f3247] tabular-nums">${fmtMoney(r.data.total)}</span>
+                <svg class="w-4 h-4 text-[#8b97a4] group-open:rotate-180 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
+            </summary>
+            <div class="pb-4 space-y-2">
+              ${r.data.items.map(i => `<div class="flex justify-between gap-3 text-sm"><span class="min-w-0"><span class="font-semibold text-[#1f3247]">${i.qty} × ${esc(i.name)}</span>${i.detail ? `<span class="block text-xs text-[#5b6978]">${esc(i.detail)}</span>` : ""}</span><span class="tabular-nums text-[#475569] shrink-0">${fmtMoney(i.total)}</span></div>`).join("")}
+              ${r.data.note ? `<div class="text-sm font-semibold text-amber-900">Not: ${esc(r.data.note)}</div>` : ""}
+              <div class="text-xs text-[#64748b]">${esc(r.data.pay)}${r.data.code ? ` · Onay kodu ${esc(r.data.code)}` : ""} · Sipariş no ${esc(r.no)}</div>
             </div>
+          </details></li>`;
+      };
+
+      let reviewBody;
+      if (reviews.length) reviewBody = `<ul class="divide-y divide-gray-100">${reviews.map(reviewCard).join("")}</ul>`;
+      else if (d.reviewsOff) reviewBody = `<p class="text-sm text-[#475569]">Trendyol bu restoran için değerlendirme bilgisini vermiyor.</p>`;
+      else if (loading) reviewBody = `<p class="text-sm text-[#64748b]">Değerlendirmeler yükleniyor...</p>`;
+      else reviewBody = `<p class="text-sm text-[#475569]">${d.past.length ? "Bu müşteri henüz değerlendirme yapmamış." : "Daha önce siparişi olmadığı için değerlendirmesi yok."}</p>`;
+      if (d.reviewsFailed && !d.reviewsOff) reviewBody += `<p class="mt-3 text-xs text-red-700">Bazı değerlendirmeler okunamadı. Sayfayı kapatıp yeniden açarak tekrar deneyin.</p>`;
+
+      box.innerHTML = `
+        <section class="${card}">
+          <h3 class="text-base font-bold text-[#1f3247] mb-3">Müşteri özeti</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            ${stat("Toplam sipariş", d.past.length + (counted ? 1 : 0), d.past.length ? `İlk sipariş: ${esc(fmtDay(first))}` : "İlk siparişi")}
+            ${stat("Toplam harcama", loading ? waitText : fmtMoney(spent))}
+            ${stat("Ortalama sepet", loading ? waitText : fmtMoney(spentCount ? spent / spentCount : 0))}
+            ${stat("Verdiği puan", reviews.length ? `${esc(String(Math.round(avgRating * 10) / 10).replace(".", ","))} / 5` : loading && !d.reviewsOff ? waitText : "-", reviews.length ? `${reviews.length} değerlendirme` : "")}
           </div>
-          <ul class="mt-4 pt-4 border-t border-gray-100 space-y-2.5">${items || `<li class="text-sm text-slate-500">Ürün detayı yok</li>`}</ul>
-          ${(o.discounts || []).map(d => `<div class="mt-2.5 flex justify-between gap-3 text-sm text-slate-600"><span>${esc(d.name)}</span><span class="tabular-nums shrink-0">-${fmtTl(d.amount)}</span></div>`).join("")}
-          ${o.customerNote ? `<div class="mt-3 px-3 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-sm font-semibold text-amber-900">Müşteri notu: ${esc(o.customerNote)}</div>` : ""}
-          ${o.deliveryType === "STORE" && o.addressLine ? `<div class="mt-3 text-sm text-slate-700"><b>Adres:</b> ${esc(o.addressLine)}${o.phone ? ` · <b>Tel:</b> ${esc(o.phone)}` : ""}</div>` : ""}
-          ${acceptErr && o.bucket === "new" ? `<div class="mt-3 px-3 py-2.5 rounded-xl bg-red-50 border border-red-200 text-sm font-semibold text-red-800">Kabul edilemedi: ${esc(acceptErr.message)}</div>` : ""}
-          ${readyErrors.has(o.id) && String(o.status).toLowerCase() === "picking" ? `<div class="mt-3 px-3 py-2.5 rounded-xl bg-red-50 border border-red-200 text-sm font-semibold text-red-800">Hazır bildirilemedi: ${esc(readyErrors.get(o.id))}</div>` : ""}
-          ${receiptErrors.has(o.id) ? `<div class="mt-3 px-3 py-2.5 rounded-xl bg-red-50 border border-red-200 text-sm font-semibold text-red-800">Sipariş fişi yazdırılamadı. Yazıcıyı kontrol edip “Fiş yazdır”a basın.</div>` : ""}
-          <div class="mt-4 pt-4 border-t border-gray-100 flex flex-wrap items-center gap-2">
-            ${o.bucket === "new" ? action("accept", busy ? "Kabul ediliyor..." : "Kabul et", "bg-[#2a8f6d] hover:bg-[#237a5d] text-white", busy) : ""}
-            ${String(o.status).toLowerCase() === "picking" ? action("ready", busy ? "Gönderiliyor..." : "Hazırlandı", "bg-sky-700 hover:bg-sky-800 text-white", busy) : ""}
-            ${action("receipt", "🧾 Fiş yazdır", o.bucket === "new" ? light : "bg-gray-900 hover:bg-black text-white")}
-            ${action("preview", "Fişi gör", light)}
-            ${action("coupon", `${o.isGift ? "🎁 İkramlı" : "İkramsız"} kupon`, light)}
-          </div>
-        </article>`;
+          ${d.past.length && favs.length ? `<div class="mt-4 pt-4 border-t border-gray-100"><div class="text-xs text-[#64748b] mb-1.5">En çok aldıkları</div><div class="text-sm font-semibold text-[#1f3247] leading-relaxed">${favs.map(([n, q]) => `${esc(n)} <span class="text-[#64748b] font-medium">(${q})</span>`).join(", ")}</div></div>` : ""}
+          ${loading ? `<p class="mt-3 text-xs text-[#64748b]">Geçmiş siparişler okunuyor: ${loaded.length} / ${d.past.length}</p>` : ""}
+          ${scanning ? `<p class="mt-3 text-xs text-amber-800">Trendyol geçmişi hâlâ taranıyor, daha eski siparişler sonradan eklenebilir.</p>` : ""}
+          ${!loading && missing ? `<p class="mt-3 text-xs text-amber-800">${missing} siparişin içeriği alınamadı, harcama toplamına dahil değil.</p>` : ""}
+        </section>
+        <div class="mt-4 grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+          <section class="${card}">
+            <h3 class="text-base font-bold text-[#1f3247] mb-2">Önceki siparişleri${d.past.length ? ` (${d.past.length})` : ""}</h3>
+            ${d.past.length ? `<ul class="divide-y divide-gray-100">${d.past.map(pastRow).join("")}</ul>` : `<p class="text-sm text-[#475569]">Bu, müşterinin sizden ilk siparişi.</p>`}
+          </section>
+          <section class="${card}">
+            <h3 class="text-base font-bold text-[#1f3247] mb-3">Değerlendirmeleri${reviews.length ? ` (${reviews.length})` : ""}</h3>
+            ${reviewBody}
+          </section>
+        </div>`;
     }
 
     function renderOrdersView() {
@@ -3214,9 +3690,10 @@
         }).join("");
 
       const all = getAllCollectedOrders().filter(o => ordersStoreFilter === "all" || o.pageId === ordersStoreFilter);
-      const count = b => String(all.filter(o => o.bucket === b).length);
+      const count = b => String(all.filter(o => orderTabOf(o) === b).length);
       document.getElementById("tabCountNew").textContent = count("new");
       document.getElementById("tabCountPreparing").textContent = count("preparing");
+      document.getElementById("tabCountWaiting").textContent = count("waiting");
       document.getElementById("tabCountShipped").textContent = count("shipped");
       document.getElementById("tabCountDone").textContent = count("done");
       document.querySelectorAll(".order-tab-btn").forEach(btn => {
@@ -3237,10 +3714,10 @@
         note.textContent = `Müşteri sipariş sayıları için geçmiş okunuyor: ${total} sipariş, ${fmtReceiptDate(Math.max(...loading.map(s => s.oldest || Date.now())))} tarihine kadar. Bitene kadar sayılar eksik görünebilir.`;
       }
 
-      const list = all.filter(o => o.bucket === activeOrdersTab);
+      const list = all.filter(o => orderTabOf(o) === activeOrdersTab);
       const listEl = document.getElementById("ordersLiveList");
       if (list.length) {
-        listEl.innerHTML = list.slice(0, 150).map(buildOrderCardHtml).join("");
+        listEl.innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start">${list.slice(0, 150).map(buildOrderCardHtml).join("")}</div>`;
         return;
       }
       listEl.innerHTML = `
@@ -3472,7 +3949,7 @@
       renderPreview();
       renderHistory();
       renderHomeDashboard();
-      if (currentView === "orders") renderOrdersView();
+      refreshOrderScreens();
     }
 
     function renderNoteReplyToggle() {
@@ -3625,7 +4102,7 @@
       if (!st) return;
       renderPageTabs();
       renderHomeDashboard();
-      if (currentView === "orders") renderOrdersView();
+      refreshOrderScreens();
 
       if (st.pageId !== activePageId) return;
 
@@ -3921,27 +4398,49 @@
       if (!failed) toast("✓ Siparişler güncellendi.", "ok");
     });
 
-    document.getElementById("ordersLiveList").addEventListener("click", async e => {
-      const btn = e.target.closest("[data-ord-action]");
-      if (!btn) return;
-      const o = getAllCollectedOrders().find(x => x.id === btn.dataset.ordId);
+    const openCancelModal = order => {
+      cancelTarget = order.id;
+      document.getElementById("cancelOrderTitle").textContent = `Siparişi iptal et: ${order.receiptCustomerName} (#${order.orderCode})`;
+      document.getElementById("cancelReasonList").innerHTML = CANCEL_REASONS
+        .filter(r => !r.ownCourierOnly || order.deliveryType === "STORE")
+        .map(r => `<label class="flex items-center gap-3 px-3 py-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer text-sm font-semibold text-slate-800"><input type="radio" name="cancelReason" value="${r.id}" class="w-4 h-4 accent-red-600">${esc(r.text)}</label>`)
+        .join("");
+      document.getElementById("cancelOrderConfirmBtn").disabled = true;
+      document.getElementById("cancelOrderModal").classList.remove("hidden");
+    };
+    const closeCancelModal = () => {
+      cancelTarget = null;
+      document.getElementById("cancelOrderModal").classList.add("hidden");
+    };
+    document.getElementById("cancelReasonList").addEventListener("change", () => {
+      document.getElementById("cancelOrderConfirmBtn").disabled = !document.querySelector('input[name="cancelReason"]:checked');
+    });
+    document.getElementById("cancelOrderCloseBtn").addEventListener("click", closeCancelModal);
+    document.getElementById("cancelOrderModal").addEventListener("click", e => { if (e.target.id === "cancelOrderModal") closeCancelModal(); });
+    document.getElementById("cancelOrderConfirmBtn").addEventListener("click", () => {
+      const reason = Number(document.querySelector('input[name="cancelReason"]:checked')?.value);
+      const id = cancelTarget;
+      closeCancelModal();
+      if (reason && id) runOrderAction(id, "cancel", reason);
+    });
+
+    async function runOrderAction(orderId, action, reasonId = 0) {
+      const o = getAllCollectedOrders().find(x => x.id === orderId);
       const pg = o && pages.find(p => p.id === o.pageId);
       if (!o || !pg) return;
 
-      const action = btn.dataset.ordAction;
       if (action === "preview") return openOrderReceiptPreview(o, pg);
       if (action === "receipt") {
         markHandled(orderReceiptPrintedIds, pg.id, o.id);
         savePrintedIds();
         return printOrderReceipt(o, pg);
       }
-      if (action === "coupon") {
-        return triggerPrint(o.isGift, o.customerName, o.autoNoteReply, { pageObj: pg });
-      }
+      if (action === "coupon") return triggerPrint(o.isGift, o.customerName, o.autoNoteReply, { pageObj: pg });
+      if (action === "cancel" && !reasonId) return openCancelModal(o);
 
-      if (acceptInFlight.has(o.id)) return;
+      if (acceptInFlight.has(o.id)) return toast("Bu sipariş için bir işlem sürüyor, birazdan tekrar deneyin.", "warn");
       acceptInFlight.add(o.id);
-      renderOrdersView();
+      refreshOrderScreens();
       try {
         if (action === "accept") {
           const originalStatus = o.status;
@@ -3950,21 +4449,37 @@
           autoPrintReceiptIfNeeded(o, pg);
           autoPrintCouponIfNeeded(o, pg, originalStatus);
           await savePrintedIds();
-        } else {
+        } else if (action === "ready") {
           const result = await markTrendyolOrderReady(pg, o);
           if (result === "confirmed") toast(`✅ #${o.orderCode} Trendyol'da “Hazır” oldu.`, "ok");
           else toast(`#${o.orderCode} hazır bildirildi, Trendyol'dan teyit alınamadı. Panelden kontrol edin.`, "warn");
+        } else if (action === "cancel") {
+          const result = await cancelTrendyolOrder(pg, o, reasonId);
+          if (result === "confirmed") toast(`#${o.orderCode} Trendyol'da iptal edildi.`, "ok");
+          else toast(`#${o.orderCode} iptal isteği gönderildi, teyit alınamadı. Panelden kontrol edin.`, "warn");
         }
       } catch (err) {
         if (action === "accept") acceptErrors.set(o.id, { count: MAX_ACCEPT_TRIES, message: err.message });
-        else readyErrors.set(o.id, err.message);
+        else (action === "ready" ? readyErrors : cancelErrors).set(o.id, err.message);
         toast(err.message || "İşlem tamamlanamadı.", "err");
       } finally {
         acceptInFlight.delete(o.id);
-        renderOrdersView();
+        refreshOrderScreens();
         renderHomeDashboard();
       }
-    });
+    }
+
+    ["ordersLiveList", "orderDetailTop"].forEach(id => document.getElementById(id).addEventListener("click", e => {
+      const btn = e.target.closest("[data-ord-action]");
+      if (btn) return runOrderAction(btn.dataset.ordId, btn.dataset.ordAction);
+      const card = e.target.closest("[data-ord-open]");
+      const o = card && getAllCollectedOrders().find(x => x.id === card.dataset.ordOpen);
+      if (o) openOrderDetail(o);
+    }));
+    document.getElementById("orderDetailCustomer").addEventListener("toggle", e => {
+      const no = e.target.dataset?.past;
+      if (no && detail) detail.open[e.target.open ? "add" : "delete"](no);
+    }, true);
 
     document.getElementById("tyJumpToGiftBtn").addEventListener("click", () => {
       activeSettingsTab = "gift";
@@ -3990,6 +4505,8 @@
         return;
       }
       if (!document.getElementById("confirmModal").classList.contains("hidden")) return;
+      if (!document.getElementById("cancelOrderModal").classList.contains("hidden")) return closeCancelModal();
+      if (currentView === "order") return navigateTo("orders");
       if (currentView !== "home") navigateTo("home");
     });
 
