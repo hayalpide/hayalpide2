@@ -95,6 +95,17 @@
     </div>
 
     <div class="flex items-center gap-2 shrink-0">
+      <!-- Aktif Sayfa İkram Durumu Kısayolu -->
+      <button
+        type="button"
+        id="headerGiftPill"
+        title="İkram ayarını düzenle"
+        class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-extrabold border active:scale-95 transition"
+      >
+        <span aria-hidden="true">🎁</span>
+        <span id="headerGiftText">İkram: Açık</span>
+      </button>
+
       <!-- Canlı Entegrasyon Durum Göstergesi -->
       <button
         type="button"
@@ -103,13 +114,8 @@
         class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200 active:scale-95 transition"
       >
         <span id="tyHeaderDot" class="w-2.5 h-2.5 rounded-full bg-gray-400"></span>
-        <span id="tyHeaderText" class="hidden md:inline">Otomatik Kapalı</span>
+        <span id="tyHeaderText" class="hidden lg:inline">Otomatik Kapalı</span>
       </button>
-
-      <!-- Kağıt Genişliği -->
-      <span id="widthBadge" class="hidden sm:inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1.5 rounded-xl bg-gray-100 text-gray-600 border border-gray-200">
-        🖨 80 mm
-      </span>
 
       <!-- TEK MERKEZİ AYARLAR TUŞU -->
       <button
@@ -125,19 +131,19 @@
     </div>
   </header>
 
-  <!-- YENİ SÜRÜM BİLDİRİM ŞERİDİ (Canlı index.html veya .exe güncellemesi algılandığında çıkar) -->
+  <!-- ANLIK GÜNCELLEME BİLDİRİM ŞERİDİ (GitHub'da index.html değiştiğinde 1 sn'de güncelle) -->
   <div id="updateBanner" class="hidden bg-emerald-600 text-white px-4 sm:px-6 py-2.5 shadow-sm">
     <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
       <div class="flex items-center gap-2 text-xs sm:text-sm font-bold min-w-0">
-        <span class="text-base" aria-hidden="true">🚀</span>
-        <span id="updateBannerText" class="truncate">Yeni sürüm hazır! Güncelleme yapabilirsiniz.</span>
+        <span class="text-base" aria-hidden="true">⚡</span>
+        <span id="updateBannerText" class="truncate">Yeni güncelleme hazır! 1 saniyede uygulayabilirsiniz.</span>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <button type="button" id="bannerInstallBtn" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-white text-emerald-800 hover:bg-emerald-50 active:scale-95 transition">
-          ⚡ Hemen Güncelle
+          ⚡ Hemen Güncelle (1 sn)
         </button>
         <button type="button" id="bannerDetailsBtn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white transition">
-          Sürümleri Gör
+          Geçmişi Gör
         </button>
         <button type="button" id="bannerDismissBtn" class="w-7 h-7 rounded-lg hover:bg-emerald-700 text-white/90 font-bold grid place-items-center" aria-label="Kapat">×</button>
       </div>
@@ -168,16 +174,15 @@
     <main class="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-6">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-        <!-- SOL KOLON: HIZLI YAZDIRMA VE GEÇMİŞ -->
+        <!-- SOL KOLON -->
         <section class="lg:col-span-7 flex flex-col gap-4">
 
           <!-- Hızlı Kupon Yazdırma Kartı -->
           <div class="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 shadow-sm">
-            <div class="flex items-center justify-between gap-2 mb-4 flex-wrap">
+            <div class="flex items-center justify-between gap-2 mb-4">
               <div class="flex items-center gap-2 min-w-0 flex-wrap">
                 <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-gray-900 truncate">Hızlı Kupon Yazdır</h1>
                 <span id="activePagePill" class="text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-brand-light text-brand-dark border border-brand-mid truncate">🍽️ RESTORAN</span>
-                <span id="mainGiftModeBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200">🎁 İkram Açık</span>
               </div>
               <span class="hidden sm:inline-flex items-center gap-1 text-xs font-semibold text-gray-500 shrink-0">
                 <kbd class="px-1.5 py-0.5 bg-gray-100 border border-gray-300 rounded text-[11px]">Enter</kbd> İkramsız
@@ -261,11 +266,11 @@
               </button>
             </div>
 
-            <!-- Alt Bilgi Satırı -->
+            <!-- Alt Bilgi ve Hızlı Ayarlar Kısayolu -->
             <div class="mt-4 pt-4 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500">
               <span id="copiesBadge" class="font-bold">1 adet kopya · 80 mm</span>
-              <button type="button" id="quickOpenReceiptSettings" class="font-bold text-brand-dark hover:underline">
-                İkram, fiş ve yazıcı ayarlarını düzenle →
+              <button type="button" id="quickOpenGiftSettings" class="font-bold text-brand-dark hover:underline">
+                <span id="quickGiftStatusText">🎁 Otomatik ikram ayarı: Açık</span> →
               </button>
             </div>
           </div>
@@ -308,11 +313,11 @@
 
   <!-- =========================================================
        GÖRÜNÜM 2: MERKEZİ AYARLAR SAYFASI
-       Fiş Ayarları · İkram Ayarı · Yazıcı · Entegrasyonlar · Güncelleme
+       Fiş · İkram · Yazıcı · Entegrasyonlar · Güncelleme
        ========================================================= -->
   <div id="settingsView" class="hidden flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-6">
 
-    <!-- Ayarlar Üst Başlık ve Mağaza Seçici -->
+    <!-- Ayarlar Üst Çubuk -->
     <div class="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 shadow-sm mb-5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <button
@@ -324,7 +329,7 @@
         </button>
         <div class="min-w-0">
           <h1 class="text-lg sm:text-xl font-extrabold text-gray-900 leading-tight truncate">⚙️ Ayarlar</h1>
-          <p class="text-xs text-gray-500 truncate">İkram kuralı, fiş tasarımı, yazıcı, entegrasyon ve sürüm yönetimi</p>
+          <p class="text-xs text-gray-500 truncate">Fiş tasarımı, ikram kuralı, yazıcı, entegrasyon ve anlık güncelleme</p>
         </div>
       </div>
 
@@ -339,12 +344,17 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-      <!-- Sol Menü -->
+      <!-- Ayarlar Sol Kategori Menüsü -->
       <aside class="lg:col-span-3">
         <nav class="bg-white border border-gray-200 rounded-2xl p-2 shadow-sm flex lg:flex-col gap-1.5 overflow-x-auto no-scrollbar" aria-label="Ayarlar Kategorileri">
           <button type="button" data-settings-tab="receipt" class="stab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition text-left">
             <span class="text-base" aria-hidden="true">🧾</span>
-            <span class="flex-1">Fiş & İkram Ayarı</span>
+            <span class="flex-1">Fiş Ayarları</span>
+          </button>
+          <button type="button" data-settings-tab="gift" class="stab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition text-left">
+            <span class="text-base" aria-hidden="true">🎁</span>
+            <span class="flex-1">İkram Ayarı</span>
+            <span id="stabGiftBadge" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">Açık</span>
           </button>
           <button type="button" data-settings-tab="printer" class="stab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition text-left">
             <span class="text-base" aria-hidden="true">🖨</span>
@@ -356,107 +366,79 @@
             <span id="stabIntegrationsDot" class="w-2 h-2 rounded-full bg-gray-300 shrink-0"></span>
           </button>
           <button type="button" data-settings-tab="updates" class="stab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition text-left">
-            <span class="text-base" aria-hidden="true">🔄</span>
+            <span class="text-base" aria-hidden="true">⚡</span>
             <span class="flex-1">Güncelleme</span>
             <span id="stabUpdatesDot" class="hidden w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
           </button>
         </nav>
       </aside>
 
-      <!-- Sağ İçerik -->
+      <!-- Ayarlar İçerik Alanı -->
       <div class="lg:col-span-9 flex flex-col gap-4">
 
-        <!-- SEKME 1: FİŞ & İKRAM AYARLARI -->
+        <!-- SEKME 1: FİŞ AYARLARI -->
         <section id="stab-receipt" class="stab-pane">
           <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-            <div class="xl:col-span-7 flex flex-col gap-4">
-
-              <!-- İKRAM AYARI KARTI (Açık / Kapalı — Anında Kaydedilir) -->
-              <div class="bg-white border-2 border-orange-200 rounded-2xl p-5 shadow-sm">
-                <button
-                  type="button"
-                  data-gift-toggle="1"
-                  role="switch"
-                  aria-checked="true"
-                  class="gift-switch-btn w-full flex items-center justify-between gap-3 text-left transition"
-                >
-                  <div class="min-w-0">
-                    <div class="flex items-center gap-2 flex-wrap">
-                      <span class="text-base font-extrabold text-gray-900">🎁 İkram Ayarı</span>
-                      <span class="gift-switch-badge text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-600 text-white">Açık</span>
-                    </div>
-                    <p class="gift-switch-desc text-xs text-gray-600 mt-1.5 leading-relaxed">
-                      <b>Açık:</b> Gelen siparişlerin içeriği kontrol edilir; içecek/menü yoksa <b>İkramlı</b>, varsa <b>İkramsız</b> fiş çıkar.
-                    </p>
-                  </div>
-                  <span class="gift-switch-track relative inline-flex h-7 w-12 shrink-0 items-center rounded-full bg-emerald-600 transition-colors">
-                    <span class="gift-switch-knob inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform translate-x-6"></span>
-                  </span>
-                </button>
+            <div class="xl:col-span-7 bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+              <div class="mb-4">
+                <h2 class="text-base font-extrabold text-gray-900">🧾 Fiş & Restoran Tasarımı</h2>
+                <p class="text-xs text-gray-500 mt-0.5">Burada girdiğiniz marka ve metinler fişe basılır. Program adı (FeroPos) hiçbir fişte yer almaz.</p>
               </div>
 
-              <!-- Fiş Tasarımı Kartı -->
-              <div class="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 shadow-sm">
-                <div class="mb-4">
-                  <h2 class="text-base font-extrabold text-gray-900">🧾 Fiş & Restoran Tasarımı</h2>
-                  <p class="text-xs text-gray-500 mt-0.5">Burada girdiğiniz marka ve metinler termal fişe basılır. Program adı (FeroPos) fişte hiçbir yerde görünmez.</p>
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-4">
+                <div class="sm:col-span-4">
+                  <label for="pgIcon" class="block text-xs font-bold text-gray-700 mb-1">Sayfa Simgesi</label>
+                  <select id="pgIcon" class="w-full px-3 py-2 text-sm font-bold rounded-xl border border-gray-300 bg-white focus:border-brand outline-none">
+                    <option value="🍽️">🍽️ Restoran</option>
+                    <option value="🥙">🥙 Pide</option>
+                    <option value="🍕">🍕 Lahmacun / Pizza</option>
+                    <option value="🌯">🌯 Dürüm / Döner</option>
+                    <option value="🍔">🍔 Burger</option>
+                    <option value="🍖">🍖 Kebap / Izgara</option>
+                    <option value="🍲">🍲 Ev Yemeği</option>
+                    <option value="🍮">🍮 Tatlı / Börek</option>
+                    <option value="☕">☕ Kafe</option>
+                    <option value="🏪">🏪 Mağaza</option>
+                  </select>
                 </div>
+                <div class="sm:col-span-8">
+                  <label for="pgBrandName" class="block text-xs font-bold text-gray-700 mb-1">Restoran / Marka Adı (Fiş Logosu)</label>
+                  <input id="pgBrandName" type="text" maxlength="40" placeholder="Örn: HAYAL PİDE" class="w-full px-3 py-2 text-sm font-extrabold rounded-xl border border-gray-300 focus:border-brand outline-none uppercase">
+                </div>
+                <div class="sm:col-span-12">
+                  <label for="pgSlogan" class="block text-xs font-bold text-gray-700 mb-1">Slogan <span class="font-normal text-gray-400">(boş bırakılırsa basılmaz)</span></label>
+                  <input id="pgSlogan" type="text" maxlength="55" placeholder="Örn: Geleneksel Lezzet, Modern Dokunuş" class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-gray-300 focus:border-brand outline-none">
+                </div>
+                <div class="sm:col-span-6">
+                  <label for="pgCouponTop" class="block text-xs font-bold text-gray-700 mb-1">Kupon Üst Başlığı</label>
+                  <input id="pgCouponTop" type="text" maxlength="35" placeholder="5 YILDIZLI YORUMUNUZA" class="w-full px-3 py-2 text-sm font-bold rounded-xl border border-gray-300 focus:border-brand outline-none uppercase">
+                </div>
+                <div class="sm:col-span-6">
+                  <label for="pgCouponAmount" class="block text-xs font-bold text-gray-700 mb-1">Kupon Tutarı</label>
+                  <input id="pgCouponAmount" type="text" maxlength="16" placeholder="Örn: 200 TL" class="w-full px-3 py-2 text-sm font-extrabold rounded-xl border border-gray-300 focus:border-brand outline-none">
+                </div>
+                <div class="sm:col-span-6">
+                  <label for="pgCouponGift" class="block text-xs font-bold text-gray-700 mb-1">Kupon Alt Başlığı</label>
+                  <input id="pgCouponGift" type="text" maxlength="25" placeholder="KUPON HEDİYE!" class="w-full px-3 py-2 text-sm font-bold rounded-xl border border-gray-300 focus:border-brand outline-none uppercase">
+                </div>
+                <div class="sm:col-span-6">
+                  <label for="pgPlatformText" class="block text-xs font-bold text-gray-700 mb-1">Platform İfadesi</label>
+                  <input id="pgPlatformText" type="text" maxlength="30" placeholder="Trendyol'da" class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-gray-300 focus:border-brand outline-none">
+                </div>
+                <div class="sm:col-span-12">
+                  <label for="pgCouponSubtitle" class="block text-xs font-bold text-gray-700 mb-1">Kupon Geçerlilik Yazısı</label>
+                  <input id="pgCouponSubtitle" type="text" maxlength="60" placeholder="Bir sonraki siparişinizde geçerlidir." class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-gray-300 focus:border-brand outline-none">
+                </div>
+                <div class="sm:col-span-12">
+                  <label for="pgGiftRibbon" class="block text-xs font-bold text-gray-700 mb-1">İkram Şeridi Metni</label>
+                  <input id="pgGiftRibbon" type="text" maxlength="50" placeholder="BU ÜRÜN BİZDEN SİZE İKRAMIMIZDIR" class="w-full px-3 py-2 text-sm font-bold rounded-xl border border-gray-300 focus:border-brand outline-none uppercase">
+                </div>
+              </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-4">
-                  <div class="sm:col-span-4">
-                    <label for="pgIcon" class="block text-xs font-bold text-gray-700 mb-1">Sayfa Simgesi</label>
-                    <select id="pgIcon" class="w-full px-3 py-2 text-sm font-bold rounded-xl border border-gray-300 bg-white focus:border-brand outline-none">
-                      <option value="🍽️">🍽️ Restoran</option>
-                      <option value="🥙">🥙 Pide</option>
-                      <option value="🍕">🍕 Lahmacun / Pizza</option>
-                      <option value="🌯">🌯 Dürüm / Döner</option>
-                      <option value="🍔">🍔 Burger</option>
-                      <option value="🍖">🍖 Kebap / Izgara</option>
-                      <option value="🍲">🍲 Ev Yemeği</option>
-                      <option value="🍮">🍮 Tatlı / Börek</option>
-                      <option value="☕">☕ Kafe</option>
-                      <option value="🏪">🏪 Mağaza</option>
-                    </select>
-                  </div>
-                  <div class="sm:col-span-8">
-                    <label for="pgBrandName" class="block text-xs font-bold text-gray-700 mb-1">Restoran / Marka Adı (Fiş Logosu)</label>
-                    <input id="pgBrandName" type="text" maxlength="40" placeholder="Örn: HAYAL PİDE" class="w-full px-3 py-2 text-sm font-extrabold rounded-xl border border-gray-300 focus:border-brand outline-none uppercase">
-                  </div>
-                  <div class="sm:col-span-12">
-                    <label for="pgSlogan" class="block text-xs font-bold text-gray-700 mb-1">Slogan <span class="font-normal text-gray-400">(boş bırakılırsa basılmaz)</span></label>
-                    <input id="pgSlogan" type="text" maxlength="55" placeholder="Örn: Geleneksel Lezzet, Modern Dokunuş" class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-gray-300 focus:border-brand outline-none">
-                  </div>
-                  <div class="sm:col-span-6">
-                    <label for="pgCouponTop" class="block text-xs font-bold text-gray-700 mb-1">Kupon Üst Başlığı</label>
-                    <input id="pgCouponTop" type="text" maxlength="35" placeholder="5 YILDIZLI YORUMUNUZA" class="w-full px-3 py-2 text-sm font-bold rounded-xl border border-gray-300 focus:border-brand outline-none uppercase">
-                  </div>
-                  <div class="sm:col-span-6">
-                    <label for="pgCouponAmount" class="block text-xs font-bold text-gray-700 mb-1">Kupon Tutarı</label>
-                    <input id="pgCouponAmount" type="text" maxlength="16" placeholder="Örn: 200 TL" class="w-full px-3 py-2 text-sm font-extrabold rounded-xl border border-gray-300 focus:border-brand outline-none">
-                  </div>
-                  <div class="sm:col-span-6">
-                    <label for="pgCouponGift" class="block text-xs font-bold text-gray-700 mb-1">Kupon Alt Başlığı</label>
-                    <input id="pgCouponGift" type="text" maxlength="25" placeholder="KUPON HEDİYE!" class="w-full px-3 py-2 text-sm font-bold rounded-xl border border-gray-300 focus:border-brand outline-none uppercase">
-                  </div>
-                  <div class="sm:col-span-6">
-                    <label for="pgPlatformText" class="block text-xs font-bold text-gray-700 mb-1">Platform İfadesi</label>
-                    <input id="pgPlatformText" type="text" maxlength="30" placeholder="Trendyol'da" class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-gray-300 focus:border-brand outline-none">
-                  </div>
-                  <div class="sm:col-span-12">
-                    <label for="pgCouponSubtitle" class="block text-xs font-bold text-gray-700 mb-1">Kupon Geçerlilik Yazısı</label>
-                    <input id="pgCouponSubtitle" type="text" maxlength="60" placeholder="Bir sonraki siparişinizde geçerlidir." class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-gray-300 focus:border-brand outline-none">
-                  </div>
-                  <div class="sm:col-span-12">
-                    <label for="pgGiftRibbon" class="block text-xs font-bold text-gray-700 mb-1">İkram Şeridi Metni</label>
-                    <input id="pgGiftRibbon" type="text" maxlength="50" placeholder="BU ÜRÜN BİZDEN SİZE İKRAMIMIZDIR" class="w-full px-3 py-2 text-sm font-bold rounded-xl border border-gray-300 focus:border-brand outline-none uppercase">
-                  </div>
-                </div>
-
-                <div class="flex flex-wrap items-center gap-2 pt-4 border-t border-gray-100">
-                  <button type="button" id="savePageDesignBtn" class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-gray-900 hover:bg-black text-white active:scale-95 transition">💾 Fiş Tasarımını Kaydet</button>
-                  <button type="button" id="duplicatePageBtn" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-gray-100 hover:bg-gray-200 text-gray-800 active:scale-95 transition">📋 Sayfayı Çoğalt</button>
-                  <button type="button" id="deletePageBtn" class="ml-auto px-3 py-2.5 rounded-xl text-xs font-bold bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 active:scale-95 transition">🗑 Sayfayı Sil</button>
-                </div>
+              <div class="flex flex-wrap items-center gap-2 pt-4 border-t border-gray-100">
+                <button type="button" id="savePageDesignBtn" class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-gray-900 hover:bg-black text-white active:scale-95 transition">💾 Fiş Tasarımını Kaydet</button>
+                <button type="button" id="duplicatePageBtn" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-gray-100 hover:bg-gray-200 text-gray-800 active:scale-95 transition">📋 Sayfayı Çoğalt</button>
+                <button type="button" id="deletePageBtn" class="ml-auto px-3 py-2.5 rounded-xl text-xs font-bold bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 active:scale-95 transition">🗑 Sayfayı Sil</button>
               </div>
             </div>
 
@@ -478,7 +460,85 @@
           </div>
         </section>
 
-        <!-- SEKME 2: YAZICI AYARLARI -->
+        <!-- SEKME 2: İKRAM AYARI (Yeni!) -->
+        <section id="stab-gift" class="stab-pane hidden">
+          <div class="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+            <div class="mb-5">
+              <h2 class="text-base font-extrabold text-gray-900">🎁 İkram Fişi Ayarı: <span id="giftActivePageName" class="text-brand-dark">RESTORAN</span></h2>
+              <p class="text-xs text-gray-500 mt-0.5">Otomatik gelen siparişlerde ikramlı fiş çıkarılıp çıkarılmayacağını bu sayfaya özel olarak kontrol edin.</p>
+            </div>
+
+            <!-- Ana Aç / Kapa Anahtarı -->
+            <button
+              type="button"
+              id="toggleGiftSettingBtn"
+              role="switch"
+              aria-checked="true"
+              class="w-full flex items-center justify-between gap-4 p-4 rounded-2xl border-2 text-left transition active:scale-[0.99] mb-5"
+            >
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-base font-extrabold text-gray-900">🎁 Otomatik İkram Fişi</span>
+                  <span id="giftToggleBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-lg">Açık</span>
+                </div>
+                <p id="giftToggleDesc" class="text-xs text-gray-600 mt-1.5 leading-relaxed">
+                  Açık olduğunda kurallara göre ikramlı fiş çıkar. Kapatıldığında sipariş içeriği okunmadan doğrudan İkramsız + Müşteri İsimli fiş basılır.
+                </p>
+              </div>
+              <span id="giftSwitchTrack" class="relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition-colors">
+                <span id="giftSwitchKnob" class="inline-block h-6 w-6 transform rounded-full bg-white shadow transition-transform"></span>
+              </span>
+            </button>
+
+            <!-- İkram Kapalıyken Gösterilen Net Bilgi Kartı -->
+            <div id="giftDisabledInfo" class="hidden rounded-2xl bg-gray-50 border border-gray-200 p-4 text-xs text-gray-700 leading-relaxed mb-4">
+              <div class="font-extrabold text-gray-900 mb-1">🧾 Doğrudan İkramsız Mod Aktif</div>
+              <p>İkram ayarı şu an <b>kapalı</b>. Otomatik gelen tüm siparişlerde sipariş içeriğine (içecek/menü) hiç bakılmadan, doğrudan <b>müşteri adıyla İkramsız kupon fişi</b> yazdırılır.</p>
+            </div>
+
+            <!-- İkram Açıkken Gösterilen Alt Kurallar -->
+            <div id="giftEnabledOptions" class="space-y-4">
+              <div>
+                <span class="block text-xs font-bold text-gray-700 mb-2">İkram Fişi Nasıl Belirlensin?</span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    data-gift-mode="smart"
+                    class="gift-mode-btn p-3.5 rounded-xl border-2 text-left transition active:scale-[0.99]"
+                  >
+                    <div class="text-sm font-extrabold text-gray-900">🥤 İçecek / Menü Yoksa İkramlı</div>
+                    <p class="text-xs text-gray-500 mt-1 leading-snug">Sipariş içeriğini okur; içecek veya içecekli menü <b>yoksa İkramlı</b>, varsa İkramsız fiş çıkarır.</p>
+                  </button>
+                  <button
+                    type="button"
+                    data-gift-mode="always"
+                    class="gift-mode-btn p-3.5 rounded-xl border-2 text-left transition active:scale-[0.99]"
+                  >
+                    <div class="text-sm font-extrabold text-gray-900">🎁 Tüm Siparişlere İkramlı</div>
+                    <p class="text-xs text-gray-500 mt-1 leading-snug">Sipariş içeriğine bakmadan otomatik gelen her siparişe <b>İkramlı + Müşteri İsimli</b> fiş çıkarır.</p>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Akıllı Filtre Kelimeleri -->
+              <div id="giftKeywordsWrap" class="pt-2">
+                <label for="giftKeywordsInput" class="block text-xs font-bold text-gray-700 mb-1.5">
+                  İkramsız Sayılacak İçecek & Özel Menü Kelimeleri <span class="text-gray-400 font-normal">(virgülle ayırın)</span>
+                </label>
+                <textarea id="giftKeywordsInput" rows="3" class="w-full px-3.5 py-2.5 text-xs font-medium rounded-xl border border-gray-300 focus:border-brand outline-none"></textarea>
+                <p class="text-[11px] text-gray-500 mt-1">
+                  Siparişte (veya ürün opsiyonlarında) bu kelimelerden herhangi biri geçiyorsa fiş <b>İkramsız</b>, hiçbiri yoksa <b>İkramlı</b> basılır.
+                </p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 pt-4 mt-4 border-t border-gray-100">
+              <button type="button" id="saveGiftSettingsBtn" class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-gray-900 hover:bg-black text-white active:scale-95 transition">💾 İkram Ayarını Kaydet</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- SEKME 3: YAZICI AYARLARI -->
         <section id="stab-printer" class="stab-pane hidden">
           <div class="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 shadow-sm">
             <div class="mb-5">
@@ -540,12 +600,11 @@
               <div class="font-bold text-gray-800 mb-1">Windows Termal Yazıcı İpuçları:</div>
               <p>• <b>Ayarlar → Yazıcılar → Termal Yazıcınız → Yazdırma Tercihleri → Gelişmiş</b> menüsünde Kağıt Boyutu <b>80(72.1) × 297 mm</b> (veya <b>80 × 210 mm</b>) seçili olsun.</p>
               <p>• Aynı pencerede <b>Üst Boşluk / Top Margin / Feed Before Print</b> ayarı varsa <b>0</b> yapın.</p>
-              <p>• Her sayfa için farklı bir yazıcı seçmek isterseniz <b>Entegrasyonlar</b> sekmesindeki yazıcı alanını kullanabilirsiniz.</p>
             </div>
           </div>
         </section>
 
-        <!-- SEKME 3: ENTEGRASYON AYARLARI (TRENDYOL API) -->
+        <!-- SEKME 4: ENTEGRASYON AYARLARI (TRENDYOL API - Doğrudan index.html Motoru) -->
         <section id="stab-integrations" class="stab-pane hidden">
           <div id="integrationsWebNotice" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-5 text-sm text-amber-900">
             <div class="font-extrabold mb-1">🖥️ Masaüstü Uygulaması Gerekli</div>
@@ -559,38 +618,14 @@
                   <span>🛵 Trendyol Go Yemek API: <span id="tyActivePageName" class="text-brand-dark">RESTORAN</span></span>
                   <span id="tyStateBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-gray-100 text-gray-600">Kapalı</span>
                 </h2>
-                <p id="tyStatusMsg" class="text-xs text-gray-500 mt-0.5">Her sayfa kendi API anahtarı ve yazıcısıyla bağımsız olarak dinlenir.</p>
+                <p id="tyStatusMsg" class="text-xs text-gray-500 mt-0.5">Her sayfa kendi API anahtarı, ikram ayarı ve yazıcısıyla bağımsız dinlenir.</p>
               </div>
               <div class="flex items-center gap-2 shrink-0">
                 <button type="button" id="tyTogglePollBtn" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white active:scale-95 transition">▶ Başlat</button>
               </div>
             </div>
 
-            <!-- Entegrasyon İçi Senkron İkram Ayarı Anahtarı -->
-            <div class="mb-4 p-3.5 rounded-xl border-2 border-orange-200 bg-orange-50/50">
-              <button
-                type="button"
-                data-gift-toggle="1"
-                role="switch"
-                aria-checked="true"
-                class="gift-switch-btn w-full flex items-center justify-between gap-3 text-left transition"
-              >
-                <div class="min-w-0">
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <span class="text-sm font-extrabold text-gray-900">🎁 İkram Ayarı (Otomatik İkramlı / İkramsız)</span>
-                    <span class="gift-switch-badge text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-600 text-white">Açık</span>
-                  </div>
-                  <p class="gift-switch-desc text-xs text-gray-600 mt-1 leading-snug">
-                    <b>Açık:</b> İçecek/menü yoksa ikramlı, varsa ikramsız basar. <b>Kapalı:</b> Sipariş içeriğine bakmadan doğrudan ikramsız ve isimli basar.
-                  </p>
-                </div>
-                <span class="gift-switch-track relative inline-flex h-7 w-12 shrink-0 items-center rounded-full bg-emerald-600 transition-colors">
-                  <span class="gift-switch-knob inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform translate-x-6"></span>
-                </span>
-              </button>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
               <div>
                 <label for="tySupplierId" class="block text-xs font-bold text-gray-700 mb-1">Supplier ID (Satıcı ID)</label>
                 <input id="tySupplierId" type="text" autocomplete="off" placeholder="Örn: 123456" class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-gray-300 focus:border-brand outline-none">
@@ -631,17 +666,6 @@
               </div>
             </div>
 
-            <!-- İçecek / Menü Filtre Kutusu (İkram kapalıyken bilgi gösterip soluklaşır) -->
-            <div id="tyKeywordsWrap" class="mb-3 transition-opacity">
-              <div class="flex items-center justify-between gap-2 mb-1">
-                <label for="tyKeywords" class="block text-xs font-bold text-gray-700">
-                  İkramsız Sayılacak İçecek & Özel Menü Kelimeleri <span class="text-gray-400 font-normal">(virgülle ayırın)</span>
-                </label>
-                <span id="tyKeywordsOffTag" class="hidden text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">İkram kapalı — devre dışı</span>
-              </div>
-              <textarea id="tyKeywords" rows="2" class="w-full px-3 py-2 text-xs font-medium rounded-xl border border-gray-300 focus:border-brand outline-none"></textarea>
-            </div>
-
             <div class="flex flex-wrap gap-x-5 gap-y-2 mb-4">
               <label class="inline-flex items-center gap-2 text-xs font-bold text-gray-700 cursor-pointer select-none">
                 <input type="checkbox" id="tyFirstNameOnly" class="w-4 h-4 accent-brand rounded">
@@ -657,10 +681,15 @@
               </label>
             </div>
 
+            <!-- İkram Kuralı Özet Bandı -->
+            <div class="mb-4 p-3 rounded-xl bg-gray-50 border border-gray-200 flex items-center justify-between gap-2 text-xs">
+              <span id="tyGiftRuleSummary" class="font-semibold text-gray-700">🎁 İkram Kuralı: Açık (İçecek/menü yoksa ikramlı)</span>
+              <button type="button" id="tyJumpToGiftBtn" class="font-extrabold text-brand-dark hover:underline shrink-0">İkram Ayarını Değiştir →</button>
+            </div>
+
             <div class="flex flex-wrap items-center gap-2 pb-4 border-b border-gray-100">
               <button type="button" id="tySaveBtn" class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-gray-900 hover:bg-black text-white active:scale-95 transition">💾 Entegrasyonu Kaydet</button>
               <button type="button" id="tyTestBtn" class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-white border border-gray-300 text-gray-800 hover:bg-gray-50 active:scale-95 transition">🔍 Bağlantıyı Test Et</button>
-              <button type="button" id="tyImportLegacyBtn" class="px-3 py-2.5 rounded-xl text-xs font-bold bg-indigo-50 border border-indigo-200 text-indigo-800 hover:bg-indigo-100 active:scale-95 transition" title="Eski Hayal Pide Kupon sürümündeki ayarları içe aktar">📥 Eski Ayarları Aktar</button>
               <button type="button" id="tyClearPrintedBtn" class="ml-auto text-xs font-semibold text-gray-400 hover:text-red-600 transition">Sipariş hafızasını sıfırla</button>
             </div>
 
@@ -673,82 +702,61 @@
           </div>
         </section>
 
-        <!-- SEKME 4: GÜNCELLEME & SÜRÜM GEÇMİŞİ -->
+        <!-- SEKME 5: ANLIK index.html GÜNCELLEME & GERİ DÖNÜŞ -->
         <section id="stab-updates" class="stab-pane hidden">
           <div id="updatesWebNotice" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-5 text-sm text-amber-900">
             <div class="font-extrabold mb-1">🖥️ Masaüstü Uygulaması Gerekli</div>
-            <p class="text-xs leading-relaxed">GitHub canlı arayüz güncellemesi (1 saniyede) ve önceki sürüme geri dönüş (Rollback) özellikleri <b>FeroPos</b> masaüstü uygulamasında çalışır.</p>
+            <p class="text-xs leading-relaxed">GitHub'dan 1 saniyede anlık güncelleme ve önceki sürüme geri dönüş (Rollback) özellikleri <b>FeroPos</b> masaüstü uygulamasında çalışır.</p>
           </div>
 
           <div id="updaterPanel" class="hidden bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-4 border-b border-gray-100">
               <div>
                 <h2 class="text-base font-extrabold text-gray-900 flex items-center gap-2 flex-wrap">
-                  <span>🔄 FeroPos Canlı Güncelleme & Geri Dönüş</span>
-                  <span id="updCurrentBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800">v1.4.0</span>
-                  <span id="updUiBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-gray-100 text-gray-700">Arayüz: Fabrika</span>
+                  <span>⚡ Anlık Güncelleme & Geri Dönüş</span>
+                  <span id="otaActiveBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800">Çekirdek v1.4.0</span>
                 </h2>
-                <p class="text-xs text-gray-500 mt-0.5">GitHub'da sadece <b>index.html</b> dosyasını güncellediğinizde .exe kurmadan 1 saniyede güncellenir; isterseniz tek tıkla eski sürüme dönersiniz.</p>
+                <p class="text-xs text-gray-500 mt-0.5">GitHub'da sadece <b>index.html</b> dosyasını güncelleyin; .exe beklemeden 1 saniyede uygulayın veya eski sürüme dönün.</p>
               </div>
-              <button type="button" id="updCheckNowBtn" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white active:scale-95 transition shrink-0">🔍 Şimdi Kontrol Et</button>
+              <button type="button" id="otaCheckNowBtn" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white active:scale-95 transition shrink-0">🔍 Güncellemeleri Kontrol Et</button>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-              <div>
-                <label for="updRepoInput" class="block text-xs font-bold text-gray-700 mb-1">GitHub Deposu (kullanıcı/repo)</label>
-                <input id="updRepoInput" type="text" autocomplete="off" placeholder="Örn: hayalpide/hayalpide2" class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-gray-300 focus:border-indigo-500 outline-none">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-3">
+              <div class="sm:col-span-6">
+                <label for="otaRepoInput" class="block text-xs font-bold text-gray-700 mb-1">GitHub Deposu (kullanıcı/repo)</label>
+                <input id="otaRepoInput" type="text" autocomplete="off" placeholder="hayalpide/hayalpide2" class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-gray-300 focus:border-emerald-500 outline-none">
               </div>
-              <div>
-                <label for="updTokenInput" class="block text-xs font-bold text-gray-700 mb-1">GitHub Token <span class="font-normal text-gray-400">(sadece gizli repo ise)</span></label>
-                <input id="updTokenInput" type="password" autocomplete="off" placeholder="Açık repo ise boş bırakın" class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-gray-300 focus:border-indigo-500 outline-none">
+              <div class="sm:col-span-2">
+                <label for="otaBranchInput" class="block text-xs font-bold text-gray-700 mb-1">Dal (Branch)</label>
+                <input id="otaBranchInput" type="text" autocomplete="off" placeholder="main" class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-gray-300 focus:border-emerald-500 outline-none">
+              </div>
+              <div class="sm:col-span-4">
+                <label for="otaTokenInput" class="block text-xs font-bold text-gray-700 mb-1">Token <span class="font-normal text-gray-400">(gizli repo ise)</span></label>
+                <input id="otaTokenInput" type="password" autocomplete="off" placeholder="Açık repo ise boş" class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-gray-300 focus:border-emerald-500 outline-none">
               </div>
             </div>
 
             <div class="flex flex-wrap gap-x-5 gap-y-2 mb-4">
               <label class="inline-flex items-center gap-2 text-xs font-bold text-gray-700 cursor-pointer select-none">
-                <input type="checkbox" id="updAutoCheck" class="w-4 h-4 accent-indigo-600 rounded">
-                <span>Açılışta ve 15 dk'da bir yeni güncellemeyi otomatik kontrol et</span>
-              </label>
-              <label class="inline-flex items-center gap-2 text-xs font-bold text-gray-700 cursor-pointer select-none">
-                <input type="checkbox" id="updSilentInstall" class="w-4 h-4 accent-indigo-600 rounded">
-                <span>.exe kurulumunda sessiz kur (/S)</span>
+                <input type="checkbox" id="otaAutoCheck" class="w-4 h-4 accent-emerald-600 rounded">
+                <span>Açılışta ve 15 dk'da bir yeni index.html güncellemesini otomatik kontrol et</span>
               </label>
             </div>
 
             <div class="flex flex-wrap items-center gap-2 pb-4 border-b border-gray-100">
-              <button type="button" id="updSaveCfgBtn" class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-gray-900 hover:bg-black text-white active:scale-95 transition">💾 Ayarları Kaydet</button>
-              <button type="button" id="updResetUiBtn" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 active:scale-95 transition">🛡️ Fabrika Arayüzüne Sıfırla</button>
-              <button type="button" id="updClearCacheBtn" class="ml-auto text-xs font-semibold text-gray-400 hover:text-red-600 transition">Önbelleği temizle</button>
+              <button type="button" id="otaSaveCfgBtn" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-gray-900 hover:bg-black text-white active:scale-95 transition">💾 Ayarları Kaydet</button>
+              <button type="button" id="otaResetBundledBtn" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 active:scale-95 transition">🛡️ Gömülü Sürüme Dön</button>
+              <button type="button" id="otaClearCacheBtn" class="ml-auto text-xs font-semibold text-gray-400 hover:text-red-600 transition">Önbelleği temizle</button>
             </div>
 
-            <!-- Canlı İndirme Çubuğu -->
-            <div id="updProgressWrap" class="hidden mt-4 p-3.5 rounded-xl bg-indigo-50 border border-indigo-200">
-              <div class="flex items-center justify-between text-xs font-bold text-indigo-900 mb-1.5">
-                <span id="updProgressMsg">İndiriliyor...</span>
-                <span id="updProgressPct">0%</span>
-              </div>
-              <div class="w-full h-2.5 bg-indigo-200 rounded-full overflow-hidden">
-                <div id="updProgressBar" class="h-full bg-indigo-600 rounded-full transition-all duration-200" style="width: 0%"></div>
-              </div>
-            </div>
-
-            <!-- BÖLÜM 1: ANLIK INDEX.HTML GÜNCELLEMELERİ (1 SANİYEDE) -->
+            <!-- GitHub index.html Sürüm Geçmişi -->
             <div class="mt-4">
               <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-extrabold text-gray-800">⚡ Hızlı Arayüz Güncellemeleri (index.html – .exe kurmadan)</span>
+                <span class="text-xs font-extrabold text-gray-700">GitHub <code>index.html</code> Geçmişi (Anlık Güncelle / Geri Dön)</span>
+                <span class="text-[11px] font-semibold text-gray-400">Hatalı güncellemede 8 sn içinde otomatik geri döner</span>
               </div>
-              <div id="updWebCommitsList" class="space-y-2 max-h-60 overflow-y-auto">
-                <p class="text-xs text-gray-400 text-center py-3">“Şimdi Kontrol Et” tuşuna basarak son index.html sürümlerini görün.</p>
-              </div>
-            </div>
-
-            <!-- BÖLÜM 2: TAM WINDOWS .EXE SÜRÜMLERİ -->
-            <div class="mt-5 pt-4 border-t border-gray-100">
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-extrabold text-gray-700">📦 Tam Uygulama Sürümleri (.exe – İsteğe Bağlı)</span>
-              </div>
-              <div id="updReleasesList" class="space-y-2 max-h-52 overflow-y-auto">
-                <p class="text-xs text-gray-400 text-center py-2">Yayınlanmış .exe sürümleri burada listelenir.</p>
+              <div id="otaCommitsList" class="space-y-2 max-h-72 overflow-y-auto">
+                <p class="text-xs text-gray-400 text-center py-3">“Güncellemeleri Kontrol Et” tuşuna basarak son güncellemeleri listeleyin.</p>
               </div>
             </div>
           </div>
@@ -832,21 +840,15 @@
 
   <script>
     /* =========================================================
-       DURUM, SABİTLER VE YARDIMCILAR
-       Tüm iş mantığı (Trendyol API, İkram Ayarı, Çoklu Sayfa)
-       bu dosyanın içindedir — sadece index.html güncellenerek
-       tüm yeni özellikler anında yayına alınabilir.
+       KALICI DEPOLAMA VE YARDIMCILAR
+       Electron'da main.js'teki feropos-kv.json'a yazar (OTA
+       güncellemelerinde veri kaybı olmaz), tarayıcıda localStorage kullanır.
        ========================================================= */
-    const STORAGE_KEY_SETTINGS = "hp_kupon_settings_v2";
-    const STORAGE_KEY_HISTORY = "hp_kupon_history_v2";
-    const STORAGE_KEY_PAGES = "hp_kupon_pages_v1";
-    const STORAGE_KEY_ACTIVE_PAGE = "hp_kupon_active_page_v1";
-
     const DEFAULT_KEYWORDS_STR =
-      "yılbaşı özel menü, yilbasi ozel menu, kanka menü, kanka menu, süper menü, super menu, aile menü, aile menu, öğrenci menü, ogrenci menu, on numara menü, on numara menu, menü, menu, pepsi, yedigün, yedigun, ayran, soda, kola, cola, fanta, sprite, gazoz, şalgam, salgam, ice tea, lipton, fuse tea, içecek, icecek, 33 cl, 33cl, 1 lt, 1lt, 200 ml, 200ml, 330 ml, 50 cl, 50cl";
+      "menü, menu, pepsi, yedigün, yedigun, ayran, soda, kola, cola, fanta, sprite, gazoz, şalgam, salgam, ice tea, lipton, fuse tea, içecek, icecek, 33 cl, 33cl, 1 lt, 1lt, 200 ml, 200ml, 330 ml, 50 cl, 50cl";
 
     function createDefaultPage(overrides = {}) {
-      const base = {
+      return {
         id: overrides.id || "page-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
         brandName: "RESTORAN ADINIZ",
         slogan: "Geleneksel Lezzet, Modern Dokunuş",
@@ -857,7 +859,11 @@
         couponSubtitle: "Bir sonraki siparişinizde geçerlidir.",
         giftRibbonText: "BU ÜRÜN BİZDEN SİZE İKRAMIMIZDIR",
         platformText: "Trendyol'da",
-        giftEnabled: true, // İkram Ayarı: Açık => içecek/menü kontrolü, Kapalı => doğrudan ikramsız
+        // İkram Ayarı (Varsayılan: Açık + Akıllı İçecek/Menü Filtresi)
+        giftEnabled: true,
+        giftMode: "smart", // "smart" | "always"
+        keywords: DEFAULT_KEYWORDS_STR,
+        // Trendyol Entegrasyon Ayarları
         supplierId: "",
         storeId: "",
         apiKey: "",
@@ -870,11 +876,8 @@
         firstNameOnly: true,
         autoNoteReply: false,
         autoStart: false,
-        keywords: DEFAULT_KEYWORDS_STR,
         ...overrides
       };
-      if (overrides.giftEnabled === undefined) base.giftEnabled = true;
-      return base;
     }
 
     function lsGet(key, fallback) {
@@ -886,26 +889,28 @@
       }
     }
     function lsSet(key, value) {
-      try {
-        localStorage.setItem(key, JSON.stringify(value));
-      } catch {}
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
     }
+
+    async function persistKey(key, value) {
+      lsSet("feropos_" + key, value);
+      if (window.electronAPI && typeof window.electronAPI.storageSet === "function") {
+        try { await window.electronAPI.storageSet(key, value); } catch {}
+      }
+    }
+
     function esc(v) {
       return String(v ?? "").replace(/[&<>"']/g, c => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[c]));
     }
     function foldTr(text) {
-      return String(text || "")
-        .toLocaleLowerCase("tr-TR")
-        .replace(/ı/g, "i")
-        .replace(/İ/g, "i")
-        .trim();
+      return String(text || "").toLocaleLowerCase("tr-TR").replace(/ı/g, "i").replace(/İ/g, "i").trim();
     }
     function toTurkishUpper(str) {
       return String(str ?? "").trim().replace(/\s+/g, " ").toLocaleUpperCase("tr-TR");
     }
-    function fmtShortDate(iso) {
+    function fmtShortDateTime(iso) {
       if (!iso) return "";
       try {
         return new Date(iso).toLocaleString("tr-TR", {
@@ -922,91 +927,52 @@
       return btoa(bin);
     }
 
-    let settings = Object.assign(
-      { width: 80, copies: 1, big: false, autoClear: true, printMode: "roll297" },
-      lsGet(STORAGE_KEY_SETTINGS, {})
-    );
-
-    let pages = lsGet(STORAGE_KEY_PAGES, null);
-    if (!Array.isArray(pages) || !pages.length) {
-      pages = [createDefaultPage({ id: "restoran-1" })];
-    } else {
-      pages = pages.map(p => createDefaultPage(p));
-    }
-    let activePageId = lsGet(STORAGE_KEY_ACTIVE_PAGE, pages[0].id);
-    if (!pages.some(p => p.id === activePageId)) activePageId = pages[0].id;
-
+    /* =========================================================
+       UYGULAMA DURUMU
+       ========================================================= */
+    let settings = { width: 80, copies: 1, big: false, autoClear: true, printMode: "roll297" };
+    let pages = [createDefaultPage({ id: "restoran-1" })];
+    let activePageId = pages[0].id;
+    let printHistory = [];
     let printedIds = new Set();
-    const pollers = new Map();
-    const pageStatuses = {};
 
     let settingsOpen = false;
-    let activeSettingsTab = "receipt";
-    let availablePrinters = [];
-
-    let cachedWebCommits = [];
-    let cachedReleases = [];
-    let pendingBannerAction = null; // { kind: "web" | "exe", target }
-    let hasUpdateDot = false;
-
+    let activeSettingsTab = "receipt"; // receipt | gift | printer | integrations | updates
     let previewMode = "standard";
     let noteReplyOn = false;
-    let printHistory = lsGet(STORAGE_KEY_HISTORY, []);
-    if (!Array.isArray(printHistory)) printHistory = [];
+
+    const pollers = new Map(); // pageId -> { timer, isPolling, isFetching, firstPollSeeded, status }
+    let availablePrinters = [];
+    let latestOtaCommit = null;
+    let cachedCommits = [];
+    let hasUpdateDot = false;
 
     function getActivePage() {
       return pages.find(p => p.id === activePageId) || pages[0];
     }
-    function getPageStatus(pageId) {
-      return pageStatuses[pageId] || {
-        pageId,
-        state: "idle",
-        message: "Otomatik dinleme kapalı",
-        isPolling: false,
-        lastCheck: "",
-        recentOrders: []
-      };
-    }
 
-    /* =========================================================
-       KALICI DEPOLAMA (Electron JSON Dosyaları + Tarayıcı Yedeği)
-       ========================================================= */
-    async function persistStore() {
-      lsSet(STORAGE_KEY_PAGES, pages);
-      lsSet(STORAGE_KEY_ACTIVE_PAGE, activePageId);
-      lsSet(STORAGE_KEY_SETTINGS, settings);
-
-      if (window.electronAPI && typeof window.electronAPI.storageWrite === "function") {
-        await window.electronAPI.storageWrite("pages-config.json", {
-          printMode: settings.printMode || "roll297",
-          pages
+    function ensurePoller(pageId) {
+      if (!pollers.has(pageId)) {
+        pollers.set(pageId, {
+          timer: null,
+          isPolling: false,
+          isFetching: false,
+          firstPollSeeded: false,
+          status: {
+            pageId,
+            state: "idle",
+            message: "Otomatik dinleme kapalı",
+            isPolling: false,
+            lastCheck: "",
+            recentOrders: []
+          }
         });
       }
+      return pollers.get(pageId);
     }
 
-    async function persistPrintedIds() {
-      const list = [...printedIds].slice(-3000);
-      printedIds = new Set(list);
-      if (window.electronAPI && typeof window.electronAPI.storageWrite === "function") {
-        await window.electronAPI.storageWrite("printed-orders.json", list);
-      }
-    }
-
-    async function loadStoreFromDisk() {
-      if (!window.electronAPI || typeof window.electronAPI.storageRead !== "function") return;
-      const diskStore = await window.electronAPI.storageRead("pages-config.json");
-      if (diskStore && Array.isArray(diskStore.pages) && diskStore.pages.length > 0) {
-        pages = diskStore.pages.map(p => createDefaultPage(p));
-        if (diskStore.printMode) settings.printMode = diskStore.printMode;
-        if (!pages.some(p => p.id === activePageId)) activePageId = pages[0].id;
-        lsSet(STORAGE_KEY_PAGES, pages);
-        lsSet(STORAGE_KEY_ACTIVE_PAGE, activePageId);
-      } else {
-        await persistStore();
-      }
-
-      const diskPrinted = await window.electronAPI.storageRead("printed-orders.json");
-      printedIds = new Set(Array.isArray(diskPrinted) ? diskPrinted.slice(-3000) : []);
+    function getPageStatus(pageId) {
+      return ensurePoller(pageId).status;
     }
 
     /* =========================================================
@@ -1057,13 +1023,13 @@
         el.style.opacity = "0";
         el.style.transform = "translateY(6px)";
         setTimeout(() => el.remove(), 220);
-      }, 3200);
+      }, 3000);
     }
 
     /* =========================================================
-       TRENDYOL API MOTORU (index.html içinde — CORS'suz Köprü ile)
-       İkram Ayarı AÇIK: sipariş içeriğine göre İkramlı / İkramsız
-       İkram Ayarı KAPALI: içerik okunmadan doğrudan İkramsız + İsimli
+       TRENDYOL API VE İKRAM ANALİZ MOTORU (Artık index.html içinde!)
+       İleride yeni platform veya kural eklemek için sadece index.html
+       güncellenir, .exe yeniden derlenmez.
        ========================================================= */
     function collectLineTexts(lines) {
       const names = [];
@@ -1083,7 +1049,7 @@
       return names;
     }
 
-    function analyzeTrendyolPackage(pkg, cfg) {
+    function analyzeTrendyolPackage(pkg, pageCfg) {
       const pkgId = String(pkg.id || pkg.packageId || pkg.orderNumber || "");
       const orderNumber = String(pkg.orderNumber || pkg.orderCode || pkgId);
 
@@ -1101,16 +1067,17 @@
         "";
 
       const fullName = [firstName, lastName].filter(Boolean).join(" ").trim();
-      const displayName = toTurkishUpper(cfg.firstNameOnly && firstName ? firstName : fullName);
+      const displayName = toTurkishUpper(pageCfg.firstNameOnly && firstName ? firstName : fullName);
 
+      // Müşteri notu kontrolü
       const rawNote = String(pkg.customerNote || pkg.customer?.customerNote || pkg.note || "").trim();
       const foldedNote = foldTr(rawNote);
       const isMeaningfulNote =
         rawNote.length > 0 &&
         !/^(servis istiyorum|servis istemiyorum|çatal bıçak istemiyorum|catal bicak istemiyorum)\.?$/i.test(foldedNote);
 
-      // İKRAM AYARI KAPALIYSA: Sipariş içeriğini hiç okumadan doğrudan İKRAMSIZ ve İSİMLİ gönder!
-      if (cfg.giftEnabled === false) {
+      // İKRAM AYARI KAPALIYSA: Sipariş içeriğini hiç okumadan doğrudan İkramsız + İsimli çıkar!
+      if (pageCfg.giftEnabled === false) {
         return {
           id: pkgId,
           orderNumber,
@@ -1122,14 +1089,32 @@
           isGift: false,
           matchedReason: "İkram ayarı kapalı → Doğrudan İkramsız",
           customerNote: rawNote,
-          autoNoteReply: Boolean(cfg.autoNoteReply && isMeaningfulNote),
+          autoNoteReply: Boolean(pageCfg.autoNoteReply && isMeaningfulNote),
           createdAt: pkg.packageCreationDate || pkg.orderDate || Date.now()
         };
       }
 
-      // İKRAM AYARI AÇIKSA: Ürün ve alt opsiyonları tara
+      // İKRAM AYARI AÇIK + "HER SİPARİŞE İKRAMLI" MODU
+      if (pageCfg.giftMode === "always") {
+        return {
+          id: pkgId,
+          orderNumber,
+          status: String(pkg.packageStatus || pkg.status || ""),
+          customerName: displayName,
+          fullName: toTurkishUpper(fullName),
+          items: [],
+          hasDrinkOrMenu: false,
+          isGift: true,
+          matchedReason: "İkram ayarı açık (Tüm siparişlere) → İkramlı",
+          customerNote: rawNote,
+          autoNoteReply: Boolean(pageCfg.autoNoteReply && isMeaningfulNote),
+          createdAt: pkg.packageCreationDate || pkg.orderDate || Date.now()
+        };
+      }
+
+      // İKRAM AYARI AÇIK + AKILLI FİLTRE (İçecek / Özel Menü Yoksa İkramlı)
       const allItemTexts = collectLineTexts(pkg.lines || pkg.items || []);
-      const rawKeywords = String(cfg.keywords || DEFAULT_KEYWORDS_STR)
+      const rawKeywords = String(pageCfg.keywords || DEFAULT_KEYWORDS_STR)
         .split(/[\n,;]+/)
         .map(k => foldTr(k))
         .filter(Boolean);
@@ -1160,24 +1145,24 @@
         items: allItemTexts,
         hasDrinkOrMenu,
         isGift: !hasDrinkOrMenu,
-        matchedReason: matchedReason || "İçecek / menü yok → İkramlı",
+        matchedReason: matchedReason ? `İçecek/Menü var (${matchedReason}) → İkramsız` : "İçecek / menü yok → İkramlı",
         customerNote: rawNote,
-        autoNoteReply: Boolean(cfg.autoNoteReply && isMeaningfulNote),
+        autoNoteReply: Boolean(pageCfg.autoNoteReply && isMeaningfulNote),
         createdAt: pkg.packageCreationDate || pkg.orderDate || Date.now()
       };
     }
 
-    async function fetchTrendyolPackages(cfg) {
+    async function fetchTrendyolPackages(pageCfg) {
       if (!window.electronAPI || typeof window.electronAPI.httpRequest !== "function") {
-        throw new Error("Masaüstü uygulaması gerekli.");
+        throw new Error("Trendyol API isteği için FeroPos masaüstü uygulaması gereklidir.");
       }
 
-      const supplierId = String(cfg.supplierId || "").trim();
-      const apiKey = String(cfg.apiKey || "").trim();
-      const apiSecret = String(cfg.apiSecret || "").trim();
-      const storeId = String(cfg.storeId || "").trim();
-      const executorEmail = String(cfg.executorEmail || "").trim() || "pos@restaurant.local";
-      const agentName = String(cfg.agentName || "SelfIntegration").trim();
+      const supplierId = String(pageCfg.supplierId || "").trim();
+      const apiKey = String(pageCfg.apiKey || "").trim();
+      const apiSecret = String(pageCfg.apiSecret || "").trim();
+      const storeId = String(pageCfg.storeId || "").trim();
+      const executorEmail = String(pageCfg.executorEmail || "").trim() || "pos@restaurant.local";
+      const agentName = String(pageCfg.agentName || "SelfIntegration").trim();
 
       if (!supplierId || !apiKey || !apiSecret) {
         throw new Error("Supplier ID, API Key ve API Secret alanlarını doldurun.");
@@ -1191,7 +1176,7 @@
         size: "50",
         page: "0"
       });
-      if (cfg.triggerStatuses) params.set("packageStatuses", String(cfg.triggerStatuses));
+      if (pageCfg.triggerStatuses) params.set("packageStatuses", String(pageCfg.triggerStatuses));
       if (storeId) params.set("storeId", storeId);
 
       const url = `https://api.tgoapis.com/integrator/order/meal/suppliers/${encodeURIComponent(supplierId)}/packages?${params.toString()}`;
@@ -1223,17 +1208,10 @@
       return Array.isArray(data?.content) ? data.content : Array.isArray(data) ? data : [];
     }
 
-    function ensurePoller(pageId) {
-      if (!pollers.has(pageId)) {
-        pollers.set(pageId, { timer: null, isPolling: false, isFetching: false, firstPollSeeded: false });
-      }
-      return pollers.get(pageId);
-    }
-
-    function updatePagePollerStatus(pageId, state, message, extra = {}) {
+    function updatePollerStatus(pageId, state, message, extra = {}) {
       const poller = ensurePoller(pageId);
-      const st = {
-        ...getPageStatus(pageId),
+      poller.status = {
+        ...poller.status,
         pageId,
         state,
         message,
@@ -1243,7 +1221,7 @@
         }),
         ...extra
       };
-      applyTrendyolStatusUI(st);
+      applyTrendyolStatusUI(poller.status);
     }
 
     async function pollPageOnce(pageId) {
@@ -1258,15 +1236,13 @@
 
         if (!poller.firstPollSeeded) {
           poller.firstPollSeeded = true;
-          for (const order of analyzed) printedIds.add(`${pageId}::${order.id}`);
-          await persistPrintedIds();
-          const modeLabel = pageCfg.giftEnabled === false ? "İkram Kapalı" : "İkram Açık";
-          updatePagePollerStatus(
-            pageId,
-            "running",
-            `Bağlı (${modeLabel}) · Yeni sipariş bekleniyor (${analyzed.length} mevcut atlandı)`,
-            { recentOrders: analyzed.slice(0, 12) }
-          );
+          for (const order of analyzed) {
+            printedIds.add(`${pageId}::${order.id}`);
+          }
+          await savePrintedIds();
+          updatePollerStatus(pageId, "running", `Bağlı · Yeni sipariş bekleniyor (${analyzed.length} mevcut atlandı)`, {
+            recentOrders: analyzed.slice(0, 12)
+          });
           return;
         }
 
@@ -1276,27 +1252,23 @@
           if (printedIds.has(compositeKey) || printedIds.has(order.id)) continue;
 
           printedIds.add(compositeKey);
-          await persistPrintedIds();
           printedCount++;
-
           triggerPrint(order.isGift, order.customerName, order.autoNoteReply, {
             pageObj: pageCfg,
             fromTrendyol: true,
             orderNumber: order.orderNumber
           });
         }
+        if (printedCount > 0) await savePrintedIds();
 
-        const modeLabel = pageCfg.giftEnabled === false ? "İkram Kapalı" : "İkram Açık";
-        updatePagePollerStatus(
+        updatePollerStatus(
           pageId,
           "running",
-          printedCount > 0
-            ? `Bağlı (${modeLabel}) · ${printedCount} yeni sipariş yazdırıldı`
-            : `Bağlı (${modeLabel}) · Yeni sipariş bekleniyor`,
+          printedCount > 0 ? `Bağlı · ${printedCount} yeni sipariş yazdırıldı` : "Bağlı · Yeni sipariş bekleniyor",
           { recentOrders: analyzed.slice(0, 12) }
         );
       } catch (err) {
-        updatePagePollerStatus(pageId, "error", err.message);
+        updatePollerStatus(pageId, "error", err.message || "Bağlantı hatası");
       } finally {
         poller.isFetching = false;
       }
@@ -1304,16 +1276,15 @@
 
     function startPagePolling(pageId) {
       const pageCfg = pages.find(p => p.id === pageId);
-      if (!pageCfg) return false;
+      if (!pageCfg) return;
       stopPagePolling(pageId, false);
       const poller = ensurePoller(pageId);
       poller.isPolling = true;
       poller.firstPollSeeded = false;
       const sec = Math.max(10, Math.min(120, Number(pageCfg.pollSeconds) || 20));
-      updatePagePollerStatus(pageId, "running", `Trendyol'a bağlanılıyor (${sec} sn aralıkla)...`);
+      updatePollerStatus(pageId, "running", `Trendyol'a bağlanılıyor (${sec} sn aralıkla)...`);
       pollPageOnce(pageId);
       poller.timer = setInterval(() => pollPageOnce(pageId), sec * 1000);
-      return true;
     }
 
     function stopPagePolling(pageId, notify = true) {
@@ -1325,26 +1296,17 @@
         }
         poller.isPolling = false;
       }
-      if (notify) updatePagePollerStatus(pageId, "idle", "Otomatik dinleme kapalı");
+      if (notify) updatePollerStatus(pageId, "idle", "Otomatik dinleme kapalı");
     }
 
-    function startAllPolling() {
-      let started = 0;
-      for (const p of pages) {
-        if (p.supplierId && p.apiKey && p.apiSecret) {
-          startPagePolling(p.id);
-          started++;
-        }
-      }
-      return started;
-    }
-
-    function stopAllPolling() {
-      for (const p of pages) stopPagePolling(p.id, true);
+    async function savePrintedIds() {
+      const trimmed = [...printedIds].slice(-3000);
+      printedIds = new Set(trimmed);
+      await persistKey("printedIds", trimmed);
     }
 
     /* =========================================================
-       AYARLAR SAYFASI AÇ / KAPAT VE SEKME YÖNETİMİ
+       AYARLAR SAYFASI AÇ / KAPAT VE SEKMELER
        ========================================================= */
     function openSettingsPage(tabName = null) {
       settingsOpen = true;
@@ -1352,8 +1314,8 @@
       renderSettingsPageVisibility();
       renderSettingsTabs();
       fillPageDesignForm();
+      fillGiftSettingsForm();
       fillTrendyolFormForActivePage();
-      renderGiftToggleUI();
       renderPreview();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -1405,58 +1367,14 @@
         alertDot.classList.add("hidden");
       }
 
-      const intDot = document.getElementById("stabIntegrationsDot");
-      intDot.className = `w-2 h-2 rounded-full shrink-0 ${anyPolling ? "bg-emerald-500 animate-pulse" : anyErr ? "bg-red-500" : "bg-gray-300"}`;
+      document.getElementById("stabIntegrationsDot").className =
+        `w-2 h-2 rounded-full shrink-0 ${anyPolling ? "bg-emerald-500 animate-pulse" : anyErr ? "bg-red-500" : "bg-gray-300"}`;
       document.getElementById("stabUpdatesDot").classList.toggle("hidden", !hasUpdateDot);
     }
 
-    function renderGiftToggleUI() {
-      const pg = getActivePage();
-      const on = pg.giftEnabled !== false;
-
-      // Ayarlardaki tüm senkron İkram Ayarı anahtarlarını güncelle
-      document.querySelectorAll(".gift-switch-btn").forEach(btn => {
-        btn.setAttribute("aria-checked", String(on));
-        const badge = btn.querySelector(".gift-switch-badge");
-        const desc = btn.querySelector(".gift-switch-desc");
-        const track = btn.querySelector(".gift-switch-track");
-        const knob = btn.querySelector(".gift-switch-knob");
-
-        badge.textContent = on ? "Açık" : "Kapalı";
-        badge.className = `gift-switch-badge text-[11px] font-extrabold px-2 py-0.5 rounded-md ${
-          on ? "bg-emerald-600 text-white" : "bg-gray-200 text-gray-700"
-        }`;
-        desc.innerHTML = on
-          ? `<b>Açık:</b> Gelen siparişlerin içeriği kontrol edilir; içecek/menü yoksa <b>İkramlı</b>, varsa <b>İkramsız</b> fiş çıkar.`
-          : `<b>Kapalı:</b> Sipariş içeriği hiç kontrol edilmeden tüm siparişlere doğrudan <b>İkramsız ve İsimli</b> fiş çıkar.`;
-        track.className = `gift-switch-track relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors ${
-          on ? "bg-emerald-600" : "bg-gray-300"
-        }`;
-        knob.className = `gift-switch-knob inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${
-          on ? "translate-x-6" : "translate-x-1"
-        }`;
-      });
-
-      // Ana ekrandaki rozet
-      const mainBadge = document.getElementById("mainGiftModeBadge");
-      mainBadge.textContent = on ? "🎁 İkram Açık" : "🧾 İkram Kapalı (Doğrudan İkramsız)";
-      mainBadge.className = `text-[11px] font-extrabold px-2 py-0.5 rounded-lg border ${
-        on
-          ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-          : "bg-gray-100 text-gray-700 border-gray-300"
-      }`;
-
-      // Entegrasyon içindeki kelime kutusu görünümü
-      const kwWrap = document.getElementById("tyKeywordsWrap");
-      const kwOffTag = document.getElementById("tyKeywordsOffTag");
-      if (kwWrap && kwOffTag) {
-        kwWrap.classList.toggle("opacity-50", !on);
-        kwOffTag.classList.toggle("hidden", on);
-      }
-    }
-
     /* =========================================================
-       TERMAL FİŞ İKONLARI VE HTML ÜRETİCİ (FeroPos adı asla geçmez)
+       TERMAL FİŞ SVG İKONLARI VE TASARIM MOTORU
+       (Fişte kesinlikle program adı FeroPos yer almaz)
        ========================================================= */
     const SVG_ICONS = {
       servis: `<svg viewBox="0 0 24 24" class="ic" fill="none" stroke="#000" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="2.5" y="12" width="3.5" height="6" rx="1.5" fill="#000"/><rect x="18" y="12" width="3.5" height="6" rx="1.5" fill="#000"/><path d="M18 18a4 4 0 0 1-4 4h-2"/></svg>`,
@@ -1500,14 +1418,27 @@
           print-color-adjust: exact;
         }
         .slip + .slip { break-before: page; page-break-before: always; }
-        .logo { font-family: Georgia, "Times New Roman", serif; font-size: ${is58 ? "1.95em" : "2.25em"}; font-weight: 900; letter-spacing: 0.4px; line-height: 1.02; margin: 0; padding: 0; word-break: break-word; }
+        .logo {
+          font-family: Georgia, "Times New Roman", serif;
+          font-size: ${is58 ? "1.95em" : "2.25em"};
+          font-weight: 900;
+          letter-spacing: 0.4px;
+          line-height: 1.02;
+          margin: 0;
+          padding: 0;
+          word-break: break-word;
+        }
         .slogan-row { display: flex; align-items: center; justify-content: center; gap: 5px; margin: 3px 0 4px; }
         .slogan-row .line { flex: 1; height: 1.5px; background: #000; }
         .slogan { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 700; font-size: 0.9em; white-space: nowrap; }
         .dashed { border: 0; border-top: 1.5px dashed #000; margin: 4px 0 6px; }
         .greeting { font-size: ${is58 ? "1.28em" : "1.42em"}; font-weight: 900; letter-spacing: 0.2px; line-height: 1.12; margin: 0 0 4px; word-break: break-word; }
         .gift-ribbon-wrap { display: flex; align-items: center; justify-content: center; margin: 4px 0 5px; }
-        .gift-ribbon { width: 100%; background: #000; color: #fff; padding: ${is58 ? "4px 3px" : "5px 4px"}; border-radius: 4px; display: flex; align-items: center; justify-content: center; gap: 3px; font-size: ${is58 ? "0.74em" : "0.84em"}; font-weight: 900; letter-spacing: 0.1px; line-height: 1.15; }
+        .gift-ribbon {
+          width: 100%; background: #000; color: #fff; padding: ${is58 ? "4px 3px" : "5px 4px"}; border-radius: 4px;
+          display: flex; align-items: center; justify-content: center; gap: 3px;
+          font-size: ${is58 ? "0.74em" : "0.84em"}; font-weight: 900; letter-spacing: 0.1px; line-height: 1.15;
+        }
         .gift-ribbon .star { width: 0.95em; height: 0.95em; color: #fff; flex-shrink: 0; }
         .afiyet { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 900; font-size: ${is58 ? "1.38em" : "1.55em"}; line-height: 1.08; margin: 2px 0 3px; }
         .subtext { font-size: 0.92em; font-weight: 700; line-height: 1.26; margin: 0 0 6px; }
@@ -1626,9 +1557,7 @@
           printerName: targetPage.printerName || "",
           silent
         }).then(res => {
-          if (!res || !res.ok) {
-            toast("Yazdırma hatası: " + (res?.error || "Yazıcıya ulaşılamadı"), "err");
-          }
+          if (!res || !res.ok) toast("Yazdırma hatası: " + (res?.error || "Yazıcıya ulaşılamadı"), "err");
         }).catch(err => toast("Yazdırma hatası: " + err.message, "err"));
         return;
       }
@@ -1659,8 +1588,6 @@
           } else if (mode === "driver") {
             mm = null;
             doc.getElementById("pageSize").textContent = `@page{margin:0!important}`;
-          } else {
-            doc.getElementById("pageSize").textContent = `@page{size:${w}mm 297mm;margin:0!important}`;
           }
           setMainPrintSize(w, mm);
 
@@ -1674,7 +1601,6 @@
           toast("Fiş hazırlanamadı.", "err");
         }
       };
-
       setTimeout(() => requestAnimationFrame(go), 60);
     }
 
@@ -1713,7 +1639,7 @@
         time: timeStr
       });
       if (printHistory.length > 15) printHistory = printHistory.slice(0, 15);
-      lsSet(STORAGE_KEY_HISTORY, printHistory);
+      persistKey("history", printHistory);
       renderHistory();
 
       const pageTag = pages.length > 1 ? `[${targetPage.brandName}] ` : "";
@@ -1737,25 +1663,85 @@
     }
 
     /* =========================================================
-       SAYFA VE ARAYÜZ GÜNCELLEME
+       SAYFA VE İKRAM AYARLARI ARAYÜZ GÜNCELLEME
        ========================================================= */
-    async function savePageEverywhere(pageObj) {
-      const idx = pages.findIndex(p => p.id === pageObj.id);
-      const updated = createDefaultPage(pageObj);
-      if (idx >= 0) pages[idx] = updated;
-      else pages.push(updated);
-      await persistStore();
-
-      const poller = pollers.get(updated.id);
-      if (poller && poller.isPolling) startPagePolling(updated.id);
+    async function savePagesState() {
+      await persistKey("pages", pages);
+      await persistKey("activePageId", activePageId);
       renderAllPageUI();
     }
 
     function selectPage(pageId) {
       if (!pages.some(p => p.id === pageId)) return;
       activePageId = pageId;
-      lsSet(STORAGE_KEY_ACTIVE_PAGE, activePageId);
+      persistKey("activePageId", activePageId);
       renderAllPageUI();
+    }
+
+    function fillGiftSettingsForm() {
+      const pg = getActivePage();
+      const enabled = pg.giftEnabled !== false;
+      const mode = pg.giftMode === "always" ? "always" : "smart";
+
+      document.getElementById("giftActivePageName").textContent = toTurkishUpper(pg.brandName || "RESTORAN");
+
+      const btn = document.getElementById("toggleGiftSettingBtn");
+      const badge = document.getElementById("giftToggleBadge");
+      const track = document.getElementById("giftSwitchTrack");
+      const knob = document.getElementById("giftSwitchKnob");
+
+      btn.setAttribute("aria-checked", String(enabled));
+      btn.classList.toggle("border-emerald-500", enabled);
+      btn.classList.toggle("bg-emerald-50/70", enabled);
+      btn.classList.toggle("border-gray-200", !enabled);
+      btn.classList.toggle("bg-gray-50", !enabled);
+
+      badge.textContent = enabled ? "Açık" : "Kapalı";
+      badge.className = `text-xs font-extrabold px-2.5 py-0.5 rounded-lg ${
+        enabled ? "bg-emerald-600 text-white" : "bg-gray-200 text-gray-700"
+      }`;
+
+      track.classList.toggle("bg-emerald-600", enabled);
+      track.classList.toggle("bg-gray-300", !enabled);
+      knob.classList.toggle("translate-x-7", enabled);
+      knob.classList.toggle("translate-x-1", !enabled);
+
+      document.getElementById("giftDisabledInfo").classList.toggle("hidden", enabled);
+      document.getElementById("giftEnabledOptions").classList.toggle("hidden", !enabled);
+      document.getElementById("giftKeywordsWrap").classList.toggle("hidden", !enabled || mode !== "smart");
+      document.getElementById("giftKeywordsInput").value = pg.keywords || DEFAULT_KEYWORDS_STR;
+
+      document.querySelectorAll(".gift-mode-btn").forEach(b => {
+        const active = b.dataset.giftMode === mode;
+        b.classList.toggle("border-brand", active);
+        b.classList.toggle("bg-brand-light/70", active);
+        b.classList.toggle("border-gray-200", !active);
+        b.classList.toggle("bg-white", !active);
+      });
+
+      // Sol menü, üst çubuk ve entegrasyon özetini güncelle
+      const stabBadge = document.getElementById("stabGiftBadge");
+      stabBadge.textContent = enabled ? "Açık" : "Kapalı";
+      stabBadge.className = `text-[10px] font-extrabold px-1.5 py-0.5 rounded ${
+        enabled ? "bg-emerald-100 text-emerald-800" : "bg-gray-200 text-gray-600"
+      }`;
+
+      const headerGiftPill = document.getElementById("headerGiftPill");
+      headerGiftPill.className = `hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-extrabold border active:scale-95 transition ${
+        enabled
+          ? "bg-orange-50 hover:bg-orange-100 text-orange-800 border-orange-200"
+          : "bg-gray-100 hover:bg-gray-200 text-gray-600 border-gray-200"
+      }`;
+      document.getElementById("headerGiftText").textContent = enabled ? "İkram: Açık" : "İkram: Kapalı";
+
+      const ruleText = !enabled
+        ? "Kapalı (Tüm siparişler doğrudan İkramsız)"
+        : mode === "always"
+          ? "Açık (Tüm siparişler İkramlı)"
+          : "Açık (İçecek/menü yoksa İkramlı)";
+
+      document.getElementById("quickGiftStatusText").textContent = `🎁 Otomatik ikram ayarı: ${enabled ? "Açık" : "Kapalı"}`;
+      document.getElementById("tyGiftRuleSummary").textContent = `🎁 İkram Kuralı: ${ruleText}`;
     }
 
     function renderPageTabs() {
@@ -1769,9 +1755,7 @@
         const st = getPageStatus(p.id);
         const dotColor = st.state === "running"
           ? "bg-emerald-500 animate-pulse"
-          : st.state === "error"
-            ? "bg-red-500"
-            : "bg-gray-300";
+          : st.state === "error" ? "bg-red-500" : "bg-gray-300";
 
         return `
           <button
@@ -1809,10 +1793,12 @@
         allBtn.classList.add("hidden");
       }
 
-      const tyDot = document.getElementById("tyHeaderDot");
-      const tyText = document.getElementById("tyHeaderText");
-      tyDot.className = `w-2.5 h-2.5 rounded-full ${anyPolling ? "bg-emerald-500 animate-pulse" : anyErr ? "bg-red-500" : "bg-gray-400"}`;
-      tyText.textContent = anyPolling ? `Otomatik Açık (${runningCount})` : anyErr ? "Bağlantı Hatası" : "Otomatik Kapalı";
+      document.getElementById("tyHeaderDot").className = `w-2.5 h-2.5 rounded-full ${
+        anyPolling ? "bg-emerald-500 animate-pulse" : anyErr ? "bg-red-500" : "bg-gray-400"
+      }`;
+      document.getElementById("tyHeaderText").textContent = anyPolling
+        ? `Otomatik Açık (${runningCount})`
+        : anyErr ? "Bağlantı Hatası" : "Otomatik Kapalı";
 
       updateSettingsIndicatorDots();
     }
@@ -1850,7 +1836,6 @@
       document.getElementById("tyPrinterSelect").value = pg.printerName || "";
       document.getElementById("tyStatuses").value = pg.triggerStatuses || "Created,Picking";
       document.getElementById("tyPollSec").value = pg.pollSeconds || 20;
-      document.getElementById("tyKeywords").value = pg.keywords || DEFAULT_KEYWORDS_STR;
       document.getElementById("tyFirstNameOnly").checked = Boolean(pg.firstNameOnly);
       document.getElementById("tyAutoNoteReply").checked = Boolean(pg.autoNoteReply);
       document.getElementById("tyAutoStart").checked = Boolean(pg.autoStart);
@@ -1868,8 +1853,8 @@
 
       renderPageTabs();
       fillPageDesignForm();
+      fillGiftSettingsForm();
       fillTrendyolFormForActivePage();
-      renderGiftToggleUI();
       renderPreview();
       renderHistory();
     }
@@ -1919,12 +1904,9 @@
       const html = buildCouponInnerHTML(upperName, isGift, hasNoteReply, getActivePage());
       const contentMarkup = `<style>${css}</style><div class="preview-scope"><div class="slip">${html}</div></div>`;
 
-      const mainPaper = document.getElementById("livePreviewPaper");
-      mainPaper.style.width = widthPx;
+      document.getElementById("livePreviewPaper").style.width = widthPx;
       document.getElementById("livePreviewContent").innerHTML = contentMarkup;
-
-      const settingsPaper = document.getElementById("settingsPreviewPaper");
-      settingsPaper.style.width = widthPx;
+      document.getElementById("settingsPreviewPaper").style.width = widthPx;
       document.getElementById("settingsPreviewContent").innerHTML = contentMarkup;
     }
 
@@ -1939,7 +1921,6 @@
 
     function renderSettingsUI() {
       const w = Number(settings.width) === 58 ? 58 : 80;
-      document.getElementById("widthBadge").textContent = `🖨 ${w} mm`;
       document.getElementById("copiesBadge").textContent = `${settings.copies} adet kopya · ${w} mm`;
       document.getElementById("copiesSelect").value = String(settings.copies);
       document.getElementById("printModeSelect").value = settings.printMode || "roll297";
@@ -1983,14 +1964,6 @@
       `).join("");
     }
 
-    function saveSettings() {
-      persistStore();
-      renderSettingsUI();
-    }
-
-    /* =========================================================
-       TRENDYOL DURUM VE SİPARİŞ LİSTESİ
-       ========================================================= */
     function renderTrendyolOrders(orders, pageId) {
       const orderListEl = document.getElementById("tyOrderList");
       if (!Array.isArray(orders) || !orders.length) {
@@ -2009,9 +1982,7 @@
               ${o.autoNoteReply ? `<span class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">📝 Notlu</span>` : ""}
               <span class="text-gray-400">#${esc(o.orderNumber)}</span>
             </div>
-            <div class="text-[11px] text-gray-500 truncate mt-0.5" title="${esc((o.items || []).join(", "))}">
-              ${esc(o.matchedReason)}
-            </div>
+            <div class="text-[11px] text-gray-500 truncate mt-0.5">${esc(o.matchedReason)}</div>
           </div>
           <button type="button" data-ty-print="${i}" class="shrink-0 px-2.5 py-1.5 rounded-lg font-bold bg-white border border-gray-300 text-gray-800 hover:bg-gray-100 active:scale-95 transition">🖨 Bas</button>
         </div>
@@ -2022,7 +1993,6 @@
 
     function applyTrendyolStatusUI(st) {
       if (!st) return;
-      pageStatuses[st.pageId] = st;
       renderPageTabs();
       if (st.pageId !== activePageId) return;
 
@@ -2042,148 +2012,71 @@
     }
 
     /* =========================================================
-       CANLI INDEX.HTML VE .EXE GÜNCELLEME LİSTELERİ
+       ANLIK index.html OTA GÜNCELLEME LİSTESİ
        ========================================================= */
-    function renderWebCommitsList(commits) {
-      cachedWebCommits = Array.isArray(commits) ? commits : [];
-      const box = document.getElementById("updWebCommitsList");
-
-      if (!cachedWebCommits.length) {
-        box.innerHTML = `<p class="text-xs text-gray-400 text-center py-3">Henüz index.html güncellemesi bulunamadı.</p>`;
+    function renderOtaCommitsList(commits) {
+      cachedCommits = Array.isArray(commits) ? commits : [];
+      const box = document.getElementById("otaCommitsList");
+      if (!cachedCommits.length) {
+        box.innerHTML = `<p class="text-xs text-gray-400 text-center py-3">Henüz index.html geçmişi bulunamadı.</p>`;
         return;
       }
 
-      box.innerHTML = cachedWebCommits.map((c, idx) => {
-        let actionHtml = "";
-        if (c.isCurrent) {
-          actionHtml = `<span class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800">✓ Yüklü</span>`;
-        } else if (c.isLatest) {
-          actionHtml = `<button type="button" data-apply-web="${idx}" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white active:scale-95 transition">⚡ Güncelle</button>`;
-        } else {
-          actionHtml = `<button type="button" data-apply-web="${idx}" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-amber-500 hover:bg-amber-600 text-white active:scale-95 transition">⏪ Geri Dön</button>`;
+      box.innerHTML = cachedCommits.map((c, idx) => {
+        const isCurrent = Boolean(c.isActive);
+        const isNew = Boolean(c.isLatest && !isCurrent);
+
+        let btnHtml = `<button type="button" data-ota-install="${idx}" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-amber-500 hover:bg-amber-600 text-white active:scale-95 transition">⏪ Geri Dön</button>`;
+        if (isNew) {
+          btnHtml = `<button type="button" data-ota-install="${idx}" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white active:scale-95 transition">⚡ Güncelle</button>`;
+        } else if (isCurrent) {
+          btnHtml = `<span class="text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg bg-indigo-100 text-indigo-800">✓ Yüklü</span>`;
         }
 
         return `
-          <div class="p-3 rounded-xl border ${c.isCurrent ? "bg-indigo-50/70 border-indigo-200" : c.isLatest ? "bg-emerald-50/70 border-emerald-200" : "bg-gray-50 border-gray-200"} flex items-center justify-between gap-3">
+          <div class="p-3 rounded-xl border ${isNew ? "bg-emerald-50/70 border-emerald-200" : isCurrent ? "bg-indigo-50/60 border-indigo-200" : "bg-gray-50 border-gray-200"} flex items-center justify-between gap-3">
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-xs font-extrabold text-gray-900 font-mono">${esc(c.shortSha)}</span>
-                ${c.isLatest && !c.isCurrent ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-600 text-white">YENİ</span>` : ""}
-                ${c.isCurrent ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-indigo-600 text-white">AKTİF</span>` : ""}
-                ${c.isCached ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white border border-gray-300 text-gray-600">💾 Hazır</span>` : ""}
-                <span class="text-[11px] text-gray-400">${esc(fmtShortDate(c.date))}</span>
-              </div>
-              <p class="text-xs font-semibold text-gray-700 truncate mt-0.5">${esc(c.message)}</p>
-            </div>
-            <div class="shrink-0">${actionHtml}</div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function renderReleasesList(releases) {
-      cachedReleases = Array.isArray(releases) ? releases : [];
-      const box = document.getElementById("updReleasesList");
-
-      if (!cachedReleases.length) {
-        box.innerHTML = `<p class="text-xs text-gray-400 text-center py-2">Yayınlanmış .exe sürümü bulunamadı.</p>`;
-        return;
-      }
-
-      box.innerHTML = cachedReleases.map((r, idx) => {
-        const isNew = r.comparison > 0;
-        const isCurrent = r.comparison === 0;
-        const isOlder = r.comparison < 0;
-        const sizeMb = r.asset?.size ? `${(r.asset.size / (1024 * 1024)).toFixed(1)} MB` : "";
-
-        let actionHtml = `<span class="text-[11px] font-bold text-gray-400">.exe yok</span>`;
-        if (r.asset) {
-          if (isNew) {
-            actionHtml = `<button type="button" data-install-rel="${idx}" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white active:scale-95 transition">⬇️ Kur</button>`;
-          } else if (isOlder) {
-            actionHtml = `<button type="button" data-install-rel="${idx}" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-amber-500 hover:bg-amber-600 text-white active:scale-95 transition">⏪ Geri Dön</button>`;
-          } else {
-            actionHtml = `<button type="button" data-install-rel="${idx}" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-gray-100 hover:bg-gray-200 text-gray-700 transition">↻ Tekrar Kur</button>`;
-          }
-        }
-
-        return `
-          <div class="p-2.5 rounded-xl border ${isNew ? "bg-emerald-50/60 border-emerald-200" : isCurrent ? "bg-indigo-50/50 border-indigo-200" : "bg-gray-50 border-gray-200"} flex items-center justify-between gap-3">
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-xs font-extrabold text-gray-900">${esc(r.tag)}</span>
+                <span class="text-xs font-extrabold text-gray-900 truncate">${esc(c.message)}</span>
+                <code class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white border border-gray-200 text-gray-600">${esc(c.shortSha)}</code>
                 ${isNew ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-600 text-white">YENİ</span>` : ""}
-                ${isCurrent ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-indigo-600 text-white">YÜKLÜ</span>` : ""}
-                <span class="text-[11px] text-gray-400">${esc(fmtShortDate(r.publishedAt))}${sizeMb ? " · " + sizeMb : ""}</span>
+                ${c.isCached ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white border border-gray-300 text-gray-700">💾 Hazır</span>` : ""}
               </div>
+              <div class="text-[11px] text-gray-400 mt-0.5">${esc(fmtShortDateTime(c.date))}${c.author ? " · " + esc(c.author) : ""}</div>
             </div>
-            <div class="shrink-0">${actionHtml}</div>
+            <div class="shrink-0">${btnHtml}</div>
           </div>
         `;
       }).join("");
     }
 
-    function showUpdateBannerFromPayload(payload) {
-      if (payload.webUpdateAvailable && payload.latestWebCommit) {
-        pendingBannerAction = { kind: "web", target: payload.latestWebCommit };
-        hasUpdateDot = true;
-        updateSettingsIndicatorDots();
-        document.getElementById("updateBannerText").textContent =
-          `Yeni güncelleme hazır (${payload.latestWebCommit.shortSha}: ${payload.latestWebCommit.message}) — 1 saniyede uygulayın!`;
-        document.getElementById("bannerInstallBtn").textContent = "⚡ Hemen Güncelle (1 sn)";
-        document.getElementById("updateBanner").classList.remove("hidden");
-        return;
-      }
-
-      if (payload.exeUpdateAvailable && payload.latestRelease) {
-        pendingBannerAction = { kind: "exe", target: payload.latestRelease };
-        hasUpdateDot = true;
-        updateSettingsIndicatorDots();
-        document.getElementById("updateBannerText").textContent =
-          `Yeni uygulama sürümü hazır: ${payload.latestRelease.tag} (Mevcut: v${payload.currentVersion})`;
-        document.getElementById("bannerInstallBtn").textContent = "⬇️ Hemen Kur";
-        document.getElementById("updateBanner").classList.remove("hidden");
-      }
+    function showOtaBanner(commit) {
+      latestOtaCommit = commit;
+      hasUpdateDot = true;
+      updateSettingsIndicatorDots();
+      document.getElementById("updateBannerText").textContent =
+        `Yeni güncelleme hazır (${commit.shortSha}): “${commit.message}” — 1 saniyede uygulayın!`;
+      document.getElementById("updateBanner").classList.remove("hidden");
     }
 
-    async function handleApplyWebCommit(commit) {
-      if (!commit) return;
+    async function handleOtaInstall(commit) {
+      if (!commit || !commit.sha) return;
       const isRollback = !commit.isLatest;
       const ok = await openConfirmModal({
-        title: isRollback ? `Önceki Sürüme Dön (${commit.shortSha})` : `Yeni Sürümü Uygula (${commit.shortSha})`,
+        title: isRollback ? `Eski Sürüme Dön (${commit.shortSha})` : `Güncellemeyi Uygula (${commit.shortSha})`,
         message: isRollback
-          ? `“${commit.message}” (${commit.shortSha}) sürümüne dönülsün mü?\n\nTüm restoran ve Trendyol ayarlarınız korunur, ekran 1 saniyede yenilenir.`
-          : `“${commit.message}” (${commit.shortSha}) güncellemesi uygulansın mı?\n\nKurulum gerekmeden 1 saniyede güncellenecek ve tüm ayarlarınız korunacaktır.`,
-        okText: isRollback ? "⏪ Geri Dön" : "⚡ Güncelle",
+          ? `“${commit.message}” sürümüne geri dönmek istiyor musunuz?\n\nTüm restoran, ikram ve API ayarlarınız korunur; arayüz 1 saniyede yenilenir.`
+          : `“${commit.message}” güncellemesi indirilsin mi?\n\nKurulum gerekmez, 1 saniyede uygulanır ve ayarlarınız korunur.`,
+        okText: isRollback ? "⏪ Geri Dön" : "⚡ Şimdi Güncelle",
         danger: isRollback
       });
       if (!ok) return;
 
-      document.getElementById("updProgressWrap").classList.remove("hidden");
-      const res = await window.electronAPI.applyWebUpdate(commit);
+      toast("⚡ Güncelleme uygulanıyor...", "ok");
+      const res = await window.electronAPI.otaInstall(commit);
       if (!res || !res.ok) {
         toast(res?.error || "Güncelleme uygulanamadı.", "err");
       }
-    }
-
-    async function handleInstallRelease(release) {
-      if (!release || !release.asset) {
-        toast("Bu sürümde .exe dosyası bulunamadı.", "err");
-        return;
-      }
-      const isRollback = release.comparison < 0;
-      const ok = await openConfirmModal({
-        title: isRollback ? `${release.tag} (.exe) Sürümüne Geri Dön` : `${release.tag} (.exe) Kurulumu`,
-        message: `${release.tag} kurulum dosyası indirilip başlatılacak. Restoran ayarlarınız korunur. Devam edilsin mi?`,
-        okText: isRollback ? "⏪ Geri Dön" : "⬇️ Kur",
-        danger: isRollback
-      });
-      if (!ok) return;
-
-      openSettingsPage("updates");
-      document.getElementById("updProgressWrap").classList.remove("hidden");
-      const res = await window.electronAPI.installRelease(release);
-      if (!res || !res.ok) toast(res?.error || "Kurulum başlatılamadı.", "err");
     }
 
     /* =========================================================
@@ -2194,28 +2087,19 @@
       else openSettingsPage();
     });
     document.getElementById("backToMainBtn").addEventListener("click", closeSettingsPage);
-    document.getElementById("quickOpenReceiptSettings").addEventListener("click", () => openSettingsPage("receipt"));
+    document.getElementById("headerGiftPill").addEventListener("click", () => openSettingsPage("gift"));
+    document.getElementById("quickOpenGiftSettings").addEventListener("click", () => openSettingsPage("gift"));
+    document.getElementById("tyJumpToGiftBtn").addEventListener("click", () => {
+      activeSettingsTab = "gift";
+      renderSettingsTabs();
+      fillGiftSettingsForm();
+    });
     document.getElementById("headerTrendyolPill").addEventListener("click", () => openSettingsPage("integrations"));
 
     document.querySelectorAll(".stab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         activeSettingsTab = btn.dataset.settingsTab;
         renderSettingsTabs();
-      });
-    });
-
-    // İKRAM AYARI ANAHTARI (Anında kaydeder ve dinleme durumuna hemen etki eder)
-    document.querySelectorAll("[data-gift-toggle]").forEach(btn => {
-      btn.addEventListener("click", async () => {
-        const pg = getActivePage();
-        pg.giftEnabled = pg.giftEnabled === false ? true : false;
-        await savePageEverywhere(pg);
-        toast(
-          pg.giftEnabled
-            ? `🎁 ${pg.brandName}: İkram ayarı AÇILDI (içecek/menü kontrolü aktif)`
-            : `🧾 ${pg.brandName}: İkram ayarı KAPATILDI (tüm siparişler doğrudan ikramsız basılacak)`,
-          pg.giftEnabled ? "ok" : "dark"
-        );
       });
     });
 
@@ -2236,6 +2120,7 @@
     });
     document.getElementById("settingsStoreSelect").addEventListener("change", e => selectPage(e.target.value));
 
+    // --- Fiş Tasarımı Olayları ---
     ["pgIcon", "pgBrandName", "pgSlogan", "pgCouponTop", "pgCouponAmount", "pgCouponGift", "pgCouponSubtitle", "pgPlatformText", "pgGiftRibbon"].forEach(id => {
       document.getElementById(id).addEventListener("input", () => {
         const pg = getActivePage();
@@ -2255,10 +2140,7 @@
     document.getElementById("savePageDesignBtn").addEventListener("click", async () => {
       const pg = getActivePage();
       const brand = toTurkishUpper(document.getElementById("pgBrandName").value);
-      if (!brand) {
-        toast("Restoran / Marka adı boş bırakılamaz.", "err");
-        return;
-      }
+      if (!brand) return toast("Restoran / Marka adı boş bırakılamaz.", "err");
       pg.icon = document.getElementById("pgIcon").value;
       pg.brandName = brand;
       pg.slogan = document.getElementById("pgSlogan").value.trim();
@@ -2268,7 +2150,7 @@
       pg.couponSubtitle = document.getElementById("pgCouponSubtitle").value.trim() || "Bir sonraki siparişinizde geçerlidir.";
       pg.platformText = document.getElementById("pgPlatformText").value.trim() || "Trendyol'da";
       pg.giftRibbonText = toTurkishUpper(document.getElementById("pgGiftRibbon").value) || "BU ÜRÜN BİZDEN SİZE İKRAMIMIZDIR";
-      await savePageEverywhere(pg);
+      await savePagesState();
       toast(`✓ ${pg.brandName} fiş tasarımı kaydedildi.`, "ok");
     });
 
@@ -2281,16 +2163,14 @@
         storeId: "",
         autoStart: false
       });
-      await savePageEverywhere(copy);
-      selectPage(copy.id);
+      pages.push(copy);
+      activePageId = copy.id;
+      await savePagesState();
       toast(`📋 ${copy.brandName} oluşturuldu.`, "ok");
     });
 
     document.getElementById("deletePageBtn").addEventListener("click", async () => {
-      if (pages.length <= 1) {
-        toast("En az 1 sayfa kalmalıdır.", "warn");
-        return;
-      }
+      if (pages.length <= 1) return toast("En az 1 sayfa kalmalıdır.", "warn");
       const cur = getActivePage();
       const ok = await openConfirmModal({
         title: "Sayfayı Sil",
@@ -2299,18 +2179,44 @@
         danger: true
       });
       if (!ok) return;
-
       stopPagePolling(cur.id, false);
       pollers.delete(cur.id);
-      delete pageStatuses[cur.id];
       pages = pages.filter(p => p.id !== cur.id);
       activePageId = pages[0].id;
-      await persistStore();
-      renderAllPageUI();
+      await savePagesState();
       toast(`🗑 ${cur.brandName} silindi.`);
     });
 
-    // Yeni Sayfa Modalı
+    // --- İkram Ayarı Olayları ---
+    document.getElementById("toggleGiftSettingBtn").addEventListener("click", async () => {
+      const pg = getActivePage();
+      pg.giftEnabled = pg.giftEnabled === false ? true : false;
+      await savePagesState();
+      toast(
+        pg.giftEnabled
+          ? `🎁 ${pg.brandName}: İkram ayarı AÇILDI`
+          : `🧾 ${pg.brandName}: İkram ayarı KAPATILDI (Doğrudan İkramsız)`,
+        pg.giftEnabled ? "ok" : "dark"
+      );
+    });
+
+    document.querySelectorAll(".gift-mode-btn").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const pg = getActivePage();
+        pg.giftMode = btn.dataset.giftMode === "always" ? "always" : "smart";
+        await savePagesState();
+        toast(pg.giftMode === "always" ? "Tüm siparişlere ikramlı seçildi." : "Akıllı içecek/menü filtresi seçildi.", "ok");
+      });
+    });
+
+    document.getElementById("saveGiftSettingsBtn").addEventListener("click", async () => {
+      const pg = getActivePage();
+      pg.keywords = document.getElementById("giftKeywordsInput").value.trim() || DEFAULT_KEYWORDS_STR;
+      await savePagesState();
+      toast(`💾 ${pg.brandName} ikram ayarları kaydedildi.`, "ok");
+    });
+
+    // --- Yeni Sayfa Modalı ---
     const newPageModal = document.getElementById("newPageModal");
     const openNewPageModal = () => {
       document.getElementById("npBrandName").value = "";
@@ -2343,13 +2249,14 @@
         couponAmount: document.getElementById("npCouponAmount").value.trim() || "200 TL",
         platformText: document.getElementById("npPlatformText").value.trim() || "Trendyol'da"
       });
-      await savePageEverywhere(newPg);
+      pages.push(newPg);
+      activePageId = newPg.id;
+      await savePagesState();
       closeNewPageModal();
-      selectPage(newPg.id);
       toast(`✓ ${brand} eklendi!`, "ok");
     });
 
-    // Ana Ekran İsim & Yazdırma
+    // --- Ana Ekran İsim & Baskı Olayları ---
     document.getElementById("customerName").addEventListener("input", updateNameUI);
     document.getElementById("clearNameBtn").addEventListener("click", () => {
       const input = document.getElementById("customerName");
@@ -2377,30 +2284,35 @@
       });
     });
 
-    // Yazıcı Ayarları
+    // --- Yazıcı Ayarları Olayları ---
     document.querySelectorAll(".width-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         settings.width = Number(btn.dataset.width) === 58 ? 58 : 80;
-        saveSettings();
+        persistKey("settings", settings);
+        renderSettingsUI();
         toast(`Kağıt genişliği: ${settings.width} mm`);
       });
     });
     document.getElementById("copiesSelect").addEventListener("change", e => {
       settings.copies = Number(e.target.value) || 1;
-      saveSettings();
+      persistKey("settings", settings);
+      renderSettingsUI();
     });
     document.getElementById("printModeSelect").addEventListener("change", e => {
       settings.printMode = e.target.value || "roll297";
-      saveSettings();
+      persistKey("settings", settings);
+      renderSettingsUI();
       toast("Termal sayfa modu güncellendi.", "ok");
     });
     document.getElementById("bigFontCheck").addEventListener("change", e => {
       settings.big = e.target.checked;
-      saveSettings();
+      persistKey("settings", settings);
+      renderSettingsUI();
     });
     document.getElementById("autoClearCheck").addEventListener("change", e => {
       settings.autoClear = e.target.checked;
-      saveSettings();
+      persistKey("settings", settings);
+      renderSettingsUI();
     });
     document.getElementById("silentTestPrintBtn").addEventListener("click", () => {
       triggerPrint(previewMode === "gift", document.getElementById("customerName").value || "TEST", noteReplyOn, { silent: true });
@@ -2408,6 +2320,7 @@
     document.getElementById("dialogTestPrintBtn").addEventListener("click", () => {
       triggerPrint(previewMode === "gift", document.getElementById("customerName").value || "TEST", noteReplyOn, { silent: false });
     });
+
     document.getElementById("historyList").addEventListener("click", e => {
       const btn = e.target.closest("[data-reprint]");
       if (!btn) return;
@@ -2418,289 +2331,270 @@
     });
     document.getElementById("clearHistoryBtn").addEventListener("click", () => {
       printHistory = [];
-      lsSet(STORAGE_KEY_HISTORY, printHistory);
+      persistKey("history", printHistory);
       renderHistory();
       toast("Yazdırma geçmişi temizlendi.");
     });
 
-    /* =========================================================
-       ELECTRON BAŞLATMA
-       ========================================================= */
-    async function initElectronApp() {
-      const isDesktopApp = Boolean(window.electronAPI);
+    // --- Trendyol Entegrasyon Olayları ---
+    const readTrendyolFormIntoActivePage = () => {
+      const pg = getActivePage();
+      pg.supplierId = document.getElementById("tySupplierId").value.trim();
+      pg.storeId = document.getElementById("tyStoreId").value.trim();
+      pg.apiKey = document.getElementById("tyApiKey").value.trim();
+      pg.apiSecret = document.getElementById("tyApiSecret").value.trim();
+      pg.executorEmail = document.getElementById("tyEmail").value.trim();
+      pg.printerName = document.getElementById("tyPrinterSelect").value;
+      pg.triggerStatuses = document.getElementById("tyStatuses").value;
+      pg.pollSeconds = Number(document.getElementById("tyPollSec").value) || 20;
+      pg.firstNameOnly = document.getElementById("tyFirstNameOnly").checked;
+      pg.autoNoteReply = document.getElementById("tyAutoNoteReply").checked;
+      pg.autoStart = document.getElementById("tyAutoStart").checked;
+      return pg;
+    };
 
-      document.getElementById("integrationsWebNotice").classList.toggle("hidden", isDesktopApp);
-      document.getElementById("updatesWebNotice").classList.toggle("hidden", isDesktopApp);
-      document.getElementById("trendyolPanel").classList.toggle("hidden", !isDesktopApp);
-      document.getElementById("updaterPanel").classList.toggle("hidden", !isDesktopApp);
+    document.getElementById("tySaveBtn").addEventListener("click", async () => {
+      const pg = readTrendyolFormIntoActivePage();
+      await savePagesState();
+      if (getPageStatus(pg.id).isPolling) startPagePolling(pg.id);
+      toast(`💾 ${pg.brandName} entegrasyon ayarları kaydedildi.`, "ok");
+    });
 
-      if (!isDesktopApp) return;
-
-      document.getElementById("headerTrendyolPill").classList.remove("hidden");
-      document.getElementById("headerTrendyolPill").classList.add("inline-flex");
-      document.getElementById("dialogTestPrintBtn").classList.remove("hidden");
-
-      const pollBtn = document.getElementById("tyTogglePollBtn");
-      const orderListEl = document.getElementById("tyOrderList");
-
-      // 1) Yazıcıları yükle
+    document.getElementById("tyTestBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("tyTestBtn");
+      btn.disabled = true;
+      btn.textContent = "Kontrol ediliyor...";
       try {
-        availablePrinters = await window.electronAPI.getPrinters();
-        const sel = document.getElementById("tyPrinterSelect");
-        sel.innerHTML = `<option value="">Windows Varsayılan Yazıcısı</option>` +
-          availablePrinters.map(p => `<option value="${esc(p.name)}">${esc(p.displayName)}${p.isDefault ? " (Varsayılan)" : ""}</option>`).join("");
-      } catch (e) {
-        console.warn("Yazıcı listesi alınamadı:", e);
+        const tempPg = createDefaultPage({ ...getActivePage(), ...readTrendyolFormIntoActivePage() });
+        const packages = await fetchTrendyolPackages(tempPg);
+        const analyzed = packages.map(p => analyzeTrendyolPackage(p, tempPg)).filter(o => o.id);
+        toast(`✓ ${tempPg.brandName}: Son 3 saatte ${analyzed.length} sipariş bulundu.`, "ok");
+        renderTrendyolOrders(analyzed.slice(0, 12), tempPg.id);
+      } catch (err) {
+        toast(err.message || "Bağlantı başarısız.", "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🔍 Bağlantıyı Test Et";
+      }
+    });
+
+    document.getElementById("tyTogglePollBtn").addEventListener("click", async () => {
+      const pg = getActivePage();
+      if (document.getElementById("tyTogglePollBtn").dataset.polling === "1") {
+        stopPagePolling(pg.id, true);
+        toast(`${pg.brandName} otomatik dinleme durduruldu.`);
+      } else {
+        readTrendyolFormIntoActivePage();
+        await savePagesState();
+        startPagePolling(pg.id);
+        toast(`${pg.brandName} otomatik dinleme başlatıldı.`, "ok");
+      }
+    });
+
+    document.getElementById("allPollToggleBtn").addEventListener("click", () => {
+      const btn = document.getElementById("allPollToggleBtn");
+      if (btn.dataset.any === "1") {
+        pages.forEach(p => stopPagePolling(p.id, true));
+        toast("Tüm sayfaların otomatik dinlemesi durduruldu.");
+      } else {
+        let count = 0;
+        pages.forEach(p => {
+          if (p.supplierId && p.apiKey && p.apiSecret) {
+            startPagePolling(p.id);
+            count++;
+          }
+        });
+        if (count) toast(`▶ ${count} sayfa aynı anda dinlenmeye başladı.`, "ok");
+        else toast("Önce Ayarlar → Entegrasyonlar'dan en az bir sayfanın API bilgilerini kaydedin.", "warn");
+      }
+    });
+
+    document.getElementById("tyClearPrintedBtn").addEventListener("click", async () => {
+      const pg = getActivePage();
+      const prefix = `${pg.id}::`;
+      for (const k of [...printedIds]) if (k.startsWith(prefix)) printedIds.delete(k);
+      await savePrintedIds();
+      toast(`${pg.brandName} sipariş hafızası sıfırlandı.`);
+    });
+
+    document.getElementById("tyOrderList").addEventListener("click", e => {
+      const btn = e.target.closest("[data-ty-print]");
+      const el = document.getElementById("tyOrderList");
+      if (!btn || !el._orders) return;
+      const o = el._orders[Number(btn.dataset.tyPrint)];
+      const pg = pages.find(p => p.id === el._pageId) || getActivePage();
+      if (o) triggerPrint(o.isGift, o.customerName, o.autoNoteReply, { pageObj: pg });
+    });
+
+    /* =========================================================
+       BAŞLATMA (Veri Yükleme + OTA Güncelleme + Otomatik Başlatma)
+       ========================================================= */
+    async function bootApp() {
+      const isDesktop = Boolean(window.electronAPI);
+
+      document.getElementById("integrationsWebNotice").classList.toggle("hidden", isDesktop);
+      document.getElementById("updatesWebNotice").classList.toggle("hidden", isDesktop);
+      document.getElementById("trendyolPanel").classList.toggle("hidden", !isDesktop);
+      document.getElementById("updaterPanel").classList.toggle("hidden", !isDesktop);
+
+      // 1) Kalıcı verileri yükle
+      let loadedStore = {};
+      if (isDesktop && typeof window.electronAPI.storageGetAll === "function") {
+        try { loadedStore = (await window.electronAPI.storageGetAll()) || {}; } catch {}
       }
 
-      // 2) Diskteki kalıcı ayarları yükle (v1.2.0'dan aktarılan veriler dahil)
-      await loadStoreFromDisk();
+      const savedSettings = loadedStore.settings || lsGet("feropos_settings", null) || lsGet("hp_kupon_settings_v2", null);
+      if (savedSettings && typeof savedSettings === "object") {
+        settings = { ...settings, ...savedSettings };
+      }
+
+      const savedPages = loadedStore.pages || lsGet("feropos_pages", null) || lsGet("hp_kupon_pages_v1", null);
+      if (Array.isArray(savedPages) && savedPages.length) {
+        pages = savedPages.map(p => createDefaultPage(p));
+      }
+
+      const savedActiveId = loadedStore.activePageId || lsGet("feropos_activePageId", null) || lsGet("hp_kupon_active_page_v1", null);
+      activePageId = pages.some(p => p.id === savedActiveId) ? savedActiveId : pages[0].id;
+
+      const savedHistory = loadedStore.history || lsGet("feropos_history", null) || lsGet("hp_kupon_history_v2", null);
+      if (Array.isArray(savedHistory)) printHistory = savedHistory.slice(0, 15);
+
+      const savedPrinted = loadedStore.printedIds || lsGet("feropos_printedIds", []);
+      if (Array.isArray(savedPrinted)) printedIds = new Set(savedPrinted.slice(-3000));
+
+      // 2) Electron özel bileşenleri
+      if (isDesktop) {
+        document.getElementById("headerTrendyolPill").classList.remove("hidden");
+        document.getElementById("headerTrendyolPill").classList.add("inline-flex");
+        document.getElementById("dialogTestPrintBtn").classList.remove("hidden");
+
+        // Yazıcıları listele
+        try {
+          availablePrinters = await window.electronAPI.getPrinters();
+          const sel = document.getElementById("tyPrinterSelect");
+          sel.innerHTML = `<option value="">Windows Varsayılan Yazıcısı</option>` +
+            availablePrinters.map(p => `<option value="${esc(p.name)}">${esc(p.displayName)}${p.isDefault ? " (Varsayılan)" : ""}</option>`).join("");
+        } catch {}
+
+        // OTA durumunu yükle
+        try {
+          const ota = await window.electronAPI.otaGetState();
+          if (ota) {
+            const label = ota.activeSource === "ota" && ota.activeSha
+              ? `Güncel (${ota.activeSha.slice(0, 7)}) · Çekirdek v${ota.appVersion}`
+              : `Gömülü · Çekirdek v${ota.appVersion}`;
+            document.getElementById("otaActiveBadge").textContent = label;
+            document.getElementById("otaRepoInput").value = ota.config?.repo || "hayalpide/hayalpide2";
+            document.getElementById("otaBranchInput").value = ota.config?.branch || "main";
+            document.getElementById("otaTokenInput").value = ota.config?.token || "";
+            document.getElementById("otaAutoCheck").checked = ota.config?.autoCheck !== false;
+            if (Array.isArray(ota.commits) && ota.commits.length) renderOtaCommitsList(ota.commits);
+            if (ota.didFallback) {
+              toast("⚠️ Son yüklenen arayüz hatalı olduğu için önceki çalışan sürüme otomatik dönüldü.", "warn");
+            }
+          }
+        } catch {}
+
+        // OTA Olayları
+        const readOtaForm = () => ({
+          repo: document.getElementById("otaRepoInput").value.trim(),
+          branch: document.getElementById("otaBranchInput").value.trim() || "main",
+          token: document.getElementById("otaTokenInput").value.trim(),
+          autoCheck: document.getElementById("otaAutoCheck").checked
+        });
+
+        document.getElementById("bannerDismissBtn").addEventListener("click", () => {
+          document.getElementById("updateBanner").classList.add("hidden");
+        });
+        document.getElementById("bannerDetailsBtn").addEventListener("click", () => openSettingsPage("updates"));
+        document.getElementById("bannerInstallBtn").addEventListener("click", () => {
+          if (latestOtaCommit) handleOtaInstall(latestOtaCommit);
+        });
+
+        document.getElementById("otaSaveCfgBtn").addEventListener("click", async () => {
+          const res = await window.electronAPI.otaSaveConfig(readOtaForm());
+          if (res?.ok) {
+            document.getElementById("otaRepoInput").value = res.config.repo || "";
+            toast("💾 Güncelleme ayarları kaydedildi.", "ok");
+          }
+        });
+
+        document.getElementById("otaCheckNowBtn").addEventListener("click", async () => {
+          const btn = document.getElementById("otaCheckNowBtn");
+          btn.disabled = true;
+          btn.textContent = "Kontrol ediliyor...";
+          try {
+            const cfg = readOtaForm();
+            await window.electronAPI.otaSaveConfig(cfg);
+            const res = await window.electronAPI.otaCheck(cfg);
+            if (res.ok) {
+              renderOtaCommitsList(res.commits);
+              if (res.updateAvailable && res.latestCommit) {
+                showOtaBanner(res.latestCommit);
+                toast(`⚡ Yeni güncelleme hazır (${res.latestCommit.shortSha})!`, "ok");
+              } else {
+                hasUpdateDot = false;
+                updateSettingsIndicatorDots();
+                toast("✓ FeroPos en güncel index.html sürümünde.", "ok");
+              }
+            } else {
+              toast(res.error || "GitHub kontrolü başarısız.", "err");
+            }
+          } finally {
+            btn.disabled = false;
+            btn.textContent = "🔍 Güncellemeleri Kontrol Et";
+          }
+        });
+
+        document.getElementById("otaResetBundledBtn").addEventListener("click", async () => {
+          const ok = await openConfirmModal({
+            title: "Gömülü Sürüme Dön",
+            message: "Uygulamanın kurulumdaki orijinal arayüzüne dönmek istiyor musunuz?\n\nRestoran ve API ayarlarınız korunur.",
+            okText: "🛡️ Gömülü Sürüme Dön",
+            danger: true
+          });
+          if (ok) await window.electronAPI.otaResetBundled();
+        });
+
+        document.getElementById("otaClearCacheBtn").addEventListener("click", async () => {
+          await window.electronAPI.otaClearCache();
+          toast("Önbellek temizlendi.");
+        });
+
+        document.getElementById("otaCommitsList").addEventListener("click", e => {
+          const btn = e.target.closest("[data-ota-install]");
+          if (!btn) return;
+          const c = cachedCommits[Number(btn.dataset.otaInstall)];
+          if (c) handleOtaInstall(c);
+        });
+
+        window.electronAPI.onOtaAvailable(({ latestCommit, commits }) => {
+          if (Array.isArray(commits)) renderOtaCommitsList(commits);
+          if (latestCommit) showOtaBanner(latestCommit);
+        });
+      }
+
+      // 3) İlk arayüz çizimi
+      renderSettingsPageVisibility();
+      renderSettingsTabs();
+      renderNoteReplyToggle();
       renderSettingsUI();
       renderAllPageUI();
+      updateNameUI();
 
-      // 3) Otomatik başlat işaretli sayfaları başlat
-      for (const p of pages) {
-        if (p.autoStart && p.supplierId && p.apiKey && p.apiSecret) {
-          startPagePolling(p.id);
-        }
-      }
-
-      // 4) Uygulama ve güncelleme bilgisini yükle
-      try {
-        const info = await window.electronAPI.getAppInfo();
-        if (info?.rollbackNotice) toast(info.rollbackNotice, "warn");
-
-        const uState = await window.electronAPI.getUpdaterState();
-        if (uState) {
-          document.getElementById("updCurrentBadge").textContent = `Çekirdek: v${uState.currentVersion}`;
-          const uiLabel = uState.uiState?.activeShortSha
-            ? `Arayüz: ${uState.uiState.activeShortSha}`
-            : `Arayüz: Fabrika (v${uState.currentVersion})`;
-          document.getElementById("updUiBadge").textContent = uiLabel;
-          document.getElementById("updRepoInput").value = uState.config?.repo || "hayalpide/hayalpide2";
-          document.getElementById("updTokenInput").value = uState.config?.token || "";
-          document.getElementById("updAutoCheck").checked = uState.config?.autoCheck !== false;
-          document.getElementById("updSilentInstall").checked = Boolean(uState.config?.silentInstall);
-          if (Array.isArray(uState.webCommits) && uState.webCommits.length) renderWebCommitsList(uState.webCommits);
-          if (Array.isArray(uState.releases) && uState.releases.length) renderReleasesList(uState.releases);
-        }
-      } catch (e) {
-        console.warn("Güncelleme bilgisi alınamadı:", e);
-      }
-
-      // --- Trendyol Form Olayları ---
-      const readTrendyolFormIntoActivePage = () => {
-        const pg = getActivePage();
-        return createDefaultPage({
-          ...pg,
-          supplierId: document.getElementById("tySupplierId").value.trim(),
-          storeId: document.getElementById("tyStoreId").value.trim(),
-          apiKey: document.getElementById("tyApiKey").value.trim(),
-          apiSecret: document.getElementById("tyApiSecret").value.trim(),
-          executorEmail: document.getElementById("tyEmail").value.trim(),
-          printerName: document.getElementById("tyPrinterSelect").value,
-          triggerStatuses: document.getElementById("tyStatuses").value,
-          pollSeconds: Number(document.getElementById("tyPollSec").value) || 20,
-          keywords: document.getElementById("tyKeywords").value,
-          firstNameOnly: document.getElementById("tyFirstNameOnly").checked,
-          autoNoteReply: document.getElementById("tyAutoNoteReply").checked,
-          autoStart: document.getElementById("tyAutoStart").checked
-        });
-      };
-
-      document.getElementById("tySaveBtn").addEventListener("click", async () => {
-        const updated = readTrendyolFormIntoActivePage();
-        await savePageEverywhere(updated);
-        toast(`💾 ${updated.brandName} entegrasyon ayarları kaydedildi.`, "ok");
-      });
-
-      document.getElementById("tyTestBtn").addEventListener("click", async () => {
-        const btn = document.getElementById("tyTestBtn");
-        btn.disabled = true;
-        btn.textContent = "Kontrol ediliyor...";
-        try {
-          const tempCfg = readTrendyolFormIntoActivePage();
-          const packages = await fetchTrendyolPackages(tempCfg);
-          const analyzed = packages.map(p => analyzeTrendyolPackage(p, tempCfg)).filter(o => o.id);
-          toast(`✓ ${tempCfg.brandName}: Son 3 saatte ${analyzed.length} sipariş bulundu.`, "ok");
-          renderTrendyolOrders(analyzed.slice(0, 12), tempCfg.id);
-        } catch (err) {
-          toast(err.message || "Bağlantı başarısız.", "err");
-        } finally {
-          btn.disabled = false;
-          btn.textContent = "🔍 Bağlantıyı Test Et";
-        }
-      });
-
-      document.getElementById("tyImportLegacyBtn").addEventListener("click", async () => {
-        const ok = await openConfirmModal({
-          title: "Eski Ayarları İçe Aktar",
-          message: "Eski Hayal Pide Kupon sürümünde kayıtlı olan tüm restoran ve Trendyol API ayarları içe aktarılsın mı?",
-          okText: "📥 İçe Aktar"
-        });
-        if (!ok) return;
-        const res = await window.electronAPI.importLegacyData();
-        if (res?.imported) {
-          await loadStoreFromDisk();
-          renderAllPageUI();
-          toast(`✓ ${res.count} sayfanın ayarları (${res.source}) başarıyla aktarıldı!`, "ok");
-        } else {
-          toast(res?.reason || "Eski klasörde veri bulunamadı.", "warn");
-        }
-      });
-
-      pollBtn.addEventListener("click", async () => {
-        const pg = getActivePage();
-        if (pollBtn.dataset.polling === "1") {
-          stopPagePolling(pg.id, true);
-          toast(`${pg.brandName} otomatik dinleme durduruldu.`);
-        } else {
-          const updated = readTrendyolFormIntoActivePage();
-          await savePageEverywhere(updated);
-          startPagePolling(updated.id);
-          toast(`${updated.brandName} otomatik dinleme başlatıldı.`, "ok");
-        }
-      });
-
-      document.getElementById("allPollToggleBtn").addEventListener("click", () => {
-        const btn = document.getElementById("allPollToggleBtn");
-        if (btn.dataset.any === "1") {
-          stopAllPolling();
-          toast("Tüm sayfaların otomatik dinlemesi durduruldu.");
-        } else {
-          const count = startAllPolling();
-          if (count) toast(`▶ ${count} sayfa aynı anda dinlenmeye başladı.`, "ok");
-          else toast("Önce Ayarlar → Entegrasyonlar'dan en az bir sayfanın API bilgilerini kaydedin.", "warn");
-        }
-      });
-
-      document.getElementById("tyClearPrintedBtn").addEventListener("click", async () => {
-        const pg = getActivePage();
-        const prefix = `${pg.id}::`;
-        for (const k of [...printedIds]) if (k.startsWith(prefix)) printedIds.delete(k);
-        await persistPrintedIds();
-        toast(`${pg.brandName} sipariş hafızası sıfırlandı.`);
-      });
-
-      orderListEl.addEventListener("click", e => {
-        const btn = e.target.closest("[data-ty-print]");
-        if (!btn || !orderListEl._orders) return;
-        const o = orderListEl._orders[Number(btn.dataset.tyPrint)];
-        const pg = pages.find(p => p.id === orderListEl._pageId) || getActivePage();
-        if (o) triggerPrint(o.isGift, o.customerName, o.autoNoteReply, { pageObj: pg });
-      });
-
-      // --- Güncelleme Olayları ---
-      const readUpdaterForm = () => ({
-        repo: document.getElementById("updRepoInput").value.trim(),
-        token: document.getElementById("updTokenInput").value.trim(),
-        autoCheck: document.getElementById("updAutoCheck").checked,
-        silentInstall: document.getElementById("updSilentInstall").checked
-      });
-
-      document.getElementById("bannerDismissBtn").addEventListener("click", () => {
-        document.getElementById("updateBanner").classList.add("hidden");
-      });
-      document.getElementById("bannerDetailsBtn").addEventListener("click", () => openSettingsPage("updates"));
-      document.getElementById("bannerInstallBtn").addEventListener("click", () => {
-        if (!pendingBannerAction) return;
-        if (pendingBannerAction.kind === "web") handleApplyWebCommit(pendingBannerAction.target);
-        else handleInstallRelease(pendingBannerAction.target);
-      });
-
-      document.getElementById("updSaveCfgBtn").addEventListener("click", async () => {
-        const res = await window.electronAPI.saveUpdaterConfig(readUpdaterForm());
-        if (res?.ok) {
-          document.getElementById("updRepoInput").value = res.config.repo || "";
-          toast("💾 Güncelleme ayarları kaydedildi.", "ok");
-        }
-      });
-
-      document.getElementById("updCheckNowBtn").addEventListener("click", async () => {
-        const btn = document.getElementById("updCheckNowBtn");
-        btn.disabled = true;
-        btn.textContent = "Kontrol ediliyor...";
-        try {
-          const cfg = readUpdaterForm();
-          await window.electronAPI.saveUpdaterConfig(cfg);
-          const res = await window.electronAPI.checkAllUpdates(cfg);
-          if (res.ok) {
-            renderWebCommitsList(res.webCommits);
-            renderReleasesList(res.releases);
-            if (res.webUpdateAvailable || res.exeUpdateAvailable) {
-              showUpdateBannerFromPayload(res);
-              toast("🚀 Yeni güncelleme hazır!", "ok");
-            } else {
-              hasUpdateDot = false;
-              updateSettingsIndicatorDots();
-              toast(`✓ FeroPos tamamen güncel.`, "ok");
-            }
-          } else {
-            toast(res.error || "GitHub kontrolü başarısız.", "err");
+      // 4) Otomatik başlat işaretli sayfaları başlat
+      if (isDesktop) {
+        pages.forEach(p => {
+          if (p.autoStart && p.supplierId && p.apiKey && p.apiSecret) {
+            startPagePolling(p.id);
           }
-        } finally {
-          btn.disabled = false;
-          btn.textContent = "🔍 Şimdi Kontrol Et";
-        }
-      });
-
-      document.getElementById("updResetUiBtn").addEventListener("click", async () => {
-        const ok = await openConfirmModal({
-          title: "Fabrika Arayüzüne Sıfırla",
-          message: "Kurulu .exe içindeki orijinal arayüze dönülsün mü? Restoran ve Trendyol ayarlarınız silinmez.",
-          okText: "🛡️ Sıfırla",
-          danger: true
         });
-        if (ok) await window.electronAPI.resetWebUpdate();
-      });
-
-      document.getElementById("updClearCacheBtn").addEventListener("click", async () => {
-        await window.electronAPI.clearUpdateCache();
-        toast("Güncelleme önbelleği temizlendi.");
-      });
-
-      document.getElementById("updWebCommitsList").addEventListener("click", e => {
-        const btn = e.target.closest("[data-apply-web]");
-        if (!btn) return;
-        const c = cachedWebCommits[Number(btn.dataset.applyWeb)];
-        if (c) handleApplyWebCommit(c);
-      });
-
-      document.getElementById("updReleasesList").addEventListener("click", e => {
-        const btn = e.target.closest("[data-install-rel]");
-        if (!btn) return;
-        const r = cachedReleases[Number(btn.dataset.installRel)];
-        if (r) handleInstallRelease(r);
-      });
-
-      window.electronAPI.onUpdaterAvailable(payload => {
-        if (Array.isArray(payload.webCommits)) renderWebCommitsList(payload.webCommits);
-        if (Array.isArray(payload.releases)) renderReleasesList(payload.releases);
-        showUpdateBannerFromPayload(payload);
-      });
-
-      window.electronAPI.onUpdaterProgress(p => {
-        const wrap = document.getElementById("updProgressWrap");
-        wrap.classList.remove("hidden");
-        document.getElementById("updProgressMsg").textContent = p.message || "İşleniyor...";
-        document.getElementById("updProgressPct").textContent = `${p.percent || 0}%`;
-        document.getElementById("updProgressBar").style.width = `${p.percent || 0}%`;
-      });
-
-      // Açılış güvenlik onayını gönder (otomatik geri dönüş bekçisini kapatır)
-      await window.electronAPI.notifyBootOk();
+        // Ana sürece "arayüz hatasız açıldı" sinyali gönder (bozuk güncelleme korumasını kapatır)
+        window.electronAPI.signalReady();
+      }
     }
 
-    /* =========================================================
-       BAŞLANGIÇ
-       ========================================================= */
-    renderSettingsPageVisibility();
-    renderSettingsTabs();
-    renderNoteReplyToggle();
-    renderSettingsUI();
-    renderAllPageUI();
-    updateNameUI();
-    initElectronApp();
+    bootApp();
   </script>
 </body>
 </html>
