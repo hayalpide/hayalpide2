@@ -87,6 +87,10 @@
       </div>
     </div>
     <div class="flex items-center gap-2 shrink-0">
+      <button type="button" id="toggleTrendyolBtn" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-orange-50 border border-orange-200 text-orange-800 hover:bg-orange-100 active:scale-95 transition">
+        <span id="tyStatusDot" class="w-2.5 h-2.5 rounded-full bg-gray-400"></span>
+        <span>Trendyol Otomatik</span>
+      </button>
       <span id="widthBadge" class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1.5 rounded-lg bg-gray-100 text-gray-700 border border-gray-200">
         🖨 80 mm
       </span>
@@ -198,6 +202,104 @@
               <span>Yazdırdıktan sonra ismi otomatik temizle</span>
             </label>
             <span id="copiesBadge" class="text-xs font-bold text-gray-500">1 adet kopya</span>
+          </div>
+        </div>
+
+        <!-- TRENDYOL OTOMATİK SİPARİŞ PANELİ (Yalnızca Electron Masaüstü Uygulamasında Görünür) -->
+        <div id="trendyolPanel" class="hidden bg-white border-2 border-orange-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-base font-extrabold text-gray-900 flex items-center gap-2">
+                <span>🛵 Trendyol Otomatik Kupon Yazdırma</span>
+                <span id="tyStateBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-gray-100 text-gray-600">Kapalı</span>
+              </h2>
+              <p id="tyStatusMsg" class="text-xs text-gray-500 mt-0.5">İçecek veya fırsat menüsü yoksa otomatik İkramlı, varsa İkramsız basar.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="tyTogglePollBtn" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white active:scale-95 transition">▶ Başlat</button>
+              <button type="button" id="closeTrendyolBtn" class="text-xs font-bold text-gray-500 hover:text-gray-800 px-2 py-1.5 rounded-lg hover:bg-gray-100">Gizle</button>
+            </div>
+          </div>
+
+          <!-- API Bilgileri -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+            <div>
+              <label for="tySupplierId" class="block text-xs font-bold text-gray-700 mb-1">Supplier ID (Satıcı ID)</label>
+              <input id="tySupplierId" type="text" autocomplete="off" placeholder="Örn: 123456" class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-gray-300 focus:border-brand outline-none">
+            </div>
+            <div>
+              <label for="tyStoreId" class="block text-xs font-bold text-gray-700 mb-1">Store ID <span class="text-gray-400 font-normal">(opsiyonel)</span></label>
+              <input id="tyStoreId" type="text" autocomplete="off" placeholder="Şube ID varsa yazın" class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-gray-300 focus:border-brand outline-none">
+            </div>
+            <div>
+              <label for="tyApiKey" class="block text-xs font-bold text-gray-700 mb-1">API Key</label>
+              <input id="tyApiKey" type="text" autocomplete="off" placeholder="Trendyol API Key" class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-gray-300 focus:border-brand outline-none">
+            </div>
+            <div>
+              <label for="tyApiSecret" class="block text-xs font-bold text-gray-700 mb-1">API Secret</label>
+              <input id="tyApiSecret" type="password" autocomplete="off" placeholder="Trendyol API Secret" class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-gray-300 focus:border-brand outline-none">
+            </div>
+            <div>
+              <label for="tyEmail" class="block text-xs font-bold text-gray-700 mb-1">Restoran E-posta (x-executor-user)</label>
+              <input id="tyEmail" type="email" autocomplete="off" placeholder="Örn: info@hayalpide.com" class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-gray-300 focus:border-brand outline-none">
+            </div>
+            <div>
+              <label for="tyPrinterSelect" class="block text-xs font-bold text-gray-700 mb-1">Sessiz Yazıcı Seçimi</label>
+              <select id="tyPrinterSelect" class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-gray-300 bg-white focus:border-brand outline-none">
+                <option value="">Windows Varsayılan Yazıcısı</option>
+              </select>
+            </div>
+            <div>
+              <label for="tyStatuses" class="block text-xs font-bold text-gray-700 mb-1">Hangi Sipariş Statüsünde Basılsın?</label>
+              <select id="tyStatuses" class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-gray-300 bg-white focus:border-brand outline-none">
+                <option value="Created,Picking">Yeni Gelen veya Hazırlanan (Önerilen)</option>
+                <option value="Created">Sadece Yeni Gelen (Created)</option>
+                <option value="Picking">Sadece Onaylanan (Picking)</option>
+              </select>
+            </div>
+            <div>
+              <label for="tyPollSec" class="block text-xs font-bold text-gray-700 mb-1">Kontrol Aralığı (Saniye)</label>
+              <input id="tyPollSec" type="number" min="10" max="120" value="20" class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-gray-300 focus:border-brand outline-none">
+            </div>
+          </div>
+
+          <!-- İçecek / Özel Menü Filtresi -->
+          <div class="mb-3">
+            <label for="tyKeywords" class="block text-xs font-bold text-gray-700 mb-1">
+              İkramsız Sayılacak İçecek & Menü Kelimeleri <span class="text-gray-400 font-normal">(virgülle ayırın)</span>
+            </label>
+            <textarea id="tyKeywords" rows="2" class="w-full px-3 py-2 text-xs font-medium rounded-xl border border-gray-300 focus:border-brand outline-none"></textarea>
+          </div>
+
+          <!-- Seçenekler -->
+          <div class="flex flex-wrap gap-x-5 gap-y-2 mb-4">
+            <label class="inline-flex items-center gap-2 text-xs font-bold text-gray-700 cursor-pointer select-none">
+              <input type="checkbox" id="tyFirstNameOnly" class="w-4 h-4 accent-brand rounded">
+              <span>Sadece ilk adı yaz (Örn: AHMET)</span>
+            </label>
+            <label class="inline-flex items-center gap-2 text-xs font-bold text-gray-700 cursor-pointer select-none">
+              <input type="checkbox" id="tyAutoNoteReply" class="w-4 h-4 accent-brand rounded">
+              <span>Müşteri notu varsa not cevabını otomatik ekle</span>
+            </label>
+            <label class="inline-flex items-center gap-2 text-xs font-bold text-gray-700 cursor-pointer select-none">
+              <input type="checkbox" id="tyAutoStart" class="w-4 h-4 accent-brand rounded">
+              <span>Uygulama açılınca otomatik başlat</span>
+            </label>
+          </div>
+
+          <!-- Aksiyon Butonları -->
+          <div class="flex flex-wrap items-center gap-2 pb-4 border-b border-gray-100">
+            <button type="button" id="tySaveBtn" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-gray-900 hover:bg-black text-white active:scale-95 transition">💾 Ayarları Kaydet</button>
+            <button type="button" id="tyTestBtn" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-white border border-gray-300 text-gray-800 hover:bg-gray-50 active:scale-95 transition">🔍 Bağlantıyı Test Et</button>
+            <button type="button" id="tyClearPrintedBtn" class="ml-auto text-xs font-semibold text-gray-400 hover:text-red-600 transition">Sipariş hafızasını sıfırla</button>
+          </div>
+
+          <!-- Son Çekilen Trendyol Siparişleri -->
+          <div class="mt-3">
+            <div class="text-xs font-extrabold text-gray-700 mb-2">Trendyol Son Sipariş Analizi (Test / Canlı)</div>
+            <div id="tyOrderList" class="space-y-2 max-h-56 overflow-y-auto">
+              <p class="text-xs text-gray-400 text-center py-2">API bilgilerinizi girip “Bağlantıyı Test Et” veya “Başlat” tuşuna basın.</p>
+            </div>
           </div>
         </div>
 
@@ -777,6 +879,20 @@
       const css = couponCss(w, big, false);
       const bodyHtml = blocks.map(b => `<div class="slip">${b}</div>`).join("");
 
+      // Electron masaüstü uygulamasındaysak pencere açmadan doğrudan sessiz termal baskı al
+      if (window.electronAPI && typeof window.electronAPI.printSilent === "function") {
+        const fullHtml = `<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><title>${esc(title)}</title><style>@page{margin:0}${css}</style></head><body>${bodyHtml}</body></html>`;
+        window.electronAPI.printSilent({ html: fullHtml, widthMm: w }).then(res => {
+          if (!res || !res.ok) {
+            toast("Sessiz yazdırma hatası: " + (res?.error || "Yazıcıya ulaşılamadı"), "err");
+          }
+        }).catch(err => {
+          toast("Yazdırma hatası: " + err.message, "err");
+        });
+        return;
+      }
+
+      // Tarayıcı (Chrome / Mobil) yedek yazdırma motoru
       // Ctrl+P yedeği için ana sayfadaki gizli yazdırma alanını güncelle
       document.getElementById("print-area").innerHTML = `<style>@media print{${css}}</style>${bodyHtml}`;
 
@@ -1090,12 +1206,165 @@
     });
 
     /* =========================================================
+       TRENDYOL OTOMATİK YAZDIRMA ARAYÜZÜ (Yalnızca Electron)
+       ========================================================= */
+    async function initTrendyolUI() {
+      if (!window.electronAPI) return;
+
+      const toggleBtn = document.getElementById("toggleTrendyolBtn");
+      const panel = document.getElementById("trendyolPanel");
+      const dot = document.getElementById("tyStatusDot");
+      const stateBadge = document.getElementById("tyStateBadge");
+      const statusMsg = document.getElementById("tyStatusMsg");
+      const pollBtn = document.getElementById("tyTogglePollBtn");
+      const orderListEl = document.getElementById("tyOrderList");
+
+      toggleBtn.classList.remove("hidden");
+
+      const readForm = () => ({
+        supplierId: document.getElementById("tySupplierId").value.trim(),
+        storeId: document.getElementById("tyStoreId").value.trim(),
+        apiKey: document.getElementById("tyApiKey").value.trim(),
+        apiSecret: document.getElementById("tyApiSecret").value.trim(),
+        executorEmail: document.getElementById("tyEmail").value.trim(),
+        printerName: document.getElementById("tyPrinterSelect").value,
+        triggerStatuses: document.getElementById("tyStatuses").value,
+        pollSeconds: Number(document.getElementById("tyPollSec").value) || 20,
+        keywords: document.getElementById("tyKeywords").value,
+        firstNameOnly: document.getElementById("tyFirstNameOnly").checked,
+        autoNoteReply: document.getElementById("tyAutoNoteReply").checked,
+        autoStart: document.getElementById("tyAutoStart").checked
+      });
+
+      const renderOrders = (orders) => {
+        if (!Array.isArray(orders) || !orders.length) {
+          orderListEl.innerHTML = `<p class="text-xs text-gray-400 text-center py-2">Son 3 saatte eşleşen aktif Trendyol siparişi yok.</p>`;
+          return;
+        }
+        orderListEl.innerHTML = orders.map((o, i) => `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-gray-50 border border-gray-200 text-xs">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-extrabold text-gray-900">${esc(o.customerName || "İSİMSİZ")}</span>
+                <span class="text-[11px] font-bold px-1.5 py-0.5 rounded ${o.isGift ? "bg-brand-light text-brand-dark border border-brand-mid" : "bg-gray-200 text-gray-800"}">
+                  ${o.isGift ? "🎁 İkramlı" : "🧾 İkramsız"}
+                </span>
+                ${o.autoNoteReply ? `<span class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">📝 Notlu</span>` : ""}
+                <span class="text-gray-400">#${esc(o.orderNumber)}</span>
+              </div>
+              <div class="text-[11px] text-gray-500 truncate mt-0.5" title="${esc((o.items || []).join(", "))}">
+                ${esc(o.matchedReason)}
+              </div>
+            </div>
+            <button type="button" data-ty-print="${i}" class="shrink-0 px-2.5 py-1.5 rounded-lg font-bold bg-white border border-gray-300 text-gray-800 hover:bg-gray-100 active:scale-95 transition">🖨 Bas</button>
+          </div>
+        `).join("");
+        orderListEl._orders = orders;
+      };
+
+      const applyStatus = (st) => {
+        const running = st.state === "running";
+        const err = st.state === "error";
+        dot.className = `w-2.5 h-2.5 rounded-full ${running ? "bg-emerald-500 animate-pulse" : err ? "bg-red-500" : "bg-gray-400"}`;
+        stateBadge.textContent = running ? "Dinliyor" : err ? "Hata" : "Kapalı";
+        stateBadge.className = `text-[11px] font-extrabold px-2 py-0.5 rounded-md ${running ? "bg-emerald-100 text-emerald-800" : err ? "bg-red-100 text-red-700" : "bg-gray-100 text-gray-600"}`;
+        statusMsg.textContent = st.message + (st.lastCheck ? ` (${st.lastCheck})` : "");
+        pollBtn.textContent = st.isPolling ? "⏹ Durdur" : "▶ Başlat";
+        pollBtn.className = `px-3.5 py-2 rounded-xl text-xs font-extrabold text-white active:scale-95 transition ${st.isPolling ? "bg-red-600 hover:bg-red-700" : "bg-emerald-600 hover:bg-emerald-700"}`;
+        pollBtn.dataset.polling = st.isPolling ? "1" : "0";
+        if (st.recentOrders) renderOrders(st.recentOrders);
+      };
+
+      // Yazıcıları yükle
+      try {
+        const printers = await window.electronAPI.getPrinters();
+        const sel = document.getElementById("tyPrinterSelect");
+        sel.innerHTML = `<option value="">Windows Varsayılan Yazıcısı</option>` +
+          printers.map(p => `<option value="${esc(p.name)}">${esc(p.displayName)}${p.isDefault ? " (Varsayılan)" : ""}</option>`).join("");
+      } catch (e) {
+        console.warn("Yazıcı listesi alınamadı:", e);
+      }
+
+      // Kayıtlı ayarları doldur
+      const cfg = await window.electronAPI.getTrendyolConfig();
+      document.getElementById("tySupplierId").value = cfg.supplierId || "";
+      document.getElementById("tyStoreId").value = cfg.storeId || "";
+      document.getElementById("tyApiKey").value = cfg.apiKey || "";
+      document.getElementById("tyApiSecret").value = cfg.apiSecret || "";
+      document.getElementById("tyEmail").value = cfg.executorEmail || "";
+      document.getElementById("tyPrinterSelect").value = cfg.printerName || "";
+      document.getElementById("tyStatuses").value = cfg.triggerStatuses || "Created,Picking";
+      document.getElementById("tyPollSec").value = cfg.pollSeconds || 20;
+      document.getElementById("tyKeywords").value = cfg.keywords || "";
+      document.getElementById("tyFirstNameOnly").checked = Boolean(cfg.firstNameOnly);
+      document.getElementById("tyAutoNoteReply").checked = Boolean(cfg.autoNoteReply);
+      document.getElementById("tyAutoStart").checked = Boolean(cfg.autoStart);
+      applyStatus({ state: cfg.isPolling ? "running" : "idle", isPolling: cfg.isPolling, message: cfg.isPolling ? "Bağlı · Yeni sipariş bekleniyor" : "Otomatik dinleme kapalı" });
+
+      toggleBtn.addEventListener("click", () => panel.classList.toggle("hidden"));
+      document.getElementById("closeTrendyolBtn").addEventListener("click", () => panel.classList.add("hidden"));
+
+      document.getElementById("tySaveBtn").addEventListener("click", async () => {
+        await window.electronAPI.saveTrendyolConfig(readForm());
+        toast("Trendyol ayarları kaydedildi.", "ok");
+      });
+
+      document.getElementById("tyTestBtn").addEventListener("click", async () => {
+        const btn = document.getElementById("tyTestBtn");
+        btn.disabled = true;
+        btn.textContent = "Kontrol ediliyor...";
+        try {
+          const res = await window.electronAPI.testTrendyolConnection(readForm());
+          if (res.ok) {
+            toast(`✓ Bağlantı başarılı! Son 3 saatte ${res.count} sipariş bulundu.`, "ok");
+            renderOrders(res.orders);
+          } else {
+            toast(res.error || "Bağlantı başarısız.", "err");
+          }
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "🔍 Bağlantıyı Test Et";
+        }
+      });
+
+      pollBtn.addEventListener("click", async () => {
+        if (pollBtn.dataset.polling === "1") {
+          await window.electronAPI.stopTrendyolPolling();
+          toast("Trendyol otomatik dinleme durduruldu.");
+        } else {
+          await window.electronAPI.saveTrendyolConfig(readForm());
+          await window.electronAPI.startTrendyolPolling();
+          toast("Trendyol otomatik dinleme başlatıldı.", "ok");
+        }
+      });
+
+      document.getElementById("tyClearPrintedBtn").addEventListener("click", async () => {
+        await window.electronAPI.clearPrintedHistory();
+        toast("Yazdırılan sipariş hafızası sıfırlandı.");
+      });
+
+      orderListEl.addEventListener("click", e => {
+        const btn = e.target.closest("[data-ty-print]");
+        if (!btn || !orderListEl._orders) return;
+        const o = orderListEl._orders[Number(btn.dataset.tyPrint)];
+        if (o) triggerPrint(o.isGift, o.customerName, o.autoNoteReply);
+      });
+
+      // Ana süreçten canlı durum ve yeni sipariş olaylarını dinle
+      window.electronAPI.onTrendyolStatus(applyStatus);
+      window.electronAPI.onTrendyolOrder(order => {
+        triggerPrint(order.isGift, order.customerName, order.autoNoteReply);
+      });
+    }
+
+    /* =========================================================
        BAŞLANGIÇ
        ========================================================= */
     renderNoteReplyToggle();
     renderSettingsUI();
     updateNameUI();
     renderHistory();
+    initTrendyolUI();
   </script>
 </body>
 </html>
