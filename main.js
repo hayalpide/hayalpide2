@@ -56,6 +56,7 @@ const DEFAULT_CONFIG = {
   pollSeconds: 20,
   triggerStatuses: "Created,Picking", // Yeni gelen veya onaylanan siparişler
   printerName: "",                    // Boş bırakılırsa Windows varsayılan yazıcısı
+  useDriverPageSize: false,           // Bazı termal yazıcı sürücülerinde üst boşluğu önlemek için
   firstNameOnly: true,                // "AHMET YILMAZ" -> "AHMET"
   autoNoteReply: false,               // Siparişte müşteri notu varsa not kutusunu otomatik ekle
   autoStart: false,                   // Program açılınca otomatik dinlemeye başla
@@ -365,12 +366,15 @@ function stopPolling() {
 /* =========================================================
    SESSİZ TERMAL YAZDIRMA (Pencere açmadan doğrudan yazıcıya)
    ========================================================= */
-async function printHtmlSilently({ html, widthMm = 80, printerName = "" }) {
+async function printHtmlSilently({ html, widthMm = 80, printerName = "", useDriverPageSize = false }) {
   return new Promise((resolve, reject) => {
+    // 80mm ≈ 302px, 58mm ≈ 219px (96 DPI) — tam kağıt genişliğinde ölçüm için
+    const contentWidthPx = Math.ceil((widthMm * 96) / 25.4);
     const printWin = new BrowserWindow({
       show: false,
-      width: widthMm === 58 ? 240 : 320,
-      height: 600,
+      useContentSize: true,
+      width: contentWidthPx,
+      height: 1200,
       webPreferences: {
         sandbox: true,
         contextIsolation: true
@@ -383,27 +387,59 @@ async function printHtmlSilently({ html, widthMm = 80, printerName = "" }) {
 
     printWin.webContents.once("did-finish-load", async () => {
       try {
-        // Fişin gerçek yüksekliğini piksel cinsinden ölç ve mikrona çevir (1 mm = 1000 mikron)
+        // Font ve SVG yerleşiminin tamamlanması için 2 kare bekle, sonra gerçek yüksekliği ölç
         const heightPx = await printWin.webContents.executeJavaScript(`
-          (() => {
+          new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => {
             const slips = [...document.querySelectorAll('.slip')];
-            if (!slips.length) return document.body.scrollHeight || 400;
-            return Math.max(80, ...slips.map(s => Math.ceil(s.getBoundingClientRect().height)));
-          })()
+            const bodyH = Math.ceil(document.body.scrollHeight || 0);
+            if (!slips.length) return r(Math.max(120, bodyH));
+            const maxSlipH = Math.max(...slips.map(s => Math.ceil(s.getBoundingClientRect().height)));
+            r(Math.max(120, maxSlipH, bodyH));
+          })))
         `);
 
-        const heightMm = Math.ceil((heightPx * 25.4) / 96) + 4;
-        const pageSize = {
-          width: widthMm * 1000,
-          height: heightMm * 1000
-        };
+        // Alt kısım asla yarım kesilmesin diye +16 mm güvenlik payı ekle
+        const heightMm = Math.ceil((heightPx * 25.4) / 96) + 16;
+
+        // @page kuralını doğrudan pencere içine yaz (üst boşluğu sıfırla)
+        const pageCss = useDriverPageSize
+          ? `@page { margin: 0 !important; }`
+          : `@page { size: ${widthMm}mm ${heightMm}mm; margin: 0 !important; }`;
+
+        await printWin.webContents.executeJavaScript(`
+          (() => {
+            let st = document.getElementById('dynPageSize');
+            if (!st) {
+              st = document.createElement('style');
+              st.id = 'dynPageSize';
+              document.head.appendChild(st);
+            }
+            st.textContent = ${JSON.stringify(pageCss)};
+          })()
+        `);
 
         const printOptions = {
           silent: true,
           printBackground: true,
-          margins: { marginType: "none" },
-          pageSize
+          landscape: false,
+          scaleFactor: 100,
+          margins: {
+            marginType: "custom",
+            top: 0,
+            bottom: 0,
+            left: 0,
+            right: 0
+          }
         };
+
+        // Sürücü modu kapalıysa tam ölçülen kağıt boyutunu gönder
+        if (!useDriverPageSize) {
+          printOptions.pageSize = {
+            width: widthMm * 1000,
+            height: heightMm * 1000
+          };
+        }
+
         if (printerName) {
           printOptions.deviceName = printerName;
         }
@@ -445,10 +481,12 @@ function registerIpc() {
   ipcMain.handle("print:silent", async (_event, payload) => {
     try {
       const targetPrinter = payload.printerName !== undefined ? payload.printerName : config.printerName;
+      const driverMode = payload.useDriverPageSize !== undefined ? Boolean(payload.useDriverPageSize) : Boolean(config.useDriverPageSize);
       return await printHtmlSilently({
         html: payload.html,
         widthMm: Number(payload.widthMm) === 58 ? 58 : 80,
-        printerName: targetPrinter || ""
+        printerName: targetPrinter || "",
+        useDriverPageSize: driverMode
       });
     } catch (err) {
       return { ok: false, error: err.message };
