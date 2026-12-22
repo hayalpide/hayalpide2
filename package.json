@@ -1,7 +1,7 @@
 {
 "name": "hayal-pide-kupon",
-"version": "1.1.0",
-"description": "Hayal Pide 200 TL Kupon Fişi Yazdırıcı ve Trendyol Otomatik Baskı",
+"version": "1.2.0",
+"description": "Hayal Pide Çoklu Sayfa Kupon Fişi Yazdırıcı, Trendyol Otomatik Baskı ve Sürüm Yöneticisi",
 "main": "main.js",
 "scripts": {
 "start": "electron .",
@@ -24,9 +24,12 @@
 },
 "nsis": {
 "oneClick": false,
+"perMachine": false,
 "allowToChangeInstallationDirectory": true,
+"deleteAppDataOnUninstall": false,
 "createDesktopShortcut": true,
-"createStartMenuShortcut": true
+"createStartMenuShortcut": true,
+"runAfterFinish": true
 }
 },
 "devDependencies": {
