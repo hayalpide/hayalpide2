@@ -1,7 +1,7 @@
 {
 "name": "feropos",
-"version": "1.3.0",
-"description": "FeroPos - Çoklu Restoran Kupon Fişi Yazdırıcı, Trendyol Otomatik Baskı ve Sürüm Yöneticisi",
+"version": "1.4.0",
+"description": "FeroPos - Çoklu Restoran Kupon Fişi Yazdırıcı, Otomatik Baskı ve Canlı Sürüm Yöneticisi",
 "main": "main.js",
 "scripts": {
 "start": "electron .",
