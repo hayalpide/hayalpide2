@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, shell } = require("electron");
+const { app, BrowserWindow, Menu, ipcMain, shell } = require("electron");
 const { spawn } = require("child_process");
 const crypto = require("crypto");
 const path = require("path");
@@ -48,8 +48,13 @@ let lastCheckedCommits = [];
 let lastCheckedReleases = [];
 let lastOtaCheckAt = 0;
 let lastOtaError = "";
-let cachedCommitsEtag = "";
+let cachedHead = "";            // Listesi okunan son dal kimligi
+let cachedTagsKey = "";         // Surum listesi okundugunda depodaki etiketler
 let cachedLatestBlobSha = "";
+let releasesReadAt = 0;
+let lastRefs = null;            // { key, at, promise }
+let lastCrash = null;           // { at, reason } ekran beklenmedik kapanirsa
+let crashTimes = [];
 let isInstallingExe = false;
 
 /* =========================================================
@@ -150,8 +155,8 @@ function initStorageAndMigrate() {
 
 /* =========================================================
    ANLIK index.html OTA GUNCELLEME & GERI DONUS (1 SANIYE)
-   ETag + no-store kullanarak hem aninda yakalar hem GitHub
-   hiz limitine takilmaz.
+   Duzenli kontrol, git istemcilerinin kullandigi adresten yapilir ve GitHub'in
+   saatlik 60 istek hakkindan harcamaz. Yeni bir sey yoksa baska istek gonderilmez.
    ========================================================= */
 function normalizeRepo(raw) {
   let s = String(raw || "").trim();
@@ -259,47 +264,112 @@ function decorateCommits(rawList, isExactMatchWithLatest) {
   });
 }
 
+async function fetchText(url, headers, timeoutMs = 20000) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { cache: "no-store", headers, signal: ctrl.signal });
+    return { res, text: res.ok ? await res.text() : "" };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// Dalin ve etiketlerin guncel kimlikleri: { head, tags: ["v1.13.0", ...] }
+function readGitRefs(repo, branch, token) {
+  const key = `${repo}|${branch}|${token}`;
+  if (lastRefs && lastRefs.key === key && Date.now() - lastRefs.at < 15 * 1000) return lastRefs.promise;
+  const promise = (async () => {
+    const headers = { "User-Agent": `git/2.0 (FeroPos ${app.getVersion()})` };
+    if (token) headers.Authorization = "Basic " + Buffer.from(`x-access-token:${token}`).toString("base64");
+    const { res, text } = await fetchText(`https://github.com/${repo}.git/info/refs?service=git-upload-pack`, headers);
+    if (!res.ok) throw new Error(`GitHub'a ulasilamadi (${res.status}).`);
+    const refs = new Map([...text.matchAll(/([0-9a-f]{40}) (refs\/[^\s\0^]+)/g)].map((m) => [m[2], m[1]]));
+    const head = refs.get(`refs/heads/${branch}`) || "";
+    if (!head) throw new Error(`"${branch}" dali bulunamadi.`);
+    return { head, tags: [...refs.keys()].filter((r) => r.startsWith("refs/tags/")).map((r) => r.slice(10)).sort(compareVersions) };
+  })();
+  lastRefs = { key, at: Date.now(), promise };
+  promise.catch(() => { if (lastRefs && lastRefs.promise === promise) lastRefs = null; });
+  return promise;
+}
+
+const decodeXml = (t) => String(t).replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&amp;/g, "&").trim();
+
+async function readCommitsFromFeed(repo, branch) {
+  const { res, text } = await fetchText(`https://github.com/${repo}/commits/${encodeURIComponent(branch)}/index.html.atom`, { "User-Agent": `FeroPos/${app.getVersion()}` });
+  if (!res.ok) throw new Error(`GitHub listesi okunamadi (${res.status}).`);
+  return text.split("<entry>").slice(1, 16).map((e) => ({
+    sha: (e.match(/Commit\/([0-9a-f]{40})/) || [])[1] || "",
+    message: decodeXml((e.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || ""),
+    date: (e.match(/<updated>([^<]+)</) || [])[1] || "",
+    author: decodeXml((e.match(/<name>([^<]*)</) || [])[1] || "")
+  })).filter((c) => c.sha);
+}
+
+function githubApiError(res, repo, branch) {
+  if (res.status === 404) return new Error(`Repo veya "${branch}" dalinda index.html bulunamadi (${repo}). Gizli repo ise Token girin.`);
+  if ((res.status === 403 || res.status === 429) && res.headers.get("x-ratelimit-remaining") === "0") {
+    const at = Number(res.headers.get("x-ratelimit-reset")) * 1000;
+    const when = at ? new Date(at).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) : "";
+    return new Error(`GitHub bu internet hattinin saatlik sinirini doldurdu.${when ? ` Saat ${when} itibariyla yeniden deneyin.` : ""}`);
+  }
+  return new Error(`GitHub hatasi (${res.status}).${res.status === 401 || res.status === 403 ? " Gizli repo ise Token girin." : ""}`);
+}
+
+async function readCommitsFromApi(repo, branch, token) {
+  const res = await fetch(`https://api.github.com/repos/${repo}/commits?path=index.html&sha=${encodeURIComponent(branch)}&per_page=15`, { cache: "no-store", headers: githubHeaders(token) });
+  if (!res.ok) throw githubApiError(res, repo, branch);
+  return res.json();
+}
+
+// Ilk yol olmazsa ikincisi. Ikisi de olmazsa ikincinin hatasi gosterilir.
+async function firstWorking(first, second) {
+  try { return await first(); } catch { return second(); }
+}
+
+// index.html'i indirir, saglamligini denetler ve surum onbellegine yazar
+async function downloadUi(repo, sha, token) {
+  const target = getOtaHtmlPath(sha);
+  if (!target) throw new Error("Gecersiz surum kimligi (SHA).");
+  if (fs.existsSync(target)) return target;
+  const read = async (url, headers) => {
+    const res = await fetch(url, { cache: "no-store", headers });
+    if (!res.ok) throw url.includes("api.github.com") ? githubApiError(res, repo, sha.slice(0, 7)) : new Error(`HTTP ${res.status}`);
+    const data = Buffer.from(await res.arrayBuffer());
+    const text = data.toString("utf8");
+    if (text.length < 500 || !/<html[\s>]/i.test(text) || !/<\/html>\s*$/i.test(text)) throw new Error("Indirilen dosya eksik veya gecerli bir sayfa degil, islem iptal edildi.");
+    return data;
+  };
+  const data = await firstWorking(
+    () => read(`https://raw.githubusercontent.com/${repo}/${sha}/index.html`, { "User-Agent": `FeroPos/${app.getVersion()}`, ...(token ? { Authorization: `Bearer ${token}` } : {}) }),
+    () => read(`https://api.github.com/repos/${repo}/contents/index.html?ref=${encodeURIComponent(sha)}`, githubHeaders(token, "application/vnd.github.raw+json"))
+  );
+  ensureDir(OTA_DIR());
+  const tmp = target + ".tmp";
+  fs.writeFileSync(tmp, data);
+  fs.renameSync(tmp, target);
+  return target;
+}
+
 async function checkOtaUpdates(silent = false, overrideCfg = null) {
   try {
     const cfg = { ...otaManifest.config, ...(overrideCfg || {}) };
     const repo = normalizeRepo(cfg.repo);
     const branch = String(cfg.branch || "main").trim() || "main";
+    const token = String(cfg.token || "").trim();
     if (!repo) throw new Error("GitHub deposu girilmedi (orn: hayalpide/hayalpide2).");
 
-    const commitsUrl = `https://api.github.com/repos/${repo}/commits?path=index.html&sha=${encodeURIComponent(branch)}&per_page=15`;
-    const extraHeaders = silent && cachedCommitsEtag && lastCheckedCommits.length
-      ? { "If-None-Match": cachedCommitsEtag }
-      : {};
-
-    const cRes = await fetch(commitsUrl, {
-      cache: "no-store",
-      headers: githubHeaders(cfg.token, "application/vnd.github+json", extraHeaders)
-    });
-
+    let head = "";
+    try { head = (await readGitRefs(repo, branch, token)).head; } catch (err) { if (silent) throw err; }   // Arka planda API'ye dusup hak harcama
     lastOtaCheckAt = Date.now();
 
-    let rawCommits = null;
-    let changed = false;
-
-    if (cRes.status === 304 && lastCheckedCommits.length) {
-      rawCommits = lastCheckedCommits;
-    } else {
-      if (cRes.status === 404) {
-        throw new Error(`Repo veya "${branch}" dalinda index.html bulunamadi (${repo}). Gizli repo ise Token girin.`);
-      }
-      if (cRes.status === 401 || cRes.status === 403) {
-        const rem = cRes.headers.get("x-ratelimit-remaining");
-        if (rem === "0") {
-          throw new Error("GitHub saatlik istek limiti doldu. Token eklerseniz limit 5000'e cikar.");
-        }
-        throw new Error(`GitHub erisim hatasi (${cRes.status}). Gizli repo ise Token girin.`);
-      }
-      if (!cRes.ok) throw new Error(`GitHub API hatasi (${cRes.status})`);
-
-      const newEtag = cRes.headers.get("etag") || "";
-      if (newEtag) cachedCommitsEtag = newEtag;
-      rawCommits = await cRes.json();
-      changed = true;
+    let rawCommits = lastCheckedCommits;
+    if (!head || head !== cachedHead || !lastCheckedCommits.length) {
+      const feed = () => readCommitsFromFeed(repo, branch);
+      const api = () => readCommitsFromApi(repo, branch, token);
+      rawCommits = await (token ? firstWorking(api, feed) : firstWorking(feed, api));
+      cachedLatestBlobSha = "";
     }
 
     if (!Array.isArray(rawCommits) || !rawCommits.length) {
@@ -307,18 +377,11 @@ async function checkOtaUpdates(silent = false, overrideCfg = null) {
       return { ok: true, updateAvailable: false, commits: [], latestCommit: null, checkedAt: lastOtaCheckAt };
     }
 
-    // Yalnızca yeni commit varsa veya ilk kez kontrol ediliyorsa blob SHA'yi cek
-    const latestSha = String(rawCommits[0]?.sha || "");
-    if (changed || !cachedLatestBlobSha || (lastCheckedCommits[0] && lastCheckedCommits[0].sha !== latestSha)) {
-      try {
-        const metaUrl = `https://api.github.com/repos/${repo}/contents/index.html?ref=${encodeURIComponent(branch)}`;
-        const mRes = await fetch(metaUrl, { cache: "no-store", headers: githubHeaders(cfg.token) });
-        if (mRes.ok) {
-          const metaJson = await mRes.json();
-          cachedLatestBlobSha = String(metaJson?.sha || "");
-        }
-      } catch {}
+    // Yeni surum bir kez indirilir: ekrandakiyle ayni mi diye bakilir, "Yukle" denince beklemeden acilir
+    if (!cachedLatestBlobSha) {
+      try { cachedLatestBlobSha = [...computeGitBlobShas(await downloadUi(repo, String(rawCommits[0].sha), token))][0] || ""; } catch {}
     }
+    cachedHead = cachedLatestBlobSha ? head : "";
 
     const activePath = getActiveHtmlPath();
     const localBlobShas = computeGitBlobShas(activePath);
@@ -374,25 +437,7 @@ async function installOtaCommit(commitInfo) {
     const repo = normalizeRepo(cfg.repo);
     if (!repo) throw new Error("GitHub deposu ayarli degil.");
 
-    ensureDir(OTA_DIR());
-    const targetPath = getOtaHtmlPath(sha);
-
-    if (!fs.existsSync(targetPath)) {
-      const rawUrl = `https://api.github.com/repos/${repo}/contents/index.html?ref=${encodeURIComponent(sha)}`;
-      const res = await fetch(rawUrl, {
-        cache: "no-store",
-        headers: githubHeaders(cfg.token, "application/vnd.github.raw+json")
-      });
-      if (!res.ok) throw new Error(`index.html indirilemedi (HTTP ${res.status}).`);
-      const htmlText = await res.text();
-      if (htmlText.length < 500 || !/<html[\s>]/i.test(htmlText) || !/<\/html>/i.test(htmlText)) {
-        throw new Error("Indirilen dosya gecerli bir HTML sayfasi degil, islem iptal edildi.");
-      }
-
-      const tmp = targetPath + ".tmp";
-      fs.writeFileSync(tmp, htmlText, "utf8");
-      fs.renameSync(tmp, targetPath);
-    }
+    await downloadUi(repo, sha, String(cfg.token || "").trim());
 
     if (otaManifest.activeSha !== sha) {
       otaManifest.previousSha = otaManifest.activeSha;
@@ -453,7 +498,7 @@ function armWatchdog() {
     otaManifest.didFallback = true;
     writeJsonAtomic(OTA_MANIFEST_FILE(), otaManifest);
     loadActiveUiIntoWindow();
-  }, 8000);
+  }, 30 * 1000);   // Yavas internette saglam surum bozuk sanilip eskiye donulmesin
 }
 
 function clearWatchdog() {
@@ -490,7 +535,6 @@ function setupOtaAutoCheckTimer() {
     otaCheckTimer = null;
   }
   if (otaManifest.config?.autoCheck && normalizeRepo(otaManifest.config?.repo)) {
-    // ETag kullandigi icin 2 dakikada bir kontrol rate limit harcamaz
     otaCheckTimer = setInterval(() => runCombinedAutoCheck(), 2 * 60 * 1000);
   }
 }
@@ -517,19 +561,41 @@ function pickWindowsInstaller(assets) {
   return exes.find((a) => /setup/i.test(a.name)) || exes.find((a) => !/portable/i.test(a.name)) || exes[0];
 }
 
+function releaseAnswer() {
+  const latestRelease = lastCheckedReleases.find((r) => r.comparison > 0 && r.asset) || null;
+  return { ok: true, currentVersion: app.getVersion(), updateAvailable: Boolean(latestRelease), latestRelease, releases: lastCheckedReleases };
+}
+
 async function checkExeReleases(overrideCfg = null, silent = false) {
   try {
     const cfg = { ...otaManifest.config, ...(overrideCfg || {}) };
     const repo = normalizeRepo(cfg.repo);
     if (!repo) throw new Error("GitHub deposu girilmedi.");
 
-    const res = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=10`, {
-      cache: "no-store",
-      headers: githubHeaders(cfg.token)
-    });
-    if (!res.ok) throw new Error(`GitHub Release API hatasi (${res.status})`);
+    const token = String(cfg.token || "").trim();
+    let tags = null;
+    try { tags = (await readGitRefs(repo, String(cfg.branch || "main").trim() || "main", token)).tags; } catch (err) { if (silent) throw err; }
+    const newest = tags?.filter((t) => /^v?\d+\.\d+/.test(t)).pop() || "";
+    const tagsKey = tags ? `${repo}|${tags.join(",")}` : "";
+    const complete = !newest || lastCheckedReleases.some((r) => r.tag === newest && r.asset);
+    // Etiketler degismediyse liste ayni. Dosyasi henuz yuklenmemis surum 5 dakikada bir yeniden sorulur.
+    if (tagsKey && tagsKey === cachedTagsKey && lastCheckedReleases.length && (complete || Date.now() - releasesReadAt < 5 * 60 * 1000)) return releaseAnswer();
 
-    const raw = await res.json();
+    const raw = await firstWorking(async () => {
+      const res = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=10`, { cache: "no-store", headers: githubHeaders(token) });
+      if (!res.ok) throw githubApiError(res, repo, "releases");
+      return res.json();
+    }, async () => {   // API cevap vermezse kurulum dosyasinin bilinen adresi denenir
+      const known = lastCheckedReleases.map((r) => ({ tag_name: r.tag, body: r.notes, published_at: r.publishedAt, assets: r.asset ? [{ name: r.asset.name, size: r.asset.size, url: r.asset.apiUrl, browser_download_url: r.asset.browserUrl }] : [] }));
+      if (!newest || known.some((r) => r.tag_name === newest)) { if (known.length) return known; throw new Error("GitHub surum listesi okunamadi. Biraz sonra yeniden deneyin."); }
+      const name = `FeroPos.Setup.${newest.replace(/^v/i, "")}.exe`;
+      const url = `https://github.com/${repo}/releases/download/${newest}/${name}`;
+      const res = await fetch(url, { method: "HEAD", redirect: "follow", cache: "no-store", headers: { "User-Agent": `FeroPos/${app.getVersion()}` } });
+      if (!res.ok) throw new Error("GitHub surum listesi okunamadi. Biraz sonra yeniden deneyin.");
+      return [{ tag_name: newest, assets: [{ name, size: Number(res.headers.get("content-length")) || 0, url: "", browser_download_url: url }] }, ...known];
+    });
+    cachedTagsKey = tagsKey;
+    releasesReadAt = Date.now();
     const curVer = app.getVersion();
     const releases = (Array.isArray(raw) ? raw : [])
       .filter((r) => r && !r.draft)
@@ -561,14 +627,7 @@ async function checkExeReleases(overrideCfg = null, silent = false) {
       });
 
     lastCheckedReleases = releases;
-    const latestRelease = releases.find((r) => r.comparison > 0 && r.asset) || null;
-    return {
-      ok: true,
-      currentVersion: curVer,
-      updateAvailable: Boolean(latestRelease),
-      latestRelease,
-      releases
-    };
+    return releaseAnswer();
   } catch (err) {
     if (!silent) return { ok: false, error: err.message, releases: lastCheckedReleases };
     return { ok: false, error: err.message, releases: lastCheckedReleases };
@@ -937,12 +996,14 @@ function registerIpc() {
     didFallback: Boolean(otaManifest.didFallback),
     lastCheckedAt: lastOtaCheckAt,
     lastError: lastOtaError,
+    lastCrash,
     config: { ...DEFAULT_OTA_CONFIG, ...(otaManifest.config || {}) },
     commits: lastCheckedCommits,
     releases: lastCheckedReleases
   }));
 
   ipcMain.handle("ota:save-config", (_e, cfg) => {
+    const before = JSON.stringify([otaManifest.config?.repo, otaManifest.config?.branch, otaManifest.config?.token]);
     otaManifest.config = {
       ...DEFAULT_OTA_CONFIG,
       ...(otaManifest.config || {}),
@@ -950,8 +1011,12 @@ function registerIpc() {
       repo: normalizeRepo(cfg?.repo || ""),
       branch: String(cfg?.branch || "main").trim() || "main"
     };
-    cachedCommitsEtag = "";
-    cachedLatestBlobSha = "";
+    const after = JSON.stringify([otaManifest.config.repo, otaManifest.config.branch, otaManifest.config.token]);
+    if (before !== after) {
+      cachedHead = cachedTagsKey = cachedLatestBlobSha = "";
+      lastCheckedCommits = [];
+      lastCheckedReleases = [];
+    }
     writeJsonAtomic(OTA_MANIFEST_FILE(), otaManifest);
     setupOtaAutoCheckTimer();
     return { ok: true, config: otaManifest.config };
@@ -992,6 +1057,40 @@ function registerIpc() {
 /* =========================================================
    PENCERE OLUSTURMA
    ========================================================= */
+// Ekran (sayfa) cokerse program bos kalmasin: neden kaydedilir ve ekran yeniden acilir
+const CRASH_LOG = () => path.join(app.getPath("userData"), "kapanma-kaydi.txt");
+function noteCrash(kind, reason) {
+  try {
+    const old = fs.existsSync(CRASH_LOG()) ? fs.readFileSync(CRASH_LOG(), "utf8").split("\n").slice(-200).join("\n") : "";
+    fs.writeFileSync(CRASH_LOG(), `${old}${new Date().toLocaleString("tr-TR")} | v${app.getVersion()} | ${kind} | ${reason}\n`, "utf8");
+  } catch {}
+}
+function recoverWindow(details) {
+  const reason = `${details?.reason || "bilinmiyor"} (kod ${details?.exitCode ?? "-"})`;
+  if (details?.reason === "clean-exit" || !mainWindow || mainWindow.isDestroyed()) return;
+  noteCrash("ekran kapandi", reason);
+  const now = Date.now();
+  crashTimes = crashTimes.filter((t) => now - t < 5 * 60 * 1000).concat(now);
+  lastCrash = { at: now, reason };
+  clearWatchdog();
+  setTimeout(loadActiveUiIntoWindow, crashTimes.length > 3 ? 30 * 1000 : 800);   // Ust uste cokuyorsa araliklari ac
+}
+
+// Hazir menudeki Ctrl+W (kapat) ve Ctrl+R (yenile) yanlislikla basilinca ekrani kapatiyordu; yalnizca yakinlastirma kalir
+function setupMenu() {
+  Menu.setApplicationMenu(Menu.buildFromTemplate([{
+    label: "Görünüm",
+    submenu: [
+      { role: "resetZoom", label: "Normal boyut" },
+      { role: "zoomIn", label: "Yakınlaştır", accelerator: "CommandOrControl+Plus" },
+      { role: "zoomIn", visible: false, accelerator: "CommandOrControl+=" },
+      { role: "zoomOut", label: "Uzaklaştır" },
+      { role: "togglefullscreen", label: "Tam ekran" },
+      { role: "toggleDevTools", label: "Teknik pencere" }
+    ]
+  }]));
+}
+
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1260,
@@ -1005,6 +1104,18 @@ function createWindow() {
       contextIsolation: true,
       nodeIntegration: false
     }
+  });
+
+  mainWindow.webContents.on("render-process-gone", (_e, details) => recoverWindow(details));
+  mainWindow.on("unresponsive", () => noteCrash("ekran dondu", "yanit vermiyor"));
+  // Sayfanin yerine baska bir adres veya suruklenen dosya acilmasin
+  mainWindow.webContents.on("will-navigate", (e, url) => {
+    e.preventDefault();
+    if (/^https?:\/\//i.test(url)) shell.openExternal(url);
+  });
+  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https?:\/\//i.test(url)) shell.openExternal(url);
+    return { action: "deny" };
   });
 
   loadActiveUiIntoWindow();
@@ -1026,6 +1137,8 @@ function createWindow() {
 }
 
 // Ayni anda iki FeroPos acilirsa siparisler iki kez islenir, bu yuzden tek kopya calisir
+app.on("child-process-gone", (_e, d) => { if (d?.reason !== "clean-exit") noteCrash(`${d?.type || "yardimci"} kapandi`, `${d?.reason} (kod ${d?.exitCode ?? "-"})`); });
+
 const isFirstInstance = app.requestSingleInstanceLock();
 if (!isFirstInstance) app.quit();
 app.on("second-instance", () => {
@@ -1038,6 +1151,7 @@ app.whenReady().then(() => {
   if (!isFirstInstance) return;
   initStorageAndMigrate();
   registerIpc();
+  setupMenu();
   createWindow();
 
   app.on("activate", () => {
