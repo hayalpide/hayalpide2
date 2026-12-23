@@ -253,7 +253,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span class="font-black text-base sm:text-lg leading-tight tracking-tight text-gray-900">FeroPos</span>
-            <span id="headerVersionTag" class="hidden sm:inline text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">v1.15.0</span>
+            <span id="headerVersionTag" class="hidden sm:inline text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">v1.15.1</span>
           </div>
         </div>
       </button>
@@ -5179,7 +5179,7 @@ if (HOST) {
 </html></script>
 
   <script>
-    const UI_VERSION = "1.15.0";
+    const UI_VERSION = "1.15.1";
 
     /* =========================================================
        FEROPOS MOBİL
@@ -7949,8 +7949,9 @@ if (HOST) {
     async function runPoll(pageId, poller) {
       const pageCfg = pages.find(p => p.id === pageId);
       if (!pageCfg || !poller.isPolling) return;
-      const stillActive = () => poller.isPolling && pages.includes(pageCfg);
-      const startedAt = Date.now();
+      const turn = poller.turn = (poller.turn || 0) + 1;
+      const stillActive = () => poller.isPolling && poller.turn === turn && pages.includes(pageCfg);
+      const startedAt = poller.startedAt = Date.now();
 
       poller.isFetching = true;
       poller.again = false;
@@ -8008,6 +8009,7 @@ if (HOST) {
         const brief = isTransientError(err.status) && poller.failures < 3 && Date.now() - poller.lastOk < 15 * 1000;
         if (stillActive() && !brief) updatePollerStatus(pageId, "error", err.message || "Bağlantı hatası");
       } finally {
+        if (poller.turn !== turn) return;   // Takılı kalıp yerine yenisi başlatılmış kontrol
         poller.isFetching = false;
         const lastErr = poller.failures;
         const delay = !lastErr ? poller.gap : poller.status.state === "error" && lastErr > 5 ? 10 * 1000 : Math.max(poller.gap, Math.min(10 * 1000, 2000 * lastErr));
@@ -8035,10 +8037,32 @@ if (HOST) {
       } catch { fallback(); }
     })();
 
+    /* Dinleme kendiliğinden durmaz. Yalnızca kullanıcı "Durdur" derse durur, o da program yeniden açılana kadar.
+       Başka bir nedenle duran veya takılan restoran yarım dakika içinde yeniden başlatılır. */
+    const stoppedByUser = new Set();
+    const STUCK_MS = 3 * 60 * 1000;
+    // Store ID'siz kopya, aynı satıcının siparişlerini ikinci kez getirir; kendiliğinden başlatılmaz
+    const mayRunAlone = p => hasApiCreds(p) && !pages.some(x => x !== p && supplierOf(x) === supplierOf(p) && (!String(p.storeId || "").trim() || String(x.storeId || "").trim() === String(p.storeId).trim()));
+    function keepPolling() {
+      if (MOBIL && document.visibilityState !== "visible") return;
+      for (const p of pages) {
+        const poller = ensurePoller(p.id);
+        if (poller.isPolling) {
+          if (poller.isFetching && Date.now() - poller.startedAt > STUCK_MS) Object.assign(poller, { isFetching: false, nextAt: 0 });
+        } else if (p.autoStart !== false && hasApiCreds(p) && !stoppedByUser.has(p.id)) startPagePolling(p.id);
+      }
+      pollDuePages();
+    }
+    const confirmStop = names => openConfirmModal({
+      title: "Sipariş dinlemeyi durdur", okText: "Durdur", danger: true,
+      message: `${names} için yeni siparişler FeroPos'a düşmez, otomatik onay ve fiş çalışmaz. Restoran Trendyol'da açık kalır ve sipariş almaya devam eder.`
+    });
+
     function startPagePolling(pageId) {
       const pageCfg = pages.find(p => p.id === pageId);
       if (!window.electronAPI || !pageCfg || !hasApiCreds(pageCfg)) return false;
       stopPagePolling(pageId, false);
+      stoppedByUser.delete(pageId);
       const poller = ensurePoller(pageId);
       poller.isPolling = true;
       poller.firstPollSeeded = false;
@@ -8058,13 +8082,23 @@ if (HOST) {
       return pages.filter(p => getPageStatus(p.id).isPolling || startPagePolling(p.id)).length;
     }
 
-    function toggleAllIntegrations() {
-      if (pages.some(p => getPageStatus(p.id).isPolling)) {
-        pages.forEach(p => stopPagePolling(p.id, true));
+    // Elle başlatılan restoran, program sonraki açılışında da kendiliğinden başlar
+    async function rememberStarted(list) {
+      const changed = list.filter(p => p.autoStart === false && mayRunAlone(p));
+      changed.forEach(p => { p.autoStart = true; });
+      if (changed.length) await savePagesState();
+    }
+
+    async function toggleAllIntegrations() {
+      const active = pages.filter(p => getPageStatus(p.id).isPolling);
+      if (active.length && active.length === pages.filter(hasApiCreds).length) {
+        if (!await confirmStop(active.map(p => p.brandName).join(", "))) return;
+        active.forEach(p => { stopPagePolling(p.id, true); stoppedByUser.add(p.id); });
         toast("Tüm entegrasyonlar durduruldu.");
       } else {
         const count = startAllConfigured();
         if (count > 0) {
+          await rememberStarted(pages.filter(p => getPageStatus(p.id).isPolling));
           toast(`▶ ${count} mağaza otomatik dinlemeye başladı.`, "ok");
         } else {
           toast(window.electronAPI ? "Önce Ayarlar → Entegrasyonlar'dan API bilgilerini girin." : "Sipariş dinleme masaüstü uygulamasında çalışır.", "warn");
@@ -8872,9 +8906,11 @@ if (HOST) {
       ).join(""));
 
       const allBtn = document.getElementById("homeToggleAllPollBtn");
-      allBtn.textContent = anyPolling ? "⏹ Durdur" : "▶ Başlat";
+      const readyCount = pages.filter(hasApiCreds).length;
+      const allPolling = anyPolling && runningCount === readyCount;
+      allBtn.textContent = allPolling ? "⏹ Durdur" : "▶ Başlat";
       allBtn.className = `px-3 py-2 rounded-xl text-xs font-extrabold active:scale-95 transition ${
-        anyPolling
+        allPolling
           ? "bg-red-50 hover:bg-red-100 text-red-700 border border-red-200"
           : "bg-white hover:bg-slate-50 text-slate-700 border border-slate-200"
       }`;
@@ -8919,6 +8955,7 @@ if (HOST) {
       };
       if (anyErr) setBadge("bg-red-100 text-red-700", "bg-red-500", "Hata");
       else if (newCount) setBadge("bg-emerald-600 text-white", "bg-white animate-pulse", `${newCount} yeni`);
+      else if (anyPolling && !allPolling) setBadge("bg-amber-100 text-amber-900", "bg-amber-500", `${runningCount} / ${readyCount} bağlı`);
       else if (anyPolling) setBadge("bg-emerald-100 text-emerald-800", "bg-emerald-500", "Bağlı");
       else setBadge("bg-gray-100 text-gray-600", "bg-gray-400", "Bağlı değil");
       const day = dayCounts();
@@ -10139,10 +10176,13 @@ if (HOST) {
         `<option value="${esc(p.id)}" ${p.id === activePageId ? "selected" : ""}>${esc(p.icon || "🍽️")} ${esc(toTurkishUpper(p.brandName || "SAYFA"))}</option>`
       ).join(""));
 
+      const readyCount = pages.filter(hasApiCreds).length;
+      const okCount = pages.filter(p => getPageStatus(p.id).isPolling && getPageStatus(p.id).state !== "error").length;
+      const partly = readyCount > 1 && okCount > 0 && okCount < readyCount;
       document.getElementById("tyHeaderDot").className = `w-2.5 h-2.5 rounded-full ${
-        anyPolling ? "bg-emerald-500 animate-pulse" : anyErr ? "bg-red-500" : "bg-gray-400"
+        partly ? "bg-amber-500" : anyErr ? "bg-red-500" : anyPolling ? "bg-emerald-500 animate-pulse" : "bg-gray-400"
       }`;
-      document.getElementById("tyHeaderText").textContent = anyPolling
+      document.getElementById("tyHeaderText").textContent = partly ? `Trendyol ${okCount} / ${readyCount} bağlı` : anyPolling && !anyErr
         ? `Trendyol Bağlı (${runningCount})`
         : anyErr ? "Bağlantı Hatası" : "Bağlı Değil";
 
@@ -10653,7 +10693,10 @@ if (HOST) {
       renderOrdersView();
     });
     document.getElementById("ordersConnBar").addEventListener("click", e => {
-      if (e.target.closest("[data-orders-start]") && startAllConfigured()) toast("▶ Sipariş dinleme başladı.", "ok");
+      if (e.target.closest("[data-orders-start]") && startAllConfigured()) {
+        rememberStarted(pages.filter(p => getPageStatus(p.id).isPolling));
+        toast("▶ Sipariş dinleme başladı.", "ok");
+      }
     });
 
     document.getElementById("ordersSampleReceiptBtn").addEventListener("click", () => openOrderReceiptPreview(buildSampleOrder(), getActivePage()));
@@ -11117,10 +11160,13 @@ if (HOST) {
     document.getElementById("tyTogglePollBtn").addEventListener("click", async () => {
       const pg = getActivePage();
       if (document.getElementById("tyTogglePollBtn").dataset.polling === "1") {
+        if (!await confirmStop(pg.brandName)) return;
         stopPagePolling(pg.id, true);
+        stoppedByUser.add(pg.id);
         toast(`${pg.brandName} otomatik dinleme durduruldu.`);
       } else {
         readTrendyolFormIntoActivePage();
+        if (mayRunAlone(pg)) pg.autoStart = true;   // Çoğaltılan sayfada bu kapalı kalıyor, program yeniden açılınca restoran dinlenmiyordu
         await savePagesState();
         if (startPagePolling(pg.id)) toast(`${pg.brandName} otomatik dinleme başlatıldı.`, "ok");
         else toast("Önce Supplier ID, API Key ve API Secret alanlarını doldurun.", "err");
@@ -11201,6 +11247,17 @@ if (HOST) {
         });
         if (changed) await persistKey("pages", pages);
         await persistKey("autoStartMigratedV151", true);
+      }
+
+      // Çoğaltılarak eklenen restoranlarda otomatik başlatma kapalı kalmıştı, bir kez düzeltilir
+      if (!loadedStore.autoStartRepaired1151) {
+        const fixed = pages.filter(p => p.autoStart === false && mayRunAlone(p));
+        fixed.forEach(p => { p.autoStart = true; });
+        if (fixed.length) {
+          await persistKey("pages", pages);
+          setTimeout(() => toast(`${fixed.map(p => p.brandName).join(", ")} program açılınca başlamıyordu, düzeltildi.`, "ok"), 1500);
+        }
+        await persistKey("autoStartRepaired1151", true);
       }
 
       const savedActiveId = loadedStore.activePageId || lsGet("feropos_activePageId", null) || lsGet("hp_kupon_active_page_v1", null);
@@ -11422,6 +11479,7 @@ if (HOST) {
         if (startedCount > 0 && isDesktop) {
           toast(`🛵 ${startedCount} mağaza entegrasyonu otomatik başlatıldı.`, "ok");
         }
+        setInterval(keepPolling, 30 * 1000);
         if (isDesktop) window.electronAPI.signalReady();
       }
       mountCourierApp();
