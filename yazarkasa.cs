@@ -17,6 +17,7 @@ public static class FeroPosYazarkasa
 {
     const int Port = 47811;
     static readonly object Kilit = new object();
+    static readonly object CihazKilidi = new object();   // Cihaza ayni anda tek soru veya sepet gider
     static readonly Dictionary<string, string> Durumlar = new Dictionary<string, string>();   // sepet no -> durum
     static readonly Dictionary<string, string> Veriler = new Dictionary<string, string>();    // sepet no -> cihazin yaniti
     static string kayitDosyasi;
@@ -25,6 +26,7 @@ public static class FeroPosYazarkasa
     static Delegate durumBildirimi, veriBildirimi;   // Cop toplayici silmesin diye saklanir
     static volatile bool bagli;
     static volatile bool bilgiOkunuyor;
+    static int basarisizOkuma, kapaniyor;
     static string maliNo = "", bilgi = "", hata = "";
     static string sonGonderilen = "";
 
@@ -63,7 +65,75 @@ public static class FeroPosYazarkasa
         if (baglandi) maliNo = id ?? "";
         bilgi = "";
         Yaz(baglandi ? "Yazarkasa baglandi: " + maliNo : "Yazarkasa baglantisi kesildi");
+        basarisizOkuma = 0;
         if (baglandi) BilgiOku();
+    }
+
+    // Token kutuphanesi cihaz yanit vermezse 5 saniye bekleyip ESKI bilgiyi dondurur. Bu yuzden sure olculur:
+    // yalnizca suresi icinde gelen yanit, cihazla iki yonlu konusulabildigini gosterir.
+    static bool CihazYanitVeriyor()
+    {
+        lock (CihazKilidi)
+        {
+            if (!bagli) return false;
+            Stopwatch sure = Stopwatch.StartNew();
+            string s = (string)hubTipi.GetMethod("getFiscalInfo", Type.EmptyTypes).Invoke(hub, null);
+            if (sure.ElapsedMilliseconds < 4900 && bagli && !string.IsNullOrEmpty(s) && s.TrimStart().StartsWith("{"))
+            {
+                if (bilgi == "") Yaz("KDV kisimlari okundu, cihaz hazir");
+                bilgi = s;
+                hata = "";
+                basarisizOkuma = 0;
+                return true;
+            }
+            bilgi = "";
+            Yaz("Cihaz soruya yanit vermedi");
+            return false;
+        }
+    }
+
+    // Oturum bozulduysa en temiz yol: cihaza haber verip kapanmak. FeroPos modulu hemen yeniden acar.
+    static void Yenile()
+    {
+        Yaz("Cihazla baglanti yenileniyor");
+        Thread t = new Thread(delegate() { Thread.Sleep(500); Kapan(4); });
+        t.IsBackground = true;
+        t.Start();
+    }
+
+    static void Kapan(int kod)
+    {
+        if (Interlocked.Exchange(ref kapaniyor, 1) == 1) return;
+        // Token kutuphanesi kapanirken takilirsa beklenmez
+        Thread bekci = new Thread(delegate() { Thread.Sleep(7000); Process.GetCurrentProcess().Kill(); });
+        bekci.IsBackground = true;
+        bekci.Start();
+        Thread t = new Thread(delegate()
+        {
+            try
+            {
+                MethodInfo m = hubTipi == null ? null : hubTipi.GetMethod("deleteCommunication", Type.EmptyTypes);
+                if (hub != null && m != null) m.Invoke(hub, null);   // Cihaza "baglanti kesildi" bildirir
+            }
+            catch (Exception ex) { Yaz("Baglanti kapatilirken: " + Kok(ex).Message); }
+        });
+        t.IsBackground = true;
+        t.Start();
+        t.Join(4000);
+        Environment.Exit(kod);
+    }
+
+    static bool SatisSuruyor()
+    {
+        lock (Kilit) { return sonGonderilen != "" && Oku(Durumlar, sonGonderilen) == "bekliyor" && (DateTime.Now - sonZaman).TotalMinutes < 5; }
+    }
+
+    static string Yokla()
+    {
+        if (SatisSuruyor()) return "{\"mesgul\":true,\"tamam\":false}";
+        bool tamam = CihazYanitVeriyor() || CihazYanitVeriyor();   // Geciken yanit ikinci sorusta hemen gelir
+        if (!tamam && bagli) Yenile();
+        return "{\"mesgul\":false,\"tamam\":" + (tamam ? "true" : "false") + "}";
     }
 
     // Token kurali: baglanti kurulunca KDV kisimlari okunmadan satis gonderilmez
@@ -78,13 +148,7 @@ public static class FeroPosYazarkasa
         {
             try
             {
-                string s = (string)hubTipi.GetMethod("getFiscalInfo", Type.EmptyTypes).Invoke(hub, null);
-                if (!string.IsNullOrEmpty(s) && s.TrimStart().StartsWith("{") && bagli)
-                {
-                    bilgi = s;
-                    hata = "";
-                    Yaz("KDV kisimlari okundu, cihaz hazir");
-                }
+                if (!CihazYanitVeriyor() && bagli && Interlocked.Increment(ref basarisizOkuma) >= 3) Yenile();
             }
             catch (Exception ex) { hata = "KDV kisimlari okunamadi: " + Kok(ex).Message; Yaz(hata); }
             finally { bilgiOkunuyor = false; }
@@ -145,12 +209,17 @@ public static class FeroPosYazarkasa
         Match m = Regex.Match(govde, "\"basketID\"\\s*:\\s*\"([0-9a-fA-F-]{36})\"");
         if (!m.Success) return "{\"sonuc\":\"gecersiz\"}";
         string id = m.Groups[1].Value.ToLowerInvariant();
+        if (Oku(Durumlar, id) == "" && bagli && !SatisSuruyor() && !CihazYanitVeriyor() && !CihazYanitVeriyor())
+        {
+            if (bagli) Yenile();
+            return "{\"sonuc\":\"bagli-degil\"}";   // Bozuk oturuma sepet gonderilirse kaybolur, o yuzden hic gonderilmedi
+        }
         lock (Kilit)
         {
             if (Durumlar.ContainsKey(id)) return "{\"sonuc\":\"tekrar\"}";              // Ayni sepet iki kez gonderilmez
             // Token kutuphanesi, cihaz yokken gelen sepeti siraya alip sonra keser. Bu yuzden cihaz hazir degilse hic gonderilmez.
             if (!Hazir()) return "{\"sonuc\":\"bagli-degil\"}";
-            if (sonGonderilen != "" && Oku(Durumlar, sonGonderilen) == "bekliyor" && (DateTime.Now - sonZaman).TotalMinutes < 5) return "{\"sonuc\":\"mesgul\"}";
+            if (SatisSuruyor()) return "{\"sonuc\":\"mesgul\"}";
             sonGonderilen = id;
             sonZaman = DateTime.Now;
             Kaydet(id, "bekliyor", "");
@@ -158,7 +227,8 @@ public static class FeroPosYazarkasa
         Yaz("Sepet cihaza gonderiliyor");
         try
         {
-            int r = (int)hubTipi.GetMethod("sendBasket", new Type[] { typeof(string) }).Invoke(hub, new object[] { govde });
+            int r;
+            lock (CihazKilidi) { r = (int)hubTipi.GetMethod("sendBasket", new Type[] { typeof(string) }).Invoke(hub, new object[] { govde }); }
             if (r == 1) return "{\"sonuc\":\"gonderildi\"}";
             Yaz("Cihaz sepeti hemen almadi. Baglanti gelince kesebilir, cihazi kontrol edin.");
         }
@@ -171,7 +241,7 @@ public static class FeroPosYazarkasa
     static string Yanitla(string yontem, string yol, string govde)
     {
         if (yontem == "GET" && yol == "/durum")
-            return "{\"ok\":true,\"surum\":\"1.0\",\"bagli\":" + (bagli ? "true" : "false") + ",\"hazir\":" + (Hazir() ? "true" : "false") +
+            return "{\"ok\":true,\"surum\":\"1.1\",\"bagli\":" + (bagli ? "true" : "false") + ",\"hazir\":" + (Hazir() ? "true" : "false") +
                 ",\"maliNo\":" + Json(maliNo) + ",\"hata\":" + Json(hata) + ",\"bilgi\":" + (bilgi == "" ? "null" : bilgi) + "}";
         if (yontem == "GET" && yol.StartsWith("/sonuc?id=", StringComparison.Ordinal))
         {
@@ -181,6 +251,14 @@ public static class FeroPosYazarkasa
             return "{\"durum\":" + Json(d == "" ? "yok" : d) + ",\"veri\":" + (v.StartsWith("{") ? v : "null") + "}";
         }
         if (yontem == "POST" && yol == "/sepet") return SepetGonder(govde);
+        if (yontem == "POST" && yol == "/yokla") return Yokla();
+        if (yontem == "POST" && yol == "/kapat")
+        {
+            Thread t = new Thread(delegate() { Thread.Sleep(200); Kapan(0); });
+            t.IsBackground = true;
+            t.Start();
+            return "{\"tamam\":true}";
+        }
         return null;
     }
 
@@ -256,7 +334,7 @@ public static class FeroPosYazarkasa
         Thread t = new Thread(delegate()
         {
             try { Process.GetProcessById(pid).WaitForExit(); } catch { }
-            Environment.Exit(0);
+            Kapan(0);
         });
         t.IsBackground = true;
         t.Start();
@@ -279,7 +357,7 @@ public static class FeroPosYazarkasa
         kur.IsBackground = true;
         kur.Start();
 
-        Timer yokla = new Timer(delegate(object x) { if (bagli && bilgi == "") BilgiOku(); }, null, 10000, 10000);
+        Timer yokla = new Timer(delegate(object x) { if (bagli && bilgi == "" && !SatisSuruyor()) BilgiOku(); }, null, 10000, 10000);
         while (true)
         {
             TcpClient c = dinleyici.AcceptTcpClient();
@@ -301,7 +379,7 @@ public static class FeroPosYazarkasa
         t.IsBackground = true;
         t.Start();
         t.Join(20000);
-        Environment.Exit(0);
+        Kapan(0);
         return 0;
     }
 
