@@ -9,6 +9,10 @@
   <meta name="apple-mobile-web-app-title" content="FeroPos">
   <title>FeroPos</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23e8590c'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='56' fill='white'%3EF%3C/text%3E%3C/svg%3E">
+  <script>
+    // Program, 8 saniyede açılmayan sürümü bozuk sayıp eskisine döner. Yalnızca internet yavaşsa bekletilir.
+    if (window.electronAPI) setTimeout(() => { if (document.readyState === "loading") window.electronAPI.signalReady?.(); }, 6000);
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -249,7 +253,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span class="font-black text-base sm:text-lg leading-tight tracking-tight text-gray-900">FeroPos</span>
-            <span id="headerVersionTag" class="hidden sm:inline text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">v1.14.0</span>
+            <span id="headerVersionTag" class="hidden sm:inline text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">v1.15.0</span>
           </div>
         </div>
       </button>
@@ -5175,7 +5179,7 @@ if (HOST) {
 </html></script>
 
   <script>
-    const UI_VERSION = "1.14.0";
+    const UI_VERSION = "1.15.0";
 
     /* =========================================================
        FEROPOS MOBİL
@@ -5277,6 +5281,26 @@ if (HOST) {
       window.electronAPI = createMobileHost();
       document.documentElement.classList.add("fm");
     }
+
+    /* ---------- Ekranın kendiliğinden kapanmasını önleme ----------
+       Ctrl+W pencereyi, Ctrl+R ve F5 sayfayı kapatıp yeniden açıyordu; farenin yan tuşu ve ekrana sürüklenen dosya da sayfadan çıkarabilir.
+       Kutudaki yazı seçilirken fare dışarıda bırakılınca açık pencere de kapanıyordu. */
+    function guardPage(doc) {
+      const stop = e => e.preventDefault();
+      if (!MOBIL && window.electronAPI) {
+        doc.addEventListener("keydown", e => {
+          if (e.key === "F5" || ((e.ctrlKey || e.metaKey) && !e.altKey && ["w", "r", "m"].includes(e.key.toLowerCase()))) stop(e);
+        }, true);
+        for (const type of ["mousedown", "mouseup", "auxclick"]) doc.addEventListener(type, e => { if (e.button === 3 || e.button === 4) stop(e); }, true);
+        for (const type of ["dragover", "drop"]) doc.addEventListener(type, e => { if (!e.target.closest?.("input, textarea")) stop(e); });
+      }
+      let pressedOn = null;
+      doc.addEventListener("pointerdown", e => { pressedOn = e.target; }, true);
+      doc.addEventListener("click", e => {
+        if (e.detail && e.target.matches?.('[role="dialog"], #modal') && pressedOn !== e.target) { e.stopPropagation(); stop(e); }
+      }, true);
+    }
+    guardPage(document);
 
     /* ---------- Karekod üretici ----------
        Byte türü, L düzeyi, sürüm 1–40. Çıktı: satır satır true/false modüller. */
@@ -5592,13 +5616,26 @@ if (HOST) {
     }
 
     let installPrompt = null;
+    let backPending = false;
+    let shownPage = "";
+    // Telefon, arkadaki uygulamayı bellekten atabilir. Yeniden açılınca kaldığı sayfa gelir (30 dk).
+    const LAST_PAGE_MS = 30 * 60 * 1000;
+    const savePage = () => { if (shownPage) persistKey("lastPage", { page: shownPage, at: Date.now() }); };
+    function openMobilePage(page) {
+      if (page === "settings") return navigateTo("settings", { tab: "mobile" });
+      if (page === "courier") return navigateTo("courier");
+      navigateTo("orders");
+      ordersPanel = "live";
+      if (page === "history") document.querySelector('[data-orders-panel="history"]').click();
+      else renderOrdersView();
+    }
     if (MOBIL) {
       window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt = e; renderMobilePane(); });
       window.addEventListener("appinstalled", () => { installPrompt = null; renderMobilePane(); });
       document.addEventListener("pointerup", unlockOrderSound, { capture: true });   // Telefon, sesi ilk dokunuştan sonra açar
       document.addEventListener("visibilitychange", () => {
         syncWakeLock();
-        if (document.visibilityState !== "visible") return stopCamera();
+        if (document.visibilityState !== "visible") { savePage(); return stopCamera(); }
         if (scannerOpen()) setTimeout(() => { if (scannerOpen() && !scan.on && !scan.photo) openScanner(); }, 800);   // Fotoğraf çekip dönüldüyse o okunur
         for (const poller of pollers.values()) { poller.nextAt = 0; poller.needFull = true; }   // Kapalıyken olanlar hemen okunur
         pollDuePages();
@@ -5606,16 +5643,26 @@ if (HOST) {
         updateSince();
       });
       // Android geri tuşu sipariş detayından listeye döner
-      window.addEventListener("popstate", () => { if (currentView === "order" && !history.state?.fpDetail) navigateTo("orders"); });
+      window.addEventListener("popstate", () => {
+        if (!backPending) { if (currentView === "order" && !history.state?.fpDetail) navigateTo("orders"); return; }
+        backPending = false;   // Bu geri gidişi biz istedik; o sırada açılan yeni detay kapanmasın
+        syncBackButton();
+      });
     }
     function syncBackButton() {
+      if (backPending) return;
       if (currentView === "order" && !history.state?.fpDetail) history.pushState({ fpDetail: true }, "");
-      else if (currentView !== "order" && history.state?.fpDetail) history.back();
+      else if (currentView !== "order" && history.state?.fpDetail) {
+        backPending = true;
+        history.back();
+        setTimeout(() => { backPending = false; }, 1000);
+      }
     }
 
     function renderMobileNav() {
       if (!MOBIL) return;
       const now = currentView === "settings" ? "settings" : currentView === "courier" ? "courier" : ordersPanel === "history" ? "history" : "live";
+      if (shownPage !== now && currentView !== "order" && pages.some(hasApiCreds)) { shownPage = now; savePage(); }
       document.documentElement.classList.toggle("fm-courier", currentView === "courier");
       document.querySelectorAll("[data-fm-nav]").forEach(b => {
         const on = b.dataset.fmNav === now;
@@ -5845,15 +5892,7 @@ if (HOST) {
       }, true);
       document.getElementById("scanCloseBtn").addEventListener("click", closeScanner);
       document.getElementById("scanPhotoInput").addEventListener("change", e => { scanPhoto(e.target.files[0]); e.target.value = ""; });
-      document.querySelectorAll("[data-fm-nav]").forEach(b => b.addEventListener("click", () => {
-        const to = b.dataset.fmNav;
-        if (to === "settings") return navigateTo("settings", { tab: "mobile" });
-        if (to === "courier") return navigateTo("courier");
-        navigateTo("orders");
-        ordersPanel = "live";
-        if (to === "history") document.querySelector('[data-orders-panel="history"]').click();
-        else renderOrdersView();
-      }));
+      document.querySelectorAll("[data-fm-nav]").forEach(b => b.addEventListener("click", () => openMobilePage(b.dataset.fmNav)));
       setInterval(() => {
         tickTransfer();
         renderMobilePane();
@@ -8988,7 +9027,7 @@ if (HOST) {
 
     const courierViewOpen = () => currentView === "courier";
     window.FeroHost = {
-      connect(app) { phone.app = app; },
+      connect(app) { phone.app = app; guardPage(document.getElementById("courierFrame").contentDocument); },
       feed({ state, shop, orders }) {
         const firstReady = state === "ready" && phone.state !== "ready";
         Object.assign(phone, { state, shop, orders: buildPhoneOrders(orders) });
@@ -10823,8 +10862,7 @@ if (HOST) {
       if (!document.getElementById("confirmModal").classList.contains("hidden")) return;
       if (!document.getElementById("cancelOrderModal").classList.contains("hidden")) return closeCancelModal();
       if (!document.getElementById("courierPickModal").classList.contains("hidden")) return closeCourierPick();
-      if (currentView === "order") return navigateTo("orders");
-      if (currentView !== "home") navigateTo("home");
+      if (currentView === "order") navigateTo("orders");   // Diğer sayfalarda Esc sayfadan çıkarmaz
     });
 
     document.getElementById("pageTabs").addEventListener("click", e => {
@@ -11238,6 +11276,7 @@ if (HOST) {
             if (ota.lastError) showOtaError(ota.lastError);
             if (Array.isArray(ota.commits) && ota.commits.length) renderOtaCommitsList(ota.commits);
             if (Array.isArray(ota.releases) && ota.releases.length) renderExeReleasesList(ota.releases);
+            if (ota.lastCrash && Date.now() - ota.lastCrash.at < 60000) toast(`Ekran beklenmedik şekilde kapandı ve yeniden açıldı. Neden: ${ota.lastCrash.reason}`, "warn");
             if (ota.didFallback) {
               toast("⚠️ Son yüklenen arayüz hatalı olduğu için önceki çalışan sürüme otomatik dönüldü.", "warn");
             }
@@ -11367,7 +11406,10 @@ if (HOST) {
 
       mobileUrl = loadedStore.mobileUrl || lsGet("feropos_mobileUrl", "") || "";
       keepAwake = Boolean(loadedStore.keepAwake);
-      if (MOBIL) navigateTo(pages.some(hasApiCreds) ? "orders" : "settings");
+      if (MOBIL) {
+        const last = loadedStore.lastPage;
+        openMobilePage(!pages.some(hasApiCreds) ? "settings" : last && Date.now() - last.at < LAST_PAGE_MS ? last.page : "live");
+      }
 
       if (hasHost) {
         // Program açılır açılmaz veya güncellenir güncellenmez tüm kayıtlı entegrasyonları otomatik başlat
