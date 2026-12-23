@@ -136,7 +136,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span class="font-black text-base sm:text-lg leading-tight tracking-tight text-gray-900">FeroPos</span>
-            <span id="headerVersionTag" class="hidden sm:inline text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">v1.10.0</span>
+            <span id="headerVersionTag" class="hidden sm:inline text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">v1.11.0</span>
           </div>
         </div>
       </button>
@@ -1199,9 +1199,18 @@
 
             <div class="flex items-center justify-between gap-3 mt-6 mb-2">
               <h3 class="text-sm font-extrabold text-gray-900">Bağlantı</h3>
-              <button type="button" id="fiscalCheckBtn" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-gray-100 hover:bg-gray-200 text-gray-800 active:scale-95 transition">Bağlantıyı dene</button>
+              <button type="button" id="fiscalLinkBtn" class="px-4 py-2.5 rounded-xl text-xs font-extrabold active:scale-95 transition">Cihaza bağlan</button>
             </div>
             <ul id="fiscalLinkList" class="space-y-2 text-sm font-medium text-gray-700"></ul>
+            <div id="fiscalHelp" class="hidden mt-3 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-950">
+              <ol class="list-decimal pl-5 space-y-1.5">
+                <li>Sepettakip gibi cihaza bağlanan başka bir program açıksa kapatın.</li>
+                <li>Cihazda <b>Menü > Satış Uygulamaları > TokenX Connect Uygulaması (Kablolu)</b> ekranını açıp öyle bırakın.</li>
+                <li>USB kablosunu cihazın solundaki girişe ve bilgisayara takın. Cihaz şarj yuvasında olmasın.</li>
+                <li>Hâlâ bağlanmıyorsa <button type="button" id="fiscalDriverBtn" class="font-bold underline">Token'ın sürücüsünü kurun</button>.</li>
+              </ol>
+            </div>
+            <details class="mt-3 text-xs text-gray-600"><summary class="cursor-pointer font-bold">Teknik kayıt</summary><pre id="fiscalLog" class="mt-2 p-3 rounded-xl bg-gray-50 border border-gray-200 whitespace-pre-wrap break-words max-h-48 overflow-y-auto"></pre></details>
 
             <h3 class="text-sm font-extrabold text-gray-900 mt-6 mb-3">Fiş kuralları</h3>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -4900,7 +4909,7 @@ if (HOST) {
 </html></script>
 
   <script>
-    const UI_VERSION = "1.10.0";
+    const UI_VERSION = "1.11.0";
 
     const DEFAULT_KEYWORDS_STR =
       "menü, menu, pepsi, yedigün, yedigun, ayran, soda, kola, cola, fanta, sprite, gazoz, şalgam, salgam, ice tea, lipton, fuse tea, içecek, icecek, 33 cl, 33cl, 1 lt, 1lt, 200 ml, 200ml, 330 ml, 50 cl, 50cl";
@@ -6233,9 +6242,9 @@ if (HOST) {
     const FISCAL_MAX_AGE_MS = 2 * 60 * 60 * 1000;      // Bundan eski siparişe kendiliğinden fiş kesilmez
     const FISCAL_WAIT_MS = 5 * 60 * 1000;
     const FISCAL_PAY = { online: [12, "ONLINE ODEME"], cash: [1, "NAKIT"] };
-    let fiscalConfig = { enabled: false, since: 0, section: 0, payOnline: true, payCash: true, when: "accept", itemMode: "items", offPages: [] };
+    let fiscalConfig = { enabled: false, link: false, since: 0, section: 0, payOnline: true, payCash: true, when: "accept", itemMode: "items", offPages: [] };
     let fiscalRecords = {};              // { siparişId: { state, at, basket, name, total, receiptNo, zNo, msg, manual, nextAt, sentAt } }
-    const fiscalLink = { bridge: false, device: false, ready: false, serial: "", sections: [], error: "", checkedAt: 0 };
+    const fiscalLink = { bridge: false, device: false, ready: false, serial: "", sections: [], error: "", checkedAt: 0, lines: [] };
     const FISCAL_SESSION = Date.now();   // Program kapanmadan önceki gönderimler köprüde yoksa kullanıcıya sorulur
     let fiscalBusy = false;
     let fiscalNextAt = 0;
@@ -6301,11 +6310,20 @@ if (HOST) {
       return res?.ok && res.json ? res.json : null;
     }
 
+    // Yazarkasa modülü programın içindedir; FeroPos açar ve kapatır
+    async function callFiscalModule(action) {
+      if (typeof window.electronAPI?.fiscalBridge !== "function") return null;   // Eski .exe
+      try { return await window.electronAPI.fiscalBridge(action); } catch { return null; }
+    }
+    const fiscalLinkWanted = () => fiscalConfig.link || fiscalConfig.enabled;
+
     async function refreshFiscalLink() {
+      const mod = await callFiscalModule(fiscalLinkWanted() ? "start" : "state");
+      fiscalLink.lines = mod?.lines || [];
       const before = [fiscalLink.bridge, fiscalLink.ready].join();
       const s = await fiscalCall("/durum");
       Object.assign(fiscalLink, {
-        bridge: Boolean(s), device: Boolean(s?.bagli), ready: Boolean(s?.hazir), serial: String(s?.maliNo || ""), error: String(s?.hata || ""),
+        bridge: Boolean(s), device: Boolean(s?.bagli), ready: Boolean(s?.hazir), serial: String(s?.maliNo || ""), error: String(s?.hata || (!s && fiscalLinkWanted() ? mod?.error : "") || ""),
         sections: Array.isArray(s?.bilgi?.sections) ? s.bilgi.sections : fiscalLink.sections, checkedAt: Date.now()
       });
       if (before !== [fiscalLink.bridge, fiscalLink.ready].join()) refreshOrderScreens();
@@ -6457,10 +6475,18 @@ if (HOST) {
       document.getElementById("fiscalToggleDesc").textContent = c.enabled
         ? "Açık. Uygun siparişlere yazarkasadan kendiliğinden mali fiş kesilir."
         : "Kapalı. Yazarkasadan kendiliğinden fiş kesilmez.";
+      const wanted = fiscalLinkWanted();
+      const linkBtn = document.getElementById("fiscalLinkBtn");
+      linkBtn.textContent = wanted ? "Bağlantıyı kes" : "Cihaza bağlan";
+      linkBtn.className = `px-4 py-2.5 rounded-xl text-xs font-extrabold active:scale-95 transition ${wanted ? "bg-gray-100 hover:bg-gray-200 text-gray-800" : "bg-gray-900 hover:bg-black text-white"}`;
+      document.getElementById("fiscalHelp").classList.toggle("hidden", !(wanted && l.bridge && !l.ready));
+      setHtml(document.getElementById("fiscalLog"), esc(l.lines.join("\n") || "Kayıt yok."));
       const row = (ok, text) => `<li class="flex items-start gap-2.5"><span class="mt-1.5 w-2.5 h-2.5 rounded-full shrink-0 ${ok ? "bg-emerald-500" : "bg-gray-300"}"></span><span class="min-w-0">${text}</span></li>`;
       setHtml(document.getElementById("fiscalLinkList"),
-        row(l.bridge, l.bridge ? "Köprü programı çalışıyor" : "Köprü programı çalışmıyor. Bu bilgisayarda <b>Baslat.bat</b> dosyasını açın.") +
-        row(l.device, l.device ? `Yazarkasa bağlı${l.serial ? ` (${esc(l.serial)})` : ""}` : "Yazarkasa bağlı değil. USB kablosunu ve cihazdaki <b>TokenX Connect (Kablolu)</b> ekranını kontrol edin.") +
+        (!window.electronAPI ? row(false, "Yazarkasa yalnızca masaüstü uygulamasında çalışır.")
+          : typeof window.electronAPI.fiscalBridge !== "function" ? row(false, `Yazarkasa için FeroPos programının yeni sürümü gerekli. <button type="button" data-go-settings="updates" class="font-bold underline">Güncelleme sayfasını aç</button>`)
+          : row(l.bridge, l.bridge ? "Yazarkasa modülü çalışıyor" : wanted ? "Yazarkasa modülü açılıyor" : "Bağlantı kapalı")) +
+        row(l.device, l.device ? `Yazarkasa bağlı${l.serial ? ` (${esc(l.serial)})` : ""}` : l.bridge ? "Yazarkasa aranıyor" : "Yazarkasa bağlı değil") +
         row(l.ready, l.ready ? "KDV kısımları cihazdan okundu" : "KDV kısımları henüz okunmadı") +
         (l.error ? `<li class="text-red-700">${esc(l.error)}</li>` : ""));
 
@@ -6489,10 +6515,10 @@ if (HOST) {
       document.getElementById("fiscalToggle").addEventListener("click", async () => {
         if (!fiscalConfig.enabled) {
           if (!window.electronAPI) return toast("Yazarkasa yalnızca masaüstü uygulamasında çalışır.", "warn");
-          if (!fiscalSection()) return toast(fiscalLink.sections.length ? "Önce KDV kısmını seçin." : "Önce köprüyü ve cihazı bağlayın, sonra KDV kısmını seçin.", "warn");
+          if (!fiscalSection()) return toast(fiscalLink.sections.length ? "Önce KDV kısmını seçin." : "Önce cihaza bağlanın, sonra KDV kısmını seçin.", "warn");
           const ok = await openConfirmModal({ title: "Otomatik yazarkasa fişi", message: "Bundan sonra gelen uygun siparişlere cihazdan gerçek mali fiş kesilecek. Sepettakip gibi cihaza bağlanan başka bir program açıksa önce kapatın.", okText: "Aç" });
           if (!ok) return;
-          Object.assign(fiscalConfig, { enabled: true, since: Date.now() });
+          Object.assign(fiscalConfig, { enabled: true, link: true, since: Date.now() });
         } else {
           fiscalConfig.enabled = false;
           for (const [id, r] of Object.entries(fiscalRecords)) if (r.state === "waiting" && !r.manual) delete fiscalRecords[id];
@@ -6514,10 +6540,18 @@ if (HOST) {
         fiscalConfig.offPages = fiscalConfig.offPages.filter(x => x !== id).concat(e.target.checked ? [] : [id]);
         await save();
       });
-      document.getElementById("fiscalCheckBtn").addEventListener("click", async () => {
+      document.getElementById("fiscalLinkBtn").addEventListener("click", async () => {
         if (!window.electronAPI) return toast("Yazarkasa yalnızca masaüstü uygulamasında çalışır.", "warn");
+        if (typeof window.electronAPI.fiscalBridge !== "function") return toast("Önce FeroPos programını güncelleyin.", "warn");
+        if (fiscalConfig.enabled) return toast("Önce otomatik mali fişi kapatın.", "warn");
+        fiscalConfig.link = !fiscalConfig.link;
+        await save();
+        await callFiscalModule(fiscalConfig.link ? "start" : "stop");
+        fiscalNextAt = Date.now() + 1000;
         await refreshFiscalLink();
-        toast(fiscalLink.ready ? "✓ Yazarkasa hazır." : fiscalLink.device ? "Cihaz bağlı, KDV kısımları okunuyor." : fiscalLink.bridge ? "Köprü çalışıyor ama yazarkasa bağlı değil." : "Köprü programına ulaşılamadı.", fiscalLink.ready ? "ok" : "warn");
+      });
+      document.getElementById("fiscalDriverBtn").addEventListener("click", () => {
+        window.electronAPI?.openExternalUrl?.("https://developer.tokeninc.com/token-developer-portal-1/x-platform/token-x-connect-wire/hizli-baslangic");
       });
     }
 
@@ -7979,7 +8013,7 @@ if (HOST) {
       } else if (fiscalConfig.enabled && fiscalLink.checkedAt && !fiscalLink.ready) {
         const waiting = fiscalOpen().length;
         bar.className = base + "bg-amber-50 border border-amber-200 text-amber-900";
-        setHtml(bar, `<span>${fiscalLink.device ? "Yazarkasa hazırlanıyor." : fiscalLink.bridge ? "Yazarkasa bağlı değil." : "Yazarkasa köprüsü çalışmıyor."}${waiting ? ` ${waiting} fiş bekliyor.` : ""}</span>${btn('data-go-settings="fiscal"', "Yazarkasa ayarları")}`);
+        setHtml(bar, `<span>${fiscalLink.device ? "Yazarkasa hazırlanıyor." : fiscalLink.bridge ? "Yazarkasa bağlı değil." : "Yazarkasa modülü çalışmıyor."}${waiting ? ` ${waiting} fiş bekliyor.` : ""}</span>${btn('data-go-settings="fiscal"', "Yazarkasa ayarları")}`);
       } else if (phoneLost) {
         bar.className = base + "bg-amber-50 border border-amber-200 text-amber-900";
         setHtml(bar, `<span>${phone.state === "error" ? "FeroJet'e bağlanılamadı, telefon siparişleri görünmüyor." : "Telefon siparişlerini görmek için FeroJet'e giriş yapın."}</span>${btn('data-go-view="courier"', "FeroJet'i aç")}`);
@@ -9593,6 +9627,7 @@ if (HOST) {
 
       const savedFiscal = loadedStore.fiscalConfig || lsGet("feropos_fiscalConfig", null);
       if (savedFiscal && typeof savedFiscal === "object") fiscalConfig = { ...fiscalConfig, ...savedFiscal };
+      if (fiscalLinkWanted()) callFiscalModule("start");   // Cihaz, sipariş gelmeden hazır olsun
       const savedFiscalRecords = loadedStore.fiscalRecords || lsGet("feropos_fiscalRecords", null);
       if (savedFiscalRecords && typeof savedFiscalRecords === "object") {
         fiscalRecords = Object.fromEntries(Object.entries(savedFiscalRecords).filter(([, r]) => r && Date.now() - r.at < 14 * DAY_MS));

@@ -764,6 +764,85 @@ async function printHtmlSilently({ html, widthMm = 80, printerName = "", printMo
 }
 
 /* =========================================================
+   YAZARKASA MODULU (Beko X30TR / 300TR)
+   Programin icinde gelen FeroPosYazarkasa.exe dosyasini acar, kapatir ve
+   beklenmedik kapanirsa yeniden baslatir. Fis kayitlari userData icinde
+   kalir, guncellemede silinmez.
+   ========================================================= */
+const FISCAL_DIR = () => path.join(app.getPath("userData"), "yazarkasa");
+const fiscal = { child: null, wanted: false, timer: null, failures: 0, startedAt: 0, lines: [], error: "" };
+
+function fiscalLog(text) {
+  for (const line of String(text).split(/\r?\n/)) {
+    const t = line.replace(/^\uFEFF/, "").trim();
+    if (t) fiscal.lines.push(t);
+  }
+  fiscal.lines = fiscal.lines.slice(-40);
+}
+
+// Program dosyalari userData altindan calisir; boylece FeroPos guncellenirken dosya kilitli kalmaz
+function prepareFiscalFiles() {
+  const source = path.join(process.resourcesPath || "", "yazarkasa");
+  const exe = "FeroPosYazarkasa.exe";
+  if (!fs.existsSync(path.join(source, exe))) throw new Error("Yazarkasa modulu bu surumde yok. FeroPos'un guncel kurulumunu yukleyin.");
+  const target = path.join(FISCAL_DIR(), "program-" + app.getVersion().replace(/[^0-9A-Za-z.-]/g, ""));
+  ensureDir(target);
+  for (const f of fs.readdirSync(source)) {
+    const from = path.join(source, f);
+    const to = path.join(target, f);
+    if (fs.existsSync(to) && fs.statSync(to).size === fs.statSync(from).size) continue;
+    fs.copyFileSync(from, to);
+  }
+  return path.join(target, exe);
+}
+
+function startFiscal() {
+  fiscal.wanted = true;
+  if (fiscal.child) return;
+  clearTimeout(fiscal.timer);
+  if (process.platform !== "win32") {
+    fiscal.error = "Yazarkasa yalnizca Windows'ta calisir.";
+    return;
+  }
+  try {
+    const exe = prepareFiscalFiles();
+    const child = spawn(exe, ["--veri", FISCAL_DIR(), "--ana", String(process.pid)], {
+      cwd: path.dirname(exe), windowsHide: true, stdio: ["ignore", "pipe", "pipe"]
+    });
+    fiscal.child = child;
+    fiscal.startedAt = Date.now();
+    fiscal.error = "";
+    child.stdout.on("data", (d) => fiscalLog(d.toString("utf8")));
+    child.stderr.on("data", (d) => fiscalLog(d.toString("utf8")));
+    child.on("error", (err) => fiscalEnded(child, err.message));
+    child.on("exit", (code) => fiscalEnded(child, code === 3 ? "" : `Yazarkasa modulu kapandi (kod ${code}).`));
+  } catch (err) {
+    fiscal.error = err.message;
+    fiscalLog(err.message);
+    fiscal.timer = setTimeout(() => fiscal.wanted && startFiscal(), 60 * 1000);
+  }
+}
+
+function fiscalEnded(child, message) {
+  if (fiscal.child !== child) return;
+  fiscal.child = null;
+  if (!fiscal.wanted) return;
+  fiscal.error = message;
+  fiscal.failures = Date.now() - fiscal.startedAt > 60 * 1000 ? 1 : fiscal.failures + 1;
+  fiscal.timer = setTimeout(() => fiscal.wanted && startFiscal(), Math.min(60, 3 * 2 ** (fiscal.failures - 1)) * 1000);
+}
+
+function stopFiscal() {
+  fiscal.wanted = false;
+  fiscal.failures = 0;
+  fiscal.error = "";
+  clearTimeout(fiscal.timer);
+  const child = fiscal.child;
+  fiscal.child = null;
+  if (child) try { child.kill(); } catch {}
+}
+
+/* =========================================================
    IPC KANALLARI
    ========================================================= */
 function registerIpc() {
@@ -884,6 +963,12 @@ function registerIpc() {
 
   ipcMain.handle("exe-updater:check", (_e, overrideCfg) => checkExeReleases(overrideCfg, false));
   ipcMain.handle("exe-updater:install", (_e, rel) => installExeRelease(rel));
+
+  ipcMain.handle("fiscal:bridge", (_e, action) => {
+    if (action === "start") startFiscal();
+    else if (action === "stop") stopFiscal();
+    return { wanted: fiscal.wanted, running: Boolean(fiscal.child), error: fiscal.error, lines: fiscal.lines.slice(-12) };
+  });
 }
 
 /* =========================================================
@@ -922,7 +1007,18 @@ function createWindow() {
   });
 }
 
+// Ayni anda iki FeroPos acilirsa siparisler iki kez islenir, bu yuzden tek kopya calisir
+const isFirstInstance = app.requestSingleInstanceLock();
+if (!isFirstInstance) app.quit();
+app.on("second-instance", () => {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  if (mainWindow.isMinimized()) mainWindow.restore();
+  mainWindow.focus();
+});
+app.on("will-quit", stopFiscal);
+
 app.whenReady().then(() => {
+  if (!isFirstInstance) return;
   initStorageAndMigrate();
   registerIpc();
   createWindow();

@@ -36,6 +36,9 @@ contextBridge.exposeInMainWorld("electronAPI", {
   checkExeUpdates: (overrideCfg) => ipcRenderer.invoke("exe-updater:check", overrideCfg),
   installExeRelease: (releaseInfo) => ipcRenderer.invoke("exe-updater:install", releaseInfo),
 
+  // Programin icindeki yazarkasa modulu: "start" | "stop" | "state"
+  fiscalBridge: (action) => ipcRenderer.invoke("fiscal:bridge", action),
+
   // Ana surecten gelen canli bildirimler
   onOtaAvailable: (cb) => {
     const handler = (_event, payload) => cb(payload);

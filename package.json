@@ -1,39 +1,45 @@
 {
-"name": "feropos",
-"version": "1.5.0",
-"description": "FeroPos - Anlik index.html ve Surum Guncellemeli Coklu Restoran Kupon Sistemi",
-"main": "main.js",
-"scripts": {
-"start": "electron .",
-"build": "electron-builder --win --publish never"
-},
-"build": {
-"appId": "com.hayalpide.kupon",
-"productName": "FeroPos",
-"files": [
-"index.html",
-"main.js",
-"preload.js",
-"package.json"
-],
-"win": {
-"target": [
-"nsis",
-"portable"
-]
-},
-"nsis": {
-"oneClick": false,
-"perMachine": false,
-"allowToChangeInstallationDirectory": true,
-"deleteAppDataOnUninstall": false,
-"createDesktopShortcut": true,
-"createStartMenuShortcut": true,
-"runAfterFinish": true
-}
-},
-"devDependencies": {
-"electron": "^33.2.0",
-"electron-builder": "^25.1.8"
-}
+  "name": "feropos",
+  "version": "1.11.0",
+  "description": "FeroPos - Anlik index.html ve Surum Guncellemeli Coklu Restoran Kupon Sistemi",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "node hazirla.js && electron-builder --win --publish never"
+  },
+  "build": {
+    "appId": "com.hayalpide.kupon",
+    "productName": "FeroPos",
+    "files": [
+      "index.html",
+      "main.js",
+      "preload.js",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "yazarkasa-derleme",
+        "to": "yazarkasa"
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "deleteAppDataOnUninstall": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "runAfterFinish": true
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  }
 }
