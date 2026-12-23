@@ -3,6 +3,7 @@ const { spawn } = require("child_process");
 const crypto = require("crypto");
 const path = require("path");
 const fs = require("fs");
+const http = require("http");
 
 /* =========================================================
    KALICI YEREL DOSYA YOLLARI (Guncellemede asla silinmez)
@@ -770,14 +771,27 @@ async function printHtmlSilently({ html, widthMm = 80, printerName = "", printMo
    kalir, guncellemede silinmez.
    ========================================================= */
 const FISCAL_DIR = () => path.join(app.getPath("userData"), "yazarkasa");
-const fiscal = { child: null, wanted: false, timer: null, failures: 0, startedAt: 0, lines: [], error: "" };
+const fiscal = { child: null, wanted: false, timer: null, failures: 0, startedAt: 0, lines: [], error: "", checkedAt: 0 };
+// Token kutuphanesinin sifre veya veri bozuklugu kayitlari: cihazla oturum kopmus olabilir
+const FISCAL_TROUBLE = /bad decrypt|valid tlv|decryption or json|check ?sum is not valid/i;
 
 function fiscalLog(text) {
   for (const line of String(text).split(/\r?\n/)) {
     const t = line.replace(/^\uFEFF/, "").trim();
     if (t) fiscal.lines.push(t);
+    if (FISCAL_TROUBLE.test(t) && Date.now() - fiscal.checkedAt > 15 * 1000) {
+      fiscal.checkedAt = Date.now();
+      fiscalPost("/yokla");   // Modul cihaza sorar, yanit gelmezse baglantiyi yeniler
+    }
   }
   fiscal.lines = fiscal.lines.slice(-40);
+}
+
+function fiscalPost(route) {
+  const req = http.request({ host: "127.0.0.1", port: 47811, path: route, method: "POST", timeout: 20000, headers: { "X-FeroPos": "1", "Content-Length": 0 } }, (res) => res.resume());
+  req.on("error", () => {});
+  req.on("timeout", () => req.destroy());
+  req.end();
 }
 
 // Program dosyalari userData altindan calisir; boylece FeroPos guncellenirken dosya kilitli kalmaz
@@ -807,15 +821,17 @@ function startFiscal() {
   try {
     const exe = prepareFiscalFiles();
     const child = spawn(exe, ["--veri", FISCAL_DIR(), "--ana", String(process.pid)], {
-      cwd: path.dirname(exe), windowsHide: true, stdio: ["ignore", "pipe", "pipe"]
+      cwd: path.dirname(exe), windowsHide: true, stdio: ["ignore", "pipe", "pipe"],
+      detached: true   // FeroPos kapaninca Windows aniden sonlandirmasin; modul cihaza haber verip kendisi kapanir
     });
+    child.unref();
     fiscal.child = child;
     fiscal.startedAt = Date.now();
     fiscal.error = "";
     child.stdout.on("data", (d) => fiscalLog(d.toString("utf8")));
     child.stderr.on("data", (d) => fiscalLog(d.toString("utf8")));
     child.on("error", (err) => fiscalEnded(child, err.message));
-    child.on("exit", (code) => fiscalEnded(child, code === 3 ? "" : `Yazarkasa modulu kapandi (kod ${code}).`));
+    child.on("exit", (code) => fiscalEnded(child, code === 3 ? "" : code === 4 ? "Cihaz yanıt vermedi, bağlantı yenileniyor." : `Yazarkasa modulu kapandi (kod ${code}).`));
   } catch (err) {
     fiscal.error = err.message;
     fiscalLog(err.message);
@@ -839,7 +855,9 @@ function stopFiscal() {
   clearTimeout(fiscal.timer);
   const child = fiscal.child;
   fiscal.child = null;
-  if (child) try { child.kill(); } catch {}
+  if (!child) return;
+  fiscalPost("/kapat");   // Once cihaza "baglanti kesildi" bildirilir, yoksa eski oturumda takili kalabilir
+  setTimeout(() => { if (child.exitCode === null) try { child.kill(); } catch {} }, 9000);
 }
 
 /* =========================================================
@@ -967,7 +985,7 @@ function registerIpc() {
   ipcMain.handle("fiscal:bridge", (_e, action) => {
     if (action === "start") startFiscal();
     else if (action === "stop") stopFiscal();
-    return { wanted: fiscal.wanted, running: Boolean(fiscal.child), error: fiscal.error, lines: fiscal.lines.slice(-12) };
+    return { wanted: fiscal.wanted, running: Boolean(fiscal.child), error: fiscal.error, lines: fiscal.lines };
   });
 }
 
@@ -1015,7 +1033,6 @@ app.on("second-instance", () => {
   if (mainWindow.isMinimized()) mainWindow.restore();
   mainWindow.focus();
 });
-app.on("will-quit", stopFiscal);
 
 app.whenReady().then(() => {
   if (!isFirstInstance) return;
