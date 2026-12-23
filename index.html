@@ -175,14 +175,57 @@
     summary::-webkit-details-marker { display: none; }
     button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid #2a8f6d; outline-offset: 2px; }
 
+    /* ===== Raporlar ===== */
+    .rp-tab { padding: 0 2px; height: 42px; font-size: 14px; font-weight: 600; color: #5b6978; border-bottom: 3px solid transparent; white-space: nowrap; }
+    .rp-tab:hover { color: #1f3247; }
+    .rp-tab.is-active { color: #1f3247; font-weight: 700; border-bottom-color: #2a8f6d; }
+    .rp-card { background: #fff; border: 1px solid #d5dae0; border-radius: 12px; padding: 14px 16px; min-width: 0; }
+    .rp-card h3 { font-size: 15px; font-weight: 700; color: #1f3247; }
+    .rp-note { font-size: 13px; color: #5b6978; line-height: 1.45; }
+    .rp-delta { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; white-space: nowrap; color: #5b6978; }
+    .rp-delta.good { color: #1d664e; }
+    .rp-delta.bad { color: #b42318; }
+    .rp-table { width: 100%; border-collapse: collapse; font-size: 14px; color: #334155; }
+    .rp-table th { padding: 6px 8px; font-size: 12px; font-weight: 600; color: #5b6978; text-align: right; border-bottom: 1px solid #d5dae0; white-space: nowrap; }
+    .rp-table td { padding: 8px; text-align: right; border-bottom: 1px solid #edf0f3; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .rp-table th:first-child, .rp-table td:first-child { text-align: left; padding-left: 0; white-space: normal; font-weight: 600; color: #1f3247; }
+    .rp-table th:last-child, .rp-table td:last-child { padding-right: 0; }
+    .rp-table tr:last-child td { border-bottom: 0; }
+    .rp-chart { position: relative; }
+    .rp-chart svg { display: block; width: 100%; overflow: visible; }
+    .rp-tip { position: absolute; top: 0; z-index: 2; pointer-events: none; padding: 7px 10px; border-radius: 8px; background: #1f3247; color: #fff; font-size: 12px; line-height: 1.5; white-space: nowrap; box-shadow: 0 4px 14px rgba(15, 23, 42, .25); }
+    .rp-tip b { font-size: 14px; }
+    .rp-key { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: #475569; }
+    .rp-grid { width: 100%; border-collapse: separate; border-spacing: 2px; font-size: 12px; table-layout: fixed; }
+    .rp-grid th { font-weight: 600; color: #5b6978; padding: 2px 0; text-align: center; }
+    .rp-grid th:first-child { width: 34px; text-align: left; }
+    .rp-grid td { height: 28px; border-radius: 4px; text-align: center; font-variant-numeric: tabular-nums; }
+    .rp-map { position: relative; height: min(62vh, 560px); min-height: 320px; overflow: hidden; border-radius: 10px; background: #e9edf1; cursor: grab; touch-action: none; user-select: none; }
+    .rp-map.is-drag { cursor: grabbing; }
+    .rp-map img { position: absolute; width: 256px; height: 256px; max-width: none; filter: grayscale(1) contrast(.9) brightness(1.06); }
+    .rp-map canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .rp-map .rp-zoom { position: absolute; right: 10px; top: 10px; display: grid; gap: 6px; }
+    .rp-map .rp-zoom button { width: 44px; height: 44px; border-radius: 10px; background: #fff; border: 1px solid #c3cad3; font-size: 22px; font-weight: 700; color: #1f3247; box-shadow: 0 1px 4px rgba(15, 23, 42, .18); }
+    .rp-map .rp-attr { position: absolute; right: 0; bottom: 0; padding: 2px 6px; background: rgba(255, 255, 255, .85); font-size: 11px; color: #334155; }
+    @media (max-width: 480px) { .rp-table { font-size: 13px; } .rp-table td, .rp-table th { padding-left: 5px; padding-right: 5px; } .rp-card { padding: 13px 12px; } .rp-grid { font-size: 11px; border-spacing: 1px; } .rp-grid td { height: 26px; } }
+    .rp-table th:last-child { white-space: normal; }
+    @media (max-width: 360px) { .rp-table .rp-delta { white-space: normal; font-size: 12px; } .rp-table td, .rp-table th { padding-left: 4px; padding-right: 4px; } }
+    .fm #reportTools .ob-chip { height: 40px; flex-shrink: 0; }
+    .fm #reportTools .ob-field { height: 40px; }
+    .fm .rp-tab { height: 46px; font-size: 15px; }
+    /* Restoran kapandı uyarısı: bütün sayfaların üstünde */
+    #storeAlarm { background: #b42318; color: #fff; }
+    #storeAlarm button { min-height: 38px; padding: 0 14px; border-radius: 9px; font-size: 14px; font-weight: 700; white-space: nowrap; }
+    .fm #storeAlarm button { min-height: 44px; }
+
     /* ===== Telefon (FeroPos Mobil): html.fm ===== */
-    :root { --chrome: 56px; }
+    :root { --alarm: 0px; --chrome: calc(56px + var(--alarm)); }
     .fm-nav, .fm-only { display: none; }
-    html.fm { --chrome: calc(58px + env(safe-area-inset-bottom, 0px)); -webkit-text-size-adjust: 100%; }
-    html.fm.fm-courier { --chrome: 44px; }
+    html.fm { --chrome: calc(58px + var(--alarm) + env(safe-area-inset-bottom, 0px)); -webkit-text-size-adjust: 100%; }
+    html.fm.fm-courier { --chrome: calc(44px + var(--alarm)); }
     .fm .pc-only, .fm body > header { display: none !important; }
     .fm .fm-only { display: revert; }
-    .fm body { padding-top: env(safe-area-inset-top, 0px); padding-bottom: var(--chrome); overscroll-behavior-y: contain; }
+    .fm body { padding-top: env(safe-area-inset-top, 0px); padding-bottom: calc(var(--chrome) - var(--alarm)); overscroll-behavior-y: contain; }
     .fm.fm-courier body { padding-bottom: 0; }
     .fm input, .fm select, .fm textarea { font-size: 16px !important; }   /* iPhone küçük yazılı kutuda sayfayı büyütür */
     .fm button { touch-action: manipulation; }
@@ -193,7 +236,7 @@
     .fm:not(.fm-courier) .fm-nav { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding-bottom: env(safe-area-inset-bottom, 0px); background: #fff; border-top: 1px solid #d5dae0; }
     .fm .fm-back { display: none; }
     .fm.fm-courier .fm-back { display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 14px; background: #1f3247; color: #fff; font-size: 15px; font-weight: 700; width: 100%; }
-    .fm #toasts { bottom: calc(var(--chrome) + 12px); }
+    .fm #toasts { bottom: calc(var(--chrome) - var(--alarm) + 12px); }
     .fm.fm-courier #toasts { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }   /* FeroJet'in alt menüsünün üstünde */
     .fm .fm-knob { width: 46px; height: 27px; padding: 3px; }
     .fm .fm-knob::before { width: 21px; height: 21px; }
@@ -253,7 +296,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span class="font-black text-base sm:text-lg leading-tight tracking-tight text-gray-900">FeroPos</span>
-            <span id="headerVersionTag" class="hidden sm:inline text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">v1.15.1</span>
+            <span id="headerVersionTag" class="hidden sm:inline text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">v1.16.0</span>
           </div>
         </div>
       </button>
@@ -296,6 +339,8 @@
   </header>
 
   <!-- ANLIK GÜNCELLEME BİLDİRİM ŞERİDİ -->
+  <div id="storeAlarm" class="hidden divide-y divide-white/25 shrink-0" role="alert"></div>
+
   <div id="updateBanner" class="hidden bg-emerald-600 text-white px-4 sm:px-6 py-2.5 shadow-sm">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
       <div class="flex items-center gap-2 text-xs sm:text-sm font-bold min-w-0">
@@ -435,7 +480,7 @@
             <span class="text-xs sm:text-sm font-extrabold text-slate-800">Ayarlar</span>
           </button>
 
-          <button type="button" data-go-view="reports" class="pos-tile rounded-2xl p-4 flex flex-col items-center justify-center gap-2 text-center min-h-[96px]">
+          <button type="button" data-go-reports class="pos-tile rounded-2xl p-4 flex flex-col items-center justify-center gap-2 text-center min-h-[96px]">
             <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 grid place-items-center">
               <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
             </div>
@@ -722,6 +767,7 @@
       <div class="pc-only flex items-stretch h-11 sm:h-full" role="tablist" aria-label="Online sipariş sayfaları">
         <button type="button" role="tab" data-orders-panel="live" class="ob-tab">Sipariş Ekranı</button>
         <button type="button" role="tab" data-orders-panel="history" class="ob-tab">Geçmiş Siparişler</button>
+        <button type="button" role="tab" data-orders-panel="reports" class="ob-tab">Raporlar</button>
       </div>
       <div class="flex items-center gap-1 ml-auto py-1.5 sm:py-0">
         <button type="button" id="newPhoneOrderBtn" class="px-3 h-8 rounded-lg text-sm font-bold bg-[#2a8f6d] hover:bg-[#237a5d] text-white transition active:scale-95 whitespace-nowrap">＋ Telefon siparişi</button>
@@ -823,6 +869,36 @@
         <div id="histTable" class="mt-3"></div>
       </div>
     </section>
+
+    <!-- ===== RAPORLAR ===== -->
+    <section id="ordersReportPanel" class="ob-panel hidden">
+      <div id="reportTools" class="shrink-0 border-b border-gray-300">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-2 pt-3 pb-1">
+          <div id="rpPresets" class="flex gap-1.5 overflow-x-auto no-scrollbar max-w-full" role="group" aria-label="Rapor tarihi">
+            <button type="button" data-rp-preset="today" class="ob-chip">Bugün</button>
+            <button type="button" data-rp-preset="yesterday" class="ob-chip">Dün</button>
+            <button type="button" data-rp-preset="week" class="ob-chip">Son 7 gün</button>
+            <button type="button" data-rp-preset="month" class="ob-chip">Bu ay</button>
+            <button type="button" data-rp-preset="lastMonth" class="ob-chip">Geçen ay</button>
+            <button type="button" data-rp-preset="custom" class="ob-chip">Tarih seç</button>
+          </div>
+          <div id="rpDates" class="hidden flex items-center gap-2"><input type="date" id="rpFrom" aria-label="Başlangıç" class="ob-field"><span aria-hidden="true">–</span><input type="date" id="rpTo" aria-label="Bitiş" class="ob-field"></div>
+          <select id="rpStore" aria-label="Restoran" class="ob-field"></select>
+        </div>
+        <div id="rpTabs" class="flex gap-x-5 overflow-x-auto no-scrollbar" role="tablist" aria-label="Rapor türleri">
+          <button type="button" role="tab" data-rp-tab="summary" class="rp-tab">Genel özet</button>
+          <button type="button" role="tab" data-rp-tab="stores" class="rp-tab">Restoranlar</button>
+          <button type="button" role="tab" data-rp-tab="products" class="rp-tab">Ürünler</button>
+          <button type="button" role="tab" data-rp-tab="couriers" class="rp-tab">Kuryeler</button>
+          <button type="button" role="tab" data-rp-tab="hours" class="rp-tab">Yoğun saatler</button>
+          <button type="button" role="tab" data-rp-tab="map" class="rp-tab">Isı haritası</button>
+        </div>
+      </div>
+      <div id="rpScroll" class="ob-scroll pt-3 pb-4">
+        <div id="rpInfo"></div>
+        <div id="rpBody"></div>
+      </div>
+    </section>
   </div>
 
   <!-- =========================================================
@@ -863,7 +939,7 @@
           ← Ana Sayfa
         </button>
         <div class="min-w-0">
-          <h1 class="text-lg sm:text-xl font-extrabold text-gray-900 leading-tight truncate">📊 Raporlar & Yazdırma Geçmişi</h1>
+          <h1 class="text-lg sm:text-xl font-extrabold text-gray-900 leading-tight truncate">🖨️ Yazdırma Geçmişi</h1>
           <p class="text-xs text-gray-500 truncate">Kupon dağılımı ve son yazdırılan tüm fişler</p>
         </div>
       </div>
@@ -1600,6 +1676,7 @@
   <nav id="fmNav" class="fm-nav" aria-label="Sayfalar">
     <button type="button" data-fm-nav="live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1 13H4z"/><path d="M8.500 11V7a3.500 3.500 0 0 1 7 0v4"/></svg><span>Siparişler</span><b data-fm-new class="fm-badge hidden">0</b></button>
     <button type="button" data-fm-nav="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 12a8.500 8.500 0 1 0 2.600-6.100"/><path d="M3 4v4h4"/><path d="M12 7.500V12l3 2"/></svg><span>Geçmiş</span></button>
+    <button type="button" data-fm-nav="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-5M12 16V5M17 16V9"/></svg><span>Raporlar</span></button>
     <button type="button" data-fm-nav="courier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16.500v3a1.800 1.800 0 0 1-2 1.800A17 17 0 0 1 2.700 5 1.800 1.800 0 0 1 4.500 3h3a1.800 1.800 0 0 1 1.800 1.500l.8 3a1.800 1.800 0 0 1-.5 1.700L8.300 10.500a14 14 0 0 0 5.200 5.200l1.300-1.300a1.800 1.800 0 0 1 1.700-.5l3 .8a1.800 1.800 0 0 1 1.500 1.800z"/></svg><span>FeroJet</span></button>
     <button type="button" data-fm-nav="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/></svg><span>Ayarlar</span></button>
   </nav>
@@ -5179,7 +5256,7 @@ if (HOST) {
 </html></script>
 
   <script>
-    const UI_VERSION = "1.15.1";
+    const UI_VERSION = "1.16.0";
 
     /* =========================================================
        FEROPOS MOBİL
@@ -5626,7 +5703,7 @@ if (HOST) {
       if (page === "courier") return navigateTo("courier");
       navigateTo("orders");
       ordersPanel = "live";
-      if (page === "history") document.querySelector('[data-orders-panel="history"]').click();
+      if (page === "history" || page === "reports") document.querySelector(`[data-orders-panel="${page}"]`).click();
       else renderOrdersView();
     }
     if (MOBIL) {
@@ -5661,7 +5738,7 @@ if (HOST) {
 
     function renderMobileNav() {
       if (!MOBIL) return;
-      const now = currentView === "settings" ? "settings" : currentView === "courier" ? "courier" : ordersPanel === "history" ? "history" : "live";
+      const now = currentView === "settings" ? "settings" : currentView === "courier" ? "courier" : ordersPanel;
       if (shownPage !== now && currentView !== "order" && pages.some(hasApiCreds)) { shownPage = now; savePage(); }
       document.documentElement.classList.toggle("fm-courier", currentView === "courier");
       document.querySelectorAll("[data-fm-nav]").forEach(b => {
@@ -5671,7 +5748,7 @@ if (HOST) {
       });
       const n = getAllCollectedOrders().filter(o => o.bucket === "new").length;
       document.querySelectorAll("[data-fm-new]").forEach(el => { el.textContent = String(n); el.classList.toggle("hidden", !n); });
-      document.getElementById("fmTitle").textContent = now === "history" ? "Geçmiş" : "Siparişler";
+      document.getElementById("fmTitle").textContent = { history: "Geçmiş", reports: "Raporlar" }[now] || "Siparişler";
     }
 
     /* ---------- Ayarlar → Mobil (bilgisayar) ve Ayarlar (telefon) ---------- */
@@ -6018,7 +6095,7 @@ if (HOST) {
     const receiptErrors = new Set();
     const notifiedNewIds = new Set();
     const menuFetchedAt = new Map();
-    let ordersPanel = "live";           // "live" (sipariş ekranı) | "history" (geçmiş siparişler)
+    let ordersPanel = "live";           // "live" (sipariş ekranı) | "history" (geçmiş siparişler) | "reports" (raporlar)
     let quickBarHidden = false;
     let ordersStoreFilter = "all";      // "all" | sayfa
     let modalPreviewOrder = null;
@@ -7080,7 +7157,9 @@ if (HOST) {
             open: status === "OPEN" ? true : status === "CLOSED" ? false : null,
             hours: (Array.isArray(r?.workingHours) ? r.workingHours : [])
               .filter(h => h?.dayOfWeek === today)
-              .map(h => `${String(h.openingTime || "").slice(0, 5)}–${String(h.closingTime || "").slice(0, 5)}`).join(", ")
+              .map(h => `${String(h.openingTime || "").slice(0, 5)}–${String(h.closingTime || "").slice(0, 5)}`).join(", "),
+            week: Array.isArray(r?.workingHours) ? r.workingHours : [],
+            loc: geo(r?.location?.latitude) !== null && geo(r?.location?.longitude) !== null ? { lat: geo(r.location.latitude), lng: geo(r.location.longitude) } : null
           });
         }
         if (!rows.length || !(page + 1 < Number(data?.totalPages || 0))) break;
@@ -7107,7 +7186,7 @@ if (HOST) {
 
     function refreshStores(maxAge = 0) {
       if (!window.electronAPI) return Promise.resolve();
-      if (!storesLoading) storesLoading = loadStores(maxAge).finally(() => { storesLoading = null; renderStoreStatus(); });
+      if (!storesLoading) storesLoading = loadStores(maxAge).finally(() => { storesLoading = null; renderStoreStatus(); checkStoreAlarm(); });
       return storesLoading;
     }
     async function loadStores(maxAge) {
@@ -7128,6 +7207,7 @@ if (HOST) {
     async function setStoreOpen(store, open) {
       if (storeBusy.has(store.key)) return;
       storeBusy.set(store.key, open ? "open" : "close");
+      setStoreQuiet(store.key, !open);   // Bilerek kapatılan restoran için uyarı verilmez
       renderStoreStatus();
       try {
         try {
@@ -7153,6 +7233,7 @@ if (HOST) {
       } finally {
         storeBusy.delete(store.key);
         renderStoreStatus();
+        checkStoreAlarm();
       }
     }
 
@@ -7862,15 +7943,115 @@ if (HOST) {
       });
       for (const loop of [0, 0.98]) [880, 1174.66, 1479.98].forEach((f, i) => note(f, at + loop + i * 0.22));
     }
+    let orderRingAt = 0;
     function playOrderSound() {
+      if (Date.now() < soundFreeAt - 1000) return;   // Aynı anda gelen siparişlerde sesler üst üste binmesin
+      soundFreeAt = Date.now() + 2000;
+      orderRingAt = Date.now();
+      withSound(ctx => composeOrderSound(ctx, ctx.currentTime + 0.03));
+    }
+
+    /* =========================================================
+       RESTORAN KAPANDI UYARISI
+       Çalışma saatinde Trendyol'da kapalı görünen restoran için dakikada bir, 5 saniyelik ses çalar.
+       Buradan bilerek kapatılan veya susturulan restoran o gün (06:00'ya kadar) uyarmaz.
+       ========================================================= */
+    const STORE_ALARM_MS = 60 * 1000;
+    const storeAlarm = new Map();        // "satıcı:şube" -> fark edildiği an
+    let quietStores = {};                // "satıcı:şube" -> susturulduğu iş günü
+    let storeRingAt = 0;
+
+    function setStoreQuiet(key, on) {
+      if (on) quietStores[key] = businessDayStart(); else delete quietStores[key];
+      for (const [k, day] of Object.entries(quietStores)) if (day !== businessDayStart()) delete quietStores[k];
+      persistKey("quietStores", quietStores);
+      checkStoreAlarm();
+    }
+
+    const WEEK_DAYS = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
+    // Çalışma saati bilinmiyorsa açık olması beklenir. Açılışta Trendyol'a 3 dakika tanınır.
+    function shouldBeOpen(week, now = new Date()) {
+      if (!Array.isArray(week) || !week.length) return true;
+      const at = t => { const [h, m] = String(t || "").split(":").map(Number); return (h || 0) * 60 + (m || 0); };
+      const minute = now.getHours() * 60 + now.getMinutes();
+      const today = WEEK_DAYS[now.getDay()];
+      const yesterday = WEEK_DAYS[(now.getDay() + 6) % 7];
+      return week.some(h => {
+        const from = at(h?.openingTime);
+        const to = at(h?.closingTime);
+        const overnight = to <= from;   // Gece yarısını geçen saat (17:00–02:00)
+        if (h?.dayOfWeek === today && minute >= from + 3 && (overnight || minute < to)) return true;
+        return overnight && h?.dayOfWeek === yesterday && minute < to;
+      });
+    }
+
+    function checkStoreAlarm() {
+      const day = businessDayStart();
+      const closed = myStores().filter(s => s.open === false && !s.busy && quietStores[s.key] !== day && shouldBeOpen(s.week));
+      const keys = new Set(closed.map(s => s.key));
+      for (const key of [...storeAlarm.keys()]) if (!keys.has(key)) storeAlarm.delete(key);
+      for (const s of closed) if (!storeAlarm.has(s.key)) { storeAlarm.set(s.key, Date.now()); storeRingAt = 0; }
+      const box = document.getElementById("storeAlarm");
+      box.classList.toggle("hidden", !closed.length);
+      setHtml(box, closed.map(s => `
+        <div class="px-4 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <span class="text-[15px] font-bold min-w-0">${esc(s.name || "Restoran")} Trendyol'da kapandı, sipariş almıyor.</span>
+          <span class="flex gap-2"><button type="button" data-alarm-open="${esc(s.key)}" class="bg-white text-[#b42318]">Restoranı aç</button><button type="button" data-alarm-quiet="${esc(s.key)}" class="border border-white/70 text-white">Bugün uyarma</button></span>
+        </div>`).join(""));
+      document.documentElement.style.setProperty("--alarm", closed.length ? `${box.offsetHeight}px` : "0px");
+    }
+
+    // İki tonlu, 5 saniyelik siren. Sipariş sesinden kolayca ayrılır.
+    function composeStoreAlarm(ctx, at) {
+      const master = ctx.createGain();
+      const limiter = ctx.createDynamicsCompressor();
+      master.connect(limiter).connect(ctx.destination);
+      master.gain.setValueAtTime(0.0001, at);
+      master.gain.exponentialRampToValueAtTime(0.6, at + 0.03);
+      master.gain.setValueAtTime(0.6, at + 4.9);
+      master.gain.exponentialRampToValueAtTime(0.0001, at + 5);
+      for (const [type, mul, level] of [["square", 1, 0.35], ["triangle", 2, 0.4]]) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        gain.gain.value = level;
+        for (let t = 0; t < 5; t += 0.5) osc.frequency.setValueAtTime((Math.round(t * 2) % 2 ? 620 : 930) * mul, at + t);
+        osc.connect(gain).connect(master);
+        osc.start(at);
+        osc.stop(at + 5);
+      }
+    }
+    function playStoreAlarm() {
+      soundFreeAt = Date.now() + 5000;
+      withSound(ctx => composeStoreAlarm(ctx, ctx.currentTime + 0.03));
+    }
+    function withSound(play) {
       try {
         soundCtx = soundCtx || new AudioContext();
-        if (Date.now() < soundFreeAt - 1000) return;   // Aynı anda gelen siparişlerde sesler üst üste binmesin
-        soundFreeAt = Date.now() + 2000;
-        const start = () => composeOrderSound(soundCtx, soundCtx.currentTime + 0.03);
-        if (soundCtx.state === "running") start();
-        else soundCtx.resume().then(start).catch(() => {});
+        if (soundCtx.state === "running") play(soundCtx);
+        else soundCtx.resume().then(() => play(soundCtx)).catch(() => {});
       } catch {}
+    }
+
+    /* Kabul edilmeyen sipariş varken sipariş sesi 4 saniyede bir yinelenir.
+       Kabul veya iptal isteği gönderildiği anda susar, istek geçmezse yeniden başlar. */
+    const NEW_RING_MS = 4000;
+    const waitingForAnswer = () => getAllCollectedOrders().some(o => o.bucket === "new" && !o.isPhone && !acceptInFlight.has(o.id));
+    let ringCheckAt = 0;
+    function alarmTick() {
+      const now = Date.now();
+      if (now < ringCheckAt) return;
+      ringCheckAt = now + 500;
+      if (onlineOrderConfig.sound === false) return;
+      if (storeAlarm.size && now - storeRingAt >= STORE_ALARM_MS && now >= soundFreeAt) {
+        storeRingAt = now;
+        playStoreAlarm();
+        if (MOBIL) navigator.vibrate?.([600, 200, 600]);
+      } else if (now - orderRingAt >= NEW_RING_MS && now >= soundFreeAt && waitingForAnswer()) {
+        orderRingAt = now;
+        playOrderSound();
+        if (MOBIL) navigator.vibrate?.([250, 120, 250]);
+      }
     }
 
     const heardIds = new Set();
@@ -8021,6 +8202,7 @@ if (HOST) {
        Bu yüzden vuruşlar ayrı bir iş parçacığından gelir. */
     function pollDuePages() {
       if (MOBIL && document.visibilityState !== "visible") return;   // Telefon cepteyken pil ve internet harcanmasın
+      alarmTick();
       const now = Date.now();
       if (now >= fiscalNextAt) runFiscal();
       for (const [pageId, poller] of pollers) {
@@ -9390,7 +9572,8 @@ if (HOST) {
 
     // Sipariş ekranlarından hangisi açıksa onu tazeler
     function refreshOrderScreens() {
-      if (currentView === "orders" && ordersPanel === "history") { if (histHasToday() || (hist.preset && hist.shownDay !== businessDayStart())) renderHistoryPanel(); }
+      if (currentView === "orders" && ordersPanel === "reports") { if (rep.to === businessDayStart() && Date.now() - rep.renderedAt > 5000) renderReport(); }
+      else if (currentView === "orders" && ordersPanel === "history") { if (histHasToday() || (hist.preset && hist.shownDay !== businessDayStart())) renderHistoryPanel(); }
       else if (currentView === "orders") renderOrdersView();
       else if (currentView === "order") renderOrderDetailTop();
     }
@@ -9637,17 +9820,19 @@ if (HOST) {
 
     function renderOrdersView() {
       document.getElementById("ordersWebNotice").classList.toggle("hidden", Boolean(window.electronAPI));
-      const live = ordersPanel !== "history";
+      const live = ordersPanel === "live";
       document.getElementById("ordersLivePanel").classList.toggle("hidden", !live);
-      document.getElementById("ordersHistoryPanel").classList.toggle("hidden", live);
+      document.getElementById("ordersHistoryPanel").classList.toggle("hidden", ordersPanel !== "history");
+      document.getElementById("ordersReportPanel").classList.toggle("hidden", ordersPanel !== "reports");
       document.querySelectorAll("[data-orders-panel]").forEach(btn => {
-        const active = (btn.dataset.ordersPanel === "live") === live;
+        const active = btn.dataset.ordersPanel === ordersPanel;
         btn.classList.toggle("is-active", active);
         btn.setAttribute("aria-selected", String(active));
       });
       renderOnlineOrderControlsUI();
       if (live) renderOrdersBoard();
-      else renderHistoryPanel();
+      else if (ordersPanel === "history") renderHistoryPanel();
+      else renderReport();
       renderMobileNav();
     }
 
@@ -9723,7 +9908,7 @@ if (HOST) {
       const height = Math.max(window.innerHeight, 600) - 56;
       const view = document.getElementById("view-orders").cloneNode(true);
       const part = id => view.querySelector(`#${id}`);
-      ["storeMenu", "ordersConnBar", "ordersHistoryNote", "ordersHistoryPanel", "ordersWebNotice"].forEach(id => part(id).remove());
+      ["storeMenu", "ordersConnBar", "ordersHistoryNote", "ordersHistoryPanel", "ordersReportPanel", "ordersWebNotice"].forEach(id => part(id).remove());
       part("ordersLivePanel").classList.remove("hidden");
       view.querySelectorAll("[data-orders-panel]").forEach(b => b.classList.toggle("is-active", b.dataset.ordersPanel === "live"));
       part("onlinePrepMinutes").value = String(onlineOrderConfig.prepMinutes || 20);
@@ -9847,27 +10032,29 @@ if (HOST) {
     // Açık olan günün siparişleri zaten canlı izleniyor, yeniden istenmez
     const isLiveDay = (pageCfg, day) => { const x = pollers.get(pageCfg.id); return Boolean(x?.isPolling && x.synced && !x.failures && x.dayStart === day && day === businessDayStart()); };
 
-    async function loadHistoryRange() {
-      const token = hist.token = Symbol("geçmiş");
-      hist.done = hist.total = 0;
+    const loadHistoryRange = () => readHistoryDays(hist, hist.from, hist.to, refreshHistoryPanel);
+    // Geçmiş ve Raporlar aynı okuyucuyu kullanır. st: { token, done, total }
+    async function readHistoryDays(st, from, to, refresh) {
+      const token = st.token = Symbol("geçmiş");
+      st.done = st.total = 0;
       if (!window.electronAPI) return;
       const scopes = new Map(pages.filter(hasApiCreds).map(p => [scopeKey(p), p]));
       const jobs = [];
       // Sipariş ertesi gün sonuçlanmış olabilir, o yüzden bir gün fazlası okunur
-      const last = Math.min(shiftDay(hist.to, 1), businessDayStart());
+      const last = Math.min(shiftDay(to, 1), businessDayStart());
       for (const [scope, pageCfg] of scopes) {
-        for (let day = last; day >= hist.from; day = shiftDay(day, -1)) {
+        for (let day = last; day >= from; day = shiftDay(day, -1)) {
           const key = `${scope}|${day}`;
           if (isLiveDay(pageCfg, day) || hist.days.get(key) > shiftDay(day, 1) + 60000) continue;
           jobs.push({ key, pageCfg, day });
         }
       }
       jobs.forEach(j => hist.failed.delete(j.key));
-      hist.total = jobs.length;
+      st.total = jobs.length;
       const queue = [...jobs];
-      const alive = () => hist.token === token;
+      const alive = () => st.token === token;
       let timer = null;
-      const renderSoon = () => { if (!timer) timer = setTimeout(() => { timer = null; if (alive()) refreshHistoryPanel(); }, 200); };
+      const renderSoon = () => { if (!timer) timer = setTimeout(() => { timer = null; if (alive()) refresh(); }, 200); };
       const worker = async () => {
         while (queue.length && alive()) {
           const { key, pageCfg, day } = queue.shift();
@@ -9880,19 +10067,19 @@ if (HOST) {
           } catch (err) {
             hist.failed.set(key, err);
             if ([0, 401, 403].includes(err.status)) {   // İnternet yoksa veya anahtar geçersizse kalan günler denenmez
-              for (let i = queue.length - 1; i >= 0; i--) if (queue[i].pageCfg === pageCfg) { hist.failed.set(queue[i].key, err); queue.splice(i, 1); hist.done++; }
+              for (let i = queue.length - 1; i >= 0; i--) if (queue[i].pageCfg === pageCfg) { hist.failed.set(queue[i].key, err); queue.splice(i, 1); st.done++; }
             }
           }
           if (!alive()) return;
-          hist.done++;
+          st.done++;
           renderSoon();
           if (queue.length) await wait(200);
         }
       };
       await Promise.all([worker(), worker()]);
       if (!alive()) return;
-      hist.done = hist.total;
-      refreshHistoryPanel();
+      st.done = st.total;
+      refresh();
     }
 
     function keepHistoryPackage(pkg, page) {
@@ -9902,11 +10089,11 @@ if (HOST) {
     }
 
     // Seçilen tarihlerdeki bütün siparişler (süzgeçten önce)
-    function historyOrders() {
-      const end = histEnd();
-      const inRange = at => at >= hist.from && at < end;
+    function historyOrders(from = hist.from, end = histEnd()) {
+      const inRange = at => at >= from && at < end;
+      const hasToday = end > businessDayStart();
       const out = new Map();
-      if (histHasToday()) {
+      if (hasToday) {
         for (const p of pages) for (const pkg of pollers.get(p.id)?.packages.values() || []) keepHistoryPackage(pkg, p);
       }
       for (const [id, { pkg, page }] of hist.packages) {
@@ -9920,12 +10107,516 @@ if (HOST) {
         }
         out.set(id, saved.order);
       }
-      if (phone.state === "ready") for (const r of phone.app.range(hist.from, end)) { const o = toPhoneOrder(r); out.set(o.id, o); }
-      if (histHasToday()) for (const o of getAllCollectedOrders()) if (inRange(o.createdAt)) out.set(o.id, o);   // Canlı durumu esas al
+      if (phone.state === "ready") for (const r of phone.app.range(from, end)) { const o = toPhoneOrder(r); out.set(o.id, o); }
+      if (hasToday) for (const o of getAllCollectedOrders()) if (inRange(o.createdAt)) out.set(o.id, o);   // Canlı durumu esas al
       return [...out.values()].sort((a, b) => b.createdAt - a.createdAt);
     }
     const historyOrder = id => (id.startsWith(`${PHONE_PAGE}:`) ? phone.state === "ready" && phone.app.range(0, Infinity).filter(r => `${PHONE_PAGE}:${r.id}` === id).map(toPhoneOrder)[0] : hist.orders.get(id)?.order) || null;
     const anyOrder = id => getAllCollectedOrders().find(x => x.id === id) || historyOrder(id);
+
+    /* =========================================================
+       RAPORLAR
+       Geçmiş Siparişler ile aynı kayıtları kullanır. Seçilen dönem her zaman bir önceki dönemle karşılaştırılır.
+       Gün sürerken karşılaştırma aynı saate kadardır (bugün 17:00 ise dün de 17:00'ye kadar).
+       ========================================================= */
+    const rep = { preset: "today", from: 0, to: 0, cmpFrom: 0, cmpEnd: 0, cmpDayEnd: 0, shownDay: 0, store: "all", tab: "summary", metric: "count", q: "", sort: "qty", token: null, done: 0, total: 0, renderedAt: 0, dates: false };
+    const repEnd = () => shiftDay(rep.to, 1);
+
+    function setReportPreset(preset, from = 0, to = 0) {
+      const today = businessDayStart();
+      const d = new Date(today);
+      const first = n => new Date(d.getFullYear(), d.getMonth() + n, 1, DAY_START_HOUR).getTime();
+      const span = (a, b) => Math.round((b - a) / DAY_MS) + 1;
+      const ranges = { today: [today, today], yesterday: [shiftDay(today, -1), shiftDay(today, -1)], week: [shiftDay(today, -6), today], month: [first(0), today], lastMonth: [first(-1), shiftDay(first(0), -1)] };
+      if (preset === "custom") {
+        from = Math.min(from || rep.from || today, today);
+        to = Math.min(to || rep.to || today, today);
+        if (from > to) [from, to] = [to, from];
+        if (span(from, to) > 62) { from = shiftDay(to, -61); toast("Raporda bir seferde en çok 62 gün seçilir.", "warn"); }
+        ranges.custom = [from, to];
+      }
+      rep.preset = preset;
+      rep.dates = preset === "custom";
+      rep.shownDay = today;
+      [rep.from, rep.to] = ranges[preset] || ranges.today;
+      const months = preset === "month" ? -1 : preset === "lastMonth" ? -2 : 0;
+      rep.cmpFrom = months ? first(months) : shiftDay(rep.from, -span(rep.from, rep.to));
+      rep.cmpDayEnd = months ? Math.min(first(months + 1), shiftDay(rep.cmpFrom, preset === "month" ? span(rep.from, rep.to) : 31)) : rep.from;
+      document.getElementById("rpScroll").scrollTop = 0;
+      repMap.fitted = false;
+      loadReport();
+      renderReport();
+    }
+    const loadReport = () => readHistoryDays(rep, rep.cmpFrom, rep.to, refreshReport);
+    function refreshReport() {
+      if (currentView === "orders" && ordersPanel === "reports") renderReport();
+    }
+
+    const cmpName = () => ({ today: "düne", yesterday: "önceki güne", week: "önceki 7 güne", month: "geçen aya", lastMonth: "önceki aya" }[rep.preset] || (rep.from === rep.to ? "önceki güne" : "önceki döneme"));
+    const cmpLabel = () => ({ today: "Dün", yesterday: "Önceki gün", week: "Önceki 7 gün", month: "Geçen ay", lastMonth: "Önceki ay" }[rep.preset] || (rep.from === rep.to ? "Önceki gün" : "Önceki dönem"));
+
+    const nowLabel = () => ({ today: "Bugün", yesterday: "Dün", week: "Son 7 gün", month: "Bu ay", lastMonth: "Geçen ay" }[rep.preset] || "Seçilen dönem");
+
+    /* ---------- Hesap ---------- */
+    const PAY_GROUPS = ["Online ödeme", "Yemek kartı", "Nakit", "Kredi / banka kartı", "Diğer"];
+    function payGroup(o) {
+      const t = foldTr(o.paymentTypeLabel || "");
+      if (t.includes("nakit")) return "Nakit";
+      if (t === "online ödeme") return "Online ödeme";
+      if (/kredi|banka/.test(t)) return "Kredi / banka kartı";
+      if (/yemek kart|multinet|pluxe|sodexo|edenred|ticket|setcard|metropol|tokenflex|paye|iwallet/.test(t)) return "Yemek kartı";
+      return "Diğer";
+    }
+    const channelOf = (o, names) => (o.isPhone ? (o.raw.masa ? "Masa" : "Telefon") : names.get(o.pageId) || o.storeName);
+    const deliveryOf = o => (o.isPhone ? (o.raw.masa ? "Masa" : "Restoran kuryesi") : o.deliveryType !== "STORE" ? "Trendyol kuryesi" : hist.packages.get(o.id)?.pkg.storePickupSelected ? "Gel-Al" : "Restoran kuryesi");
+    const groupBy = (list, keyOf) => {
+      const m = new Map();
+      for (const o of list) { const k = keyOf(o); if (k === null) continue; const g = m.get(k) || { n: 0, sum: 0 }; g.n++; g.sum += Number(o.totalPrice) || 0; m.set(k, g); }
+      return m;
+    };
+    const totals = list => {
+      const valid = list.filter(o => !isCancelledStatus(o.status));
+      const off = list.filter(o => isCancelledStatus(o.status));
+      const sum = l => l.reduce((a, o) => a + (Number(o.totalPrice) || 0), 0);
+      return { valid, n: valid.length, sum: sum(valid), avg: valid.length ? sum(valid) / valid.length : 0, offN: off.length, offSum: sum(off), discount: valid.reduce((a, o) => a + (o.discounts || []).reduce((x, d) => x + (Number(d.amount) || 0), 0), 0) };
+    };
+
+    /* ---------- Parçalar ---------- */
+    function deltaHtml(now, before, fmt, { inverse = false, always = false } = {}) {
+      const diff = round2(now - before);
+      if (!before && !now) return `<span class="rp-delta">–</span>`;
+      if (!diff) return `<span class="rp-delta">aynı</span>`;
+      const pct = before ? ` (%${Math.round(Math.abs(diff) / before * 100)})` : "";
+      return `<span class="rp-delta ${(diff > 0) !== inverse ? "good" : "bad"}"><span aria-hidden="true">${diff > 0 ? "▲" : "▼"}</span><span class="sr-only">${diff > 0 ? "arttı" : "azaldı"}</span>${fmt(Math.abs(diff))}${always || before ? pct : ""}</span>`;
+    }
+    const fmtN = v => Number(v).toLocaleString("tr-TR");
+    const fmtShort = v => `₺${Math.round(v).toLocaleString("tr-TR")}`;
+    const card = (title, body, note = "") => `<section class="rp-card"><h3>${title}</h3>${note ? `<p class="rp-note mt-0.5">${note}</p>` : ""}<div class="mt-2">${body}</div></section>`;
+    // Bu dönem ile önceki dönemi yan yana gösteren tablo
+    function compareTable(now, before, { head = "", order = null, byCount = false } = {}) {
+      const keys = order ? order.filter(k => now.has(k) || before.has(k)) : [...new Set([...now.keys(), ...before.keys()])].sort((a, b) => (now.get(b)?.sum || 0) - (now.get(a)?.sum || 0));
+      if (!keys.length) return `<p class="rp-note">Kayıt yok.</p>`;
+      const zero = { n: 0, sum: 0 };
+      return `<table class="rp-table"><thead><tr><th>${head}</th><th>Adet</th><th>Tutar</th><th>${cmpName()} göre</th></tr></thead><tbody>${keys.map(k => {
+        const a = now.get(k) || zero, b = before.get(k) || zero;
+        return `<tr><td>${esc(k)}</td><td>${fmtN(a.n)}</td><td>${fmtShort(a.sum)}</td><td>${byCount ? deltaHtml(a.n, b.n, fmtN) : deltaHtml(a.sum, b.sum, fmtShort)}</td></tr>`;
+      }).join("")}</tbody></table>`;
+    }
+
+    // Sütunlar bu dönem, gri çizgi önceki dönem
+    function columnChart(points, { money = false, label = "" } = {}) {
+      const W = Math.max(300, Math.min(1100, (document.getElementById("rpBody").clientWidth || 700) - 40)), H = 210, L = money ? 52 : 30, B = 24, T = 10;
+      const max = Math.max(1, ...points.flatMap(p => [p.now, p.before ?? 0]));
+      const step = (() => { const raw = max / 4, mag = 10 ** Math.floor(Math.log10(raw)); return Math.max(money ? 1 : 1, [1, 2, 2.5, 5, 10].map(m => m * mag).find(m => m >= raw && (money || Number.isInteger(m))) || Math.ceil(raw)); })();
+      const top = Math.ceil(max / step) * step;
+      const y = v => T + (H - T - B) * (1 - v / top);
+      const band = (W - L) / points.length;
+      const w = Math.min(26, band * 0.62);
+      const every = Math.ceil(points.length / Math.max(1, Math.floor((W - L) / (points[0]?.name.length > 3 ? 46 : 30))));
+      const ticks = []; for (let v = 0; v <= top + 1e-9; v += step) ticks.push(v);
+      const short = v => (money ? (v >= 1000 ? `${(v / 1000).toLocaleString("tr-TR", { maximumFractionDigits: 1 })} B` : fmtN(v)) : fmtN(v));
+      const line = points.map((p, i) => (p.before === null || p.before === undefined ? "" : `${i && points[i - 1].before !== null && points[i - 1].before !== undefined ? "L" : "M"}${(L + band * (i + .5)).toFixed(1)} ${y(p.before).toFixed(1)}`)).join("");
+      return `<div class="rp-chart" data-rp-chart data-band="${band / W}" data-left="${L / W}">
+        <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">
+          ${ticks.map(v => `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="${v ? "#e6eaee" : "#b4bcc6"}"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="#5b6978">${short(v)}</text>`).join("")}
+          ${points.map((p, i) => { const h = H - B - y(p.now), x = L + band * (i + .5) - w / 2, r = Math.min(4, h, w / 2); return (h > 0 ? `<path d="M${x} ${H - B}V${(H - B - h + r).toFixed(1)}q0 ${-r} ${r} ${-r}H${x + w - r}q${r} 0 ${r} ${r}V${H - B}z" fill="#237a5d"/>` : "") + (i % every ? "" : `<text x="${L + band * (i + .5)}" y="${H - 6}" text-anchor="middle" font-size="12" fill="#5b6978">${esc(p.name)}</text>`); }).join("")}
+          <clipPath id="rpClip"><rect x="0" y="0" width="${W}" height="${H - B - 4}"/></clipPath><path d="${line}" clip-path="url(#rpClip)" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="${line}" fill="none" stroke="#8b97a4" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+        </svg><div class="rp-tip hidden"></div></div>
+        <div class="mt-1 flex flex-wrap gap-x-4 gap-y-1"><span class="rp-key"><svg width="12" height="12" aria-hidden="true"><rect width="12" height="12" rx="3" fill="#237a5d"/></svg>${nowLabel()}</span><span class="rp-key"><svg width="18" height="4" aria-hidden="true"><rect width="18" height="2" y="1" rx="1" fill="#8b97a4"/></svg>${cmpLabel()}</span></div>`;
+    }
+    let chartPoints = [];   // İpucu için son çizilen noktalar: { title, now, before, money }
+
+    const hourOrder = Array.from({ length: 24 }, (_, i) => (i + DAY_START_HOUR) % 24);
+    function hourPoints(now, before, money, days, cmpDays) {
+      const add = list => { const m = new Map(); for (const o of list) { const h = new Date(o.createdAt).getHours(); m.set(h, (m.get(h) || 0) + (money ? Number(o.totalPrice) || 0 : 1)); } return m; };
+      const a = add(now), b = add(before);
+      const used = hourOrder.map((h, i) => (a.has(h) || b.has(h) ? i : -1)).filter(i => i >= 0);
+      if (!used.length) return [];
+      return hourOrder.slice(used[0], used[used.length - 1] + 1).map(h => ({ name: pad2(h), title: `${pad2(h)}:00–${pad2((h + 1) % 24)}:00`, now: round2((a.get(h) || 0) / days), before: round2((b.get(h) || 0) / cmpDays) }));
+    }
+    function dayPoints(now, before, money) {
+      const add = list => { const m = new Map(); for (const o of list) { const d = businessDayStart(o.createdAt); m.set(d, (m.get(d) || 0) + (money ? Number(o.totalPrice) || 0 : 1)); } return m; };
+      const a = add(now), b = add(before), out = [];
+      for (let d = rep.from, c = rep.cmpFrom; d <= rep.to; d = shiftDay(d, 1), c = shiftDay(c, 1)) {
+        const day = new Date(d);
+        out.push({ name: `${day.getDate()}.${pad2(day.getMonth() + 1)}`, title: day.toLocaleDateString("tr-TR", { day: "numeric", month: "long", weekday: "long" }), now: round2(a.get(d) || 0), before: c < rep.cmpDayEnd ? round2(b.get(c) || 0) : null });
+      }
+      return out;
+    }
+
+    /* ---------- Sayfalar ---------- */
+    function reportSummary(x) {
+      const { a, b, names } = x;
+      const live = rep.to === businessDayStart();
+      const sub = v => `<span class="block text-[13px] text-[#5b6978]">${cmpLabel()}${rep.preset === "today" ? " bu saatte" : ""}: ${v}</span>`;
+      const tile = (label, value, delta, before) => `<div class="rp-card !py-3"><div class="text-[13px] font-medium text-[#5b6978]">${label}</div><div style="font-size:min(22px, 5.2vw)" class="font-extrabold text-[#1f3247] tabular-nums leading-tight mt-0.5">${value}</div><div class="mt-1">${delta}</div>${sub(before)}</div>`;
+      const money = rep.metric === "money";
+      chartPoints = rep.from === rep.to ? hourPoints(a.valid, x.cmpFull.valid, money, 1, 1) : dayPoints(a.valid, x.cmpFull.valid, money);
+      chartPoints.money = money;
+      const chip = (id, text) => `<button type="button" data-rp-metric="${id}" aria-pressed="${rep.metric === id}" class="ob-chip ${rep.metric === id ? "is-active" : ""}">${text}</button>`;
+      return `
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          ${tile("Sipariş", fmtN(a.n), deltaHtml(a.n, b.n, fmtN), fmtN(b.n))}
+          ${tile("Ciro", fmtMoney(a.sum), deltaHtml(a.sum, b.sum, fmtShort), fmtMoney(b.sum))}
+          ${tile("Sepet ortalaması", fmtMoney(a.avg), deltaHtml(a.avg, b.avg, fmtShort), fmtMoney(b.avg))}
+          ${tile("İptal", `${fmtN(a.offN)}${a.offN ? ` <span class="text-[15px] font-semibold">· ${fmtShort(a.offSum)}</span>` : ""}`, deltaHtml(a.offN, b.offN, fmtN, { inverse: true }), fmtN(b.offN))}
+        </div>
+        ${live && rep.cmpEnd < rep.cmpDayEnd ? `<p class="rp-note mt-2">Gün sürdüğü için karşılaştırma ${rep.preset === "today" ? "dünün" : "önceki dönemin"} aynı saatine kadardır. ${cmpLabel()} toplam: <b>${fmtN(x.cmpFull.n)}</b> sipariş, <b>${fmtMoney(x.cmpFull.sum)}</b>.</p>` : ""}
+        <section class="rp-card mt-3">
+          <div class="flex flex-wrap items-center justify-between gap-2"><h3>${rep.from === rep.to ? "Saat saat" : "Gün gün"}</h3><div class="flex gap-1.5">${chip("count", "Sipariş")}${chip("money", "Ciro")}</div></div>
+          <div class="mt-3">${chartPoints.length ? columnChart(chartPoints, { money, label: `${rep.from === rep.to ? "Saatlere" : "Günlere"} göre ${money ? "ciro" : "sipariş sayısı"}` }) : `<p class="rp-note">Bu tarihte sipariş yok.</p>`}</div>
+        </section>
+        <div class="mt-3 grid grid-cols-1 lg:grid-cols-2 gap-3 items-start">
+          ${card("Satış kanalları", compareTable(groupBy(a.valid, o => channelOf(o, names)), groupBy(b.valid, o => channelOf(o, names))))}
+          ${card("Ödemeler", compareTable(groupBy(a.valid, payGroup), groupBy(b.valid, payGroup), { order: PAY_GROUPS }))}
+        </div>
+        <p class="rp-note mt-3">Ciro, müşterinin ödediği indirimli tutardır. Bu dönemde uygulanan indirim: ${fmtMoney(a.discount)}. İptaller ciroya girmez, Trendyol kesintileri düşülmemiştir.</p>`;
+    }
+
+    function reportStores(x) {
+      const { a, b, all, names } = x;
+      const list = pages.filter(p => rep.store === "all" || rep.store === p.id).map(p => {
+        const now = totals(all.filter(o => o.pageId === p.id)), before = totals(x.cmp.filter(o => o.pageId === p.id));
+        const cell = (label, value, delta) => `<div class="min-w-0"><div class="text-[13px] text-[#5b6978]">${label}</div><div class="text-[17px] font-bold text-[#1f3247] tabular-nums">${value}</div>${delta}</div>`;
+        const kinds = [...groupBy(now.valid, deliveryOf)].sort((m, n) => n[1].n - m[1].n).map(([k, g]) => `${k}: ${fmtN(g.n)}`).join(" · ");
+        return `<section class="rp-card"><h3>${esc(p.icon || "🍽️")} ${esc(names.get(p.id))}</h3>
+          <div class="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-3">${cell("Sipariş", fmtN(now.n), deltaHtml(now.n, before.n, fmtN))}${cell("Ciro", fmtMoney(now.sum), deltaHtml(now.sum, before.sum, fmtShort))}${cell("Sepet ortalaması", fmtMoney(now.avg), deltaHtml(now.avg, before.avg, fmtShort))}${cell("İptal", fmtN(now.offN), deltaHtml(now.offN, before.offN, fmtN, { inverse: true }))}</div>
+          ${kinds ? `<p class="rp-note mt-2">${kinds}</p>` : ""}</section>`;
+      });
+      const app = o => (o.isPhone ? null : o.sourceName || sourceAppOf(hist.packages.get(o.id)?.pkg));
+      return `<div class="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start">${list.join("")}</div>
+        <div class="mt-3">${card("Siparişin geldiği uygulama", compareTable(groupBy(a.valid, app), groupBy(b.valid, app)))}</div>`;
+    }
+
+    function productMap(list) {
+      const m = new Map();
+      for (const o of list) for (const it of o.detailedItems || []) {
+        const g = m.get(it.name) || { n: 0, sum: 0 };
+        g.n += Number(it.qty) || 0; g.sum += Number(it.lineTotal) || 0;
+        m.set(it.name, g);
+      }
+      return m;
+    }
+    function reportProducts(x) {
+      const now = productMap(x.a.valid), before = productMap(x.b.valid);
+      const words = foldTr(rep.q).split(/\s+/).filter(Boolean);
+      const pick = { qty: (p, q) => q[1].n - p[1].n, sum: (p, q) => q[1].sum - p[1].sum, least: (p, q) => p[1].n - q[1].n }[rep.sort];
+      const seen = new Map(now);
+      for (const k of before.keys()) if (!seen.has(k)) seen.set(k, { n: 0, sum: 0 });   // Önceki dönemde satılıp bu dönem satılmayan
+      const rows = [...seen].filter(([k]) => words.every(w => foldTr(k).includes(w))).sort(pick);
+      const totalQty = [...now.values()].reduce((s, g) => s + g.n, 0);
+      const chip = (id, text) => `<button type="button" data-rp-sort="${id}" aria-pressed="${rep.sort === id}" class="ob-chip ${rep.sort === id ? "is-active" : ""}">${text}</button>`;
+      return `<section class="rp-card">
+        <div class="flex flex-wrap items-center gap-2"><div class="flex flex-wrap gap-1.5">${chip("qty", "Çok satan")}${chip("sum", "Çok kazandıran")}${chip("least", "Az satan")}</div>
+          <input type="search" id="rpSearch" value="${esc(rep.q)}" placeholder="Ürün ara" aria-label="Ürün ara" autocomplete="off" class="ob-field grow basis-40 max-w-xs"></div>
+        <div id="rpProductRows" class="mt-2">${rows.length ? `<table class="rp-table"><thead><tr><th>${fmtN(now.size)} çeşit, ${fmtN(totalQty)} ürün</th><th>Adet</th><th>Tutar</th><th>${cmpName()} göre</th></tr></thead><tbody>${rows.slice(0, 150).map(([k, g]) => `<tr><td>${esc(k)}</td><td>${fmtN(g.n)}</td><td>${fmtShort(g.sum)}</td><td>${deltaHtml(g.n, before.get(k)?.n || 0, fmtN)}</td></tr>`).join("")}</tbody></table>${rows.length > 150 ? `<p class="rp-note mt-2">İlk 150 ürün gösteriliyor.</p>` : ""}` : `<p class="rp-note">Ürün bulunamadı.</p>`}</div>
+        <p class="rp-note mt-3">Ürün tutarları indirimden önceki tutarlardır. “Az satan” listesinde, önceki dönemde satılıp bu dönem hiç satılmayanlar da görünür.</p></section>`;
+    }
+
+    function reportCouriers(x) {
+      const { a, b } = x;
+      const riders = new Map();
+      for (const o of a.valid) {
+        if (!o.isPhone || o.raw.masa || !o.raw.courierId) continue;
+        const r = riders.get(o.raw.courierId) || { name: o.raw.courierName || "Kurye", n: 0, sum: 0, cash: 0, mins: [] };
+        r.n++; r.sum += o.totalPrice;
+        if (payGroup(o) === "Nakit") r.cash += o.totalPrice;
+        const min = (o.raw.deliveredAt - o.createdAt) / 60000;
+        if (o.raw.deliveredAt && min > 0 && min < 300) r.mins.push(min);
+        riders.set(o.raw.courierId, r);
+      }
+      const rows = [...riders.values()].sort((m, n) => n.n - m.n);
+      const phoneOn = phone.state === "ready";
+      return `${card("Teslimat türü", compareTable(groupBy(a.valid, deliveryOf), groupBy(b.valid, deliveryOf)))}
+        <div class="mt-3">${card("FeroJet kuryeleri", rows.length ? `<table class="rp-table"><thead><tr><th>Kurye</th><th>Paket</th><th>Tutar</th><th>Nakit</th><th>Ort. süre</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(r.name)}</td><td>${fmtN(r.n)}</td><td>${fmtShort(r.sum)}</td><td>${fmtShort(r.cash)}</td><td>${r.mins.length ? `${Math.round(r.mins.reduce((s, v) => s + v, 0) / r.mins.length)} dk` : "–"}</td></tr>`).join("")}</tbody></table>`
+          : `<p class="rp-note">${phoneOn ? "Bu dönemde kuryeye verilmiş telefon siparişi yok." : "Kurye raporu için FeroJet'e giriş yapın."}</p>`, "Süre, siparişin alınmasından teslim edildi denmesine kadar geçen zamandır.")}</div>
+        <p class="rp-note mt-3">Kendi kuryenizle giden Trendyol siparişlerinde hangi kuryenin götürdüğü kayıtlı değildir, bu yüzden kurye tablosunda yer almaz.</p>`;
+    }
+
+    function reportHours(x) {
+      const { a, days, cmpDays } = x;
+      const money = rep.metric === "money";
+      chartPoints = hourPoints(a.valid, x.cmpFull.valid, money, days, cmpDays);
+      chartPoints.money = money;
+      const chip = (id, text) => `<button type="button" data-rp-metric="${id}" aria-pressed="${rep.metric === id}" class="ob-chip ${rep.metric === id ? "is-active" : ""}">${text}</button>`;
+      let grid = `<p class="rp-note">Haftanın günlerini karşılaştırmak için en az 7 günlük bir dönem seçin.</p>`;
+      if (days >= 7 && chartPoints.length) {
+        const count = Array(7).fill(0), cells = new Map();
+        for (let d = rep.from; d <= rep.to; d = shiftDay(d, 1)) count[new Date(d).getDay()]++;
+        for (const o of a.valid) { const k = `${new Date(businessDayStart(o.createdAt)).getDay()}|${new Date(o.createdAt).getHours()}`; cells.set(k, (cells.get(k) || 0) + 1); }
+        const hours = chartPoints.map(p => Number(p.name));
+        const value = (d, h) => (count[d] ? (cells.get(`${d}|${h}`) || 0) / count[d] : 0);
+        const max = Math.max(0.01, ...[0, 1, 2, 3, 4, 5, 6].flatMap(d => hours.map(h => value(d, h))));
+        const ramp = ["#f3f6f5", "#d3e8e0", "#a6d0c1", "#6fb39d", "#3f957a", "#237a5d", "#14513d"];
+        grid = `<div class="overflow-x-auto"><table class="rp-grid" style="min-width:${34 + hours.length * 24}px"><thead><tr><th></th>${hours.map(h => `<th>${pad2(h)}</th>`).join("")}</tr></thead><tbody>${[[1, "Pzt"], [2, "Sal"], [3, "Çar"], [4, "Per"], [5, "Cum"], [6, "Cmt"], [0, "Paz"]].map(([d, name]) => `<tr><th>${name}</th>${hours.map(h => { const v = value(d, h), i = v ? 1 + Math.min(5, Math.floor(v / max * 5.999)) : 0; return `<td style="background:${ramp[i]};color:${i > 3 ? "#fff" : "#1f3247"}" title="${name} ${pad2(h)}:00 – ortalama ${v.toLocaleString("tr-TR", { maximumFractionDigits: 1 })} sipariş">${v ? v.toLocaleString("tr-TR", { maximumFractionDigits: v < 10 ? 1 : 0 }) : ""}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div>`;
+      }
+      return `<section class="rp-card"><div class="flex flex-wrap items-center justify-between gap-2"><h3>Saatlere göre${days > 1 ? ", günlük ortalama" : ""}</h3><div class="flex gap-1.5">${chip("count", "Sipariş")}${chip("money", "Ciro")}</div></div><div class="mt-3">${chartPoints.length ? columnChart(chartPoints, { money, label: "Saatlere göre" }) : `<p class="rp-note">Bu tarihte sipariş yok.</p>`}</div></section>
+        <div class="mt-3">${card("Haftanın yoğun saatleri", grid, days >= 7 ? "Koyu kutu, daha yoğun saat. Sayılar o gün ve saatteki ortalama sipariştir." : "")}</div>`;
+    }
+
+    /* ---------- Isı haritası ----------
+       Konum yalnızca restoran kuryesiyle giden Trendyol siparişlerinde gelir; Trendyol kuryesinde adres gizlidir.
+       Müşteri konumları bu cihazdan çıkmaz, OpenStreetMap'ten yalnızca harita resimleri istenir. */
+    const geo = v => { const n = Number(String(v ?? "").replace(",", ".")); return Number.isFinite(n) && n !== 0 ? n : null; };
+    const pointOf = o => {
+      const adr = o.isPhone ? null : hist.packages.get(o.id)?.pkg.address;
+      const lat = geo(adr?.latitude), lng = geo(adr?.longitude);
+      return lat !== null && lng !== null && Math.abs(lat) < 85 && Math.abs(lng) <= 180 ? { lat, lng } : null;
+    };
+    const distanceKm = (p, q) => { const r = Math.PI / 180, a = Math.sin((q.lat - p.lat) * r / 2) ** 2 + Math.cos(p.lat * r) * Math.cos(q.lat * r) * Math.sin((q.lng - p.lng) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(a)); };
+    const shopPoint = pageId => {
+      const list = myStores().filter(s => s.loc);
+      return (list.find(s => s.page.id === pageId) || list[0])?.loc || null;
+    };
+    const tidyArea = t => String(t || "").trim().replace(/\s+(mahallesi|mahalle|mah\.?|mh\.?)$/i, "").toLocaleLowerCase("tr-TR").replace(/(^|\s)\S/g, c => c.toLocaleUpperCase("tr-TR"));
+    function areaOf(o) {
+      if (o.isPhone) return tidyArea((String(o.addressLine || "").match(/^([^,]+?)\s+Mah/i) || [])[1]) || null;
+      const n = String(hist.packages.get(o.id)?.pkg.address?.neighborhood || "").trim();
+      return !n || /(TGO|Trendyol|Uber)[\s\S]*Yemek/i.test(n) ? null : tidyArea(n);
+    }
+
+    const repMap = { lat: 0, lng: 0, z: 14, points: [], shop: null, fitted: false, failed: 0, loaded: 0 };
+    const mapXY = (p, z) => { const n = 256 * 2 ** z, s = Math.sin(p.lat * Math.PI / 180); return [(p.lng + 180) / 360 * n, (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n]; };
+    const mapLL = (x, y, z) => { const n = 256 * 2 ** z; return { lng: x / n * 360 - 180, lat: Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI }; };
+
+    function reportMap(x) {
+      const { a, b } = x;
+      const placed = a.valid.map(o => ({ o, p: pointOf(o) })).filter(v => v.p);
+      const hidden = a.valid.filter(o => deliveryOf(o) === "Trendyol kuryesi").length;
+      const phoneN = a.valid.filter(o => o.isPhone && !o.raw.masa).length;
+      const rings = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 6], [6, Infinity]];
+      const dist = new Map();
+      for (const { o, p } of placed) {
+        const shop = shopPoint(o.pageId);
+        if (!shop) continue;
+        const km = distanceKm(shop, p), [lo, hi] = rings.find(([, h]) => km < h);
+        const k = hi === Infinity ? "6 km üstü" : `${lo}–${hi} km`, g = dist.get(k) || { n: 0, sum: 0 };
+        g.n++; g.sum += o.totalPrice; dist.set(k, g);
+      }
+      const table = (m, head, order) => { const keys = order ? order.filter(k => m.has(k)) : [...m.keys()].sort((p, q) => m.get(q).n - m.get(p).n); return `<table class="rp-table"><thead><tr><th>${head}</th><th>Sipariş</th><th>Tutar</th><th>Sepet ort.</th></tr></thead><tbody>${keys.slice(0, 40).map(k => { const g = m.get(k); return `<tr><td>${esc(k)}</td><td>${fmtN(g.n)}</td><td>${fmtShort(g.sum)}</td><td>${fmtShort(g.sum / g.n)}</td></tr>`; }).join("")}</tbody></table>`; };
+      const areas = groupBy(a.valid.filter(o => !(o.isPhone && o.raw.masa)), areaOf);
+      const notes = [hidden ? `Trendyol kuryesiyle giden ${fmtN(hidden)} siparişte Trendyol adresi gizliyor, haritada yoklar.` : "", phoneN ? `${fmtN(phoneN)} telefon siparişinin harita konumu yok, mahalle listesine eklendi.` : ""].filter(Boolean).join(" ");
+      repMap.points = placed.map(v => v.p);
+      repMap.shop = placed.length ? shopPoint(placed[0].o.pageId) : shopPoint(rep.store);
+      return `${placed.length ? `<section class="rp-card"><h3>Siparişler nereden geliyor?</h3><p class="rp-note mt-0.5">${fmtN(placed.length)} sipariş. Koyu bölge, daha çok sipariş.${repMap.shop ? " Daireler dükkâna kuş uçuşu 1, 2 ve 3 km." : ""}</p>
+          <div id="rpMap" class="rp-map mt-2" role="img" aria-label="Sipariş yoğunluğu haritası"><div data-map-tiles></div><canvas></canvas><div class="rp-zoom"><button type="button" data-map-zoom="1" aria-label="Yakınlaştır">+</button><button type="button" data-map-zoom="-1" aria-label="Uzaklaştır">−</button></div><span class="rp-attr">© OpenStreetMap katkıda bulunanlar</span></div></section>`
+        : `<div class="rp-card"><p class="rp-note">Bu dönemde haritada gösterilecek sipariş yok. Harita, kendi kuryenizle giden Trendyol siparişlerinden oluşur.</p></div>`}
+        ${notes ? `<p class="rp-note mt-2">${notes}</p>` : ""}
+        <div class="mt-3 grid grid-cols-1 lg:grid-cols-2 gap-3 items-start">
+          ${dist.size ? card("Dükkâna uzaklık", table(dist, "Kuş uçuşu", rings.map(([lo, hi]) => (hi === Infinity ? "6 km üstü" : `${lo}–${hi} km`)))) : ""}
+          ${areas.size ? card("Mahalleler", table(areas, "Mahalle")) : ""}
+        </div>`;
+    }
+
+    function fitMap(el) {
+      const pts = repMap.points.slice().sort((p, q) => p.lat - q.lat), byLng = repMap.points.slice().sort((p, q) => p.lng - q.lng), cut = Math.floor(pts.length * .04);
+      const box = [pts[cut].lat, byLng[cut].lng, pts[pts.length - 1 - cut].lat, byLng[pts.length - 1 - cut].lng];
+      if (repMap.shop) { box[0] = Math.min(box[0], repMap.shop.lat); box[1] = Math.min(box[1], repMap.shop.lng); box[2] = Math.max(box[2], repMap.shop.lat); box[3] = Math.max(box[3], repMap.shop.lng); }
+      repMap.z = 16;
+      for (; repMap.z > 9; repMap.z--) { const [x1, y1] = mapXY({ lat: box[2], lng: box[1] }, repMap.z), [x2, y2] = mapXY({ lat: box[0], lng: box[3] }, repMap.z); if (x2 - x1 < el.clientWidth - 70 && y2 - y1 < el.clientHeight - 70) break; }
+      const [x1, y1] = mapXY({ lat: box[2], lng: box[1] }, repMap.z), [x2, y2] = mapXY({ lat: box[0], lng: box[3] }, repMap.z);
+      Object.assign(repMap, mapLL((x1 + x2) / 2, (y1 + y2) / 2, repMap.z), { fitted: true });
+    }
+
+    function drawMap() {
+      const el = document.getElementById("rpMap");
+      if (!el || !repMap.points.length || el.clientWidth < 40 || el.clientHeight < 40) return;
+      if (!repMap.fitted) fitMap(el);
+      const W = el.clientWidth, H = el.clientHeight, z = repMap.z;
+      const [cx, cy] = mapXY(repMap, z), ox = cx - W / 2, oy = cy - H / 2;
+      // Harita resimleri: yalnızca görünen kareler, var olan kare yerinde kalır
+      const tiles = el.querySelector("[data-map-tiles]"), want = new Set(), max = 2 ** z;
+      for (let tx = Math.floor(ox / 256); tx * 256 < ox + W; tx++) for (let ty = Math.max(0, Math.floor(oy / 256)); ty * 256 < oy + H && ty < max; ty++) {
+        const id = `${z}/${((tx % max) + max) % max}/${ty}`, key = `${id}@${tx}`;
+        want.add(key);
+        let img = tiles.querySelector(`[data-tile="${key}"]`);
+        if (!img) {
+          img = new Image();
+          img.dataset.tile = key; img.alt = ""; img.draggable = false; img.referrerPolicy = "origin";
+          img.onerror = () => { img.style.display = "none"; };
+          img.src = `https://tile.openstreetmap.org/${id}.png`;
+          tiles.append(img);
+        }
+        img.style.transform = `translate(${Math.round(tx * 256 - ox)}px, ${Math.round(ty * 256 - oy)}px)`;
+      }
+      tiles.querySelectorAll("img").forEach(img => { if (!want.has(img.dataset.tile)) img.remove(); });
+
+      const canvas = el.querySelector("canvas"), dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      const g = canvas.getContext("2d");
+      g.scale(dpr, dpr);
+      // Yoğunluk: dörtte bir boyutta toplanır, tek renk tonuyla boyanır
+      const q = 4, w = Math.ceil(W / q), h = Math.ceil(H / q), sum = new Float32Array(w * h);
+      const mpp = 156543.03 * Math.cos(repMap.lat * Math.PI / 180) / 2 ** z;
+      const R = Math.max(9, Math.min(40, 260 / mpp)) / q * 1.6;
+      for (const p of repMap.points) {
+        const [px, py] = mapXY(p, z), x = (px - ox) / q, y = (py - oy) / q;
+        if (x < -R || y < -R || x > w + R || y > h + R) continue;
+        for (let j = Math.max(0, Math.floor(y - R)); j <= Math.min(h - 1, y + R); j++) for (let i = Math.max(0, Math.floor(x - R)); i <= Math.min(w - 1, x + R); i++) {
+          const d = ((i - x) ** 2 + (j - y) ** 2) / (R * R);
+          if (d < 1) sum[j * w + i] += (1 - d) ** 2;
+        }
+      }
+      let top = 0;
+      for (const v of sum) if (v > top) top = v;
+      const stops = [[253, 208, 162], [253, 141, 60], [230, 85, 13], [140, 45, 4]];
+      const img = new ImageData(w, h);
+      for (let i = 0; i < sum.length; i++) {
+        const v = top ? Math.sqrt(sum[i] / top) : 0;
+        if (v < .06) continue;
+        const t = Math.min(2.999, v * 3), k = Math.floor(t), f = t - k;
+        for (let c = 0; c < 3; c++) img.data[i * 4 + c] = stops[k][c] + (stops[k + 1][c] - stops[k][c]) * f;
+        img.data[i * 4 + 3] = Math.min(205, 60 + v * 190);
+      }
+      const small = document.createElement("canvas");
+      small.width = w; small.height = h;
+      small.getContext("2d").putImageData(img, 0, 0);
+      g.imageSmoothingEnabled = true;
+      g.drawImage(small, 0, 0, w * q, h * q);
+      if (repMap.shop) {
+        const [sx, sy] = mapXY(repMap.shop, z), x = sx - ox, y = sy - oy;
+        g.font = "600 12px Inter, sans-serif"; g.textAlign = "center";
+        for (const km of [1, 2, 3]) {
+          const r = km * 1000 / mpp;
+          g.strokeStyle = "rgba(31,50,71,.55)"; g.lineWidth = 1.5;
+          g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.stroke();
+          g.lineWidth = 4; g.strokeStyle = "rgba(255,255,255,.9)"; g.strokeText(`${km} km`, x, y - r - 5);
+          g.fillStyle = "#1f3247"; g.fillText(`${km} km`, x, y - r - 5);
+        }
+        g.fillStyle = "#1f3247"; g.strokeStyle = "#fff"; g.lineWidth = 3;
+        g.beginPath(); g.arc(x, y, 8, 0, Math.PI * 2); g.fill(); g.stroke();
+        g.lineWidth = 4; g.strokeStyle = "rgba(255,255,255,.95)"; g.strokeText("Dükkân", x, y + 24); g.fillStyle = "#1f3247"; g.fillText("Dükkân", x, y + 24);
+      }
+    }
+    function zoomMap(step, x = null, y = null) {
+      const el = document.getElementById("rpMap"), z = Math.max(9, Math.min(18, repMap.z + step));
+      if (!el || z === repMap.z) return;
+      const dx = (x ?? el.clientWidth / 2) - el.clientWidth / 2, dy = (y ?? el.clientHeight / 2) - el.clientHeight / 2;
+      const [cx, cy] = mapXY(repMap, repMap.z), at = mapXY(mapLL(cx + dx, cy + dy, repMap.z), z);
+      Object.assign(repMap, mapLL(at[0] - dx, at[1] - dy, z), { z });
+      drawMap();
+    }
+    function bindMap(body) {
+      const fingers = new Map();
+      let spread = 0;
+      const inMap = e => e.target.closest("#rpMap") && !e.target.closest("[data-map-zoom]");
+      body.addEventListener("pointerdown", e => { if (!inMap(e)) return; fingers.set(e.pointerId, [e.clientX, e.clientY]); spread = 0; e.target.closest("#rpMap").setPointerCapture(e.pointerId); e.target.closest("#rpMap").classList.add("is-drag"); });
+      body.addEventListener("pointermove", e => {
+        const last = fingers.get(e.pointerId);
+        if (!last) return;
+        const dx = e.clientX - last[0], dy = e.clientY - last[1];
+        fingers.set(e.pointerId, [e.clientX, e.clientY]);
+        if (fingers.size === 2) {
+          const [p, q] = [...fingers.values()], now = Math.hypot(p[0] - q[0], p[1] - q[1]), box = document.getElementById("rpMap").getBoundingClientRect();
+          if (!spread) spread = now;
+          if (now / spread > 1.5 || now / spread < .67) { zoomMap(now > spread ? 1 : -1, (p[0] + q[0]) / 2 - box.left, (p[1] + q[1]) / 2 - box.top); spread = now; }
+          return;
+        }
+        const [cx, cy] = mapXY(repMap, repMap.z);
+        Object.assign(repMap, mapLL(cx - dx, cy - dy, repMap.z));
+        drawMap();
+      });
+      for (const type of ["pointerup", "pointercancel"]) body.addEventListener(type, e => { fingers.delete(e.pointerId); spread = 0; document.getElementById("rpMap")?.classList.remove("is-drag"); });
+      let wheelAt = 0;
+      body.addEventListener("wheel", e => {
+        const el = e.target.closest("#rpMap");
+        if (!el) return;
+        e.preventDefault();
+        if (Date.now() - wheelAt < 180) return;
+        wheelAt = Date.now();
+        const box = el.getBoundingClientRect();
+        zoomMap(e.deltaY < 0 ? 1 : -1, e.clientX - box.left, e.clientY - box.top);
+      }, { passive: false });
+    }
+
+    /* ---------- Çizim ---------- */
+    function renderReport() {
+      const today = businessDayStart();
+      if (!rep.from || (rep.preset !== "custom" && rep.shownDay !== today)) return setReportPreset(rep.preset || "today");
+      rep.renderedAt = Date.now();
+      document.querySelectorAll("[data-rp-preset]").forEach(b => { const on = b.dataset.rpPreset === rep.preset; b.classList.toggle("is-active", on); b.setAttribute("aria-pressed", String(on)); });
+      document.querySelectorAll("[data-rp-tab]").forEach(b => { const on = b.dataset.rpTab === rep.tab; b.classList.toggle("is-active", on); b.setAttribute("aria-selected", String(on)); });
+      document.getElementById("rpDates").classList.toggle("hidden", !rep.dates);
+      for (const [id, day] of [["rpFrom", rep.from], ["rpTo", rep.to]]) { const el = document.getElementById(id); el.max = dayInput(today); if (document.activeElement !== el) el.value = dayInput(day); }
+      const names = new Map(pages.map(p => [p.id, toTurkishUpper(p.brandName || "SAYFA")]));
+      const storeSel = document.getElementById("rpStore");
+      const phoneOn = phone.state === "ready";
+      if (rep.store !== "all" && !names.has(rep.store) && !(phoneOn && rep.store === PHONE_PAGE)) rep.store = "all";
+      setHtml(storeSel, `<option value="all">Tüm restoranlar</option>${pages.map(p => `<option value="${esc(p.id)}">${esc(names.get(p.id))}</option>`).join("")}${phoneOn ? `<option value="${PHONE_PAGE}">Telefon ve masa</option>` : ""}`);
+      storeSel.value = rep.store;
+
+      const mine = o => rep.store === "all" || o.pageId === rep.store;
+      const all = historyOrders(rep.from, repEnd()).filter(mine);
+      const full = historyOrders(rep.cmpFrom, rep.cmpDayEnd).filter(mine);
+      rep.cmpEnd = rep.to === today ? Math.min(rep.cmpDayEnd, rep.cmpFrom + (Date.now() - rep.from)) : rep.cmpDayEnd;
+      const cmp = full.filter(o => o.createdAt < rep.cmpEnd);
+      const count = (from, end) => Math.max(1, Math.round((end - from) / DAY_MS));
+      const x = { all, cmp, a: totals(all), b: totals(cmp), cmpFull: totals(full), names, days: count(rep.from, repEnd()), cmpDays: count(rep.cmpFrom, rep.cmpDayEnd) };
+
+      const loading = rep.done < rep.total;
+      const failed = [...hist.failed].filter(([key]) => { const day = Number(key.split("|").pop()); return day >= rep.cmpFrom && day <= rep.to; });
+      const notes = [];
+      const note = (cls, html) => notes.push(`<div class="mb-3 px-4 py-2.5 rounded-lg border text-sm font-semibold flex flex-wrap items-center justify-between gap-3 ${cls}">${html}</div>`);
+      if (loading) note("bg-sky-50 border-sky-200 text-sky-900", `<span>Trendyol'dan okunuyor: ${rep.done} / ${rep.total} gün. Bitene kadar sayılar eksiktir.</span>`);
+      else if (failed.length) note("bg-red-50 border-red-200 text-red-800", `<span>${new Set(failed.map(([k]) => k.split("|").pop())).size} günün siparişleri okunamadı, sayılar eksik. ${esc([...new Set(failed.map(([, e]) => (e.status === 400 ? "Trendyol bu kadar eski siparişleri vermiyor olabilir." : e.message)))].join(" "))}</span><button type="button" data-rp-retry class="h-9 px-3 rounded-lg text-xs font-bold bg-gray-900 text-white">Tekrar dene</button>`);
+      if (phoneSignedInOnce && !phoneOn && phone.state !== "loading") note("bg-amber-50 border-amber-200 text-amber-900", `<span>Telefon ve masa siparişleri dahil değil, FeroJet bağlı değil.</span><button type="button" data-go-view="courier" class="h-9 px-3 rounded-lg text-xs font-bold bg-gray-900 text-white">FeroJet'i aç</button>`);
+      setHtml(document.getElementById("rpInfo"), notes.join(""));
+
+      const body = document.getElementById("rpBody");
+      const search = document.activeElement?.id === "rpSearch" ? document.activeElement.selectionStart : null;
+      const before = body._html;
+      setHtml(body, { summary: reportSummary, stores: reportStores, products: reportProducts, couriers: reportCouriers, hours: reportHours, map: reportMap }[rep.tab](x));
+      if (search !== null && body._html !== before) { const el = document.getElementById("rpSearch"); el?.focus(); el?.setSelectionRange(search, search); }
+      if (rep.tab === "map" && (body._html !== before || !repMap.fitted)) drawMap();
+    }
+
+    function bindReport() {
+      document.getElementById("rpPresets").addEventListener("click", e => { const b = e.target.closest("[data-rp-preset]"); if (b) setReportPreset(b.dataset.rpPreset); });
+      document.getElementById("rpTabs").addEventListener("click", e => {
+        const b = e.target.closest("[data-rp-tab]");
+        if (!b) return;
+        rep.tab = b.dataset.rpTab;
+        document.getElementById("rpScroll").scrollTop = 0;
+        renderReport();
+        b.scrollIntoView({ block: "nearest", inline: "center" });
+      });
+      document.getElementById("rpStore").addEventListener("change", e => { rep.store = e.target.value; repMap.fitted = false; renderReport(); });
+      document.getElementById("rpFrom").addEventListener("change", e => { const d = inputDay(e.target.value); if (d) setReportPreset("custom", d, 0); });
+      document.getElementById("rpTo").addEventListener("change", e => { const d = inputDay(e.target.value); if (d) setReportPreset("custom", 0, d); });
+      document.getElementById("rpInfo").addEventListener("click", e => { if (e.target.closest("[data-rp-retry]")) { loadReport(); renderReport(); } });
+      const body = document.getElementById("rpBody");
+      body.addEventListener("input", e => { if (e.target.id === "rpSearch") { rep.q = e.target.value; renderReport(); } });
+      body.addEventListener("click", e => {
+        const d = e.target.closest("[data-rp-metric], [data-rp-sort], [data-map-zoom]")?.dataset;
+        if (!d) return;
+        if (d.mapZoom) return zoomMap(Number(d.mapZoom));
+        if (d.rpMetric) rep.metric = d.rpMetric;
+        if (d.rpSort) rep.sort = d.rpSort;
+        renderReport();
+      });
+      // Grafik ipucu
+      const hideTips = () => body.querySelectorAll(".rp-tip").forEach(t => t.classList.add("hidden"));
+      const showTip = e => {
+        const chart = e.target.closest?.("[data-rp-chart]");
+        if (!chart) return hideTips();
+        const box = chart.getBoundingClientRect(), fx = (e.clientX - box.left) / box.width;
+        const i = Math.floor((fx - Number(chart.dataset.left)) / Number(chart.dataset.band)), p = chartPoints[i], tip = chart.querySelector(".rp-tip");
+        if (!p) return hideTips();
+        const fmt = v => (chartPoints.money ? fmtMoney(v) : v.toLocaleString("tr-TR", { maximumFractionDigits: 1 }));
+        tip.replaceChildren(p.title, document.createElement("br"));
+        const big = document.createElement("b");
+        big.textContent = fmt(p.now);
+        tip.append(big);
+        if (p.before !== null) tip.append(document.createElement("br"), `${cmpLabel()}: ${fmt(p.before)}`);
+        tip.classList.remove("hidden");
+        tip.style.left = `${Math.max(0, Math.min(box.width - tip.offsetWidth, (Number(chart.dataset.left) + (i + .5) * Number(chart.dataset.band)) * box.width - tip.offsetWidth / 2))}px`;
+      };
+      body.addEventListener("pointermove", showTip);
+      body.addEventListener("pointerdown", showTip);
+      body.addEventListener("pointerleave", hideTips);
+      bindMap(body);
+      window.addEventListener("resize", () => { if (currentView === "orders" && ordersPanel === "reports") { renderReport(); drawMap(); } });
+    }
 
     function refreshHistoryPanel() {
       if (currentView === "orders" && ordersPanel === "history") renderHistoryPanel();
@@ -10565,6 +11256,14 @@ if (HOST) {
         navigateTo(goView.dataset.goView);
         return;
       }
+      if (e.target.closest("[data-go-reports]")) return openMobilePage("reports");
+      const alarmBtn = e.target.closest("[data-alarm-open], [data-alarm-quiet]");
+      if (alarmBtn) {
+        const key = alarmBtn.dataset.alarmOpen || alarmBtn.dataset.alarmQuiet;
+        if (alarmBtn.dataset.alarmQuiet) return setStoreQuiet(key, true);
+        const store = myStores().find(s => s.key === key);
+        return store && setStoreOpen(store, true).then(checkStoreAlarm);
+      }
       if (e.target.closest("[data-mob-retry]")) return pages.forEach(p => pollPageOnce(p.id));
       const goSettings = e.target.closest("[data-go-settings]");
       if (goSettings) {
@@ -10630,6 +11329,7 @@ if (HOST) {
       toggleStoreMenu(false);
       renderOrdersView();
       if (ordersPanel === "history") loadHistoryRange();
+      if (ordersPanel === "reports") loadReport();
     }));
     document.getElementById("uiRanges").addEventListener("input", e => { if (e.target.dataset.uiKey) changeUi({ [e.target.dataset.uiKey]: e.target.value }); });
     document.getElementById("uiRanges").addEventListener("click", e => {
@@ -10725,11 +11425,12 @@ if (HOST) {
       }
       const btn = document.getElementById("ordersRefreshNowBtn");
       refreshStores();
-      if (ordersPanel === "history") {
+      if (ordersPanel !== "live") {
+        const reports = ordersPanel === "reports";
         btn.disabled = true;
-        for (const key of [...hist.days.keys()]) if (Number(key.split("|").pop()) >= hist.from) hist.days.delete(key);
-        const run = loadHistoryRange();
-        renderHistoryPanel();
+        for (const key of [...hist.days.keys()]) if (Number(key.split("|").pop()) >= (reports ? rep.cmpFrom : hist.from)) hist.days.delete(key);
+        const run = reports ? loadReport() : loadHistoryRange();
+        if (reports) renderReport(); else renderHistoryPanel();
         await run;
         btn.disabled = false;
         return;
@@ -10916,6 +11617,7 @@ if (HOST) {
 
     bindDesignEditor();
     bindFiscalSettings();
+    bindReport();
 
     document.getElementById("duplicatePageBtn").addEventListener("click", async () => {
       const cur = getActivePage();
@@ -11300,6 +12002,7 @@ if (HOST) {
         fiscalRecords = Object.fromEntries(Object.entries(savedFiscalRecords).filter(([, r]) => r && Date.now() - r.at < 14 * DAY_MS));
       }
 
+      quietStores = loadedStore.quietStores || lsGet("feropos_quietStores", null) || {};
       const savedLastPoll = loadedStore.lastPollAt || lsGet("feropos_lastPollAt", null);
       if (savedLastPoll && typeof savedLastPoll === "object") lastPollAt = savedLastPoll;
 
