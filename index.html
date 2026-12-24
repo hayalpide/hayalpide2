@@ -228,6 +228,26 @@
     @media (max-width: 480px) { .rp-table { font-size: 13px; } .rp-table td, .rp-table th { padding-left: 5px; padding-right: 5px; } .rp-card { padding: 13px 12px; } .rp-grid { font-size: 11px; border-spacing: 1px; } .rp-grid td { height: 26px; } }
     .rp-table th:last-child { white-space: normal; }
     @media (max-width: 360px) { .rp-table .rp-delta { white-space: normal; font-size: 12px; } .rp-table td, .rp-table th { padding-left: 4px; padding-right: 4px; } }
+    /* Trendyol Takibi */
+    .wt-badge { display: inline-block; min-width: 19px; margin-left: 5px; padding: 0 5px; border-radius: 99px; background: #b42318; color: #fff; font-size: 12px; line-height: 19px; font-weight: 700; text-align: center; vertical-align: 1px; }
+    .wt-pill { display: inline-block; padding: 2px 9px; border-radius: 7px; background: #eef1f4; font-size: 12px; font-weight: 700; color: #475569; white-space: nowrap; }
+    .wt-pill.ok { background: #dcf3e8; color: #17583f; } .wt-pill.warn { background: #fdf0d2; color: #7a4a00; } .wt-pill.bad { background: #fde4e1; color: #a11b10; }
+    .wt-row { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid #edf0f3; }
+    .wt-row:last-child { border-bottom: 0; }
+    .wt-row time { flex-shrink: 0; min-width: 42px; font-size: 14px; font-weight: 600; line-height: 22px; color: #5b6978; font-variant-numeric: tabular-nums; }
+    .wt-dot { width: 10px; height: 10px; margin-top: 6px; border-radius: 50%; background: #a3aebb; flex-shrink: 0; }
+    .wt-dot.ok { background: #2a8f6d; } .wt-dot.warn { background: #d9930d; } .wt-dot.bad { background: #c9281b; }
+    .wt-btn { min-height: 34px; padding: 0 12px; border: 1px solid #c3cad3; border-radius: 8px; background: #fff; font-size: 13px; font-weight: 700; color: #1f3247; white-space: nowrap; flex-shrink: 0; }
+    .wt-btn:hover { background: #f3f6f9; }
+    .wt-alert { margin-bottom: 12px; padding: 12px 16px; border: 1px solid #f1b5ae; border-radius: 12px; background: #fff5f4; color: #7c1a11; font-size: 14px; }
+    .wt-alert h3 { font-size: 15px; font-weight: 700; }
+    .wt-alert li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; }
+    .wt-key { display: inline-block; width: 14px; height: 14px; border: 2px solid; border-radius: 4px; }
+    .fm .wt-btn { min-height: 42px; }
+    .fm .fm-only.wt-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding-top: 10px; }
+    .fm .wt-switch button { height: 42px; white-space: nowrap; border-radius: 10px; border: 1px solid #c3cad3; background: #fff; font-size: 15px; font-weight: 700; color: #475569; }
+    .fm .wt-switch .is-active { background: #1f3247; border-color: #1f3247; color: #fff; }
+    .fm #watchTools .ob-chip, .fm #wtBody .ob-chip { height: 40px; flex-shrink: 0; }
     .fm #reportTools .ob-chip { height: 40px; flex-shrink: 0; }
     .fm #reportTools .ob-field { height: 40px; }
     .fm .rp-tab { height: 46px; font-size: 15px; }
@@ -314,7 +334,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span class="font-black text-base sm:text-lg leading-tight tracking-tight text-gray-900">FeroPos</span>
-            <span id="headerVersionTag" class="hidden sm:inline text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">v1.20.0</span>
+            <span id="headerVersionTag" class="hidden sm:inline text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">v1.21.0</span>
           </div>
         </div>
       </button>
@@ -604,10 +624,11 @@
       <button type="button" data-go-view="home" title="Ana ekran" aria-label="Ana ekrana dön" class="pc-only ob-icon ob-desk text-[#55677a]">
         <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2.500 11.200a1 1 0 0 0 .7 1.800H5v7a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-7h1.800a1 1 0 0 0 .7-1.800z"/></svg>
       </button>
-      <div class="pc-only flex items-stretch h-11 sm:h-full" role="tablist" aria-label="Online sipariş sayfaları">
+      <div class="pc-only flex items-stretch h-11 sm:h-full max-w-full min-w-0 overflow-x-auto overflow-y-hidden no-scrollbar" role="tablist" aria-label="Online sipariş sayfaları">
         <button type="button" role="tab" data-orders-panel="live" class="ob-tab">Sipariş Ekranı</button>
         <button type="button" role="tab" data-orders-panel="history" class="ob-tab">Geçmiş Siparişler</button>
         <button type="button" role="tab" data-orders-panel="reports" class="ob-tab">Raporlar</button>
+        <button type="button" role="tab" data-orders-panel="watch" class="ob-tab">Trendyol Takibi<span data-watch-badge class="wt-badge hidden">0</span></button>
       </div>
       <div class="flex items-center gap-1 ml-auto py-1.5 sm:py-0">
         <button type="button" id="newPhoneOrderBtn" class="px-3 h-8 rounded-lg text-sm font-bold bg-[#2a8f6d] hover:bg-[#237a5d] text-white transition active:scale-95 whitespace-nowrap">＋ Telefon siparişi</button>
@@ -715,6 +736,7 @@
     <!-- ===== RAPORLAR ===== -->
     <section id="ordersReportPanel" class="ob-panel hidden">
       <div id="reportTools" class="shrink-0 border-b border-gray-300">
+        <div class="fm-only wt-switch" role="group" aria-label="Rapor sayfaları"><button type="button" data-orders-panel="reports">Raporlar</button><button type="button" data-orders-panel="watch">Trendyol Takibi<span data-watch-badge class="wt-badge hidden">0</span></button></div>
         <div class="flex flex-wrap items-center gap-x-3 gap-y-2 pt-3 pb-1">
           <div id="rpPresets" class="flex gap-1.5 overflow-x-auto no-scrollbar max-w-full" role="group" aria-label="Rapor tarihi">
             <button type="button" data-rp-preset="today" class="ob-chip">Bugün</button>
@@ -739,6 +761,34 @@
       <div id="rpScroll" class="ob-scroll pt-3 pb-4">
         <div id="rpInfo"></div>
         <div id="rpBody"></div>
+      </div>
+    </section>
+
+    <!-- ===== TRENDYOL TAKİBİ ===== -->
+    <section id="ordersWatchPanel" class="ob-panel hidden">
+      <div id="watchTools" class="shrink-0 border-b border-gray-300">
+        <div class="fm-only wt-switch" role="group" aria-label="Rapor sayfaları"><button type="button" data-orders-panel="reports">Raporlar</button><button type="button" data-orders-panel="watch">Trendyol Takibi<span data-watch-badge class="wt-badge hidden">0</span></button></div>
+        <div id="wtTabs" class="flex gap-x-5 overflow-x-auto no-scrollbar" role="tablist" aria-label="Trendyol Takibi sayfaları">
+          <button type="button" role="tab" data-wt-tab="summary" class="rp-tab">Özet</button>
+          <button type="button" role="tab" data-wt-tab="moves" class="rp-tab">Hareketler</button>
+          <button type="button" role="tab" data-wt-tab="zone" class="rp-tab">Teslimat bölgesi</button>
+          <button type="button" role="tab" data-wt-tab="reviews" class="rp-tab">Yorumlar</button>
+          <button type="button" role="tab" data-wt-tab="returns" class="rp-tab">İptal ve iade</button>
+          <button type="button" role="tab" data-wt-tab="campaigns" class="rp-tab">Kampanyalar</button>
+          <button type="button" role="tab" data-wt-tab="menu" class="rp-tab">Menü</button>
+        </div>
+      </div>
+      <div id="wtScroll" class="ob-scroll pt-3 pb-4">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-2 mb-3 empty:hidden">
+          <div id="wtPresets" class="flex gap-1.5 overflow-x-auto no-scrollbar max-w-full" role="group" aria-label="Tarih">
+            <button type="button" data-wt-preset="today" class="ob-chip">Bugün</button>
+            <button type="button" data-wt-preset="yesterday" class="ob-chip">Dün</button>
+            <button type="button" data-wt-preset="week" class="ob-chip">Son 7 gün</button>
+            <button type="button" data-wt-preset="month" class="ob-chip">Son 30 gün</button>
+          </div>
+          <select id="wtStore" aria-label="Restoran" class="ob-field"></select>
+        </div>
+        <div id="wtBody"></div>
       </div>
     </section>
   </div>
@@ -5470,7 +5520,7 @@ if (HOST) {
 </html></script>
 
   <script>
-    const UI_VERSION = "1.20.0";
+    const UI_VERSION = "1.21.0";
 
     /* =========================================================
        FEROPOS MOBİL
@@ -5559,7 +5609,7 @@ if (HOST) {
         async wipe() {
           (await opening?.catch(() => null))?.close();
           opening = null;
-          const names = new Set(["feropos-mobil", ...((await indexedDB.databases?.().catch(() => [])) || []).map(d => d.name)]);
+          const names = new Set(["feropos-mobil", "feropos-panel", ...((await indexedDB.databases?.().catch(() => [])) || []).map(d => d.name)]);
           await Promise.all([...names].filter(Boolean).map(name => new Promise(resolve => {
             const req = indexedDB.deleteDatabase(name);
             req.onsuccess = req.onerror = req.onblocked = resolve;
@@ -5917,7 +5967,7 @@ if (HOST) {
       if (page === "courier" || page === "finance") return navigateTo(page);
       navigateTo("orders");
       ordersPanel = "live";
-      if (page === "history" || page === "reports") document.querySelector(`[data-orders-panel="${page}"]`).click();
+      if (["history", "reports", "watch"].includes(page)) document.querySelector(`[data-orders-panel="${page}"]`).click();
       else renderOrdersView();
     }
     if (MOBIL) {
@@ -5956,13 +6006,13 @@ if (HOST) {
       if (shownPage !== now && currentView !== "order" && pages.some(hasApiCreds)) { shownPage = now; savePage(); }
       document.documentElement.classList.toggle("fm-courier", currentView === "courier" || currentView === "finance");   // Kendi alt menüsü olan sayfalar
       document.querySelectorAll("[data-fm-nav]").forEach(b => {
-        const on = b.dataset.fmNav === now;
+        const on = b.dataset.fmNav === (now === "watch" ? "reports" : now);
         b.classList.toggle("is-active", on);
         if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
       });
       const n = getAllCollectedOrders().filter(o => o.bucket === "new").length;
       document.querySelectorAll("[data-fm-new]").forEach(el => { el.textContent = String(n); el.classList.toggle("hidden", !n); });
-      document.getElementById("fmTitle").textContent = { history: "Geçmiş", reports: "Raporlar" }[now] || "Siparişler";
+      document.getElementById("fmTitle").textContent = { history: "Geçmiş", reports: "Raporlar", watch: "Trendyol" }[now] || "Siparişler";
     }
 
     /* ---------- Ayarlar → Mobil (bilgisayar) ve Ayarlar (telefon) ---------- */
@@ -7383,6 +7433,7 @@ if (HOST) {
               .filter(h => h?.dayOfWeek === today)
               .map(h => `${String(h.openingTime || "").slice(0, 5)}–${String(h.closingTime || "").slice(0, 5)}`).join(", "),
             week: Array.isArray(r?.workingHours) ? r.workingHours : [],
+            prep: Number(r?.averageOrderPreparationTimeInMin) || 0, delivery: String(r?.deliveryType || "").toUpperCase(),
             loc: geo(r?.location?.latitude) !== null && geo(r?.location?.longitude) !== null ? { lat: geo(r.location.latitude), lng: geo(r.location.longitude) } : null
           });
         }
@@ -7410,7 +7461,7 @@ if (HOST) {
 
     function refreshStores(maxAge = 0) {
       if (!window.electronAPI) return Promise.resolve();
-      if (!storesLoading) storesLoading = loadStores(maxAge).finally(() => { storesLoading = null; renderStoreStatus(); checkStoreAlarm(); });
+      if (!storesLoading) storesLoading = loadStores(maxAge).finally(() => { storesLoading = null; renderStoreStatus(); checkStoreAlarm(); renderWatchBadge(); runWatch(); });
       return storesLoading;
     }
     async function loadStores(maxAge) {
@@ -7449,6 +7500,7 @@ if (HOST) {
         const known = storeLists.get(supplierOf(store.page));
         const row = known?.list.find(s => s.id === store.id);
         if (row && seen !== null) row.open = seen;
+        watch.own.set(store.key, { open, at: Date.now() });
         if (seen === open) toast(`${store.name} Trendyol'da ${open ? "açıldı" : "kapatıldı"}.`, "ok");
         else if (seen === null) toast(`${store.name}: istek gönderildi ama durum okunamadı. Trendyol panelinden kontrol edin.`, "warn");
         else toast(`Trendyol isteği aldı ama ${store.name} hâlâ ${seen ? "açık" : "kapalı"} görünüyor. Trendyol panelinden kontrol edin.`, "warn");
@@ -8082,6 +8134,7 @@ if (HOST) {
         ...extra
       };
       applyTrendyolStatusUI(poller.status);
+      watchConnection(pageId, state, String(message || ""));
     }
 
     // Kabul edilmiş siparişin sipariş fişini (şalter açıksa) bir kez basar
@@ -8144,6 +8197,7 @@ if (HOST) {
       } catch (err) {
         const count = (acceptErrors.get(order.id)?.count || 0) + 1;
         acceptErrors.set(order.id, { count, message: err.message, transient: isTransientError(err.status), nextAt: Date.now() + Math.min(15000, 1000 * 2 ** count) });
+        if (count === MAX_ACCEPT_TRIES || (count === 1 && !isTransientError(err.status))) watchActionError(order, "Sipariş otomatik onaylanamadı", err.message);
         if (count === 1 || count === MAX_ACCEPT_TRIES) toast(`⚠️ #${order.orderCode} otomatik kabul edilemedi: ${err.message}`, "err");
         return false;
       } finally {
@@ -10002,7 +10056,8 @@ if (HOST) {
 
     // Sipariş ekranlarından hangisi açıksa onu tazeler
     function refreshOrderScreens() {
-      if (currentView === "orders" && ordersPanel === "reports") { if (rep.to === businessDayStart() && Date.now() - rep.renderedAt > 5000) renderReport(); }
+      if (watchIsOpen()) { if (watch.tab === "summary" || watchDated()) renderWatch(); }
+      else if (currentView === "orders" && ordersPanel === "reports") { if (rep.to === businessDayStart() && Date.now() - rep.renderedAt > 5000) renderReport(); }
       else if (currentView === "orders" && ordersPanel === "history") { if (histHasToday() || (hist.preset && hist.shownDay !== businessDayStart())) renderHistoryPanel(); }
       else if (currentView === "orders") renderOrdersView();
       else if (currentView === "order") renderOrderDetailTop();
@@ -10254,6 +10309,7 @@ if (HOST) {
       document.getElementById("ordersLivePanel").classList.toggle("hidden", !live);
       document.getElementById("ordersHistoryPanel").classList.toggle("hidden", ordersPanel !== "history");
       document.getElementById("ordersReportPanel").classList.toggle("hidden", ordersPanel !== "reports");
+      document.getElementById("ordersWatchPanel").classList.toggle("hidden", ordersPanel !== "watch");
       document.querySelectorAll("[data-orders-panel]").forEach(btn => {
         const active = btn.dataset.ordersPanel === ordersPanel;
         btn.classList.toggle("is-active", active);
@@ -10262,7 +10318,9 @@ if (HOST) {
       renderOnlineOrderControlsUI();
       if (live) renderOrdersBoard();
       else if (ordersPanel === "history") renderHistoryPanel();
+      else if (ordersPanel === "watch") renderWatch();
       else renderReport();
+      renderWatchBadge();
       renderMobileNav();
     }
 
@@ -10838,22 +10896,24 @@ if (HOST) {
         </div>`;
     }
 
+    // m: { lat, lng, z, fitted }. Verilen kutuyu [güney, batı, kuzey, doğu] haritaya sığdırır
+    function fitTo(m, el, box) {
+      m.z = 16;
+      for (; m.z > 9; m.z--) { const [x1, y1] = mapXY({ lat: box[2], lng: box[1] }, m.z), [x2, y2] = mapXY({ lat: box[0], lng: box[3] }, m.z); if (x2 - x1 < el.clientWidth - 70 && y2 - y1 < el.clientHeight - 70) break; }
+      const [x1, y1] = mapXY({ lat: box[2], lng: box[1] }, m.z), [x2, y2] = mapXY({ lat: box[0], lng: box[3] }, m.z);
+      Object.assign(m, mapLL((x1 + x2) / 2, (y1 + y2) / 2, m.z), { fitted: true });
+    }
     function fitMap(el) {
       const pts = repMap.points.slice().sort((p, q) => p.lat - q.lat), byLng = repMap.points.slice().sort((p, q) => p.lng - q.lng), cut = Math.floor(pts.length * .04);
       const box = [pts[cut].lat, byLng[cut].lng, pts[pts.length - 1 - cut].lat, byLng[pts.length - 1 - cut].lng];
       if (repMap.shop) { box[0] = Math.min(box[0], repMap.shop.lat); box[1] = Math.min(box[1], repMap.shop.lng); box[2] = Math.max(box[2], repMap.shop.lat); box[3] = Math.max(box[3], repMap.shop.lng); }
-      repMap.z = 16;
-      for (; repMap.z > 9; repMap.z--) { const [x1, y1] = mapXY({ lat: box[2], lng: box[1] }, repMap.z), [x2, y2] = mapXY({ lat: box[0], lng: box[3] }, repMap.z); if (x2 - x1 < el.clientWidth - 70 && y2 - y1 < el.clientHeight - 70) break; }
-      const [x1, y1] = mapXY({ lat: box[2], lng: box[1] }, repMap.z), [x2, y2] = mapXY({ lat: box[0], lng: box[3] }, repMap.z);
-      Object.assign(repMap, mapLL((x1 + x2) / 2, (y1 + y2) / 2, repMap.z), { fitted: true });
+      fitTo(repMap, el, box);
     }
 
-    function drawMap() {
-      const el = document.getElementById("rpMap");
-      if (!el || !repMap.points.length || el.clientWidth < 40 || el.clientHeight < 40) return;
-      if (!repMap.fitted) fitMap(el);
-      const W = el.clientWidth, H = el.clientHeight, z = repMap.z;
-      const [cx, cy] = mapXY(repMap, z), ox = cx - W / 2, oy = cy - H / 2;
+    // Haritayı ve boş çizim alanını hazırlar
+    function drawTiles(el, m) {
+      const W = el.clientWidth, H = el.clientHeight, z = m.z;
+      const [cx, cy] = mapXY(m, z), ox = cx - W / 2, oy = cy - H / 2;
       // Harita resimleri: yalnızca görünen kareler, var olan kare yerinde kalır
       const tiles = el.querySelector("[data-map-tiles]"), want = new Set(), max = 2 ** z;
       for (let tx = Math.floor(ox / 256); tx * 256 < ox + W; tx++) for (let ty = Math.max(0, Math.floor(oy / 256)); ty * 256 < oy + H && ty < max; ty++) {
@@ -10875,9 +10935,16 @@ if (HOST) {
       canvas.width = W * dpr; canvas.height = H * dpr;
       const g = canvas.getContext("2d");
       g.scale(dpr, dpr);
+      return { g, W, H, z, ox, oy, mpp: 156543.03 * Math.cos(m.lat * Math.PI / 180) / 2 ** z };
+    }
+
+    function drawMap() {
+      const el = document.getElementById("rpMap");
+      if (!el || !repMap.points.length || el.clientWidth < 40 || el.clientHeight < 40) return;
+      if (!repMap.fitted) fitMap(el);
+      const { g, W, H, z, ox, oy, mpp } = drawTiles(el, repMap);
       // Yoğunluk: dörtte bir boyutta toplanır, tek renk tonuyla boyanır
       const q = 4, w = Math.ceil(W / q), h = Math.ceil(H / q), sum = new Float32Array(w * h);
-      const mpp = 156543.03 * Math.cos(repMap.lat * Math.PI / 180) / 2 ** z;
       const R = Math.max(9, Math.min(40, 260 / mpp)) / q * 1.6;
       for (const p of repMap.points) {
         const [px, py] = mapXY(p, z), x = (px - ox) / q, y = (py - oy) / q;
@@ -10903,59 +10970,61 @@ if (HOST) {
       small.getContext("2d").putImageData(img, 0, 0);
       g.imageSmoothingEnabled = true;
       g.drawImage(small, 0, 0, w * q, h * q);
-      if (repMap.shop) {
-        const [sx, sy] = mapXY(repMap.shop, z), x = sx - ox, y = sy - oy;
-        g.font = "600 12px Inter, sans-serif"; g.textAlign = "center";
-        for (const km of [1, 2, 3]) {
-          const r = km * 1000 / mpp;
-          g.strokeStyle = "rgba(31,50,71,.55)"; g.lineWidth = 1.5;
-          g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.stroke();
-          g.lineWidth = 4; g.strokeStyle = "rgba(255,255,255,.9)"; g.strokeText(`${km} km`, x, y - r - 5);
-          g.fillStyle = "#1f3247"; g.fillText(`${km} km`, x, y - r - 5);
-        }
-        g.fillStyle = "#1f3247"; g.strokeStyle = "#fff"; g.lineWidth = 3;
-        g.beginPath(); g.arc(x, y, 8, 0, Math.PI * 2); g.fill(); g.stroke();
-        g.lineWidth = 4; g.strokeStyle = "rgba(255,255,255,.95)"; g.strokeText("Dükkân", x, y + 24); g.fillStyle = "#1f3247"; g.fillText("Dükkân", x, y + 24);
+      if (repMap.shop) drawShop(g, repMap.shop, z, ox, oy, mpp);
+    }
+    // Dükkân ve çevresindeki 1, 2, 3 km daireleri
+    function drawShop(g, shop, z, ox, oy, mpp) {
+      const [sx, sy] = mapXY(shop, z), x = sx - ox, y = sy - oy;
+      g.font = "600 12px Inter, sans-serif"; g.textAlign = "center";
+      for (const km of [1, 2, 3]) {
+        const r = km * 1000 / mpp;
+        g.strokeStyle = "rgba(31,50,71,.55)"; g.lineWidth = 1.5;
+        g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.stroke();
+        g.lineWidth = 4; g.strokeStyle = "rgba(255,255,255,.9)"; g.strokeText(`${km} km`, x, y - r - 5);
+        g.fillStyle = "#1f3247"; g.fillText(`${km} km`, x, y - r - 5);
       }
+      g.fillStyle = "#1f3247"; g.strokeStyle = "#fff"; g.lineWidth = 3;
+      g.beginPath(); g.arc(x, y, 8, 0, Math.PI * 2); g.fill(); g.stroke();
+      g.lineWidth = 4; g.strokeStyle = "rgba(255,255,255,.95)"; g.strokeText("Dükkân", x, y + 24); g.fillStyle = "#1f3247"; g.fillText("Dükkân", x, y + 24);
     }
-    function zoomMap(step, x = null, y = null) {
-      const el = document.getElementById("rpMap"), z = Math.max(9, Math.min(18, repMap.z + step));
-      if (!el || z === repMap.z) return;
+    function zoomMap(step, x = null, y = null, id = "rpMap", m = repMap, draw = drawMap) {
+      const el = document.getElementById(id), z = Math.max(9, Math.min(18, m.z + step));
+      if (!el || z === m.z) return;
       const dx = (x ?? el.clientWidth / 2) - el.clientWidth / 2, dy = (y ?? el.clientHeight / 2) - el.clientHeight / 2;
-      const [cx, cy] = mapXY(repMap, repMap.z), at = mapXY(mapLL(cx + dx, cy + dy, repMap.z), z);
-      Object.assign(repMap, mapLL(at[0] - dx, at[1] - dy, z), { z });
-      drawMap();
+      const [cx, cy] = mapXY(m, m.z), at = mapXY(mapLL(cx + dx, cy + dy, m.z), z);
+      Object.assign(m, mapLL(at[0] - dx, at[1] - dy, z), { z });
+      draw();
     }
-    function bindMap(body) {
+    function bindMap(body, id = "rpMap", m = repMap, draw = drawMap) {
       const fingers = new Map();
       let spread = 0;
-      const inMap = e => e.target.closest("#rpMap") && !e.target.closest("[data-map-zoom]");
-      body.addEventListener("pointerdown", e => { if (!inMap(e)) return; fingers.set(e.pointerId, [e.clientX, e.clientY]); spread = 0; e.target.closest("#rpMap").setPointerCapture(e.pointerId); e.target.closest("#rpMap").classList.add("is-drag"); });
+      const inMap = e => e.target.closest(`#${id}`) && !e.target.closest("[data-map-zoom], [data-zone-zoom]");
+      body.addEventListener("pointerdown", e => { if (!inMap(e)) return; fingers.set(e.pointerId, [e.clientX, e.clientY]); spread = 0; e.target.closest(`#${id}`).setPointerCapture(e.pointerId); e.target.closest(`#${id}`).classList.add("is-drag"); });
       body.addEventListener("pointermove", e => {
         const last = fingers.get(e.pointerId);
         if (!last) return;
         const dx = e.clientX - last[0], dy = e.clientY - last[1];
         fingers.set(e.pointerId, [e.clientX, e.clientY]);
         if (fingers.size === 2) {
-          const [p, q] = [...fingers.values()], now = Math.hypot(p[0] - q[0], p[1] - q[1]), box = document.getElementById("rpMap").getBoundingClientRect();
+          const [p, q] = [...fingers.values()], now = Math.hypot(p[0] - q[0], p[1] - q[1]), box = document.getElementById(id).getBoundingClientRect();
           if (!spread) spread = now;
-          if (now / spread > 1.5 || now / spread < .67) { zoomMap(now > spread ? 1 : -1, (p[0] + q[0]) / 2 - box.left, (p[1] + q[1]) / 2 - box.top); spread = now; }
+          if (now / spread > 1.5 || now / spread < .67) { zoomMap(now > spread ? 1 : -1, (p[0] + q[0]) / 2 - box.left, (p[1] + q[1]) / 2 - box.top, id, m, draw); spread = now; }
           return;
         }
-        const [cx, cy] = mapXY(repMap, repMap.z);
-        Object.assign(repMap, mapLL(cx - dx, cy - dy, repMap.z));
-        drawMap();
+        const [cx, cy] = mapXY(m, m.z);
+        Object.assign(m, mapLL(cx - dx, cy - dy, m.z));
+        draw();
       });
-      for (const type of ["pointerup", "pointercancel"]) body.addEventListener(type, e => { fingers.delete(e.pointerId); spread = 0; document.getElementById("rpMap")?.classList.remove("is-drag"); });
+      for (const type of ["pointerup", "pointercancel"]) body.addEventListener(type, e => { fingers.delete(e.pointerId); spread = 0; document.getElementById(id)?.classList.remove("is-drag"); });
       let wheelAt = 0;
       body.addEventListener("wheel", e => {
-        const el = e.target.closest("#rpMap");
+        const el = e.target.closest(`#${id}`);
         if (!el) return;
         e.preventDefault();
         if (Date.now() - wheelAt < 180) return;
         wheelAt = Date.now();
         const box = el.getBoundingClientRect();
-        zoomMap(e.deltaY < 0 ? 1 : -1, e.clientX - box.left, e.clientY - box.top);
+        zoomMap(e.deltaY < 0 ? 1 : -1, e.clientX - box.left, e.clientY - box.top, id, m, draw);
       }, { passive: false });
     }
 
@@ -11046,6 +11115,624 @@ if (HOST) {
       body.addEventListener("pointerleave", hideTips);
       bindMap(body);
       window.addEventListener("resize", () => { if (currentView === "orders" && ordersPanel === "reports") { renderReport(); drawMap(); } });
+    }
+
+    /* =========================================================
+       TRENDYOL TAKİBİ
+       Trendyol'un restoran servislerinden okunan her şey tek yerde: restoran durumu, teslimat bölgesi, yorumlar, iadeler, menü.
+       Trendyol geçmişi vermediği bilgileri (açık/kapalı, bölge, süre, menü) FeroPos düzenli okur, değişince kaydeder.
+       Kayıtlar bu cihazda (IndexedDB) 90 gün saklanır. Trendyol'a hiçbir şey yazılmaz.
+       ========================================================= */
+    const TGO_CLAIM_BASE = "https://api.tgoapis.com/integrator/claim/meal/suppliers";
+    const TRENDYOL_PANEL = "https://partner.tgoyemek.com";
+    const WATCH_EVERY = { zone: 5 * 60 * 1000, claims: 10 * 60 * 1000, score: 30 * 60 * 1000, menu: 30 * 60 * 1000 };
+    const WATCH_GAP_MS = 15 * 60 * 1000;   // Bu kadar süre okunmadıysa program kapalıydı sayılır
+    const WATCH_KEEP_DAYS = 90;
+    const watch = {
+      tab: "summary", preset: "today", from: 0, to: 0, shownDay: 0, store: "all", kind: "all", reviewKind: "all", zoneStore: "", zoneShape: null,
+      log: [], logKey: "", at: new Map(), data: new Map(), reviews: new Map(), own: new Map(), net: new Map(), running: null, token: null, done: 0, total: 0, rows: 300
+    };
+    const watchDb = {
+      db: null, mem: { log: [], snap: new Map(), shape: new Map() }, seq: 0,
+      open() {
+        this.db ||= new Promise(resolve => {
+          try {
+            const req = indexedDB.open("feropos-panel", 1);
+            req.onupgradeneeded = () => { req.result.createObjectStore("log", { keyPath: "id" }).createIndex("at", "at"); req.result.createObjectStore("snap"); req.result.createObjectStore("shape"); };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = req.onblocked = () => resolve(null);
+          } catch { resolve(null); }
+        });
+        return this.db;
+      },
+      async run(store, mode, fn) {
+        const db = await this.open();
+        if (!db) return undefined;
+        return new Promise(resolve => {
+          try {
+            const req = fn(db.transaction(store, mode).objectStore(store));
+            if (!req) return resolve(undefined);
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(undefined);
+          } catch { resolve(undefined); }
+        });
+      },
+      async get(store, key) { return this.mem[store].has(key) ? this.mem[store].get(key) : this.run(store, "readonly", os => os.get(key)); },
+      async put(store, key, value) { this.mem[store].set(key, value); await this.run(store, "readwrite", os => os.put(value, key)); },
+      async add(entry, shape) {
+        entry.id = `${entry.at}-${++this.seq}-${Math.random().toString(36).slice(2, 6)}`;
+        if (shape) { entry.shape = true; await this.put("shape", entry.id, shape); }
+        if (!(await this.open())) this.mem.log.push(entry);
+        await this.run("log", "readwrite", os => os.put(entry));
+      },
+      async read(from, end) {
+        const list = (await this.run("log", "readonly", os => os.index("at").getAll(IDBKeyRange.bound(from, end, false, true)))) || this.mem.log.filter(x => x.at >= from && x.at < end);
+        return list.sort((a, b) => b.at - a.at);
+      },
+      async prune() {
+        const old = await this.read(0, Date.now() - WATCH_KEEP_DAYS * DAY_MS);
+        for (const x of old) { await this.run("log", "readwrite", os => os.delete(x.id)); if (x.shape) { this.mem.shape.delete(x.id); await this.run("shape", "readwrite", os => os.delete(x.id)); } }
+      }
+    };
+    const WATCH_KINDS = { limit: "Kısıtlama ve durum", error: "Hatalar", cancel: "Sipariş iptali", claim: "İadeler", menu: "Menü", score: "Puan" };
+
+    async function watchNote(store, kind, title, detail = "", tone = "", shape = null, at = Date.now()) {
+      await watchDb.add({ at, kind, title, detail, tone, key: store?.key || "", name: store?.name || "" }, shape);
+      watch.logKey = "";
+      refreshWatch();
+    }
+    const fmtHm = ms => new Date(ms).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+    const fmtSpan = ms => { const m = Math.max(1, Math.round(ms / 60000)); return m < 60 ? `${m} dk` : m < 1440 ? `${Math.floor(m / 60)} sa${m % 60 ? ` ${m % 60} dk` : ""}` : `${Math.round(m / 1440)} gün`; };
+    const fmtKm = v => Number(v).toLocaleString("tr-TR", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+    const few = (list, n = 4) => `${list.slice(0, n).join(", ")}${list.length > n ? ` ve ${list.length - n} tane daha` : ""}`;
+    const watchStores = () => myStores().filter(s => s.id && !s.missing);
+    const watchData = key => { if (!watch.data.has(key)) watch.data.set(key, {}); return watch.data.get(key); };
+    // Program kapalıyken olan değişikliğin tam saati bilinmez
+    const gapText = snap => (snap && Date.now() - snap.at > WATCH_GAP_MS ? ` FeroPos'un okuyamadığı ${new Date(snap.at).toLocaleDateString("tr-TR", { day: "numeric", month: "short" })} ${fmtHm(snap.at)} – ${fmtHm(Date.now())} arasında değişti.` : "");
+
+    /* ---------- Restoran durumu: açık/kapalı, çalışma saati, hazırlama süresi ---------- */
+    async function watchStatus() {
+      for (const s of watchStores().filter(x => x.open !== null && !x.error && !x.busy)) {
+        const id = `status:${s.key}`, old = await watchDb.get("snap", id);
+        const now = { at: Date.now(), open: s.open, since: old && old.open === s.open ? old.since : old ? Date.now() : 0, prep: s.prep, hours: JSON.stringify(s.week), today: s.hours };
+        await watchDb.put("snap", id, now);
+        watchData(s.key).since = now.since;
+        if (!old) continue;
+        const gap = gapText(old), own = watch.own.get(s.key);
+        if (old.open !== s.open) {
+          const mine = own && own.open === s.open && Date.now() - own.at < 3 * 60 * 1000;
+          if (s.open) await watchNote(s, "limit", "Restoran açıldı", `${old.since ? `${fmtSpan(Date.now() - old.since)} kapalı kaldı. ` : ""}${mine ? "FeroPos'tan açıldı." : ""}${gap}`.trim(), "ok");
+          else {
+            const should = shouldBeOpen(s.week);
+            await watchNote(s, "limit", "Restoran kapandı", `${mine ? "FeroPos'tan kapatıldı." : should ? "Çalışma saati içinde, FeroPos dışından kapandı." : "Çalışma saati dışında."}${gap}`, mine || !should ? "" : "bad");
+          }
+        }
+        if (old.prep && s.prep && old.prep !== s.prep) await watchNote(s, "limit", "Hazırlama süresi değişti", `${old.prep} dk → ${s.prep} dk.${gap}`, s.prep > old.prep ? "warn" : "ok");
+        if (old.hours !== now.hours) await watchNote(s, "limit", "Çalışma saatleri değişti", `Bugün: ${old.today || "yok"} → ${s.hours || "yok"}.${gap}`, "warn");
+      }
+    }
+
+    /* ---------- Teslimat bölgesi ---------- */
+    // "MULTIPOLYGON (((boylam enlem, ...)))" → [{ out: [[enlem, boylam]], holes: [] }]
+    function parseWkt(text, shop) {
+      const polys = [], src = String(text || "");
+      for (const m of src.matchAll(/\(([^()]+)\)/g)) {
+        const ring = m[1].split(",").map(p => p.trim().split(/\s+/).map(Number)).filter(p => p.length >= 2 && p.every(Number.isFinite)).map(([lng, lat]) => [Math.round(lat * 1e5) / 1e5, Math.round(lng * 1e5) / 1e5]);
+        if (ring.length < 3) continue;
+        if (src.slice(0, m.index).trimEnd().endsWith("(") || !polys.length) polys.push({ out: ring, holes: [] });
+        else polys[polys.length - 1].holes.push(ring);
+      }
+      if (shop && polys.length) {   // Enlem ile boylam ters yazılmışsa düzelt
+        const [a, b] = polys[0].out[0];
+        if (distanceKm(shop, { lat: a, lng: b }) > 200 && distanceKm(shop, { lat: b, lng: a }) < 200) for (const p of polys) for (const r of [p.out, ...p.holes]) r.forEach(v => v.reverse());
+      }
+      return polys;
+    }
+    // Yuvarlama hatası olmasın diye alan, ilk noktaya göre hesaplanır
+    function polyKm2(p) {
+      const [y0, x0] = p.out[0], scale = 111.32 * 110.57 * Math.cos(y0 * Math.PI / 180);
+      const area = ring => Math.abs(ring.reduce((sum, a, i) => { const b = ring[(i + 1) % ring.length]; return sum + (a[1] - x0) * (b[0] - y0) - (b[1] - x0) * (a[0] - y0); }, 0)) / 2 * scale;
+      return Math.max(0, area(p.out) - p.holes.reduce((sum, h) => sum + area(h), 0));
+    }
+    const zoneOpen = a => !a.status || a.status === "AVAILABLE";
+    function readZones(json, shop, hadAreas) {
+      if (!Array.isArray(json?.areas) && !(Number(json?.radius) > 0)) throw new Error("Trendyol bölge bilgisi göndermedi.");
+      const areas = (Array.isArray(json?.areas) ? json.areas : []).map((a, i) => {
+        const polys = parseWkt(a?.coordinates, shop), points = polys.flatMap(p => p.out);
+        return {
+          id: String(a?.areaId ?? a?.id ?? i + 1), name: String(a?.name || `Bölge ${i + 1}`).trim(), min: Number(a?.minBasketPrice) || 0,
+          t1: Number(a?.averageDeliveryTime?.min) || 0, t2: Number(a?.averageDeliveryTime?.max) || 0, status: String(a?.status || "").toUpperCase(),
+          km2: round2(polys.reduce((s, p) => s + polyKm2(p), 0)), far: shop && points.length ? round2(Math.max(...points.map(([lat, lng]) => distanceKm(shop, { lat, lng })))) : 0, polys
+        };
+      });
+      const open = areas.filter(zoneOpen), radius = Number(json?.radius) || 0;
+      const drawn = hadAreas || areas.some(a => a.polys.length);   // Önceden bölge varken liste boş geldiyse hepsi kapanmış demektir
+      return {
+        at: Date.now(), radius, areas, drawn,
+        km2: drawn ? round2(open.reduce((s, a) => s + a.km2, 0)) : round2(Math.PI * (radius / 1000) ** 2),
+        far: drawn ? Math.max(0, ...open.map(a => a.far)) : radius / 1000
+      };
+    }
+    const zoneTime = a => (a.t2 ? `${a.t1}–${a.t2} dk` : "");
+    // Bölge bu haldeyken yüzde kaçı kalmış? Son 14 günün en geniş hâline göre
+    const zoneShare = z => (z?.best?.km2 > 0 ? z.km2 / z.best.km2 : 1);
+    async function watchZone(s) {
+      const id = `zone:${s.key}`, old = await watchDb.get("snap", id), gap = gapText(old);
+      const read = async () => readZones((await trendyolRequest(s.page, `${storesUrl(s.page)}/${encodeURIComponent(s.id)}/delivery-areas`, "GET", undefined, 15000)).json, s.loc, old?.drawn);
+      let now = await read();
+      if (old && now.km2 < old.km2 * 0.98) { await wait(3000); now = await read(); }   // Anlık hatalı cevap kısıtlama sayılmasın
+      const best = old?.best && Date.now() - old.best.at < 14 * DAY_MS ? old.best : old ? { km2: old.km2, far: old.far, at: old.at } : null;
+      now.best = !best || now.km2 >= best.km2 ? { km2: now.km2, far: now.far, at: now.at } : best;
+      await watchDb.put("snap", id, now);
+      watchData(s.key).zone = now;
+      if (!old) return;
+      const shape = old.areas.filter(zoneOpen).flatMap(a => a.polys);
+      const sizeText = `${fmtKm(old.km2)} km² → ${fmtKm(now.km2)} km²${old.far || now.far ? `, en uzak ${fmtKm(old.far)} km → ${fmtKm(now.far)} km` : ""}.`;
+      const was = new Map(old.areas.map(a => [a.id, a])), is = new Map(now.areas.map(a => [a.id, a]));
+      const shut = old.areas.filter(a => zoneOpen(a) && !(is.has(a.id) && zoneOpen(is.get(a.id)))).map(a => a.name);
+      const opened = now.areas.filter(a => zoneOpen(a) && !(was.has(a.id) && zoneOpen(was.get(a.id)))).map(a => a.name);
+      if (Math.abs(now.km2 - old.km2) > Math.max(0.05, old.km2 * 0.02)) {
+        const less = now.km2 < old.km2;
+        const title = !now.km2 ? "Teslimat bölgesi tamamen kapandı" : !old.km2 ? "Teslimat bölgesi açıldı" : less ? `Teslimat bölgesi %${Math.round((1 - now.km2 / old.km2) * 100)} daraldı` : "Teslimat bölgesi genişledi";
+        await watchNote(s, "limit", title, `${sizeText}${shut.length ? ` Kapanan: ${few(shut)}.` : ""}${opened.length ? ` Açılan: ${few(opened)}.` : ""}${gap}`, less ? "bad" : "ok", shape.length ? shape : null);
+        if (less) toast(`${s.name}: Trendyol teslimat bölgesi daraldı (${fmtKm(old.km2)} → ${fmtKm(now.km2)} km²).`, "warn");
+      } else if (shut.length || opened.length) await watchNote(s, "limit", "Teslimat bölgeleri değişti", `${shut.length ? `Kapanan: ${few(shut)}. ` : ""}${opened.length ? `Açılan: ${few(opened)}.` : ""}${gap}`, "warn", shape.length ? shape : null);
+      const both = now.areas.filter(a => was.has(a.id)).map(a => [was.get(a.id), a]);
+      const time = both.filter(([a, b]) => zoneTime(a) !== zoneTime(b));
+      if (time.length) await watchNote(s, "limit", time.some(([a, b]) => b.t2 > a.t2) ? "Teslimat süresi uzadı" : "Teslimat süresi kısaldı", `${few(time.map(([a, b]) => `${b.name}: ${zoneTime(a) || "yok"} → ${zoneTime(b) || "yok"}`), 3)}.${gap}`, time.some(([a, b]) => b.t2 > a.t2) ? "warn" : "ok");
+      const basket = both.filter(([a, b]) => a.min !== b.min);
+      if (basket.length) await watchNote(s, "limit", "Minimum sepet değişti", `${few(basket.map(([a, b]) => `${b.name}: ${fmtShort(a.min)} → ${fmtShort(b.min)}`), 3)}.${gap}`, "warn");
+    }
+
+    /* ---------- Menü, puan, iade ---------- */
+    async function watchMenu(s) {
+      const json = (await trendyolRequest(s.page, `${TGO_PRODUCT_BASE}/${encodeURIComponent(supplierOf(s.page))}/stores/${encodeURIComponent(s.id)}/products`, "GET", undefined, 25000)).json;
+      const off = v => { const t = String(v?.status || "").toUpperCase(); return Boolean(t) && t !== "ACTIVE"; };
+      const list = Array.isArray(json?.products) ? json.products : [], sections = Array.isArray(json?.sections) ? json.sections : [];
+      if (!list.length) return;
+      const price = p => Number(p.sellingPrice ?? p.originalPrice) || 0;
+      const now = { at: Date.now(), total: list.length, items: list.map(p => [String(p.id), String(p.name || "").trim(), price(p), off(p) ? 1 : 0]), sections: sections.filter(off).map(x => String(x.name || "").trim()), extras: (Array.isArray(json.ingredients) ? json.ingredients : []).filter(off).map(x => String(x.name || "").trim()) };
+      const id = `menu:${s.key}`, old = await watchDb.get("snap", id), gap = gapText(old);
+      await watchDb.put("snap", id, now);
+      watchData(s.key).menu = now;
+      if (!old) return;
+      const was = new Map(old.items.map(p => [p[0], p]));
+      const shut = now.items.filter(p => p[3] && was.get(p[0]) && !was.get(p[0])[3]).map(p => p[1]), back = now.items.filter(p => !p[3] && was.get(p[0])?.[3]).map(p => p[1]);
+      if (shut.length) await watchNote(s, "menu", shut.length > 1 ? `${shut.length} ürün satışa kapandı` : "Ürün satışa kapandı", `${few(shut, 6)}.${gap}`, "warn");
+      if (back.length) await watchNote(s, "menu", back.length > 1 ? `${back.length} ürün satışa açıldı` : "Ürün satışa açıldı", `${few(back, 6)}.${gap}`, "ok");
+      const cut = now.sections.filter(x => !old.sections.includes(x)), again = old.sections.filter(x => !now.sections.includes(x));
+      if (cut.length) await watchNote(s, "menu", "Menü bölümü kapandı", `${few(cut)}.${gap}`, "warn");
+      if (again.length) await watchNote(s, "menu", "Menü bölümü açıldı", `${few(again)}.${gap}`, "ok");
+      const prices = now.items.filter(p => p[2] && was.get(p[0])?.[2] && was.get(p[0])[2] !== p[2]);
+      if (prices.length) await watchNote(s, "menu", prices.length > 1 ? `${prices.length} ürünün fiyatı değişti` : "Ürün fiyatı değişti", `${few(prices.map(p => `${p[1]}: ${fmtMoney(was.get(p[0])[2])} → ${fmtMoney(p[2])}`), 5)}.${gap}`);
+    }
+    async function watchScore(s) {
+      const d = watchData(s.key), id = `score:${s.key}`;
+      let json = null;
+      try {
+        json = (await trendyolRequest(s.page, `${reviewsUrl(s)}/stats`, "GET", undefined, 15000)).json;
+      } catch (err) {
+        if (err.status !== 404 || !/3.?dan az/i.test(err.message)) throw err;   // Yeterli değerlendirme yok
+      }
+      const a = json?.averageScores || {}, now = { at: Date.now(), all: Number(a.overall) || 0, flavor: Number(a.flavor) || 0, service: Number(a.service) || 0, delivery: Number(a.delivery) || 0, comments: Number(json?.commentCount) || 0, ratings: Number(json?.ratingCount) || 0 };
+      const old = await watchDb.get("snap", id);
+      await watchDb.put("snap", id, now);
+      d.score = now;
+      if (old?.all && now.all && fmtScore(old.all) !== fmtScore(now.all)) await watchNote(s, "score", `Puan ${now.all > old.all ? "yükseldi" : "düştü"}`, `${fmtScore(old.all)} → ${fmtScore(now.all)}. Toplam ${fmtN(now.ratings)} değerlendirme.${gapText(old)}`, now.all > old.all ? "ok" : "bad");
+    }
+    const fmtScore = v => Number(v).toLocaleString("tr-TR", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+    const reviewsUrl = s => `${TGO_REVIEW_BASE}/${encodeURIComponent(supplierOf(s.page))}/stores/${encodeURIComponent(s.id)}/reviews`;
+
+    const CLAIM_STATUS = { WaitingInAction: ["Cevabınız bekleniyor", "bad"], WaitingForSellerRefund: ["Ödemeniz bekleniyor", "bad"], Unresolved: ["Trendyol inceliyor", "warn"], Accepted: ["İade kabul edildi", ""], Rejected: ["İade reddedildi", ""] };
+    const claimWaiting = c => c.items.some(i => CLAIM_STATUS[i.status]?.[1] === "bad");
+    async function fetchClaims(s, start, end, maxPages = 10) {
+      const out = [];
+      for (let page = 0; page < maxPages; page++) {
+        const q = new URLSearchParams({ createdStartDate: String(Math.floor(start)), createdEndDate: String(Math.floor(end)), storeId: s.id, page: String(page), size: "50" });
+        const json = (await trendyolRequest(s.page, `${TGO_CLAIM_BASE}/${encodeURIComponent(supplierOf(s.page))}/claims?${q}`, "GET", undefined, 15000)).json;
+        const rows = Array.isArray(json?.content) ? json.content : [];
+        for (const c of rows) out.push({
+          id: String(c.id), order: String(c.orderNumber || ""), at: toMs(c.createdDate), total: Number(c.totalPrice) || 0, resend: c.sellerRefundType === "PRODUCT_RESEND", key: s.key, name: s.name,
+          items: (Array.isArray(c.claimItems) ? c.claimItems : []).map(i => ({ status: String(typeof i.status === "object" ? i.status?.name || "" : i.status || ""), reason: String(i.customerClaimItemReason?.name || "").trim(), result: String(i.completionClaimItemReason?.reasonText || "").trim(), paid: i.completionClaimItemReason?.isSellerPaid, note: String(i.note || "").trim(), price: Number(i.price) || 0, images: (Array.isArray(i.imageUrls) ? i.imageUrls : []).filter(u => /^https:\/\//i.test(u)) }))
+        });
+        if (!rows.length || !(page + 1 < Number(json?.totalPages || 0))) break;
+        await wait(200);
+      }
+      return out;
+    }
+    async function watchClaims(s) {
+      const list = await fetchClaims(s, Date.now() - 30 * DAY_MS, Date.now(), 4);
+      const id = `claims:${s.key}`, old = await watchDb.get("snap", id), sig = c => c.items.map(i => i.status).join("|");
+      await watchDb.put("snap", id, { at: Date.now(), known: Object.fromEntries(list.map(c => [c.id, sig(c)])) });
+      watchData(s.key).claims = list;
+      if (!old) return;
+      for (const c of list) {
+        const text = `Sipariş ${c.order}, ${fmtMoney(c.total)}. ${[...new Set(c.items.map(i => i.reason).filter(Boolean))].join(", ")}`.trim();
+        if (!(c.id in old.known)) { if (c.at > old.at - DAY_MS) await watchNote(s, "claim", claimWaiting(c) ? "İade talebi, cevabınız bekleniyor" : "İade talebi", text, claimWaiting(c) ? "bad" : "warn"); }
+        else if (old.known[c.id] !== sig(c)) await watchNote(s, "claim", CLAIM_STATUS[c.items[0]?.status]?.[0] || "İade durumu değişti", text, claimWaiting(c) ? "bad" : "");
+      }
+    }
+
+    /* ---------- Bağlantı ve sipariş hataları ---------- */
+    function watchConnection(pageId, state, message) {
+      const pg = pages.find(p => p.id === pageId);
+      if (!pg || !window.electronAPI) return;
+      const store = { key: myStores().find(s => s.page === pg)?.key || "", name: toTurkishUpper(pg.brandName || "RESTORAN") }, bad = watch.net.get(pageId);
+      if (state === "error" && !bad) watch.net.set(pageId, { at: Date.now(), message, noted: false });
+      else if (state === "error" && !bad.noted && Date.now() - bad.at > 30000) { bad.noted = true; watchNote(store, "error", "Trendyol'dan sipariş okunamadı", message, "bad", null, bad.at); }
+      else if (state === "idle") watch.net.delete(pageId);
+      else if (/^Bağlı/.test(message) && bad) { watch.net.delete(pageId); if (bad.noted) watchNote(store, "error", "Trendyol bağlantısı düzeldi", `${fmtSpan(Date.now() - bad.at)} sürdü.`, "ok"); }
+    }
+    function watchActionError(order, action, message) {
+      const pg = pages.find(p => p.id === order?.pageId);
+      if (pg) watchNote({ key: myStores().find(s => s.page === pg)?.key || "", name: toTurkishUpper(pg.brandName || "RESTORAN") }, "error", action, `Sipariş ${order.orderCode || order.orderNumber || ""}: ${message}`, "bad");
+    }
+
+    /* ---------- Düzenli okuma ---------- */
+    const WATCH_JOBS = { zone: watchZone, claims: watchClaims, score: watchScore, menu: watchMenu };
+    // Telefonda yalnızca ekran açıkken okunur; tam kaydı bilgisayar tutar
+    const watchIsOpen = () => currentView === "orders" && ordersPanel === "watch";
+    function runWatch(force = 0, only = null) {
+      if (!window.electronAPI || (MOBIL && !watchIsOpen())) return Promise.resolve();
+      return watch.running ||= (async () => {
+        await watchHeartbeat();
+        await watchStatus();
+        for (const s of watchStores()) {
+          for (const [job, fn] of Object.entries(WATCH_JOBS)) {
+            if (only && !only.includes(job)) continue;
+            const key = `${job}:${s.key}`, last = watch.at.get(key) || 0, d = watchData(s.key);
+            if (Date.now() - last < (force || WATCH_EVERY[job])) continue;
+            watch.at.set(key, Date.now());
+            try { await fn(s); d[`${job}Error`] = null; } catch (err) { d[`${job}Error`] = { status: err.status || 0, message: err.message }; }
+            refreshWatch();
+            await wait(300);
+          }
+        }
+      })().catch(err => console.warn("Trendyol takibi:", err)).finally(() => { watch.running = null; refreshWatch(); });
+    }
+    async function watchHeartbeat() {
+      if (MOBIL) return;
+      const last = await watchDb.get("snap", "alive");
+      await watchDb.put("snap", "alive", Date.now());
+      if (last && Date.now() - last > WATCH_GAP_MS) await watchNote(null, "error", "FeroPos bu arada çalışmadı", `${new Date(last).toLocaleDateString("tr-TR", { day: "numeric", month: "short" })} ${fmtHm(last)} – ${fmtHm(Date.now())} arasındaki değişikliklerin saati bilinmiyor.`);
+    }
+    async function loadWatchSnaps() {
+      for (const s of watchStores()) {
+        const d = watchData(s.key);
+        for (const kind of ["zone", "menu", "score"]) d[kind] ||= await watchDb.get("snap", `${kind}:${s.key}`);
+        d.since ||= (await watchDb.get("snap", `status:${s.key}`))?.since || 0;
+      }
+      refreshWatch();
+    }
+
+    /* ---------- Ekran ---------- */
+    const watchDated = () => ["moves", "reviews", "returns", "campaigns"].includes(watch.tab);
+    const watchEnd = () => shiftDay(watch.to, 1);
+    function setWatchPreset(preset) {
+      const today = businessDayStart();
+      watch.preset = preset;
+      watch.shownDay = today;
+      watch.rows = 300;
+      [watch.from, watch.to] = { today: [today, today], yesterday: [shiftDay(today, -1), shiftDay(today, -1)], week: [shiftDay(today, -6), today], month: [shiftDay(today, -29), today] }[preset];
+      document.getElementById("wtScroll").scrollTop = 0;
+      loadWatch();
+      renderWatch();
+    }
+    function refreshWatch() {
+      renderWatchBadge();
+      if (watchIsOpen()) renderWatch();
+    }
+    const shownStores = () => watchStores().filter(s => watch.store === "all" || s.key === watch.store);
+    // Açık sekmenin ihtiyacı olan bilgiyi okur
+    function loadWatch(force = false) {
+      const only = { summary: ["zone", "claims"], moves: ["zone", "claims"], zone: ["zone"], reviews: ["score"], returns: ["claims"], campaigns: [], menu: ["menu"] }[watch.tab];
+      loadWatchSnaps();
+      (async () => {
+        await watch.running;
+        await runWatch(force ? 1 : 60 * 1000, force && watch.tab === "summary" ? null : only);
+        await runWatch();   // Zamanı gelen öbür bilgiler
+      })();
+      if (["returns", "campaigns"].includes(watch.tab) || (watch.tab === "moves" && ["all", "cancel"].includes(watch.kind))) readHistoryDays(watch, watch.from, watch.to, refreshWatch);
+      if (watch.tab === "reviews") loadReviews(force);
+      if (watch.tab === "returns") loadClaimRange(force);
+    }
+    const rangeKey = s => `${s.key}|${watch.from}|${watch.to}`;
+    async function loadRange(map, force, read) {
+      for (const s of shownStores()) {
+        const key = rangeKey(s), known = map.get(key);
+        if (known && (known.busy || (!force && !known.error && Date.now() - known.at < 2 * 60 * 1000))) continue;
+        map.set(key, { list: known?.list || null, at: Date.now(), busy: true });
+        refreshWatch();
+        const from = watch.from, end = Math.min(watchEnd(), Date.now());
+        try { map.set(key, { list: await withRetry(() => read(s, from, end)), at: Date.now() }); }
+        catch (err) { map.set(key, { list: known?.list || null, at: Date.now(), error: err }); }
+        refreshWatch();
+      }
+    }
+    watch.claims = new Map();
+    const loadClaimRange = force => loadRange(watch.claims, force, fetchClaims);
+    const loadReviews = force => loadRange(watch.reviews, force, async (s, from, end) => {
+      const out = [];
+      for (let page = 0; page < 20; page++) {
+        const json = (await trendyolRequest(s.page, `${reviewsUrl(s)}/filter?${new URLSearchParams({ startDate: String(from), endDate: String(end), page: String(page), size: "50" })}`, "GET", undefined, 15000)).json;
+        const rows = Array.isArray(json?.content) ? json.content : [];
+        for (const r of rows) {
+          const answer = r.comment?.restaurantAnswer;
+          out.push({ id: String(r.reviewId), at: toMs(r.createdDate), order: String(r.orderParentId || ""), key: s.key, name: s.name, avg: Number(r.rating?.average) || 0, flavor: Number(r.rating?.flavorScore) || 0, service: Number(r.rating?.serviceScore) || 0, delivery: Number(r.rating?.deliveryScore) || 0, text: String(r.comment?.text || "").trim(), answer: String(answer?.text || "").trim(), status: String(answer?.status || "").toUpperCase(), reject: String(answer?.rejectedReason?.reason || "").trim(), products: (Array.isArray(r.products) ? r.products : []).map(p => String(p?.name || "").trim()).filter(Boolean) });
+        }
+        if (!rows.length || !(page + 1 < Number(json?.totalPages || 0))) break;
+        await wait(200);
+      }
+      return out;
+    });
+
+    // Neye bakılması gerekiyor? Sekmedeki sayı ve özetin başı aynı listeyi kullanır
+    function watchAlerts(stores = watchStores()) {
+      const out = [];
+      for (const s of stores) {
+        const d = watchData(s.key), share = zoneShare(d.zone), waiting = (d.claims || []).filter(claimWaiting);
+        if (s.open === false && shouldBeOpen(s.week) && quietStores[s.key] !== businessDayStart()) out.push({ s, tone: "bad", text: `Çalışma saatinde kapalı.${d.since ? ` Kapanma: ${fmtHm(d.since)}.` : ""}` });
+        if (d.zone && share < 0.9) out.push({ s, tone: "bad", tab: "zone", text: `Teslimat bölgesi her zamankine göre %${Math.round((1 - share) * 100)} dar: ${fmtKm(d.zone.best.km2)} km² yerine ${fmtKm(d.zone.km2)} km².` });
+        if (waiting.length) out.push({ s, tone: "bad", tab: "returns", text: `${waiting.length} iade cevabınızı bekliyor. Trendyol ${waiting.length > 1 ? "taleplere" : "talebe"} 4 saat içinde cevap istiyor.` });
+      }
+      return out;
+    }
+    function renderWatchBadge() {
+      const n = watchAlerts().length;
+      document.querySelectorAll("[data-watch-badge]").forEach(el => { el.textContent = String(n); el.classList.toggle("hidden", !n); });
+    }
+
+    const wtPill = (text, tone = "") => `<span class="wt-pill ${tone}">${esc(text)}</span>`;
+    const serviceOff = e => e && [403, 404].includes(e.status);
+    const errorLine = (e, what) => (e ? `<p class="mt-2 text-[13px] font-medium text-red-700">${esc(serviceOff(e) ? `Trendyol bu restoran için ${what} vermiyor (${e.status}).` : `${what[0].toLocaleUpperCase("tr-TR")}${what.slice(1)} okunamadı: ${e.message}`)}</p>` : "");
+    const watchNames = stores => new Map(stores.map(s => [s.page.id, s]));
+    const inWatch = o => !o.isPhone && (watch.store === "all" || watchStores().some(s => s.key === watch.store && s.page.id === o.pageId));
+
+    // Trendyol'un siparişte verdiği teslimat süresi ("15 - 36 dk"); yoğunlukta uzar
+    function etaOf(pageId) {
+      const list = [...(pollers.get(pageId)?.packages.values() || [])].map(p => ({ at: pkgCreatedMs(p), m: String(p.eta || "").match(/(\d+)\s*-\s*(\d+)/) })).filter(x => x.m && x.at >= businessDayStart()).sort((a, b) => b.at - a.at);
+      if (!list.length) return null;
+      const mid = x => (Number(x.m[1]) + Number(x.m[2])) / 2;
+      return { last: `${list[0].m[1]}–${list[0].m[2]} dk`, at: list[0].at, avg: Math.round(list.reduce((s, x) => s + mid(x), 0) / list.length), n: list.length };
+    }
+    const cell = (label, value, note = "", tone = "") => `<div class="min-w-0"><dt class="text-[13px] text-[#5b6978]">${label}</dt><dd class="text-[16px] font-bold leading-snug ${tone === "bad" ? "text-red-700" : "text-[#1f3247]"}">${value}</dd>${note ? `<dd class="text-[12px] text-[#5b6978]">${note}</dd>` : ""}</div>`;
+    function eventRow(e, withDay = false) {
+      return `<li class="wt-row"><time>${withDay ? `${new Date(e.at).toLocaleDateString("tr-TR", { day: "numeric", month: "short" })} ` : ""}${fmtHm(e.at)}</time><span class="wt-dot ${e.tone}" aria-hidden="true"></span>
+        <div class="min-w-0 flex-1"><p class="text-[15px] font-bold text-[#1f3247]">${esc(e.title)}${e.name ? ` <span class="font-medium text-[#5b6978]">· ${esc(e.name)}</span>` : ""}</p>${e.detail ? `<p class="text-[14px] text-[#475569]">${esc(e.detail)}</p>` : ""}</div>
+        ${e.shape ? `<button type="button" data-wt-shape="${esc(e.id)}" data-wt-key="${esc(e.key)}" class="wt-btn">Haritada gör</button>` : e.orderId ? `<button type="button" data-ord-open="${esc(e.orderId)}" class="wt-btn">Siparişi aç</button>` : ""}</li>`;
+    }
+    const wtEvents = () => watch.log.filter(e => !e.key || watch.store === "all" || e.key === watch.store);
+    async function readWatchLog(from, end) {
+      const key = `${from}|${end}`;
+      if (watch.logKey === key) return;
+      watch.logKey = key;
+      watch.log = await watchDb.read(from, end);
+      if (watchIsOpen()) renderWatch();
+    }
+
+    function watchSummary() {
+      const stores = shownStores(), alerts = watchAlerts(stores), today = historyOrders(businessDayStart(), Infinity).filter(o => !o.isPhone);
+      const events = wtEvents().filter(e => e.at >= businessDayStart());
+      const cards = stores.map(s => {
+        const d = watchData(s.key), z = d.zone, mine = today.filter(o => o.pageId === s.page.id), off = mine.filter(o => isCancelledStatus(o.status)).length, eta = etaOf(s.page.id);
+        const open = z?.areas.filter(zoneOpen) || [], mins = open.map(a => a.min).filter(Boolean), closed = d.menu ? d.menu.items.filter(p => p[3]).length : 0, waiting = (d.claims || []).filter(claimWaiting).length;
+        const range = (list, fmt) => (list.length ? (Math.min(...list) === Math.max(...list) ? fmt(list[0]) : `${fmt(Math.min(...list))} – ${fmt(Math.max(...list))}`) : "–");
+        const net = watch.net.get(s.page.id);
+        return `<section class="rp-card"><div class="flex flex-wrap items-center gap-x-3 gap-y-1"><h3>${esc(s.icon)} ${esc(s.name || "Restoran")}</h3>${s.open === null ? wtPill(s.error ? "Okunamadı" : "Okunuyor", s.error ? "bad" : "") : wtPill(s.open ? "Açık" : "Kapalı", s.open ? "ok" : "bad")}${z && zoneShare(z) < 0.9 ? wtPill("Bölge daraltılmış", "bad") : ""}<span class="rp-note">${{ GO: "Trendyol kuryesi", STORE: "Restoran kuryesi" }[s.delivery] || ""}</span></div>
+          <dl class="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-3">
+            ${cell("Bugün çalışma saati", esc(s.hours || "–"))}
+            ${cell("Hazırlama süresi", s.prep ? `${s.prep} dk` : "–", "Trendyol'da kayıtlı")}
+            ${cell("Siparişteki teslimat süresi", eta ? eta.last : "–", eta ? `Son sipariş ${fmtHm(eta.at)}, bugün ort. ${eta.avg} dk` : "Bugün sipariş yok")}
+            ${cell("Teslimat bölgesi", z ? `${fmtKm(z.km2)} km²` : "–", z ? `En uzak ${fmtKm(z.far)} km` : serviceOff(d.zoneError) ? "Trendyol vermiyor" : "Okunuyor", z && zoneShare(z) < 0.9 ? "bad" : "")}
+            ${cell("Bölge teslimat süresi", z && open.some(a => a.t2) ? `${Math.min(...open.filter(a => a.t2).map(a => a.t1))}–${Math.max(...open.map(a => a.t2))} dk` : "–")}
+            ${cell("Minimum sepet", range(mins, fmtShort))}
+            ${cell("Puan", d.score?.all ? `${fmtScore(d.score.all)}` : "–", d.score?.ratings ? `${fmtN(d.score.ratings)} değerlendirme` : serviceOff(d.scoreError) ? "Trendyol vermiyor" : "")}
+            ${cell("Bugün sipariş", fmtN(mine.length - off), off ? `${off} iptal` : "İptal yok")}
+            ${cell("Kapalı ürün", d.menu ? fmtN(closed) : "–", d.menu ? `${fmtN(d.menu.total)} ürün içinde` : "")}
+          </dl>
+          ${net ? `<p class="mt-2 text-[13px] font-medium text-red-700">${esc(net.message)}</p>` : ""}${waiting ? `<p class="mt-2 text-[13px] font-medium text-red-700">${waiting} iade cevabınızı bekliyor.</p>` : ""}</section>`;
+      });
+      return `${alerts.length ? `<section class="wt-alert"><h3>Dikkat</h3><ul>${alerts.map(a => `<li><span class="min-w-0"><b>${esc(a.s.name)}</b> ${esc(a.text)}</span>${a.tab ? `<button type="button" data-wt-go="${a.tab}" data-wt-key="${esc(a.s.key)}" class="wt-btn">Göster</button>` : ""}</li>`).join("")}</ul></section>` : ""}
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-3 items-start">${cards.join("")}</div>
+        <section class="rp-card mt-3"><div class="flex items-center justify-between gap-3"><h3>Bugünün hareketleri</h3><button type="button" data-wt-go="moves" class="wt-btn">Tümü</button></div>${events.length ? `<ul class="wt-list mt-1">${events.slice(0, 8).map(e => eventRow(e)).join("")}</ul>` : `<p class="rp-note mt-1">Bugün kısıtlama, hata veya değişiklik kaydı yok.</p>`}</section>`;
+    }
+
+    // Trendyol iptal nedenleri. Listede olmayan kod olduğu gibi yazılır.
+    const CANCEL_CODES = { 69: "Sahte sipariş şüphesi", 601: "Adres hatalı", 604: "Müşteri iptal istedi", 611: "Teslimat süresi çok uzun", 625: "Sipariş onaylanmadı", 641: "Kaza", 662: "Kurye uygulaması çalışmadı", 663: "Satıcı paneli çalışmadı", 681: "Sahte sipariş şüphesi", 682: "Sahte sipariş şüphesi" };
+    function cancelReasonOf(pkg) {
+      const info = pkg?.cancelInfo;
+      if (!info || typeof info !== "object") return "";
+      const flat = Object.entries(info).flatMap(([k, v]) => (v && typeof v === "object" ? Object.entries(v) : [[k, v]]));
+      const text = flat.find(([k, v]) => /reason|name|description|text|message/i.test(k) && typeof v === "string" && /[a-zçğıöşü]{4}/i.test(v) && !/^[A-Z_]+$/.test(v))?.[1];
+      const code = Number(flat.find(([k, v]) => /reason.*(id|code)|^(id|code|reason)$/i.test(k) && Number(v) > 0)?.[1]) || 0;
+      return String(CANCEL_CODES[code] || CANCEL_REASONS.find(r => r.id === code)?.text || text || (code ? `İptal kodu ${code}` : "")).trim();
+    }
+    function cancelledOrders() {
+      return historyOrders(watch.from, watchEnd()).filter(o => inWatch(o) && isCancelledStatus(o.status)).map(o => {
+        const pkg = hist.packages.get(o.id)?.pkg;
+        return { o, at: (pkg && pkgModifiedMs(pkg)) || o.createdAt, reason: cancelReasonOf(pkg), mine: /unsupplied/i.test(o.status) };
+      });
+    }
+    const historyLoading = () => (watch.done < watch.total ? `<p class="rp-note mb-3">Siparişler okunuyor: ${watch.done} / ${watch.total} gün.</p>` : "");
+
+    function watchMoves() {
+      const names = watchNames(watchStores()), all = [...wtEvents()];
+      for (const c of cancelledOrders()) all.push({ at: c.at, kind: "cancel", tone: "bad", title: c.mine ? "Siparişi restoran iptal etti" : "Sipariş iptal oldu", detail: `Sipariş ${c.o.orderCode || c.o.orderNumber}, ${fmtMoney(c.o.totalPrice)}.${c.reason ? ` ${c.reason}.` : ""}`, name: names.get(c.o.pageId)?.name || c.o.storeName, orderId: c.o.id });
+      const list = all.filter(e => watch.kind === "all" || e.kind === watch.kind).sort((a, b) => b.at - a.at);
+      const chip = (id, text) => { const n = id === "all" ? all.length : all.filter(e => e.kind === id).length; return `<button type="button" data-wt-kind="${id}" aria-pressed="${watch.kind === id}" class="ob-chip ${watch.kind === id ? "is-active" : ""}">${text} <b class="tabular-nums">${n}</b></button>`; };
+      const days = new Map();
+      for (const e of list.slice(0, watch.rows)) { const k = businessDayStart(e.at); days.set(k, [...(days.get(k) || []), e]); }
+      return `<div class="flex flex-wrap gap-1.5 mb-3">${chip("all", "Tümü")}${Object.entries(WATCH_KINDS).map(([k, t]) => chip(k, t)).join("")}</div>${historyLoading()}
+        ${days.size ? [...days].map(([day, rows]) => `<section class="rp-card mb-3"><h3>${new Date(day).toLocaleDateString("tr-TR", { day: "numeric", month: "long", weekday: "long" })}</h3><ul class="wt-list mt-1">${rows.map(e => eventRow(e)).join("")}</ul></section>`).join("") : `<div class="rp-card"><p class="rp-note">Bu tarihte kayıt yok.</p></div>`}
+        ${list.length > watch.rows ? `<button type="button" data-wt-more class="wt-btn mb-3">Daha eski ${fmtN(list.length - watch.rows)} kaydı göster</button>` : ""}
+        <p class="rp-note">${MOBIL ? "Telefonda kısıtlamalar yalnızca bu ekran açıkken izlenir. Günün tam kaydı bilgisayardaki FeroPos'tadır." : "Trendyol kısıtlamaların geçmişini vermiyor. FeroPos açıkken durum her dakika, teslimat bölgesi 5 dakikada bir okunur ve değişiklik kaydedilir. Kayıtlar 90 gün saklanır."}</p>`;
+    }
+
+    const zoneMap = { lat: 0, lng: 0, z: 13, fitted: false, zone: null, old: null, shop: null, dots: [] };
+    function watchZonePage() {
+      const stores = watchStores();
+      const s = stores.find(x => x.key === watch.zoneStore) || stores.find(x => x.key === watch.store) || stores[0], d = watchData(s.key), z = d.zone;
+      if (watch.zoneStore !== s.key) { watch.zoneStore = s.key; watch.zoneShape = null; zoneMap.fitted = false; }
+      const pick = stores.length > 1 ? `<div class="flex flex-wrap gap-1.5 mb-3">${stores.map(x => `<button type="button" data-wt-zone="${esc(x.key)}" aria-pressed="${x === s}" class="ob-chip ${x === s ? "is-active" : ""}">${esc(x.icon)} ${esc(x.name)}</button>`).join("")}</div>` : "";
+      if (!z) return `${pick}<div class="rp-card"><p class="rp-note">${d.zoneError ? "" : "Teslimat bölgesi okunuyor."}</p>${errorLine(d.zoneError, "teslimat bölgesini")}</div>`;
+      zoneMap.dots = historyOrders(businessDayStart(), Infinity).filter(o => o.pageId === s.page.id && !isCancelledStatus(o.status)).map(pointOf).filter(Boolean);
+      Object.assign(zoneMap, { zone: z, old: watch.zoneShape?.polys || null, shop: s.loc });
+      const share = zoneShare(z), events = watch.log.filter(e => e.key === s.key && /bölge|süresi uzadı|süresi kısaldı|sepet/i.test(e.title) && e.kind === "limit");
+      const canDraw = z.drawn || (s.loc && z.radius);
+      return `${pick}<section class="rp-card"><div class="flex flex-wrap items-center justify-between gap-2"><h3>Trendyol sizi nereye kadar açıyor?</h3><span class="rp-note">Son okuma ${fmtHm(z.at)}</span></div>
+          <dl class="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-3">${cell("Açık alan", `${fmtKm(z.km2)} km²`, share < 0.9 ? `Her zamankine göre %${Math.round((1 - share) * 100)} dar` : "", share < 0.9 ? "bad" : "")}${cell("En uzak nokta", `${fmtKm(z.far)} km`, "Kuş uçuşu")}${cell("Son 14 günün en genişi", `${fmtKm(z.best.km2)} km²`, new Date(z.best.at).toLocaleDateString("tr-TR", { day: "numeric", month: "long" }))}${cell("Bölge sayısı", `${z.areas.filter(zoneOpen).length} açık`, z.areas.some(a => !zoneOpen(a)) ? `${z.areas.filter(a => !zoneOpen(a)).length} kapalı` : "")}</dl>
+          ${canDraw ? `<div id="wtMap" class="rp-map mt-3" role="img" aria-label="Teslimat bölgesi haritası"><div data-map-tiles></div><canvas></canvas><div class="rp-zoom"><button type="button" data-zone-zoom="1" aria-label="Yakınlaştır">+</button><button type="button" data-zone-zoom="-1" aria-label="Uzaklaştır">−</button></div><span class="rp-attr">© OpenStreetMap katkıda bulunanlar</span></div>
+          <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1"><span class="rp-key"><i class="wt-key" style="background:rgba(35,122,93,.3);border-color:#237a5d"></i>Açık bölge</span>${z.areas.some(a => !zoneOpen(a)) ? `<span class="rp-key"><i class="wt-key" style="background:rgba(180,35,24,.22);border-color:#b42318"></i>Kapalı bölge</span>` : ""}${watch.zoneShape ? `<span class="rp-key"><i class="wt-key" style="border:2px dashed #1f3247"></i>${esc(watch.zoneShape.label)}</span><button type="button" data-wt-clear class="text-[13px] font-bold underline text-[#1f3247]">Kaldır</button>` : ""}${zoneMap.dots.length ? `<span class="rp-key"><i class="wt-key" style="background:#e6550d;border-color:#fff;border-radius:50%"></i>Bugünün siparişleri</span>` : ""}</div>` : `<p class="rp-note mt-3">Trendyol bu restoran için harita çizimi göndermedi.</p>`}
+          ${errorLine(d.zoneError, "teslimat bölgesini")}</section>
+        ${z.areas.length ? `<div class="mt-3">${card("Bölgeler", `<div class="overflow-x-auto"><table class="rp-table"><thead><tr><th>Bölge</th><th>Durum</th><th>Min. sepet</th><th>Süre</th><th>Alan</th><th>En uzak</th></tr></thead><tbody>${z.areas.slice(0, 60).map(a => `<tr><td>${esc(a.name)}</td><td>${zoneOpen(a) ? "Açık" : `<b class="text-red-700">Kapalı</b>`}</td><td>${a.min ? fmtShort(a.min) : "–"}</td><td>${zoneTime(a) || "–"}</td><td>${fmtKm(a.km2)} km²</td><td>${fmtKm(a.far)} km</td></tr>`).join("")}</tbody></table></div>`)}</div>` : ""}
+        <section class="rp-card mt-3"><h3>Son 30 günün bölge değişiklikleri</h3>${events.length ? `<ul class="wt-list mt-1">${events.slice(0, 60).map(e => eventRow(e, true)).join("")}</ul>` : `<p class="rp-note mt-1">Henüz değişiklik görülmedi. FeroPos bölgeyi 5 dakikada bir okuyor.</p>`}</section>`;
+    }
+
+    const starText = n => `${fmtScore(n)}`;
+    function rangeState(map, what) {
+      const states = shownStores().map(s => [s, map.get(rangeKey(s))]);
+      const busy = states.some(([, x]) => !x || x.busy), errors = states.filter(([, x]) => x?.error);
+      return { list: states.flatMap(([, x]) => x?.list || []).sort((a, b) => b.at - a.at), busy, info: `${busy ? `<p class="rp-note mb-3">Trendyol'dan okunuyor.</p>` : ""}${errors.map(([s, x]) => `<div class="mb-3 px-4 py-2.5 rounded-lg border bg-red-50 border-red-200 text-sm font-semibold text-red-800">${esc(s.name)}: ${esc(serviceOff(x.error) ? `Trendyol ${what} bu restoran için vermiyor (${x.error.status}).` : x.error.message)}</div>`).join("")}` };
+    }
+    function watchReviews() {
+      const { list, busy, info } = rangeState(watch.reviews, "yorumları");
+      const tests = { all: () => true, text: r => r.text, low: r => r.avg && r.avg <= 3, open: r => r.text && (!r.answer || r.status === "REJECTED") };
+      const chip = (id, text) => `<button type="button" data-wt-review="${id}" aria-pressed="${watch.reviewKind === id}" class="ob-chip ${watch.reviewKind === id ? "is-active" : ""}">${text} <b class="tabular-nums">${list.filter(tests[id]).length}</b></button>`;
+      const rows = list.filter(tests[watch.reviewKind]);
+      const scores = shownStores().map(s => { const x = watchData(s.key).score; return `<section class="rp-card"><h3>${esc(s.icon)} ${esc(s.name)}</h3>${x?.all ? `<dl class="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-3">${cell("Genel puan", starText(x.all), `${fmtN(x.ratings)} değerlendirme, ${fmtN(x.comments)} yorum`)}${cell("Lezzet", starText(x.flavor))}${cell("Servis", starText(x.service))}${cell("Teslimat", starText(x.delivery))}</dl>` : `<p class="rp-note mt-1">${watchData(s.key).scoreError ? "" : x ? "Genel puan için yeterli değerlendirme yok." : "Okunuyor."}</p>`}${errorLine(watchData(s.key).scoreError, "puanı")}</section>`; }).join("");
+      const answer = r => (!r.answer ? "" : `<p class="mt-2 px-3 py-2 rounded-lg bg-gray-100 text-[14px] text-[#334155]"><b>Cevabınız${{ REJECTED: " (Trendyol reddetti)", WAITING_FOR_APPROVE: " (onay bekliyor)" }[r.status] || ""}:</b> ${esc(r.answer)}${r.status === "REJECTED" && r.reject ? `<br><b>Ret nedeni:</b> ${esc(r.reject)}` : ""}</p>`);
+      return `${info}<div class="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start">${scores}</div>
+        <div class="flex flex-wrap gap-1.5 my-3">${chip("all", "Tümü")}${chip("text", "Yorum yazan")}${chip("low", "3 ve altı")}${chip("open", "Cevap bekleyen")}</div>
+        ${rows.length ? `<ul class="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start">${rows.slice(0, watch.rows).map(r => `<li class="rp-card"><div class="flex flex-wrap items-baseline justify-between gap-x-3"><p class="text-[16px] font-bold ${r.avg && r.avg <= 3 ? "text-red-700" : "text-[#1f3247]"}">${starText(r.avg)} <span class="text-[13px] font-medium text-[#5b6978]">Lezzet ${r.flavor || "–"} · Servis ${r.service || "–"} · Teslimat ${r.delivery || "–"}</span></p><time class="rp-note">${new Date(r.at).toLocaleDateString("tr-TR", { day: "numeric", month: "short" })} ${fmtHm(r.at)}</time></div>
+          ${r.text ? `<p class="mt-1 text-[15px] text-[#1f3247]">${esc(r.text)}</p>` : ""}<p class="rp-note mt-1">${esc([r.name, r.products.length ? few([...new Set(r.products)], 3) : "", r.order ? `Sipariş ${r.order}` : ""].filter(Boolean).join(" · "))}</p>${answer(r)}</li>`).join("")}</ul>` : busy ? "" : `<div class="rp-card"><p class="rp-note">Bu tarihte ${watch.reviewKind === "all" ? "değerlendirme" : "böyle bir yorum"} yok.</p></div>`}`;
+    }
+
+    function watchReturns() {
+      const { list, busy, info } = rangeState(watch.claims, "iadeleri"), off = cancelledOrders().sort((a, b) => b.at - a.at), names = watchNames(watchStores());
+      const reasons = new Map();
+      for (const c of off) { const k = c.reason || (c.mine ? "Restoran iptali" : "Neden bildirilmedi"), g = reasons.get(k) || { n: 0, sum: 0 }; g.n++; g.sum += c.o.totalPrice; reasons.set(k, g); }
+      const day = watch.from !== watch.to, when = at => `${day ? `${new Date(at).toLocaleDateString("tr-TR", { day: "numeric", month: "short" })} ` : ""}${fmtHm(at)}`;
+      const claim = c => {
+        const st = CLAIM_STATUS[c.items[0]?.status] || [c.items[0]?.status || "Durum bildirilmedi", ""];
+        const photos = c.items.flatMap(i => i.images);
+        return `<li class="rp-card"><div class="flex flex-wrap items-center justify-between gap-2"><p class="text-[15px] font-bold text-[#1f3247]">${esc(c.name)} · ${fmtMoney(c.total)}</p>${wtPill(st[0], st[1])}</div>
+          <p class="mt-1 text-[14px] text-[#334155]">${esc([...new Set(c.items.map(i => i.reason).filter(Boolean))].join(", ") || "Neden yazılmamış")}${c.resend ? ". Müşteri ürünün yeniden gönderilmesini istiyor" : ""}</p>
+          ${[...new Set(c.items.map(i => i.note).filter(Boolean))].map(n => `<p class="mt-1 text-[14px] text-[#475569]">“${esc(n)}”</p>`).join("")}${[...new Set(c.items.map(i => i.result).filter(Boolean))].map(n => `<p class="mt-1 text-[14px] text-[#475569]"><b>Sonuç:</b> ${esc(n)}</p>`).join("")}
+          <p class="rp-note mt-1">Sipariş ${esc(c.order)} · ${new Date(c.at).toLocaleDateString("tr-TR", { day: "numeric", month: "short" })} ${fmtHm(c.at)}${c.items.some(i => i.paid === true) ? " · Bedeli size yazıldı" : ""}</p>
+          ${photos.length ? `<div class="mt-2 flex flex-wrap gap-2">${photos.slice(0, 6).map((u, i) => `<button type="button" data-wt-url="${esc(u)}" class="wt-btn">Fotoğraf ${i + 1}</button>`).join("")}</div>` : ""}</li>`;
+      };
+      return `${info}${historyLoading()}<section><h2 class="text-[16px] font-bold text-[#1f3247] mb-2">İadeler (${list.length})</h2>${list.length ? `<ul class="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start">${list.slice(0, watch.rows).map(claim).join("")}</ul>${list.some(claimWaiting) ? `<button type="button" data-wt-url="${TRENDYOL_PANEL}" class="wt-btn mt-2">Cevaplamak için Trendyol panelini aç</button>` : ""}` : busy ? "" : `<div class="rp-card"><p class="rp-note">Bu tarihte iade talebi yok.</p></div>`}</section>
+        <section class="mt-5"><h2 class="text-[16px] font-bold text-[#1f3247] mb-2">İptal edilen siparişler (${off.length})</h2>
+          ${off.length ? `<div class="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-3 items-start"><div class="rp-card"><ul class="wt-list">${off.slice(0, watch.rows).map(c => `<li class="wt-row"><time>${when(c.at)}</time><div class="min-w-0 flex-1"><p class="text-[15px] font-bold text-[#1f3247]">${esc(c.reason || (c.mine ? "Restoran iptal etti" : "Müşteri veya Trendyol iptal etti"))}</p><p class="rp-note">${esc(names.get(c.o.pageId)?.name || c.o.storeName)} · Sipariş ${esc(c.o.orderCode || c.o.orderNumber)} · ${c.mine ? "Restoran iptali" : "Restoran kaynaklı değil"}</p></div><b class="text-[15px] text-[#1f3247] whitespace-nowrap">${fmtMoney(c.o.totalPrice)}</b><button type="button" data-ord-open="${esc(c.o.id)}" class="wt-btn">Aç</button></li>`).join("")}</ul></div>
+          ${card("Nedenler", `<table class="rp-table"><thead><tr><th>Neden</th><th>Adet</th><th>Tutar</th></tr></thead><tbody>${[...reasons].sort((a, b) => b[1].n - a[1].n).map(([k, g]) => `<tr><td>${esc(k)}</td><td>${g.n}</td><td>${fmtShort(g.sum)}</td></tr>`).join("")}</tbody></table>`)}</div>` : `<div class="rp-card"><p class="rp-note">${watch.done < watch.total ? "Okunuyor." : "Bu tarihte iptal yok."}</p></div>`}</section>`;
+    }
+
+    function watchCampaigns() {
+      const orders = historyOrders(watch.from, watchEnd()).filter(o => inWatch(o) && !isCancelledStatus(o.status)), by = new Map();
+      let used = 0, sum = 0;
+      for (const o of orders) {
+        const list = (o.discounts || []).filter(d => d.amount > 0);
+        if (list.length) used++;
+        for (const d of list) { const g = by.get(d.name) || { n: 0, sum: 0, total: 0 }; g.n++; g.sum += d.amount; g.total += Number(o.totalPrice) || 0; by.set(d.name, g); sum += d.amount; }
+      }
+      const rows = [...by].sort((a, b) => b[1].n - a[1].n);
+      return `${historyLoading()}<section class="rp-card"><h3>Siparişlerde kullanılan kampanyalar</h3>
+          <dl class="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-3">${cell("Sipariş", fmtN(orders.length))}${cell("Kampanyalı sipariş", fmtN(used), orders.length ? `%${Math.round(used / orders.length * 100)}` : "")}${cell("Toplam indirim", fmtMoney(sum))}${cell("Kampanya çeşidi", fmtN(rows.length))}</dl>
+          ${rows.length ? `<div class="overflow-x-auto mt-3"><table class="rp-table"><thead><tr><th>Kampanya</th><th>Sipariş</th><th>İndirim</th><th>Ciro</th></tr></thead><tbody>${rows.slice(0, 100).map(([k, g]) => `<tr><td>${esc(k)}</td><td>${fmtN(g.n)}</td><td>${fmtShort(g.sum)}</td><td>${fmtShort(g.total)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="rp-note mt-3">Bu tarihte kampanyalı sipariş yok.</p>`}
+          <p class="rp-note mt-3">Ciro, kampanyanın kullanıldığı siparişlerin ödenen tutarıdır. İndirimin ne kadarını sizin karşıladığınız burada görünmez.</p></section>
+        <section class="rp-card mt-3"><h3>Reklamlar</h3><p class="mt-1 text-[14px] text-[#334155]">Trendyol; reklam harcaması, gösterim ve tıklama bilgisini FeroPos gibi programlara vermiyor. Bunlar yalnızca Trendyol'un kendi panelinde görünür.</p><button type="button" data-wt-url="${TRENDYOL_PANEL}" class="wt-btn mt-3">Trendyol panelini aç</button></section>`;
+    }
+
+    function watchMenuPage() {
+      return `<div class="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start">${shownStores().map(s => {
+        const d = watchData(s.key), m = d.menu, off = m ? m.items.filter(p => p[3]) : [];
+        const names = list => `<ul class="mt-1 divide-y divide-gray-100">${list.map(n => `<li class="py-1.5 text-[14px] text-[#1f3247]">${esc(n)}</li>`).join("")}</ul>`;
+        return `<section class="rp-card"><h3>${esc(s.icon)} ${esc(s.name)}</h3>${!m ? `<p class="rp-note mt-1">${d.menuError ? "" : "Menü okunuyor."}</p>` : `<dl class="mt-2 grid grid-cols-3 gap-3">${cell("Ürün", fmtN(m.total))}${cell("Satışa kapalı", fmtN(off.length), "", off.length ? "bad" : "")}${cell("Son okuma", fmtHm(m.at))}</dl>
+          ${m.sections.length ? `<h4 class="mt-3 text-[14px] font-bold text-red-700">Kapalı bölümler</h4>${names(m.sections)}` : ""}${off.length ? `<h4 class="mt-3 text-[14px] font-bold text-red-700">Kapalı ürünler</h4>${names(off.slice(0, 150).map(p => p[1]))}` : `<p class="rp-note mt-3">Bütün ürünler satışta.</p>`}${m.extras.length ? `<h4 class="mt-3 text-[14px] font-bold text-red-700">Kapalı malzemeler</h4>${names(m.extras.slice(0, 60))}` : ""}`}${errorLine(d.menuError, "menüyü")}</section>`;
+      }).join("")}</div><p class="rp-note mt-3">Kapanan, açılan ve fiyatı değişen ürünler Hareketler sayfasında saatiyle görünür.</p>`;
+    }
+
+    function renderWatch() {
+      const today = businessDayStart();
+      if (!watch.from || watch.shownDay !== today) return setWatchPreset(watch.preset);
+      const stores = watchStores();
+      if (watch.store !== "all" && !stores.some(s => s.key === watch.store)) watch.store = "all";
+      document.querySelectorAll("[data-wt-tab]").forEach(b => { const on = b.dataset.wtTab === watch.tab; b.classList.toggle("is-active", on); b.setAttribute("aria-selected", String(on)); });
+      document.querySelectorAll("[data-wt-preset]").forEach(b => { const on = b.dataset.wtPreset === watch.preset; b.classList.toggle("is-active", on); b.setAttribute("aria-pressed", String(on)); });
+      document.getElementById("wtPresets").classList.toggle("hidden", !watchDated());
+      const sel = document.getElementById("wtStore");
+      sel.classList.toggle("hidden", stores.length < 2 || watch.tab === "zone");   // Bölge sayfası restoranı kendi düğmeleriyle seçer
+      setHtml(sel, `<option value="all">Tüm restoranlar</option>${stores.map(s => `<option value="${esc(s.key)}">${esc(s.name || "Restoran")}</option>`).join("")}`);
+      sel.value = watch.store;
+      readWatchLog(...(watch.tab === "moves" ? [watch.from, watchEnd()] : watch.tab === "zone" ? [shiftDay(today, -29), shiftDay(today, 1)] : [today, shiftDay(today, 1)]));
+      const body = document.getElementById("wtBody"), before = body._html;
+      setHtml(body, !window.electronAPI ? `<div class="rp-card"><p class="rp-note">Trendyol bilgileri masaüstü uygulamasında görünür.</p></div>`
+        : !stores.length ? `<div class="rp-card"><p class="text-[15px] font-bold text-[#1f3247]">${pages.some(hasApiCreds) ? "Restoranlar Trendyol'dan okunuyor." : "Bağlı restoran yok."}</p>${pages.some(hasApiCreds) ? "" : `<button type="button" data-go-settings="integrations" class="wt-btn mt-3">Entegrasyonlara git</button>`}</div>`
+        : { summary: watchSummary, moves: watchMoves, zone: watchZonePage, reviews: watchReviews, returns: watchReturns, campaigns: watchCampaigns, menu: watchMenuPage }[watch.tab]());
+      if (watch.tab === "zone" && (body._html !== before || !zoneMap.fitted)) drawZoneMap();
+    }
+
+    /* ---------- Bölge haritası ---------- */
+    function drawZoneMap() {
+      const el = document.getElementById("wtMap"), z = zoneMap.zone;
+      if (!el || !z || el.clientWidth < 40) return;
+      const shapes = z.areas.flatMap(a => a.polys.map(p => ({ p, open: zoneOpen(a) })));
+      if (!zoneMap.fitted) {
+        const pts = [...shapes.flatMap(x => x.p.out), ...(zoneMap.old || []).flatMap(p => p.out)].map(([lat, lng]) => ({ lat, lng }));
+        if (zoneMap.shop) {
+          pts.push(zoneMap.shop);
+          if (!shapes.length) { const dy = z.radius / 110570, dx = dy / Math.cos(zoneMap.shop.lat * Math.PI / 180); pts.push({ lat: zoneMap.shop.lat - dy, lng: zoneMap.shop.lng - dx }, { lat: zoneMap.shop.lat + dy, lng: zoneMap.shop.lng + dx }); }
+        }
+        if (!pts.length) return;
+        fitTo(zoneMap, el, [Math.min(...pts.map(p => p.lat)), Math.min(...pts.map(p => p.lng)), Math.max(...pts.map(p => p.lat)), Math.max(...pts.map(p => p.lng))]);
+      }
+      const { g, ox, oy, mpp } = drawTiles(el, zoneMap);
+      const path = p => { g.beginPath(); for (const r of [p.out, ...p.holes]) { r.forEach(([lat, lng], i) => { const [x, y] = mapXY({ lat, lng }, zoneMap.z); g[i ? "lineTo" : "moveTo"](x - ox, y - oy); }); g.closePath(); } };
+      for (const { p, open } of shapes) { path(p); g.fillStyle = open ? "rgba(35,122,93,.26)" : "rgba(180,35,24,.2)"; g.fill("evenodd"); g.lineWidth = shapes.length > 40 ? 1 : 2; g.strokeStyle = open ? "#237a5d" : "#b42318"; g.stroke(); }
+      if (!shapes.length && zoneMap.shop && z.radius) { const [x, y] = mapXY(zoneMap.shop, zoneMap.z); g.beginPath(); g.arc(x - ox, y - oy, z.radius / mpp, 0, Math.PI * 2); g.fillStyle = "rgba(35,122,93,.26)"; g.fill(); g.lineWidth = 2; g.strokeStyle = "#237a5d"; g.stroke(); }
+      if (zoneMap.old) { g.setLineDash([8, 6]); g.lineWidth = 2.5; g.strokeStyle = "#1f3247"; for (const p of zoneMap.old) { path(p); g.stroke(); } g.setLineDash([]); }
+      for (const d of zoneMap.dots) { const [x, y] = mapXY(d, zoneMap.z); g.beginPath(); g.arc(x - ox, y - oy, 5, 0, Math.PI * 2); g.fillStyle = "#e6550d"; g.fill(); g.lineWidth = 1.5; g.strokeStyle = "#fff"; g.stroke(); }
+      if (zoneMap.shop) drawShop(g, zoneMap.shop, zoneMap.z, ox, oy, mpp);
+    }
+    async function showZoneShape(id, key) {
+      const e = watch.log.find(x => x.id === id), polys = await watchDb.get("shape", id);
+      if (!polys) return toast("Bu kaydın haritası bulunamadı.", "warn");
+      watch.zoneStore = key;
+      watch.zoneShape = { polys, label: `${new Date(e?.at || Date.now()).toLocaleDateString("tr-TR", { day: "numeric", month: "short" })} ${fmtHm(e?.at || Date.now())} öncesi` };
+      zoneMap.fitted = false;
+      openWatchTab("zone");
+    }
+    function openWatchTab(tab) {
+      watch.tab = tab;
+      watch.rows = 300;
+      document.getElementById("wtScroll").scrollTop = 0;
+      if (MOBIL) window.scrollTo(0, 0);
+      loadWatch();
+      renderWatch();
+      document.querySelector(`[data-wt-tab="${tab}"]`).scrollIntoView({ block: "nearest", inline: "center" });
+    }
+    function bindWatch() {
+      document.getElementById("wtTabs").addEventListener("click", e => { const b = e.target.closest("[data-wt-tab]"); if (b) openWatchTab(b.dataset.wtTab); });
+      document.getElementById("wtPresets").addEventListener("click", e => { const b = e.target.closest("[data-wt-preset]"); if (b) setWatchPreset(b.dataset.wtPreset); });
+      document.getElementById("wtStore").addEventListener("change", e => { watch.store = e.target.value; loadWatch(); renderWatch(); });
+      const body = document.getElementById("wtBody");
+      body.addEventListener("click", e => {
+        const d = e.target.closest("[data-wt-kind], [data-wt-review], [data-wt-go], [data-wt-shape], [data-wt-zone], [data-wt-clear], [data-wt-more], [data-wt-url], [data-zone-zoom], [data-ord-open]")?.dataset;
+        if (!d) return;
+        if (d.zoneZoom) return zoomMap(Number(d.zoneZoom), null, null, "wtMap", zoneMap, drawZoneMap);
+        if (d.wtUrl) return MOBIL ? window.open(d.wtUrl, "_blank", "noopener") : window.electronAPI?.openExternalUrl?.(d.wtUrl);
+        if (d.wtShape) return showZoneShape(d.wtShape, d.wtKey);
+        if (d.wtGo) { if (d.wtGo === "zone" && d.wtKey) watch.zoneStore = d.wtKey; if (d.wtGo === "returns") setWatchPreset("week"); return openWatchTab(d.wtGo); }
+        if (d.ordOpen) { const o = anyOrder(d.ordOpen); if (o) openOrderDetail(o); return; }
+        if (d.wtZone) { watch.zoneStore = d.wtZone; watch.zoneShape = null; zoneMap.fitted = false; }
+        if ("wtClear" in d) { watch.zoneShape = null; zoneMap.fitted = false; }
+        if ("wtMore" in d) watch.rows += 300;
+        if (d.wtReview) watch.reviewKind = d.wtReview;
+        if (d.wtKind) { watch.kind = d.wtKind; loadWatch(); }
+        renderWatch();
+      });
+      bindMap(body, "wtMap", zoneMap, drawZoneMap);
+      window.addEventListener("resize", () => { if (watchIsOpen() && watch.tab === "zone") drawZoneMap(); });
     }
 
     function refreshHistoryPanel() {
@@ -11783,6 +12470,7 @@ if (HOST) {
       renderOrdersView();
       if (ordersPanel === "history") loadHistoryRange();
       if (ordersPanel === "reports") loadReport();
+      if (ordersPanel === "watch") loadWatch();
     }));
     document.getElementById("uiRanges").addEventListener("input", e => { if (e.target.dataset.uiKey) changeUi({ [e.target.dataset.uiKey]: e.target.value }); });
     document.getElementById("uiRanges").addEventListener("click", e => {
@@ -11877,7 +12565,15 @@ if (HOST) {
         return navigateTo("settings", { tab: "integrations" });
       }
       const btn = document.getElementById("ordersRefreshNowBtn");
-      refreshStores();
+      const stores = refreshStores();
+      if (ordersPanel === "watch") {
+        btn.disabled = true;
+        await stores;
+        loadWatch(true);
+        await wait(1500);
+        btn.disabled = false;
+        return;
+      }
       if (ordersPanel !== "live") {
         const reports = ordersPanel === "reports";
         btn.disabled = true;
@@ -12004,6 +12700,7 @@ if (HOST) {
         if (action === "accept") acceptErrors.set(o.id, { count: MAX_ACCEPT_TRIES, message: err.message });
         else (action === "ready" ? readyErrors : action === "cancel" ? cancelErrors : moveErrors).set(o.id, err.message);
         toast(err.message || "İşlem tamamlanamadı.", "err");
+        if (!o.isPhone) watchActionError(o, { accept: "Sipariş onaylanamadı", ready: "Hazır bildirimi gönderilemedi", cancel: "Sipariş iptal edilemedi" }[action] || "Trendyol işlemi yapılamadı", err.message);
       } finally {
         acceptInFlight.delete(o.id);
         refreshOrderScreens();
@@ -12077,6 +12774,7 @@ if (HOST) {
     bindDesignEditor();
     bindFiscalSettings();
     bindReport();
+    bindWatch();
 
     document.getElementById("duplicatePageBtn").addEventListener("click", async () => {
       const cur = getActivePage();
@@ -12677,6 +13375,8 @@ if (HOST) {
           toast(`🛵 ${startedCount} restoran dinleniyor.`, "ok");
         }
         setInterval(keepPolling, 30 * 1000);
+        loadWatchSnaps();
+        setTimeout(() => watchDb.prune(), 60 * 1000);
         if (isDesktop) window.electronAPI.signalReady();
       }
       mountCourierApp();
