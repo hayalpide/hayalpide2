@@ -296,7 +296,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span class="font-black text-base sm:text-lg leading-tight tracking-tight text-gray-900">FeroPos</span>
-            <span id="headerVersionTag" class="hidden sm:inline text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">v1.16.0</span>
+            <span id="headerVersionTag" class="hidden sm:inline text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">v1.17.0</span>
           </div>
         </div>
       </button>
@@ -801,10 +801,11 @@
             </button>
             <div id="storeMenu" class="hidden absolute left-0 top-full mt-1.5 z-20 w-[min(400px,calc(100vw-24px))] bg-white border border-gray-300 rounded-xl shadow-xl p-3"></div>
           </div>
+          <button type="button" id="answerHereBtn" role="switch" aria-checked="true" title="Kapalıyken siparişler okunur ve fişler basılır, onay ile hazır bildirimi Sepettakip'e kalır" class="qb-sw">Onay ve hazır<span class="qb-knob"></span></button>
           <button type="button" id="autoAcceptBtn" role="switch" aria-checked="false" title="Açıkken gelen sipariş hemen kabul edilir" class="qb-sw">Otomatik onay<span class="qb-knob"></span></button>
           <button type="button" id="autoReceiptBtn" role="switch" aria-checked="false" title="Açıkken kabul edilen siparişin fişi kendiliğinden yazdırılır" class="pc-only qb-sw">Sipariş fişi<span class="qb-knob"></span></button>
           <button type="button" id="toggleAutoCouponReceiptBtn" role="switch" aria-checked="true" title="Açıkken kupon fişi ikram ayarınıza göre yazdırılır" class="pc-only qb-sw">Kupon fişi<span class="qb-knob"></span></button>
-          <label class="qb-sw" title="Trendyol'a bildirilen hazırlama süresi">Hazırlama
+          <label id="prepWrap" class="qb-sw" title="Trendyol'a bildirilen hazırlama süresi">Hazırlama
             <select id="onlinePrepMinutes" class="qb-sel">
               <option value="10">10 dk</option>
               <option value="15">15 dk</option>
@@ -1341,11 +1342,11 @@
                 </select>
               </div>
               <div>
-                <label for="tyStatuses" class="block text-xs font-bold text-gray-700 mb-1">Hangi Sipariş Statüsünde Basılsın?</label>
+                <label for="tyStatuses" class="block text-xs font-bold text-gray-700 mb-1">Kupon / ikram fişi ne zaman çıksın?</label>
                 <select id="tyStatuses" class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-gray-300 bg-white focus:border-brand outline-none">
-                  <option value="Created,Picking">Yeni Gelen veya Hazırlanan (Önerilen)</option>
-                  <option value="Created">Sadece Yeni Gelen (Created)</option>
-                  <option value="Picking">Sadece Onaylanan (Picking)</option>
+                  <option value="Created,Picking">Sipariş gelir gelmez</option>
+                  <option value="Picking">Sipariş onaylanınca</option>
+                  <option value="Invoiced">Hazırlandı denince</option>
                 </select>
               </div>
               <div>
@@ -5256,7 +5257,7 @@ if (HOST) {
 </html></script>
 
   <script>
-    const UI_VERSION = "1.16.0";
+    const UI_VERSION = "1.17.0";
 
     /* =========================================================
        FEROPOS MOBİL
@@ -5915,7 +5916,8 @@ if (HOST) {
         </div>
         <div class="mt-4 ${paneCard} !py-2 divide-y divide-gray-100">
           ${sw('data-mob-sw="sound"', onlineOrderConfig.sound !== false, "Yeni sipariş sesi", isIos ? "FeroPos açıkken çalar. iPhone sessizdeyse duyulmayabilir." : "FeroPos ekranda açıkken çalar.")}
-          ${sw('data-mob-sw="accept"', isAutoAcceptOn(), "Otomatik onay", "Yalnızca FeroPos ekranda açıkken çalışır. Bilgisayar açıksa gerek yok.")}
+          ${sw('data-mob-sw="answer"', answersHere(), "Onay ve hazır", "Kapalıyken bu telefondan onay ve hazır gönderilmez.")}
+          ${!answersHere() ? "" : sw('data-mob-sw="accept"', isAutoAcceptOn(), "Otomatik onay", "Yalnızca FeroPos ekranda açıkken çalışır. Bilgisayar açıksa gerek yok.")}
           ${sw('data-mob-sw="awake"', keepAwake || isAutoAcceptOn(), "Ekran açık kalsın", isAutoAcceptOn() ? "Otomatik onay açıkken hep açık kalır." : "FeroPos açıkken telefon kendiliğinden kapanmaz.")}
         </div>
         <div class="mt-4 ${paneCard}">
@@ -5954,6 +5956,7 @@ if (HOST) {
         await saveOnlineOrderConfig();
         if (onlineOrderConfig.sound) playOrderSound();
       }
+      if (sw === "answer") document.getElementById("answerHereBtn").click();
       if (sw === "accept") document.getElementById("autoAcceptBtn").click();
       if (sw === "awake" && !isAutoAcceptOn()) { keepAwake = !keepAwake; await persistKey("keepAwake", keepAwake); syncWakeLock(); }
       renderMobilePane();
@@ -7837,7 +7840,11 @@ if (HOST) {
       });
     }
 
-    const isAutoAcceptOn = () => Boolean(onlineOrderConfig.enabled && onlineOrderConfig.autoAccept);
+    /* Onay ve hazır bildirimi başka programdan (Sepettakip) verilecekse kapatılır.
+       Kapalıyken siparişler yine okunur, sesler çalar, fişler basılır; Trendyol'a onay ve hazır gönderilmez. */
+    const answersHere = () => !onlineOrderConfig.watchOnly;
+    const wantsAutoAccept = () => Boolean(onlineOrderConfig.enabled && onlineOrderConfig.autoAccept);
+    const isAutoAcceptOn = () => answersHere() && wantsAutoAccept();
     const isAutoReceiptOn = () => Boolean(!MOBIL && onlineOrderConfig.enabled && onlineOrderConfig.autoPrintOrderReceipt);
 
     function updatePollerStatus(pageId, state, message, extra = {}) {
@@ -7863,17 +7870,23 @@ if (HOST) {
       return true;
     }
 
-    function autoPrintCouponIfNeeded(order, pageCfg, originalStatus) {
+    // Kupon fişinin çıkacağı aşama: 0 gelir gelmez, 1 onaylanınca, 2 hazır olunca. Onayı hangi programın verdiği fark etmez.
+    function couponStage(pageCfg) {
+      const wanted = String(pageCfg.triggerStatuses || "Created,Picking").toLowerCase();
+      return wanted.includes("created") ? 0 : wanted.includes("picking") ? 1 : 2;
+    }
+    function couponDue(order, pageCfg) {
+      const rank = STATUS_RANK[String(order.status).toLowerCase()] ?? (order.bucket === "new" ? 0 : 9);
+      return order.bucket !== "done" && rank < 9 && rank >= Math.max(couponStage(pageCfg), isAutoAcceptOn() ? 1 : 0);
+    }
+
+    function autoPrintCouponIfNeeded(order, pageCfg) {
       if (MOBIL || wasHandled(printedIds, order.pageId, order.id)) return false;
       if (!onlineOrderConfig.autoPrintCouponReceipt) {
         if (order.bucket !== "new") markHandled(printedIds, order.pageId, order.id);
         return false;
       }
-      const wanted = String(pageCfg.triggerStatuses || "Created,Picking").toLowerCase().split(",").map(s => s.trim());
-      const eligible = isAutoAcceptOn()
-        ? order.bucket === "preparing"
-        : wanted.includes(String(originalStatus).toLowerCase()) || wanted.includes(String(order.status).toLowerCase());
-      if (!eligible) return false;
+      if (!couponDue(order, pageCfg)) return false;
       markHandled(printedIds, order.pageId, order.id);
       triggerPrint(order.isGift, order.customerName, order.autoNoteReply, {
         pageObj: pageCfg, fromTrendyol: true, orderNumber: order.orderNumber
@@ -7908,7 +7921,8 @@ if (HOST) {
 
     // Dinleme yeni başladığında, daha önce işlenmiş sayılması gereken siparişleri işaretler.
     // Program kısa süre kapalı kaldıysa (güncelleme vb.) o arada gelenler işaretlenmez ve normal işlenir.
-    function seedExistingOrders(pageId, orders) {
+    function seedExistingOrders(pageCfg, orders) {
+      const pageId = pageCfg.id;
       const now = Date.now();
       const last = Number(lastPollAt[pageId]) || 0;
       const cutoff = last && now - last < RESUME_WINDOW_MS ? last : now;
@@ -7916,7 +7930,7 @@ if (HOST) {
         const isFresh = o.createdAt > cutoff && o.createdAt <= now + 2 * 60 * 1000;
         if (isFresh) continue;
         if (o.bucket !== "new") markHandled(orderReceiptPrintedIds, pageId, o.id);
-        if (o.bucket !== "new" || !isAutoAcceptOn()) markHandled(printedIds, pageId, o.id);
+        if (o.bucket === "done" || couponDue(o, pageCfg)) markHandled(printedIds, pageId, o.id);
       }
     }
 
@@ -8076,9 +8090,9 @@ if (HOST) {
       const firstRun = !poller.firstPollSeeded;
       if (firstRun) {
         poller.firstPollSeeded = true;
-        seedExistingOrders(pageId, orders);
+        seedExistingOrders(pageCfg, orders);
       }
-      const accepting = new Map([...orders].reverse().filter(mayAutoAccept).map(o => [o.id, { status: o.status, done: tryAutoAccept(o, pageCfg) }]));
+      const accepting = new Map([...orders].reverse().filter(mayAutoAccept).map(o => [o.id, tryAutoAccept(o, pageCfg)]));
       ringForNewOrders(orders, firstRun);
       poller.status.recentOrders = orders;
       if (accepting.size) refreshOrderScreens();
@@ -8095,10 +8109,9 @@ if (HOST) {
       for (const order of [...orders].reverse()) {
         const job = accepting.get(order.id);
         if (!job && !stillActive()) continue;
-        const originalStatus = job ? job.status : order.status;
-        if (job && await job.done) accepted++;
+        if (job && await job) accepted++;
         if (autoPrintReceiptIfNeeded(order, pageCfg)) printed++;
-        if (autoPrintCouponIfNeeded(order, pageCfg, originalStatus)) printed++;
+        if (autoPrintCouponIfNeeded(order, pageCfg)) printed++;
         if (order.bucket === "new" && !notifiedNewIds.has(order.id)) {
           notifiedNewIds.add(order.id);
           if (!isAutoAcceptOn()) toast(`🛍️ Yeni sipariş: #${order.orderCode} · ${fmtTl(order.totalPrice)}`, "ok");
@@ -9128,7 +9141,6 @@ if (HOST) {
       document.getElementById("tileGiftSub").textContent = giftModeLabel;
 
       const newCount = getAllCollectedOrders().filter(o => o.bucket === "new").length;
-      const autoOn = Boolean(onlineOrderConfig.enabled);
       const badge = document.getElementById("tileOrdersBadge");
       const setBadge = (cls, dotCls, text) => {
         badge.className = `inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-1 rounded-full ${cls}`;
@@ -9141,7 +9153,7 @@ if (HOST) {
       else if (anyPolling) setBadge("bg-emerald-100 text-emerald-800", "bg-emerald-500", "Bağlı");
       else setBadge("bg-gray-100 text-gray-600", "bg-gray-400", "Bağlı değil");
       const day = dayCounts();
-      document.getElementById("tileOrdersSub").textContent = `Bugün ${day.total} sipariş, ${day.delivered} teslim · Otomatik kabul ${autoOn ? "açık" : "kapalı"}`;
+      document.getElementById("tileOrdersSub").textContent = `Bugün ${day.total} sipariş, ${day.delivered} teslim · ${answersHere() ? `Otomatik onay ${isAutoAcceptOn() ? "açık" : "kapalı"}` : "Onay Sepettakip'te"}`;
       const activePhone = phone.orders.filter(o => o.bucket !== "done").length;
       const [courierText, courierCls] = {
         loading: ["Bağlanıyor", "bg-gray-100 text-gray-600"], error: ["Bağlantı yok", "bg-red-100 text-red-700"],
@@ -9181,7 +9193,9 @@ if (HOST) {
         btn.classList.toggle("is-on", on);
         btn.setAttribute("aria-checked", String(on));
       };
+      quick("answerHereBtn", answersHere());
       quick("autoAcceptBtn", isAutoAcceptOn());
+      for (const id of ["autoAcceptBtn", "prepWrap"]) document.getElementById(id).style.display = answersHere() ? "" : "none";
       if (MOBIL) syncWakeLock();
       quick("autoReceiptBtn", isAutoReceiptOn());
       quick("toggleAutoCouponReceiptBtn", Boolean(c.autoPrintCouponReceipt));
@@ -9490,7 +9504,7 @@ if (HOST) {
     function orderAction(o, kind, text, cls, disabled = false) {
       return `<button type="button" data-ord-action="${kind}" data-ord-id="${esc(o.id)}" ${disabled ? "disabled" : ""} class="min-h-[42px] px-4 rounded-xl text-sm font-bold active:scale-[0.98] transition disabled:opacity-60 ${cls}">${text}</button>`;
     }
-    function mainOrderActions(o) {
+    function mainOrderActions(o, inDetail = false) {
       if (o.isPhone) return phoneActions(o);
       const busy = acceptInFlight.has(o.id);
       const status = String(o.status).toLowerCase();
@@ -9499,6 +9513,10 @@ if (HOST) {
         return orderAction(o, kind, busy ? "Gönderiliyor..." : text, "bg-[#2a8f6d] hover:bg-[#237a5d] text-white grow", busy);
       }
       if (o.bucket !== "new" && status !== "picking") return "";
+      if (!answersHere()) {   // İptal yalnızca sipariş detayında durur
+        const text = o.bucket === "new" ? "Onay Sepettakip'te bekleniyor" : inDetail ? "Hazır bildirimi Sepettakip'te" : "";
+        return (text && `<span class="grow self-center py-1 text-sm font-semibold text-[#5b6978]">${text}</span>`) + (inDetail ? orderAction(o, "cancel", "İptal Et", "bg-[#c2540a] hover:bg-[#a34507] text-white", busy) : "");
+      }
       const main = o.bucket === "new" ? ["accept", "Kabul Et"] : ["ready", "Hazırlandı"];
       return orderAction(o, "cancel", "İptal Et", "bg-[#c2540a] hover:bg-[#a34507] text-white basis-1/4 grow", busy) +
         orderAction(o, main[0], busy ? "Gönderiliyor..." : main[1], "bg-[#2a8f6d] hover:bg-[#237a5d] text-white basis-3/5 grow-[3]", busy);
@@ -9650,7 +9668,7 @@ if (HOST) {
       const o = detail.order;
       const pkg = detail.pkg;
       const st = statusBadgeTurkish(o.status);
-      const actions = mainOrderActions(o);
+      const actions = mainOrderActions(o, true);
       const light = "bg-white border border-gray-300 hover:bg-gray-50 text-slate-800";
       const phone = String(pkg?.callCenterPhone || "").trim();
       const callCode = String(pkg?.address?.pinCode || "").trim() || o.orderNumber;
@@ -10905,7 +10923,7 @@ if (HOST) {
       document.getElementById("tyApiSecret").value = pg.apiSecret || "";
       document.getElementById("tyEmail").value = pg.executorEmail || "";
       document.getElementById("tyPrinterSelect").value = pg.printerName || "";
-      document.getElementById("tyStatuses").value = pg.triggerStatuses || "Created,Picking";
+      document.getElementById("tyStatuses").value = ["Created,Picking", "Picking", "Invoiced"][couponStage(pg)];
       document.getElementById("tyFirstNameOnly").checked = Boolean(pg.firstNameOnly);
       document.getElementById("tyAutoNoteReply").checked = Boolean(pg.autoNoteReply);
       document.getElementById("tyAutoStart").checked = pg.autoStart !== false;
@@ -11283,7 +11301,7 @@ if (HOST) {
     // Otomatik onay ve otomatik fiş birbirinden bağımsız açılıp kapanır
     async function toggleAutomation(key) {
       const c = onlineOrderConfig;
-      const next = { autoAccept: isAutoAcceptOn(), autoPrintOrderReceipt: isAutoReceiptOn() };
+      const next = { autoAccept: wantsAutoAccept(), autoPrintOrderReceipt: isAutoReceiptOn() };
       next[key] = !next[key];
       Object.assign(c, next, { enabled: next.autoAccept || next.autoPrintOrderReceipt });
       await applyAutomationChange();
@@ -11300,6 +11318,12 @@ if (HOST) {
       if (onlineOrderConfig.enabled) pages.forEach(p => pollPageOnce(p.id));   // Bekleyenleri hemen işle
     }
 
+    document.getElementById("answerHereBtn").addEventListener("click", async () => {
+      onlineOrderConfig.watchOnly = answersHere();
+      await applyAutomationChange();
+      if (!answersHere()) return toast(`Onay ve hazır Sepettakip'te. FeroPos siparişleri okumaya${MOBIL ? "" : " ve fişleri basmaya"} devam eder.`, "ok");
+      toast(`Onay ve hazır FeroPos'ta.${isAutoAcceptOn() ? " Otomatik onay da açık." : ""}`, "ok");
+    });
     document.getElementById("autoAcceptBtn").addEventListener("click", () => toggleAutomation("autoAccept"));
     document.getElementById("autoReceiptBtn").addEventListener("click", () => toggleAutomation("autoPrintOrderReceipt"));
 
@@ -11507,17 +11531,17 @@ if (HOST) {
       }
       if (action === "coupon") return triggerPrint(o.isGift, o.customerName, o.autoNoteReply, { pageObj: pg });
       if (action === "cancel" && !reasonId) return openCancelModal(o);
+      if ((action === "accept" || action === "ready") && !answersHere()) return toast("Onay ve hazır bildirimi Sepettakip'te. Buradan vermek için “Onay ve hazır” düğmesini açın.", "warn");
 
       if (acceptInFlight.has(o.id)) return toast("Bu sipariş için bir işlem sürüyor, birazdan tekrar deneyin.", "warn");
       acceptInFlight.add(o.id);
       refreshOrderScreens();
       try {
         if (action === "accept") {
-          const originalStatus = o.status;
           await acceptTrendyolOrder(pg, o);
           toast(`✅ Sipariş kabul edildi (#${o.orderCode})`, "ok");
           autoPrintReceiptIfNeeded(o, pg);
-          autoPrintCouponIfNeeded(o, pg, originalStatus);
+          autoPrintCouponIfNeeded(o, pg);
           await savePrintedIds();
         } else if (action === "ready") {
           readyErrors.delete(o.id);
