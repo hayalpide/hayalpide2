@@ -334,7 +334,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span class="font-black text-base sm:text-lg leading-tight tracking-tight text-gray-900">FeroPos</span>
-            <span id="headerVersionTag" class="hidden sm:inline text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">v1.21.0</span>
+            <span id="headerVersionTag" class="hidden sm:inline text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">v1.22.0</span>
           </div>
         </div>
       </button>
@@ -1509,6 +1509,20 @@
         <button type="button" id="cancelOrderCloseBtn" class="min-h-[42px] px-4 rounded-xl text-sm font-bold bg-white border border-gray-300 text-gray-700 hover:bg-gray-100">Vazgeç</button>
         <button type="button" id="cancelOrderConfirmBtn" disabled class="min-h-[42px] px-4 rounded-xl text-sm font-bold bg-red-600 hover:bg-red-700 text-white disabled:opacity-40">Siparişi iptal et</button>
       </div>
+    </div>
+  </div>
+
+  <!-- MÜŞTERİYİ ARAMA MODALI -->
+  <div id="callModal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="callTitle">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden border border-gray-200">
+      <div class="pl-5 pr-3 py-3 border-b border-gray-100 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h3 id="callTitle" class="text-base font-extrabold text-gray-900">Müşteriyi ara</h3>
+          <p id="callInfo" class="text-sm text-slate-600 truncate"></p>
+        </div>
+        <button type="button" id="callCloseBtn" class="min-h-[42px] px-4 rounded-xl text-sm font-bold bg-white border border-gray-300 text-gray-700 hover:bg-gray-100 shrink-0">Kapat</button>
+      </div>
+      <div id="callBody" class="flex-1 overflow-y-auto p-5"></div>
     </div>
   </div>
 
@@ -5520,7 +5534,7 @@ if (HOST) {
 </html></script>
 
   <script>
-    const UI_VERSION = "1.21.0";
+    const UI_VERSION = "1.22.0";
 
     /* =========================================================
        FEROPOS MOBİL
@@ -9817,6 +9831,132 @@ if (HOST) {
       return orderAction(o, "courier", "Kurye Ver", main, busy);
     }
 
+    /* ---------- Müşteriyi arama ----------
+       1) Trendyol, yazılan numarayı arar ve müşteriye bağlar. Trendyol'un belgesinde bu servis Market için yazılıdır;
+          burada Yemek siparişinin adresiyle istenir, Trendyol kabul etmezse zorlanmaz.
+       2) Trendyol aramazsa siparişteki Trendyol hattı telefondan aranır, arama kodunu telefon kendisi tuşlar. */
+    const CALL_WAITS = [2, 4, 6, 8, 10, 14, 20];
+    let callConfig = { number: "", wait: 6, refused: false };
+    let callView = null;   // { orderId, title, line, code, mode: ask | sent | line, note, error, busy }
+    const setCallConfig = patch => persistKey("callConfig", callConfig = { ...callConfig, ...patch });
+    const loadCallConfig = saved => {
+      const c = saved && typeof saved === "object" ? saved : {};
+      callConfig = { number: cleanCallNumber(c.number), wait: CALL_WAITS.includes(c.wait) ? c.wait : 6, refused: c.refused === true };
+    };
+
+    // "0 (5xx) xxx xx xx", "+90 5xx..." ve benzerleri 10 haneye iner; olmuyorsa boş döner
+    function cleanCallNumber(text) {
+      const d = String(text || "").replace(/\D/g, "").replace(/^(0090|90(?=\d{10}$)|0)/, "");
+      return /^[2-5]\d{9}$/.test(d) ? d : "";
+    }
+    const showCallNumber = n => (n ? `0 (${n.slice(0, 3)}) ${n.slice(3, 6)} ${n.slice(6, 8)} ${n.slice(8)}` : "");
+    const canCallCustomer = o => !o.isPhone && Date.now() - o.createdAt < DAY_MS;
+    const callTel = v => `tel:${v.line.replace(/[^\d+]/g, "")}${",".repeat(callConfig.wait / 2)}${v.code.replace(/\D/g, "")}`;   // Her virgül 2 saniye bekletir
+
+    function openCallModal(o) {
+      const pkg = packageOf(o);
+      const line = String(pkg?.callCenterPhone || pkg?.address?.phone || "").trim();
+      callView = {
+        orderId: o.id, title: `${o.receiptCustomerName} · ${o.orderCode}`, line: /\d{7}/.test(line.replace(/\D/g, "")) ? line : "",
+        code: String(pkg?.address?.pinCode || "").trim() || String(o.orderNumber || ""), mode: callConfig.refused ? "line" : "ask", note: "", error: "", busy: false
+      };
+      document.getElementById("callModal").classList.remove("hidden");
+      renderCallModal();
+      document.getElementById(callConfig.number ? "callGoBtn" : "callNumberInput")?.focus();
+    }
+    function closeCallModal() {
+      callView = null;
+      document.getElementById("callModal").classList.add("hidden");
+      document.getElementById("callBody").innerHTML = "";
+    }
+
+    function renderCallModal() {
+      const v = callView;
+      if (!v) return;
+      const main = "w-full min-h-[50px] px-4 rounded-xl text-base font-bold bg-[#2a8f6d] hover:bg-[#237a5d] text-white disabled:opacity-60";
+      const light = "min-h-[42px] px-4 rounded-xl text-sm font-bold bg-white border border-gray-300 hover:bg-gray-50 text-slate-800";
+      const error = v.error ? `<p role="alert" class="mt-3 px-3 py-2.5 rounded-xl bg-red-50 border border-red-200 text-sm font-semibold text-red-800">${esc(v.error)}</p>` : "";
+      document.getElementById("callInfo").textContent = v.title;
+      document.getElementById("callBody").innerHTML = v.mode === "ask" ? `
+        <form id="callForm" novalidate>
+          <label for="callNumberInput" class="block text-sm font-bold text-slate-800">Sizin telefon numaranız</label>
+          <input id="callNumberInput" type="tel" inputmode="tel" autocomplete="tel" placeholder="0 (5xx) xxx xx xx" value="${esc(v.typed ?? showCallNumber(callConfig.number))}" ${v.busy ? "disabled" : ""}
+            class="mt-1.5 w-full h-12 px-4 rounded-xl border border-gray-300 text-lg font-semibold tabular-nums text-[#1f3247]">
+          <p class="mt-2 text-sm text-slate-600 leading-relaxed">Trendyol birazdan bu numarayı arar ve sizi müşteriye bağlar. Numara bu cihazda kayıtlı kalır.</p>
+          ${error}
+          <button type="submit" id="callGoBtn" ${v.busy ? "disabled" : ""} class="mt-4 ${main}">${v.busy ? "Trendyol'a iletiliyor..." : "Ara"}</button>
+          ${v.error && v.line ? `<button type="button" data-call-mode="line" class="mt-2 w-full ${light}">${MOBIL ? "Trendyol hattını kendim arayayım" : "Telefonumla karekod okutayım"}</button>` : ""}
+        </form>` : v.mode === "sent" ? `
+        <p role="status" class="px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-base font-semibold text-emerald-900">Trendyol isteği aldı. ${esc(showCallNumber(callConfig.number))} birazdan çalacak, açınca müşteriye bağlanırsınız.</p>
+        <button type="button" data-call-mode="ask" class="mt-3 w-full ${light}">Telefonum çalmadı, tekrar dene</button>` : `
+        ${v.note ? `<p role="status" class="mb-4 px-3 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-sm font-semibold text-amber-950">${esc(v.note)}</p>` : ""}
+        ${!v.line ? `<p class="text-sm text-slate-700">Trendyol bu siparişte arama hattı göndermedi. Müşteriyi Trendyol uygulamasından arayın.</p>` : `
+        ${MOBIL ? `<a href="${esc(callTel(v))}" id="callGoBtn" class="flex items-center justify-center ${main}">Müşteriyi ara</a>
+        <p class="mt-2 text-sm text-slate-600 leading-relaxed">Trendyol hattı aranır, arama kodunu telefonunuz kendisi tuşlar.</p>` : `
+        <div class="flex items-center gap-4">
+          <div class="w-40 shrink-0 border border-gray-200 rounded-lg overflow-hidden">${qrSvg(callTel(v), "Müşteriyi arama karekodu")}</div>
+          <p class="min-w-0 text-sm text-slate-700 leading-relaxed">Telefonunuzun kamerasıyla okutup çıkan numaraya dokunun. Trendyol hattı aranır, arama kodunu telefonunuz kendisi tuşlar.</p>
+        </div>`}
+        <dl class="mt-4 pt-3 border-t border-gray-200 grid grid-cols-2 gap-3">
+          <div><dt class="text-xs text-[#64748b]">Trendyol hattı</dt><dd class="text-sm font-semibold text-[#1f3247] tabular-nums">${esc(v.line)}</dd></div>
+          <div><dt class="text-xs text-[#64748b]">Arama kodu</dt><dd class="text-sm font-semibold text-[#1f3247] tabular-nums break-all">${esc(v.code)}</dd></div>
+        </dl>
+        <label class="mt-3 flex flex-wrap items-center gap-2 text-sm text-slate-700">Kod kaç saniye sonra tuşlansın?
+          <select id="callWaitSelect" class="h-10 px-2 rounded-lg border border-gray-300 bg-white text-sm font-semibold">${CALL_WAITS.map(n => `<option value="${n}" ${n === callConfig.wait ? "selected" : ""}>${n} sn</option>`).join("")}</select>
+        </label>`}
+        <button type="button" data-call-mode="ask" class="mt-4 w-full ${light}">Trendyol beni arasın</button>`;
+    }
+
+    async function askTrendyolToCall() {
+      const v = callView;
+      if (!v || v.busy) return;
+      v.typed = document.getElementById("callNumberInput").value;
+      const number = cleanCallNumber(v.typed);
+      if (!number) {
+        v.error = "Numarayı başında 0 ile, 11 hane olarak yazın.";
+        renderCallModal();
+        return document.getElementById("callNumberInput").focus();
+      }
+      const o = anyOrder(v.orderId), pg = o && pages.find(p => p.id === o.pageId);
+      if (!pg) { v.error = "Bu siparişin restoranı FeroPos'ta kayıtlı değil."; return renderCallModal(); }
+      Object.assign(v, { typed: undefined, error: "", note: "", busy: true });
+      setCallConfig({ number });
+      renderCallModal();
+      try {
+        await trendyolRequest(pg, `${supplierUrl(pg)}/packages/${encodeURIComponent(v.orderId)}/bridge`, "POST", { sellerPhoneNumber: number });
+        v.mode = "sent";
+        if (callConfig.refused) setCallConfig({ refused: false });
+      } catch (err) {
+        if ([403, 404, 405, 501].includes(err.status)) {
+          setCallConfig({ refused: true });   // Bir dahakine doğrudan telefonla arama açılır
+          Object.assign(v, { mode: "line", note: `Trendyol sizi aramayı kabul etmedi (${err.status}). Bu servis Yemek siparişlerine açık olmayabilir. Müşteriyi böyle arayabilirsiniz:` });
+        } else {
+          v.error = err.status === 409 ? "Trendyol bu sipariş için artık arama yapmıyor (409)." : err.status ? err.message : "Trendyol'dan cevap gelmedi. Telefonunuz çalmıyorsa tekrar deneyin.";
+        }
+      }
+      v.busy = false;
+      if (callView === v) renderCallModal();
+    }
+
+    function bindCallModal() {
+      const modal = document.getElementById("callModal");
+      document.getElementById("callCloseBtn").addEventListener("click", closeCallModal);
+      modal.addEventListener("click", e => {
+        if (e.target === modal) return closeCallModal();
+        const btn = e.target.closest("[data-call-mode]");
+        if (!btn || !callView) return;
+        Object.assign(callView, { mode: btn.dataset.callMode, error: "", note: "" });
+        renderCallModal();
+      });
+      modal.addEventListener("submit", e => { e.preventDefault(); askTrendyolToCall(); });
+      modal.addEventListener("change", e => {
+        if (e.target.id === "callNumberInput" && cleanCallNumber(e.target.value)) e.target.value = showCallNumber(cleanCallNumber(e.target.value));
+        if (e.target.id !== "callWaitSelect") return;
+        setCallConfig({ wait: Number(e.target.value) });
+        renderCallModal();
+      });
+    }
+
     let courierPickTarget = null;
     function openCourierPick(o) {
       courierPickTarget = o.raw.id;
@@ -10165,7 +10305,10 @@ if (HOST) {
               </div>
               <div class="text-sm text-[#5b6978] mt-1">${esc(o.pageIcon || "")} ${esc(o.storeName)} · ${esc(o.sourceName || sourceAppOf(pkg))}</div>
             </div>
-            <div class="min-w-[52px] text-center px-3 py-1.5 rounded-lg bg-[#55677a] text-white text-xl font-bold tabular-nums" title="${orderTagTitle(o)}">${esc(orderTag(o))}</div>
+            <div class="flex items-center gap-2.5">
+              ${canCallCustomer(o) ? orderAction(o, "call", `<svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.600 10.800a15.500 15.500 0 0 0 6.600 6.600l2.200-2.200a1 1 0 0 1 1-.250 11.500 11.500 0 0 0 3.600.570 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.500a1 1 0 0 1 1 1c0 1.250.200 2.450.570 3.570a1 1 0 0 1-.250 1.020z"/></svg>Müşteriyi ara`, `${light} inline-flex items-center gap-2`) : ""}
+              <div class="min-w-[52px] text-center px-3 py-1.5 rounded-lg bg-[#55677a] text-white text-xl font-bold tabular-nums" title="${orderTagTitle(o)}">${esc(orderTag(o))}</div>
+            </div>
           </div>
 
           ${o.customerNote ? `<div class="mt-4 px-4 py-3 rounded-xl bg-amber-50 border border-amber-200 text-base font-semibold text-amber-950">Müşteri notu: ${esc(o.customerNote)}</div>` : ""}
@@ -12648,6 +12791,7 @@ if (HOST) {
       if (!o || !pg) return;
 
       if (action.startsWith("fiscal")) return runFiscalAction(o, action);
+      if (action === "call") return openCallModal(o);
       if (action === "preview") return openOrderReceiptPreview(o, pg);
       if (action === "receipt") {
         markHandled(orderReceiptPrintedIds, pg.id, o.id);
@@ -12725,6 +12869,7 @@ if (HOST) {
       phone.app?.showPage("new");
     });
     document.getElementById("courierRetryBtn").addEventListener("click", mountCourierApp);
+    bindCallModal();
     document.getElementById("courierPickCloseBtn").addEventListener("click", closeCourierPick);
     document.getElementById("courierPickModal").addEventListener("click", e => {
       if (e.target.id === "courierPickModal") return closeCourierPick();
@@ -12761,6 +12906,7 @@ if (HOST) {
       }
       if (!document.getElementById("confirmModal").classList.contains("hidden")) return;
       if (!document.getElementById("cancelOrderModal").classList.contains("hidden")) return closeCancelModal();
+      if (!document.getElementById("callModal").classList.contains("hidden")) return closeCallModal();
       if (!document.getElementById("courierPickModal").classList.contains("hidden")) return closeCourierPick();
       if (currentView === "order") navigateTo("orders");   // Diğer sayfalarda Esc sayfadan çıkarmaz
     });
@@ -13357,6 +13503,7 @@ if (HOST) {
       navigateTo("home");
 
       mobileUrl = loadedStore.mobileUrl || lsGet("feropos_mobileUrl", "") || "";
+      loadCallConfig(loadedStore.callConfig || lsGet("feropos_callConfig", null));
       keepAwake = Boolean(loadedStore.keepAwake);
       if (MOBIL) {
         const last = loadedStore.lastPage;
