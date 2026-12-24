@@ -296,7 +296,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span class="font-black text-base sm:text-lg leading-tight tracking-tight text-gray-900">FeroPos</span>
-            <span id="headerVersionTag" class="hidden sm:inline text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">v1.18.0</span>
+            <span id="headerVersionTag" class="hidden sm:inline text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">v1.19.0</span>
           </div>
         </div>
       </button>
@@ -738,6 +738,7 @@
           </div>
           <button type="button" id="answerHereBtn" role="switch" aria-checked="true" title="Kapalıyken siparişler okunur ve fişler basılır, onay ile hazır bildirimi Sepettakip'e kalır" class="qb-sw">Onay ve hazır<span class="qb-knob"></span></button>
           <button type="button" id="autoAcceptBtn" role="switch" aria-checked="false" title="Açıkken gelen sipariş hemen kabul edilir" class="qb-sw">Otomatik onay<span class="qb-knob"></span></button>
+          <button type="button" id="autoKitchenBtn" role="switch" aria-checked="false" title="Açıkken onaylanan siparişin içeriği mutfak için ayrı bir fişe yazdırılır" class="pc-only qb-sw">Mutfak fişi<span class="qb-knob"></span></button>
           <button type="button" id="autoReceiptBtn" role="switch" aria-checked="false" title="Açıkken kabul edilen siparişin fişi kendiliğinden yazdırılır" class="pc-only qb-sw">Sipariş fişi<span class="qb-knob"></span></button>
           <button type="button" id="toggleAutoCouponReceiptBtn" role="switch" aria-checked="true" title="Açıkken kupon fişi ikram ayarınıza göre yazdırılır" class="pc-only qb-sw">Kupon fişi<span class="qb-knob"></span></button>
           <label id="prepWrap" class="qb-sw" title="Trendyol'a bildirilen hazırlama süresi">Hazırlama
@@ -1018,6 +1019,11 @@
               <div class="flex bg-gray-100 p-1 rounded-xl mb-3" role="group" aria-label="Düzenlenen fiş">
                 <button type="button" data-design-kind="coupon">Kupon fişi</button>
                 <button type="button" data-design-kind="receipt">Sipariş fişi</button>
+                <button type="button" data-design-kind="kitchen">Mutfak fişi</button>
+              </div>
+              <div id="kitchenSwitchRow" class="hidden flex items-center justify-between gap-3 mb-3 px-3.5 py-2.5 rounded-xl border border-gray-200">
+                <span class="text-sm font-bold text-gray-900">Sipariş onaylanınca mutfak fişi çıksın <span class="block text-xs font-semibold text-gray-600">Bütün restoranlar için geçerlidir</span></span>
+                <button type="button" id="kitchenSettingBtn" role="switch" aria-checked="false" aria-label="Otomatik mutfak fişi" class="qb-sw shrink-0"><span class="qb-knob"></span></button>
               </div>
               <p class="text-xs text-gray-500 mb-3">Satıra basınca yazısı, boyutu ve rengi açılır. Kutucuk satırı gizler, oklar yerini değiştirir.</p>
 
@@ -5579,7 +5585,7 @@ if (HOST) {
 </html></script>
 
   <script>
-    const UI_VERSION = "1.18.0";
+    const UI_VERSION = "1.19.0";
 
     /* =========================================================
        FEROPOS MOBİL
@@ -6405,11 +6411,13 @@ if (HOST) {
       autoAccept: true,
       autoPrintOrderReceipt: true,
       autoPrintCouponReceipt: true,
+      autoPrintKitchen: false,
       prepMinutes: 20
     };
     let modifierGroupNames = {};        // { sayfa: { seçenekGrupId: "Porsiyon Seçimi" } }
     let lastPollAt = {};                // { sayfa: son başarılı kontrol zamanı }
     let orderReceiptPrintedIds = new Set();
+    let kitchenPrintedIds = new Set();
     const localStatus = new Map();      // Kabul/hazır bildirimi sonrası geçici durum
     const acceptErrors = new Map();
     const acceptInFlight = new Set();
@@ -6419,6 +6427,7 @@ if (HOST) {
     const reviewsOffScopes = new Set();  // Değerlendirme servisi kapalı olan restoranlar
     let cancelTarget = null;
     const receiptErrors = new Set();
+    const kitchenErrors = new Set();
     const notifiedNewIds = new Set();
     const menuFetchedAt = new Map();
     let ordersPanel = "live";           // "live" (sipariş ekranı) | "history" (geçmiş siparişler) | "reports" (raporlar)
@@ -8173,6 +8182,8 @@ if (HOST) {
     const isAutoAcceptOn = () => answersHere() && wantsAutoAccept();
     const isAutoReceiptOn = () => Boolean(!MOBIL && onlineOrderConfig.enabled && onlineOrderConfig.autoPrintOrderReceipt);
 
+    const isAutoKitchenOn = () => Boolean(!MOBIL && onlineOrderConfig.autoPrintKitchen);
+
     function updatePollerStatus(pageId, state, message, extra = {}) {
       const poller = ensurePoller(pageId);
       poller.status = {
@@ -8193,6 +8204,15 @@ if (HOST) {
       markHandled(orderReceiptPrintedIds, order.pageId, order.id);
       if (!isAutoReceiptOn()) return false;       // Şalter kapalıyken gelenler, sonradan açılınca toplu basılmasın
       printOrderReceipt(order, pageCfg, { fromAuto: true });
+      return true;
+    }
+
+    // Onaylanan siparişin içeriğini mutfak fişine (şalter açıksa) bir kez basar
+    function autoPrintKitchenIfNeeded(order, pageCfg) {
+      if (order.bucket !== "preparing" || wasHandled(kitchenPrintedIds, order.pageId, order.id)) return false;
+      markHandled(kitchenPrintedIds, order.pageId, order.id);
+      if (!isAutoKitchenOn()) return false;
+      printKitchenSlip(order, pageCfg, { fromAuto: true });
       return true;
     }
 
@@ -8255,7 +8275,7 @@ if (HOST) {
       for (const o of orders) {
         const isFresh = o.createdAt > cutoff && o.createdAt <= now + 2 * 60 * 1000;
         if (isFresh) continue;
-        if (o.bucket !== "new") markHandled(orderReceiptPrintedIds, pageId, o.id);
+        if (o.bucket !== "new") for (const ids of [orderReceiptPrintedIds, kitchenPrintedIds]) markHandled(ids, pageId, o.id);
         if (o.bucket === "done" || couponDue(o, pageCfg)) markHandled(printedIds, pageId, o.id);
       }
     }
@@ -8412,7 +8432,8 @@ if (HOST) {
       const pageId = pageCfg.id;
       const packages = [...poller.packages.values()];
       const orders = analyzePackages(packages, pageCfg);
-      const handledBefore = printedIds.size + orderReceiptPrintedIds.size;
+      const handledCount = () => printedIds.size + orderReceiptPrintedIds.size + kitchenPrintedIds.size;
+      const handledBefore = handledCount();
       const firstRun = !poller.firstPollSeeded;
       if (firstRun) {
         poller.firstPollSeeded = true;
@@ -8436,6 +8457,8 @@ if (HOST) {
         const job = accepting.get(order.id);
         if (!job && !stillActive()) continue;
         if (job && await job) accepted++;
+        // Yazıcıdan çıkış sırası: mutfak, sipariş, kupon
+        if (autoPrintKitchenIfNeeded(order, pageCfg)) printed++;
         if (autoPrintReceiptIfNeeded(order, pageCfg)) printed++;
         if (autoPrintCouponIfNeeded(order, pageCfg)) printed++;
         if (order.bucket === "new" && !notifiedNewIds.has(order.id)) {
@@ -8446,7 +8469,7 @@ if (HOST) {
 
       // Diske yalnızca gerektiğinde yazılır (2 saniyede bir değil)
       lastPollAt[pageId] = Date.now();
-      if (printedIds.size + orderReceiptPrintedIds.size !== handledBefore) {
+      if (handledCount() !== handledBefore) {
         await savePrintedIds();
         await persistKey("lastPollAt", lastPollAt);
       }
@@ -8638,6 +8661,9 @@ if (HOST) {
       orderReceiptPrintedIds = new Set(p2);
       await persistKey("printedIds", p1);
       await persistKey("orderReceiptPrintedIds", p2);
+      const p3 = [...kitchenPrintedIds].slice(-4000);
+      kitchenPrintedIds = new Set(p3);
+      await persistKey("kitchenPrintedIds", p3);
     }
 
     async function saveOnlineOrderConfig() {
@@ -8698,22 +8724,31 @@ if (HOST) {
         { id: "line4", type: "line", name: "Çizgi" },
         { id: "note", name: "Müşteri notu", fields: [txt("Müşteri Notu:", "Başlık", false)] },
         { id: "address", name: "Adres ve telefon", hint: "Restoran kuryesi götürüyorsa" }
+      ],
+      kitchen: [
+        { id: "code", name: "Onay kodu", fields: [txt("Onay Kodu:", "Başlık (boşsa yalnızca kod basılır)", false)] },
+        { id: "customer", name: "Müşteri ismi", fields: [txt("Müşteri:", "Başlık (boşsa yalnızca isim basılır)", false)] },
+        { id: "line1", type: "line", name: "Çizgi" },
+        { id: "items", name: "Sipariş içeriği", fields: [txt("", "Başlık (boşsa basılmaz)", false)], checks: [["noOptions", "Seçenekleri yazma"]] },
+        { id: "note", name: "Müşteri notu", hint: "Not yazıldıysa", off: true, fields: [txt("Müşteri Notu:", "Başlık", false)] }
       ]
     };
     const CUSTOM_BLOCKS = {
       text: { type: "text", name: "Kendi yazım", custom: true, fields: [txt("Yazınızı buraya girin")] },
       line: { type: "line", name: "Çizgi", custom: true }
     };
-    const DESIGN_KEY = { coupon: "couponDesign", receipt: "receiptDesign" };
+    const DESIGN_KEY = { coupon: "couponDesign", receipt: "receiptDesign", kitchen: "kitchenDesign" };
+    const DESIGN_NAME = { coupon: "Kupon fişi", receipt: "Sipariş fişi", kitchen: "Mutfak fişi" };
+    const freshBlock = d => (d.off ? { id: d.id, off: true } : { id: d.id });
     const blockDef = (kind, b) => DESIGN_BLOCKS[kind].find(d => d.id === b.id) || CUSTOM_BLOCKS[b.type];
 
     // Kayıtlı tasarım; hiç değiştirilmemişse varsayılan sıra
     function designBlocks(pg, kind) {
       const saved = Array.isArray(pg[DESIGN_KEY[kind]]) ? pg[DESIGN_KEY[kind]].filter(b => b && blockDef(kind, b)) : [];
-      if (!saved.length) return DESIGN_BLOCKS[kind].map(d => ({ id: d.id }));
+      if (!saved.length) return DESIGN_BLOCKS[kind].map(freshBlock);
       const list = [...saved];
       DESIGN_BLOCKS[kind].forEach((d, i) => {   // Sonraki sürümlerde eklenen bloklar yerine otursun
-        if (!list.some(b => b.id === d.id)) list.splice(Math.min(i, list.length), 0, { id: d.id });
+        if (!list.some(b => b.id === d.id)) list.splice(Math.min(i, list.length), 0, freshBlock(d));
       });
       return list;
     }
@@ -8799,7 +8834,7 @@ if (HOST) {
     const designUndo = [];
     let designUndoAt = 0;
 
-    const DESIGN_PAGE_KEYS = ["slogan", "giftRibbonText", "couponTopText", "couponAmount", "couponGiftText", "couponSubtitle", "platformText", "couponDesign", "receiptDesign"];
+    const DESIGN_PAGE_KEYS = ["slogan", "giftRibbonText", "couponTopText", "couponAmount", "couponGiftText", "couponSubtitle", "platformText", "couponDesign", "receiptDesign", "kitchenDesign"];
     const designSnapshot = pg => JSON.stringify([pg.id, Object.fromEntries(DESIGN_PAGE_KEYS.map(k => [k, pg[k] ?? null]))]);
 
     function editDesign(change, { typing = false } = {}) {
@@ -8874,6 +8909,7 @@ if (HOST) {
         btn.className = `flex-1 px-3 py-2 rounded-lg text-sm font-bold transition ${active ? "bg-white text-gray-900 shadow-sm" : "text-gray-600"}`;
       });
       document.getElementById("designGiftTabs").classList.toggle("hidden", designKind !== "coupon");
+      document.getElementById("kitchenSwitchRow").classList.toggle("hidden", designKind !== "kitchen");
       document.getElementById("designUndoBtn").disabled = !designUndo.length;
     }
 
@@ -8938,14 +8974,14 @@ if (HOST) {
         queueDesignSave();
       });
       document.getElementById("designResetBtn").addEventListener("click", async () => {
-        const name = designKind === "coupon" ? "Kupon fişi" : "Sipariş fişi";
-        const ok = await openConfirmModal({ title: "Varsayılana dön", message: `${name} tasarımı ilk hâline dönsün mü? Kupon tutarı ve slogan gibi restoran bilgileri korunur.`, okText: "Varsayılana dön", danger: true });
+        const ok = await openConfirmModal({ title: "Varsayılana dön", message: `${DESIGN_NAME[designKind]} tasarımı ilk hâline dönsün mü? Kupon tutarı ve slogan gibi restoran bilgileri korunur.`, okText: "Varsayılana dön", danger: true });
         if (!ok) return;
         designOpenId = "";
-        editDesign(() => DESIGN_BLOCKS[designKind].map(d => ({ id: d.id })));
+        editDesign(() => DESIGN_BLOCKS[designKind].map(freshBlock));
       });
       document.getElementById("designTestBtn").addEventListener("click", () => {
-        if (designKind === "receipt") printOrderReceipt(buildSampleOrder(), getActivePage());
+        if (designKind === "kitchen") printKitchenSlip(buildSampleOrder(), getActivePage());
+        else if (designKind === "receipt") printOrderReceipt(buildSampleOrder(), getActivePage());
         else triggerPrint(previewMode === "gift", "AHMET", false);
       });
       const saveInfo = () => {
@@ -9021,23 +9057,24 @@ if (HOST) {
       `;
     }
 
+    // Ürün satırları sipariş ve mutfak fişinde aynıdır
+    const receiptItemsHtml = (order, b) => (order.detailedItems || []).map(it => {
+      const priceTag = p => (p > 0 && !b.noPrice ? ` (${fmtTl(p)})` : "");
+      const prefix = it.qty > 1 ? `${it.qty} - ` : "";
+      const mods = (b.noOptions ? [] : it.modifierGroups || []).map(g =>
+        (g.groupName ? `<div class="or-group">${esc(g.groupName)}</div>` : "") +
+        g.options.map(op => `<div class="or-opt">${esc(prefix + op.name + priceTag(op.price))}</div>`).join("")
+      ).join("");
+      const extras = (it.extraIngredients || []).map(ex => `<div class="or-strong">+ ${esc(ex.name + priceTag(ex.price))}</div>`).join("");
+      const removed = (it.removedIngredients || []).map(rm => `<div class="or-strong">ÇIKAR: ${esc(rm)}</div>`).join("");
+      const note = it.note ? `<div class="or-strong">Not: ${esc(it.note)}</div>` : "";
+      return `<div class="or-item"><div class="or-head">${esc(it.qty)} - ${esc(it.name)}${b.noPrice ? "" : ` - (${fmtTl(it.unitPrice)})`}</div>${mods}${extras}${removed}${note}</div>`;
+    }).join(`<hr class="or-dot">`);
+
     function buildOrderReceiptInnerHTML(order, pageObj = null) {
       const pg = pageObj || pages.find(p => p.id === order.pageId) || getActivePage();
       const label = b => blockField(pg, "receipt", b, "text").trim();
       const head = b => (label(b) ? `${esc(label(b))} ` : "");
-
-      const itemsHtml = b => (order.detailedItems || []).map(it => {
-        const priceTag = p => (p > 0 && !b.noPrice ? ` (${fmtTl(p)})` : "");
-        const prefix = it.qty > 1 ? `${it.qty} - ` : "";
-        const mods = (b.noOptions ? [] : it.modifierGroups || []).map(g =>
-          (g.groupName ? `<div class="or-group">${esc(g.groupName)}</div>` : "") +
-          g.options.map(op => `<div class="or-opt">${esc(prefix + op.name + priceTag(op.price))}</div>`).join("")
-        ).join("");
-        const extras = (it.extraIngredients || []).map(ex => `<div class="or-strong">+ ${esc(ex.name + priceTag(ex.price))}</div>`).join("");
-        const removed = (it.removedIngredients || []).map(rm => `<div class="or-strong">ÇIKAR: ${esc(rm)}</div>`).join("");
-        const note = it.note ? `<div class="or-strong">Not: ${esc(it.note)}</div>` : "";
-        return `<div class="or-item"><div class="or-head">${esc(it.qty)} - ${esc(it.name)}${b.noPrice ? "" : ` - (${fmtTl(it.unitPrice)})`}</div>${mods}${extras}${removed}${note}</div>`;
-      }).join(`<hr class="or-dot">`);
 
       const discountsHtml = (order.discounts || []).map(d =>
         `<div class="or-discount">▼ ${esc(d.name)}: (₺-${Math.abs(Number(d.amount) || 0).toFixed(2)})</div>`
@@ -9058,12 +9095,33 @@ if (HOST) {
         time: b => `<div>${head(b)}${esc(fmtReceiptTime(order.createdAt))}</div>`,
         customer: b => `<div class="or-customer">${head(b)}${esc(order.receiptCustomerName || order.customerName || "Müşteri")}${order.customerOrderCount && !b.noCount ? ` (${esc(order.customerOrderCount)})` : ""}</div>`,
         items: b => `${label(b) ? `<div class="or-title">${esc(label(b))}</div>` : ""}
-        ${itemsHtml(b) || `<div>Ürün detayı bulunamadı</div>`}`,
+        ${receiptItemsHtml(order, b) || `<div>Ürün detayı bulunamadı</div>`}`,
         discounts: () => (discountsHtml ? `<hr class="or-dot">${discountsHtml}` : ""),
         total: b => `<div class="or-total">${head(b)}${fmtTl(order.totalPrice)}</div>`,
         pay: b => `<div class="or-pay">${head(b)}${esc(order.paymentTypeLabel || "Online Ödeme")}</div>`,
         note: b => `<div class="or-note">${label(b) ? `<b>${esc(label(b))}</b> ` : ""}${esc(order.customerNote || "Yok")}</div>`,
         address: () => addrHtml
+      });
+    }
+
+    // Mutfak fişi: fiyatsız, yalnızca hazırlanacaklar. Uzaktan okunsun diye yazısı sipariş fişinden büyüktür.
+    function kitchenCss(w, big, forPreview = false) {
+      return `${orderReceiptCss(w, big, forPreview)}
+        .kslip { font-size: ${w === 58 ? (big ? 14 : 12.6) : (big ? 18 : 16)}px; }
+        .kslip .or-code { font-size: 1.3em; }
+        .kslip .or-head { font-size: 1.14em; font-weight: 900; }
+      `;
+    }
+    function buildKitchenInnerHTML(order, pageObj = null) {
+      const pg = pageObj || pages.find(p => p.id === order.pageId) || getActivePage();
+      const label = b => blockField(pg, "kitchen", b, "text").trim();
+      const head = b => (label(b) ? `${esc(label(b))} ` : "");
+      return renderDesign(pg, "kitchen", {
+        name: "",
+        code: b => `<div class="or-code">${head(b)}${esc(order.orderCode || "---")}</div>`,
+        customer: b => `<div class="or-customer">${head(b)}${esc(order.receiptCustomerName || order.customerName || "Müşteri")}</div>`,
+        items: b => `${label(b) ? `<div class="or-title">${esc(label(b))}</div>` : ""}${receiptItemsHtml(order, { ...b, noPrice: true }) || `<div>Ürün detayı bulunamadı</div>`}`,
+        note: b => (order.customerNote ? `<hr class="or-dash"><div class="or-note">${label(b) ? `<b>${esc(label(b))}</b> ` : ""}${esc(order.customerNote)}</div>` : "")
       });
     }
 
@@ -9109,6 +9167,20 @@ if (HOST) {
       const hadError = receiptErrors.has(order.id);
       if (ok) receiptErrors.delete(order.id);
       else receiptErrors.add(order.id);
+      if (hadError === ok) refreshOrderScreens();
+      return ok;
+    }
+
+    async function printKitchenSlip(order, pageObj = null, { fromAuto = false } = {}) {
+      const w = Number(settings.width) === 58 ? 58 : 80;
+      const pg = pageObj || pages.find(p => p.id === order.pageId) || getActivePage();
+      toast(`Mutfak fişi yazdırılıyor (#${order.orderCode})${fromAuto ? " · Otomatik" : ""}`, "ok");
+      const ok = await printSlips([buildKitchenInnerHTML(order, pg)], `Mutfak Fisi ${order.orderCode}`, {
+        pageObj: pg, css: kitchenCss(w, Boolean(settings.big)), slipClass: "slip oslip kslip"
+      });
+      const hadError = kitchenErrors.has(order.id);
+      if (ok) kitchenErrors.delete(order.id);
+      else kitchenErrors.add(order.id);
       if (hadError === ok) refreshOrderScreens();
       return ok;
     }
@@ -9527,6 +9599,8 @@ if (HOST) {
       for (const id of ["autoAcceptBtn", "prepWrap"]) document.getElementById(id).style.display = answersHere() ? "" : "none";
       if (MOBIL) syncWakeLock();
       quick("autoReceiptBtn", isAutoReceiptOn());
+      quick("autoKitchenBtn", isAutoKitchenOn());
+      quick("kitchenSettingBtn", isAutoKitchenOn());
       quick("toggleAutoCouponReceiptBtn", Boolean(c.autoPrintCouponReceipt));
       const soundBtn = document.getElementById("orderSoundBtn");
       const soundOn = c.sound !== false;
@@ -9925,6 +9999,7 @@ if (HOST) {
       if (fis?.state === "unknown") html += box(`Yazarkasa: ${esc(fis.msg)}`, `<span class="flex gap-2">${orderAction(o, "fiscalok", "Fiş çıktı", red)}${orderAction(o, "fiscal", "Çıkmadı, kes", red)}</span>`);
       if (fis?.state === "done" && isCancelledStatus(o.status)) html += box(`Bu siparişe yazarkasa fişi kesilmişti (${esc(fiscalText(o))}). Fişi cihazdan iptal edin.`);
       if (receiptErrors.has(o.id)) html += box("Sipariş fişi yazdırılamadı.", orderAction(o, "receipt", "Tekrar yazdır", "bg-white border border-red-300 text-red-800"));
+      if (kitchenErrors.has(o.id)) html += box("Mutfak fişi yazdırılamadı.", orderAction(o, "kitchen", "Tekrar yazdır", "bg-white border border-red-300 text-red-800"));
       return html;
     }
 
@@ -10114,7 +10189,7 @@ if (HOST) {
           ${orderErrorsHtml(o)}
           ${actions ? `<div class="mt-5 flex gap-2.5">${actions}</div>` : ""}
           <div class="mt-3 flex flex-wrap gap-2.5">
-            ${MOBIL ? "" : orderAction(o, "receipt", "Fiş yazdır", "bg-gray-900 hover:bg-black text-white") + orderAction(o, "preview", "Fişi gör", light) + fiscalButton(o, light)}
+            ${MOBIL ? "" : orderAction(o, "receipt", "Fiş yazdır", "bg-gray-900 hover:bg-black text-white") + (!o.isPhone && isAutoKitchenOn() ? orderAction(o, "kitchen", "Mutfak fişi", light) : "") + orderAction(o, "preview", "Fişi gör", light) + fiscalButton(o, light)}
             ${o.isPhone ? (o.bucket === "done" ? "" : orderAction(o, "courier", "Kurye seç", light) + (orderTabOf(o) === "preparing" ? "" : orderAction(o, "cancel", "Siparişi iptal et", "bg-white border border-red-300 hover:bg-red-50 text-red-700"))) + (o.raw.mapUrl ? orderAction(o, "map", "Haritada gör", light) : "") : MOBIL ? "" : orderAction(o, "coupon", `${o.isGift ? "İkramlı" : "İkramsız"} kupon yazdır`, light)}
           </div>
         </section>`);
@@ -11390,7 +11465,9 @@ if (HOST) {
       document.getElementById("livePreviewPaper").style.width = widthPx;
       document.getElementById("livePreviewContent").innerHTML = contentMarkup;
       document.getElementById("settingsPreviewPaper").style.width = widthPx;
-      document.getElementById("settingsPreviewContent").innerHTML = designKind === "receipt"
+      document.getElementById("settingsPreviewContent").innerHTML = designKind === "kitchen"
+        ? `<style>${kitchenCss(w, big, true)}</style><div class="oslip kslip">${buildKitchenInnerHTML(buildSampleOrder(), getActivePage())}</div>`
+        : designKind === "receipt"
         ? `<style>${orderReceiptCss(w, big, true)}</style><div class="oslip">${buildOrderReceiptInnerHTML(buildSampleOrder(), getActivePage())}</div>`
         : contentMarkup;
     }
@@ -11720,6 +11797,12 @@ if (HOST) {
     });
     document.getElementById("autoAcceptBtn").addEventListener("click", () => toggleAutomation("autoAccept"));
     document.getElementById("autoReceiptBtn").addEventListener("click", () => toggleAutomation("autoPrintOrderReceipt"));
+    for (const id of ["autoKitchenBtn", "kitchenSettingBtn"]) document.getElementById(id).addEventListener("click", async () => {
+      onlineOrderConfig.autoPrintKitchen = !onlineOrderConfig.autoPrintKitchen;
+      await saveOnlineOrderConfig();
+      refreshOrderScreens();
+      toast(`Otomatik mutfak fişi ${onlineOrderConfig.autoPrintKitchen ? "açıldı" : "kapatıldı"}.`, onlineOrderConfig.autoPrintKitchen ? "ok" : "dark");
+    });
 
     document.getElementById("orderSoundBtn").addEventListener("click", async () => {
       onlineOrderConfig.sound = onlineOrderConfig.sound === false;
@@ -11922,6 +12005,11 @@ if (HOST) {
         markHandled(orderReceiptPrintedIds, pg.id, o.id);
         savePrintedIds();
         return printOrderReceipt(o, pg);
+      }
+      if (action === "kitchen") {
+        markHandled(kitchenPrintedIds, pg.id, o.id);
+        savePrintedIds();
+        return printKitchenSlip(o, pg);
       }
       if (action === "coupon") return triggerPrint(o.isGift, o.customerName, o.autoNoteReply, { pageObj: pg });
       if (action === "cancel" && !reasonId) return openCancelModal(o);
@@ -12416,6 +12504,8 @@ if (HOST) {
 
       const savedOrdPrinted = loadedStore.orderReceiptPrintedIds || lsGet("feropos_orderReceiptPrintedIds", []);
       if (Array.isArray(savedOrdPrinted)) orderReceiptPrintedIds = new Set(savedOrdPrinted.slice(-3000));
+      const savedKitchenPrinted = loadedStore.kitchenPrintedIds || lsGet("feropos_kitchenPrintedIds", []);
+      if (Array.isArray(savedKitchenPrinted)) kitchenPrintedIds = new Set(savedKitchenPrinted.slice(-3000));
 
       const savedGroupNames = loadedStore.modifierGroupNames || lsGet("feropos_modifierGroupNames", null);
       if (savedGroupNames && typeof savedGroupNames === "object") modifierGroupNames = savedGroupNames;
