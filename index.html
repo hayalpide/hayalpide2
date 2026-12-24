@@ -61,6 +61,24 @@
     .pos-tile:active:not(:disabled) {
       transform: scale(0.985);
     }
+    /* Ana ekran, pencerenin boyuna göre kutuları büyütüp küçültür; alttaki kutular kesilmez */
+    .hm-mods, .hm-side, .hm-main { display: grid; gap: 14px; }
+    .hm-tile { display: flex; flex-direction: column; justify-content: space-between; gap: 10px; min-height: 104px; padding: 16px 18px; border-radius: 22px; text-align: left; min-width: 0; }
+    .hm-ico { width: 44px; height: 44px; border-radius: 14px; border-width: 1px; display: grid; place-items: center; flex-shrink: 0; }
+    .hm-title { font-size: 16px; font-weight: 800; color: #0f172a; line-height: 1.25; }
+    .hm-sub { margin-top: 2px; font-size: 12px; font-weight: 600; color: #475569; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .hm-side > .hm-tile { flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; min-height: 64px; }
+    @media (min-width: 560px) { .hm-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .hm-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 860px) {
+      #view-home:not(.hidden) { display: flex; flex-direction: column; gap: 14px; flex: none; height: calc(100dvh - var(--chrome)); min-height: 440px; }
+      .hm-mods { flex: 1 1 0; min-height: 222px; max-height: 420px; grid-template-columns: minmax(0, 1fr) minmax(0, 3.3fr); }
+      .hm-side { grid-template-rows: repeat(3, minmax(0, 1fr)); }
+      .hm-main { grid-template-rows: repeat(2, minmax(0, 1fr)); min-height: 0; }
+      .hm-side > .hm-tile { min-height: 0; padding-block: 8px; }
+      .hm-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (min-width: 860px) and (max-height: 700px) { .hm-tile { padding: 12px 16px; gap: 6px; } .hm-main .hm-ico { width: 38px; height: 38px; border-radius: 12px; } .hm-main .hm-sub { -webkit-line-clamp: 1; } }
+
     .pos-tile-disabled {
       background: linear-gradient(145deg, #f7f8fa 0%, #eef0f4 100%);
       border: 1px solid rgba(226, 232, 240, 0.85);
@@ -296,7 +314,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span class="font-black text-base sm:text-lg leading-tight tracking-tight text-gray-900">FeroPos</span>
-            <span id="headerVersionTag" class="hidden sm:inline text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">v1.19.0</span>
+            <span id="headerVersionTag" class="hidden sm:inline text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">v1.20.0</span>
           </div>
         </div>
       </button>
@@ -306,9 +324,6 @@
         Ana Sayfa
       </button>
 
-      <span id="headerActiveStoreBadge" class="hidden md:inline-flex items-center gap-1.5 text-xs font-extrabold px-2.5 py-1 rounded-lg bg-gray-100 text-gray-700 border border-gray-200/80 truncate max-w-[200px]">
-        🍽️ RESTORAN
-      </span>
     </div>
 
     <div class="flex items-center gap-2 shrink-0">
@@ -331,8 +346,7 @@
         id="headerSettingsBtn"
         class="relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gray-900 hover:bg-black text-white shadow-sm active:scale-95 transition"
       >
-        <span aria-hidden="true">⚙️</span>
-        <span class="hidden sm:inline">Ayarlar</span>
+        <span class="hidden sm:inline">Ayarlar</span><span class="sm:hidden"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.900 4.900l2.100 2.100M17 17l2.100 2.100M4.900 19.100l2.100-2.100M17 7l2.100-2.100"/></svg></span>
         <span id="settingsAlertDot" class="hidden absolute -top-1 -right-1 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-white animate-pulse"></span>
       </button>
     </div>
@@ -344,12 +358,11 @@
   <div id="updateBanner" class="hidden bg-emerald-600 text-white px-4 sm:px-6 py-2.5 shadow-sm">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
       <div class="flex items-center gap-2 text-xs sm:text-sm font-bold min-w-0">
-        <span class="text-base" aria-hidden="true">⚡</span>
         <span id="updateBannerText" class="truncate">Yeni güncelleme hazır!</span>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <button type="button" id="bannerInstallBtn" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-white text-emerald-800 hover:bg-emerald-50 active:scale-95 transition">
-          ⚡ Hemen Güncelle
+          Güncelle
         </button>
         <button type="button" id="bannerDetailsBtn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white transition">
           Detaylar
@@ -362,180 +375,76 @@
   <!-- =========================================================
        SAYFA 1: ANA EKRAN (MODÜLER DASHBOARD)
        ========================================================= -->
-  <div id="view-home" class="app-view flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-7">
+  <div id="view-home" class="app-view flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-4 space-y-4 min-[860px]:space-y-0">
 
-    <!-- ÜST BANNER SATIRI (Referans Tasarıma Uygun) -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 mb-5">
-
-      <!-- Sol Hoş Geldiniz / Aktif Restoran Kartı -->
-      <div class="lg:col-span-4 pos-tile rounded-3xl p-5 flex flex-col justify-between gap-4">
-        <div class="flex items-start justify-between gap-3">
-          <div class="min-w-0">
-            <div class="text-[11px] font-black tracking-wider uppercase text-brand">FEROPOS KONTROL MERKEZİ</div>
-            <h1 id="homeGreetingTitle" class="text-xl font-black text-slate-900 mt-1 leading-tight truncate">FeroPos'a Hoş Geldiniz</h1>
-            <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-              Sipariş, kurye ve finans tek ekranda.
-            </p>
-          </div>
-          <div class="w-12 h-12 rounded-2xl bg-brand-light border border-brand-mid text-2xl grid place-items-center shrink-0" id="homeStoreIcon">🍽️</div>
+    <!-- Bugün: sipariş sayıları ve FeroFinans özeti -->
+    <section class="rounded-3xl p-4 border border-sky-200/80 shadow-md flex flex-col gap-2.5 shrink-0" style="background: linear-gradient(125deg, #e0f2fe 0%, #eff6ff 48%, #f8fafc 100%);">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <h1 class="text-xl font-black text-slate-900">Bugün</h1>
+        <div class="ml-auto inline-flex items-center gap-2 text-sm font-bold text-slate-700">
+          <span id="homeBannerLiveDot" class="w-2 h-2 rounded-full bg-gray-400"></span>
+          <span id="homeBannerLiveLabel">Bağlanıyor</span>
         </div>
-
-        <div class="space-y-2.5">
-          <div class="flex items-center gap-2">
-            <select id="homeStoreSelect" aria-label="Aktif restoran seç" class="flex-1 min-w-0 px-3 py-2 text-xs sm:text-sm font-extrabold rounded-xl border border-slate-200 bg-white text-slate-800 focus:border-brand outline-none shadow-sm"></select>
-            <button type="button" id="homeAddPageBtn" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white active:scale-95 transition shrink-0">
-              ＋ Ekle
-            </button>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" data-go-view="coupon" class="flex-1 px-3 py-2 rounded-xl text-xs font-extrabold bg-slate-900 hover:bg-black text-white active:scale-95 transition">
-              Hızlı Kupon Aç
-            </button>
-            <button type="button" id="homeToggleAllPollBtn" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 active:scale-95 transition">
-              ▶ Başlat
-            </button>
-          </div>
-        </div>
+        <button type="button" id="homeToggleAllPollBtn" class="min-h-[34px] px-3.5 rounded-xl text-xs font-extrabold bg-white border border-slate-300 text-slate-800">Başlat</button>
+        <button type="button" id="homeAddPageBtn" class="hidden min-h-[34px] px-3.5 rounded-xl text-xs font-extrabold bg-slate-900 hover:bg-black text-white active:scale-95 transition">＋ Restoran ekle</button>
       </div>
-
-      <!-- Sağ: günün özeti ve FeroFinans -->
-      <div class="lg:col-span-8 rounded-3xl p-5 sm:p-6 border border-sky-200/80 shadow-md flex flex-col gap-4" style="background: linear-gradient(125deg, #e0f2fe 0%, #eff6ff 48%, #f8fafc 100%);">
-        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <h2 class="text-xl font-black text-slate-900">Bugün</h2>
-          <div class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-700">
-            <span id="homeBannerLiveDot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span id="homeBannerLiveLabel">Entegrasyon hazır</span>
-          </div>
-        </div>
-        <dl class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          <div class="bg-white rounded-2xl px-4 py-3"><dt class="text-xs font-semibold text-slate-600">Sipariş</dt><dd id="homeDayOrders" class="text-2xl font-black text-slate-900 tabular-nums">0</dd></div>
-          <div class="bg-white rounded-2xl px-4 py-3"><dt class="text-xs font-semibold text-slate-600">Teslim</dt><dd id="homeDayDelivered" class="text-2xl font-black text-slate-900 tabular-nums">0</dd></div>
-          <div class="bg-white rounded-2xl px-4 py-3"><dt class="text-xs font-semibold text-slate-600">Basılan kupon</dt><dd id="homeStatTotal" class="text-2xl font-black text-slate-900 tabular-nums">0</dd></div>
-          <div class="bg-white rounded-2xl px-4 py-3"><dt class="text-xs font-semibold text-slate-600">İkramlı / İkramsız</dt><dd class="text-2xl font-black text-slate-900 tabular-nums"><span id="homeStatGift">0</span> <span class="text-slate-400">/</span> <span id="homeStatStd">0</span></dd></div>
-        </dl>
-        <!-- FeroFinans özeti: tutarlar varsayılan olarak gizlidir -->
-        <div class="bg-white rounded-2xl px-4 py-3 flex flex-wrap items-center gap-x-6 gap-y-3">
-          <button type="button" data-go-view="finance" class="flex items-center gap-3 text-left min-w-0">
-            <span class="w-10 h-10 rounded-xl bg-[#1f3247] text-white text-xl font-black grid place-items-center shrink-0" aria-hidden="true">₺</span>
-            <span class="min-w-0"><span class="block text-base font-extrabold text-slate-900">FeroFinans</span><span id="homeFinanceNote" class="block text-xs font-semibold text-slate-600">Bağlanıyor</span></span>
-          </button>
-          
-          <div class="ml-auto flex items-center gap-2">
-            <button type="button" id="homeFinanceEye" aria-pressed="false" class="hidden min-h-[36px] px-3 rounded-xl text-xs font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50">Tutarları göster</button>
-            <button type="button" data-go-view="finance" class="min-h-[36px] px-4 rounded-xl text-xs font-extrabold bg-slate-900 hover:bg-black text-white">Aç</button>
-          </div>
-          <dl id="homeFinanceSums" class="hidden basis-full grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-2 pt-3 border-t border-slate-200"></dl>
-        </div>
-        <p class="text-xs font-semibold text-slate-600"><span id="homeBannerGiftInfo">İkram kuralı: Açık</span> · <span id="homeBannerPrinterInfo">Termal yazıcı: 80 mm</span> · <span id="homeStatStores">1 mağaza kayıtlı</span></p>
-      </div>
-    </div>
-
-    <!-- ANA MODÜL GRID'İ (Referans Düzen: Sol Bilgi+Kısayollar | Sağ Büyük Modül Kartları) -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
-
-      <!-- SOL KOLON: Duyuru Kartı + Alt Kısayol Tuşları -->
-      <div class="lg:col-span-3 flex flex-col gap-4">
-        <button type="button" data-go-reports class="pos-tile rounded-2xl px-5 py-4 flex-1 flex items-center gap-4 text-left min-h-[76px]">
-          <span class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-700 grid place-items-center shrink-0"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>
-          <span class="text-base font-extrabold text-slate-900">Raporlar</span>
+      <dl class="grid grid-cols-2 md:grid-cols-4 gap-2.5">
+          <div class="bg-white rounded-2xl px-4 py-2 flex items-center justify-between gap-2"><dt class="text-[13px] font-semibold text-slate-600">Sipariş</dt><dd class="text-xl font-black text-slate-900 tabular-nums whitespace-nowrap"><span id="homeDayOrders">0</span></dd></div>
+          <div class="bg-white rounded-2xl px-4 py-2 flex items-center justify-between gap-2"><dt class="text-[13px] font-semibold text-slate-600">Teslim</dt><dd class="text-xl font-black text-slate-900 tabular-nums whitespace-nowrap"><span id="homeDayDelivered">0</span></dd></div>
+          <div class="bg-white rounded-2xl px-4 py-2 flex items-center justify-between gap-2"><dt class="text-[13px] font-semibold text-slate-600">Basılan kupon</dt><dd class="text-xl font-black text-slate-900 tabular-nums whitespace-nowrap"><span id="homeStatTotal">0</span></dd></div>
+          <div class="bg-white rounded-2xl px-4 py-2 flex items-center justify-between gap-2"><dt class="text-[13px] font-semibold text-slate-600">İkramlı / İkramsız</dt><dd class="text-xl font-black text-slate-900 tabular-nums whitespace-nowrap"><span id="homeStatGift">0</span> <span class="text-slate-500">/</span> <span id="homeStatStd">0</span></dd></div>
+      </dl>
+      <!-- Tutarlar varsayılan olarak gizlidir -->
+      <div class="bg-white rounded-2xl px-4 py-2 flex flex-wrap items-center gap-x-6 gap-y-2">
+        <button type="button" data-go-view="finance" class="flex items-center gap-3 text-left min-w-0 min-h-[40px]">
+          <span class="w-9 h-9 rounded-xl bg-[#1f3247] text-white text-lg font-black grid place-items-center shrink-0" aria-hidden="true">₺</span>
+          <span class="min-w-0"><span class="block text-[15px] font-extrabold text-slate-900 leading-tight">FeroFinans</span><span id="homeFinanceNote" class="block text-xs font-semibold text-slate-600">Bağlanıyor</span></span>
         </button>
-        <button type="button" data-go-settings="integrations" class="pos-tile rounded-2xl px-5 py-4 flex-1 flex items-center gap-4 text-left min-h-[76px]">
-          <span class="w-11 h-11 rounded-2xl bg-slate-100 text-slate-700 grid place-items-center shrink-0"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
-          <span class="text-base font-extrabold text-slate-900">Ayarlar</span>
-        </button>
-        <button type="button" data-go-settings="updates" class="pos-tile rounded-2xl px-5 py-4 flex-1 flex items-center gap-4 text-left min-h-[76px]">
-          <span class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-700 grid place-items-center shrink-0"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg></span>
-          <span class="text-base font-extrabold text-slate-900">Güncelleme</span><span id="homeUpdatePill" class="hidden ml-auto text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-700 text-white">Yeni</span>
-        </button>
+        <dl id="homeFinanceSums" class="hidden grow shrink basis-[440px] grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-1"></dl>
+        <button type="button" id="homeFinanceEye" aria-pressed="false" class="hidden ml-auto min-h-[34px] px-3 rounded-xl text-xs font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50">Tutarları göster</button>
       </div>
+    </section>
 
-      <!-- SAĞ KOLON: BÜYÜK MODÜL FAYANSLARI -->
-      <div class="lg:col-span-9 flex flex-col gap-4">
-
-        <!-- 1. Sıra: gün boyu kullanılan programlar -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <button type="button" data-go-view="orders" class="pos-tile rounded-3xl p-6 text-left flex flex-col justify-between min-h-[168px] relative overflow-hidden">
-            <div class="flex items-start justify-between gap-2">
-              <div class="w-14 h-14 rounded-2xl bg-sky-50 text-sky-700 border border-sky-200 grid place-items-center">
-                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-              </div>
-              <span id="tileOrdersBadge" class="inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-gray-100 text-gray-600">
-                <span id="tileOrdersDot" class="w-2 h-2 rounded-full bg-gray-400"></span>
-                <span id="tileOrdersBadgeText">Kapalı</span>
-              </span>
-            </div>
-            <div class="mt-4">
-              <div class="text-lg font-black text-slate-900 tracking-tight">Online Sipariş</div>
-              <div id="tileOrdersSub" class="text-xs font-semibold text-slate-500 mt-1">Trendyol canlı sipariş ve otomatik baskı</div>
-            </div>
+    <div class="hm-mods">
+      <div class="hm-side">
+          <button type="button" data-go-reports class="pos-tile hm-tile"><span class="hm-ico bg-indigo-50 text-indigo-700 border-indigo-200"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span><span class="hm-title">Raporlar</span></button>
+          <button type="button" data-go-settings="integrations" class="pos-tile hm-tile"><span class="hm-ico bg-slate-100 text-slate-700 border-slate-200"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span><span class="hm-title">Ayarlar</span></button>
+          <button type="button" data-go-settings="updates" class="pos-tile hm-tile"><span class="hm-ico bg-emerald-50 text-emerald-700 border-emerald-200"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg></span><span class="hm-title">Güncelleme</span><span id="homeUpdatePill" class="hidden ml-auto text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-700 text-white">Yeni</span></button>
+      </div>
+      <div class="hm-main">
+        <div class="grid gap-[14px] hm-3">
+          <button type="button" data-go-view="orders" class="pos-tile hm-tile">
+            <span class="flex items-start justify-between gap-2 w-full"><span class="hm-ico bg-sky-50 text-sky-700 border-sky-200"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span><span id="tileOrdersBadge" class="inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-gray-100 text-gray-600"><span id="tileOrdersDot" class="w-2 h-2 rounded-full bg-gray-400"></span><span id="tileOrdersBadgeText">Kapalı</span></span></span>
+            <span class="block min-w-0"><span class="hm-title block">Online Sipariş</span><span id="tileOrdersSub" class="hm-sub">Trendyol siparişleri</span></span>
           </button>
-          <button type="button" data-go-view="courier" class="pos-tile rounded-3xl p-6 text-left flex flex-col justify-between min-h-[168px]">
-            <div class="flex items-start justify-between gap-2">
-              <div class="w-14 h-14 rounded-2xl bg-teal-50 text-teal-700 border border-teal-200 grid place-items-center"><svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="17.5" r="2.5"/><circle cx="18.5" cy="17.5" r="2.5"/><path d="M15 6h3l3 5v6h-2"/><path d="M8 17.5h7"/><path d="M5.5 15 9 8h4"/></svg></div>
-              <span id="tileCourierBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">Bağlanıyor</span>
-            </div>
-            <div class="mt-4">
-              <div class="text-lg font-black text-slate-900 tracking-tight">FeroJet</div>
-              <div class="text-xs font-semibold text-slate-600 mt-1">Telefon siparişi ve kurye</div>
-            </div>
+          <button type="button" data-go-view="courier" class="pos-tile hm-tile">
+            <span class="flex items-start justify-between gap-2 w-full"><span class="hm-ico bg-teal-50 text-teal-700 border-teal-200"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="17.5" r="2.5"/><circle cx="18.5" cy="17.5" r="2.5"/><path d="M15 6h3l3 5v6h-2"/><path d="M8 17.5h7"/><path d="M5.5 15 9 8h4"/></svg></span><span id="tileCourierBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">Bağlanıyor</span></span>
+            <span class="block min-w-0"><span class="hm-title block">FeroJet</span><span class="hm-sub">Telefon siparişi ve kurye</span></span>
           </button>
-          <button type="button" data-go-view="finance" class="pos-tile rounded-3xl p-6 text-left flex flex-col justify-between min-h-[168px]">
-            <div class="flex items-start justify-between gap-2">
-              <div class="w-14 h-14 rounded-2xl bg-slate-100 text-[#1f3247] border border-slate-200 grid place-items-center"><svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7V5a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V6"/><path d="M17 14h.01"/></svg></div>
-              <span id="tileFinanceBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">Bağlanıyor</span>
-            </div>
-            <div class="mt-4">
-              <div class="text-lg font-black text-slate-900 tracking-tight">FeroFinans</div>
-              <div class="text-xs font-semibold text-slate-600 mt-1">Kasa, borç, alacak ve gider</div>
-            </div>
+          <button type="button" data-go-view="finance" id="tileFinance" class="pos-tile hm-tile">
+            <span class="flex items-start justify-between gap-2 w-full"><span class="hm-ico bg-slate-100 text-[#1f3247] border-slate-200"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7V5a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V6"/><path d="M17 14h.01"/></svg></span><span id="tileFinanceBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">Bağlanıyor</span></span>
+            <span class="block min-w-0"><span class="hm-title block">FeroFinans</span><span class="hm-sub">Kasa, borç, alacak ve gider</span></span>
           </button>
         </div>
-
-        <!-- 2. Sıra: fiş araçları -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <button type="button" data-go-view="coupon" class="pos-tile rounded-3xl p-5 text-left flex flex-col justify-between min-h-[144px]">
-            <div class="flex items-start justify-between gap-2">
-              <div class="w-11 h-11 rounded-2xl bg-brand-light text-brand-dark border border-brand-mid grid place-items-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg></div>
-              
-            </div>
-            <div class="mt-3">
-              <div class="text-sm sm:text-base font-extrabold text-slate-900">Hızlı Kupon Yazdır</div>
-              <div id="tileCouponSub" class="text-xs font-semibold text-slate-600 mt-0.5">İsimli kupon basımı</div>
-            </div>
+        <div class="grid gap-[14px] hm-4">
+          <button type="button" data-go-view="coupon" class="pos-tile hm-tile">
+            <span class="flex items-start justify-between gap-2 w-full"><span class="hm-ico bg-brand-light text-brand-dark border-brand-mid"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg></span></span>
+            <span class="block min-w-0"><span class="hm-title block">Hızlı Kupon</span><span id="tileCouponSub" class="hm-sub">Kupon fişi yazdır</span></span>
           </button>
-          <button type="button" data-go-settings="gift" class="pos-tile rounded-3xl p-5 text-left flex flex-col justify-between min-h-[144px]">
-            <div class="flex items-start justify-between gap-2">
-              <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-700 border border-emerald-200 grid place-items-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg></div>
-              <span id="tileGiftBadge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">Açık</span>
-            </div>
-            <div class="mt-3">
-              <div class="text-sm sm:text-base font-extrabold text-slate-900">İkram Kuralları</div>
-              <div id="tileGiftSub" class="text-xs font-semibold text-slate-600 mt-0.5">İçecek / menü filtresi</div>
-            </div>
+          <button type="button" data-go-settings="gift" class="pos-tile hm-tile">
+            <span class="flex items-start justify-between gap-2 w-full"><span class="hm-ico bg-emerald-50 text-emerald-700 border-emerald-200"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg></span><span id="tileGiftBadge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">Açık</span></span>
+            <span class="block min-w-0"><span class="hm-title block">İkram Ayarı</span><span id="tileGiftSub" class="hm-sub"></span></span>
           </button>
-          <button type="button" data-go-settings="receipt" class="pos-tile rounded-3xl p-5 text-left flex flex-col justify-between min-h-[144px]">
-            <div class="flex items-start justify-between gap-2">
-              <div class="w-11 h-11 rounded-2xl bg-violet-50 text-violet-700 border border-violet-200 grid place-items-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div>
-              
-            </div>
-            <div class="mt-3">
-              <div class="text-sm sm:text-base font-extrabold text-slate-900">Fiş Tasarımı</div>
-              <div class="text-xs font-semibold text-slate-600 mt-0.5">Yazı, sıra, kupon tutarı</div>
-            </div>
+          <button type="button" data-go-settings="receipt" class="pos-tile hm-tile">
+            <span class="flex items-start justify-between gap-2 w-full"><span class="hm-ico bg-violet-50 text-violet-700 border-violet-200"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span></span>
+            <span class="block min-w-0"><span class="hm-title block">Fiş Ayarları</span><span class="hm-sub">Mutfak, sipariş, kupon</span></span>
           </button>
-          <button type="button" data-go-settings="printer" class="pos-tile rounded-3xl p-5 text-left flex flex-col justify-between min-h-[144px]">
-            <div class="flex items-start justify-between gap-2">
-              <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-700 border border-amber-200 grid place-items-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></div>
-              
-            </div>
-            <div class="mt-3">
-              <div class="text-sm sm:text-base font-extrabold text-slate-900">Yazıcı Ayarı</div>
-              <div id="tilePrinterSub" class="text-xs font-semibold text-slate-600 mt-0.5">80 mm</div>
-            </div>
+          <button type="button" data-go-settings="printer" class="pos-tile hm-tile">
+            <span class="flex items-start justify-between gap-2 w-full"><span class="hm-ico bg-amber-50 text-amber-700 border-amber-200"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></span></span>
+            <span class="block min-w-0"><span class="hm-title block">Yazıcı Ayarları</span><span id="tilePrinterSub" class="hm-sub"></span></span>
           </button>
         </div>
       </div>
-
     </div>
   </div>
 
@@ -548,19 +457,17 @@
     <div class="bg-white border-b border-gray-200 px-3 sm:px-6 py-3">
       <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
-          <button type="button" data-go-view="home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-gray-100 hover:bg-gray-200 text-gray-800 active:scale-95 transition shrink-0">
-            ← Ana Sayfa
-          </button>
-          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5" id="pageTabs" role="tablist" aria-label="Restoran Sayfaları"></div>
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5" id="pageTabs" role="tablist" aria-label="Restoranlar"></div>
         </div>
         <button type="button" id="addPageBtn" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gray-100 hover:bg-gray-200 text-gray-800 border border-gray-200 active:scale-95 transition shrink-0">
-          ＋ Yeni Sayfa
+          ＋ Yeni restoran
         </button>
       </div>
     </div>
 
     <main class="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-6">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div data-no-store class="hidden"></div>
+      <div data-needs-store class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
         <section class="lg:col-span-7 flex flex-col gap-4">
           <div class="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 shadow-sm">
@@ -612,7 +519,7 @@
               >
                 <div class="min-w-0">
                   <div class="flex items-center gap-2">
-                    <span class="text-sm font-extrabold text-gray-900">📝 Müşteri Notuna Cevap Ekle</span>
+                    <span class="text-sm font-extrabold text-gray-900">Müşteri Notuna Cevap Ekle</span>
                     <span id="noteReplyBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-gray-200 text-gray-600">Kapalı</span>
                   </div>
                   <p class="text-xs text-gray-500 mt-1 leading-snug">
@@ -631,7 +538,6 @@
                 id="btnPrintStandard"
                 class="group flex flex-col items-center justify-center gap-1.5 p-5 rounded-2xl bg-gray-900 hover:bg-black text-white shadow-md hover:shadow-lg active:scale-[0.98] transition text-center"
               >
-                <span class="text-2xl leading-none mb-0.5" aria-hidden="true">🧾</span>
                 <span class="text-base sm:text-lg font-extrabold tracking-tight">İkramsız Sipariş Yazdır</span>
                 <span id="btnStandardSub" class="text-xs font-medium text-gray-300">Standart 200 TL kupon fişi</span>
               </button>
@@ -641,7 +547,6 @@
                 id="btnPrintGift"
                 class="group flex flex-col items-center justify-center gap-1.5 p-5 rounded-2xl bg-brand hover:bg-brand-dark text-white shadow-md hover:shadow-lg active:scale-[0.98] transition text-center"
               >
-                <span class="text-2xl leading-none mb-0.5" aria-hidden="true">🎁</span>
                 <span class="text-base sm:text-lg font-extrabold tracking-tight">İkramlı Sipariş Yazdır</span>
                 <span class="text-xs font-medium text-orange-100">“Bu ürün ikramımızdır” şeritli</span>
               </button>
@@ -650,7 +555,7 @@
             <div class="mt-4 pt-4 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500">
               <span id="copiesBadge" class="font-bold">1 adet kopya · 80 mm</span>
               <button type="button" data-go-settings="gift" class="font-bold text-brand-dark hover:underline">
-                <span id="quickGiftStatusText">🎁 Otomatik ikram ayarı: Açık</span> →
+                <span id="quickGiftStatusText">İkram ayarı: Açık</span> →
               </button>
             </div>
           </div>
@@ -719,7 +624,7 @@
     </div>
 
     <div id="ordersWebNotice" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-900 mt-3 shrink-0">
-      <div class="font-extrabold mb-0.5">🖥️ Masaüstü uygulaması gerekli</div>
+      <div class="font-extrabold mb-0.5">Masaüstü uygulaması gerekli</div>
       <p class="text-xs leading-relaxed">Canlı Trendyol siparişleri ve sessiz yazdırma <b>FeroPos</b> masaüstü uygulamasında çalışır. Tarayıcıda yalnızca örnek fişi görebilirsiniz.</p>
     </div>
 
@@ -883,18 +788,11 @@
        SAYFA 4: RAPORLAR & YAZDIRMA GEÇMİŞİ
        ========================================================= -->
   <div id="view-reports" class="app-view hidden flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-6">
-    <div class="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 shadow-sm mb-5 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <button type="button" data-go-view="home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-gray-100 hover:bg-gray-200 text-gray-800 active:scale-95 transition shrink-0">
-          ← Ana Sayfa
-        </button>
-        <div class="min-w-0">
-          <h1 class="text-lg sm:text-xl font-extrabold text-gray-900 leading-tight truncate">🖨️ Yazdırma Geçmişi</h1>
-          <p class="text-xs text-gray-500 truncate">Kupon dağılımı ve son yazdırılan tüm fişler</p>
-        </div>
-      </div>
+    <button type="button" data-go-view="coupon" class="mb-1 -ml-1 min-h-[36px] px-1 text-sm font-bold text-gray-700 hover:text-black">← Hızlı Kupon</button>
+    <div class="mb-4 min-h-[42px] flex flex-wrap items-center justify-between gap-3">
+      <h1 class="text-xl font-extrabold text-gray-900">Yazdırma Geçmişi</h1>
       <button type="button" id="clearHistoryBtn" class="hidden px-3.5 py-2 rounded-xl text-xs font-bold bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 active:scale-95 transition">
-        🗑 Geçmişi Temizle
+        Geçmişi temizle
       </button>
     </div>
 
@@ -904,15 +802,15 @@
         <div id="repTotal" class="text-3xl font-black text-gray-900 mt-1 tabular-nums">0</div>
       </div>
       <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
-        <div class="text-xs font-bold text-gray-500">🎁 İkramlı Fiş</div>
+        <div class="text-xs font-bold text-gray-500">İkramlı Fiş</div>
         <div id="repGift" class="text-3xl font-black text-brand mt-1 tabular-nums">0</div>
       </div>
       <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
-        <div class="text-xs font-bold text-gray-500">🧾 İkramsız Fiş</div>
+        <div class="text-xs font-bold text-gray-500">İkramsız Fiş</div>
         <div id="repStd" class="text-3xl font-black text-slate-800 mt-1 tabular-nums">0</div>
       </div>
       <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
-        <div class="text-xs font-bold text-gray-500">🛵 Otomatik (API)</div>
+        <div class="text-xs font-bold text-gray-500">Otomatik basılan</div>
         <div id="repAuto" class="text-3xl font-black text-emerald-700 mt-1 tabular-nums">0</div>
       </div>
     </div>
@@ -944,39 +842,39 @@
         <nav class="bg-white border border-gray-200 rounded-2xl p-2 shadow-sm flex lg:flex-col gap-1.5 overflow-x-auto no-scrollbar" aria-label="Ayarlar Kategorileri">
           <span class="hidden lg:block px-3.5 pt-2.5 pb-0.5 text-xs font-bold text-gray-500">Restoranlar</span>
           <button type="button" data-settings-tab="integrations" class="stab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition text-left">
-            <span class="text-base" aria-hidden="true">🛵</span>
+            <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>
             <span class="flex-1">Entegrasyonlar</span>
             <span id="stabIntegrationsDot" class="w-2 h-2 rounded-full bg-gray-300 shrink-0"></span>
           </button>
           <button type="button" data-settings-tab="receipt" class="stab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition text-left">
-            <span class="text-base" aria-hidden="true">🧾</span>
+            <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 8h8"/><path d="M8 13h8"/></svg>
             <span class="flex-1">Fiş Ayarları</span>
           </button>
           <button type="button" data-settings-tab="gift" class="stab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition text-left">
-            <span class="text-base" aria-hidden="true">🎁</span>
+            <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>
             <span class="flex-1">İkram Ayarı</span>
             <span id="stabGiftBadge" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">Açık</span>
           </button>
           <span class="hidden lg:block px-3.5 pt-2.5 pb-0.5 text-xs font-bold text-gray-500">Cihazlar</span>
           <button type="button" data-settings-tab="printer" class="stab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition text-left">
-            <span class="text-base" aria-hidden="true">🖨</span>
+            <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
             <span class="flex-1">Yazıcı Ayarları</span>
           </button>
           <button type="button" data-settings-tab="fiscal" class="stab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition text-left">
-            <span class="text-base" aria-hidden="true">📠</span>
+            <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8"/><path d="M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h4"/></svg>
             <span class="flex-1">Yazarkasa</span>
           </button>
           <button type="button" data-settings-tab="mobile" class="stab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition text-left">
-            <span class="text-base" aria-hidden="true">📱</span>
+            <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
             <span class="flex-1">Mobil</span>
           </button>
           <span class="hidden lg:block px-3.5 pt-2.5 pb-0.5 text-xs font-bold text-gray-500">Program</span>
           <button type="button" data-settings-tab="ui" class="stab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition text-left">
-            <span class="text-base" aria-hidden="true">🖥️</span>
+            <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
             <span class="flex-1">Arayüz</span>
           </button>
           <button type="button" data-settings-tab="updates" class="stab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition text-left">
-            <span class="text-base" aria-hidden="true">⚡</span>
+            <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
             <span class="flex-1">Güncelleme</span>
             <span id="stabUpdatesDot" class="hidden w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
           </button>
@@ -984,19 +882,20 @@
       </aside>
 
       <div class="lg:col-span-9 flex flex-col gap-4">
+        <div id="settingsNoStore" data-no-store class="hidden"></div>
 
         <!-- SEKME 1: FİŞ AYARLARI -->
         <section id="stab-receipt" class="stab-pane">
           <div class="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_352px] gap-4 items-start">
             <div class="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 shadow-sm">
               <div class="flex items-start justify-between gap-3 mb-4">
-                <h2 class="text-base font-extrabold text-gray-900">🧾 Fiş Tasarımı</h2>
+                <h2 class="text-base font-extrabold text-gray-900">Fiş Ayarları</h2>
                 <span id="designSaveNote" role="status" class="text-xs font-semibold text-gray-500 mt-1 whitespace-nowrap">Kendiliğinden kaydedilir</span>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-4">
                 <div class="sm:col-span-4">
-                  <label for="pgIcon" class="block text-xs font-bold text-gray-700 mb-1">Sayfa Simgesi</label>
+                  <label for="pgIcon" class="block text-xs font-bold text-gray-700 mb-1">Simge</label>
                   <select id="pgIcon" class="w-full px-3 py-2 text-sm font-bold rounded-xl border border-gray-300 bg-white focus:border-brand outline-none">
                     <option value="🍽️">🍽️ Restoran</option>
                     <option value="🥙">🥙 Pide</option>
@@ -1007,7 +906,7 @@
                     <option value="🍲">🍲 Ev Yemeği</option>
                     <option value="🍮">🍮 Tatlı / Börek</option>
                     <option value="☕">☕ Kafe</option>
-                    <option value="🏪">🏪 Mağaza</option>
+                    <option value="🏪">🏪 Dükkân</option>
                   </select>
                 </div>
                 <div class="sm:col-span-8">
@@ -1051,7 +950,7 @@
                   <div id="settingsPreviewContent"></div>
                 </div>
               </div>
-              <button type="button" id="designTestBtn" class="w-full mt-3 px-4 py-2.5 rounded-xl text-xs font-extrabold bg-white hover:bg-gray-50 text-gray-800 border border-gray-300 active:scale-95 transition">🖨 Deneme fişi yazdır</button>
+              <button type="button" id="designTestBtn" class="w-full mt-3 px-4 py-2.5 rounded-xl text-xs font-extrabold bg-white hover:bg-gray-50 text-gray-800 border border-gray-300 active:scale-95 transition">Deneme fişi yazdır</button>
             </div>
           </div>
         </section>
@@ -1060,7 +959,7 @@
           <div class="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 shadow-sm">
             <div class="sticky top-14 z-10 bg-white pt-1 pb-3">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-                <h2 class="text-base font-extrabold text-gray-900">🖥️ Arayüz: Sipariş Ekranı</h2>
+                <h2 class="text-base font-extrabold text-gray-900">Arayüz: Sipariş Ekranı</h2>
                 <div class="flex flex-wrap gap-1.5" id="uiPresets">
                   <button type="button" data-ui-preset="small" class="ob-chip">Küçük</button>
                   <button type="button" data-ui-preset="normal" class="ob-chip">Normal</button>
@@ -1078,8 +977,8 @@
         <section id="stab-gift" class="stab-pane hidden">
           <div class="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 shadow-sm">
             <div class="mb-5">
-              <h2 class="text-base font-extrabold text-gray-900">🎁 İkram Fişi Ayarı: <span id="giftActivePageName" class="text-brand-dark">RESTORAN</span></h2>
-              <p class="text-xs text-gray-500 mt-0.5">Otomatik gelen siparişlerde ikramlı fiş çıkarılıp çıkarılmayacağını bu sayfaya özel olarak kontrol edin.</p>
+              <h2 class="text-base font-extrabold text-gray-900">İkram Ayarı: <span id="giftActivePageName" class="text-brand-dark">RESTORAN</span></h2>
+              <p class="text-xs text-gray-500 mt-0.5">Bu restorana gelen siparişlerde kupon fişinin ikramlı mı ikramsız mı çıkacağını seçin.</p>
             </div>
 
             <button
@@ -1091,11 +990,11 @@
             >
               <div class="min-w-0">
                 <div class="flex items-center gap-2 flex-wrap">
-                  <span class="text-base font-extrabold text-gray-900">🎁 Otomatik İkram Fişi</span>
+                  <span class="text-base font-extrabold text-gray-900">Otomatik İkram Fişi</span>
                   <span id="giftToggleBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-lg">Açık</span>
                 </div>
                 <p id="giftToggleDesc" class="text-xs text-gray-600 mt-1.5 leading-relaxed">
-                  Açık olduğunda kurallara göre ikramlı fiş çıkar. Kapatıldığında sipariş içeriği okunmadan doğrudan İkramsız + Müşteri İsimli fiş basılır.
+                  Açıkken aşağıdaki kurala göre ikramlı fiş çıkar. Kapalıyken bütün fişler ikramsız basılır.
                 </p>
               </div>
               <span id="giftSwitchTrack" class="relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition-colors">
@@ -1104,8 +1003,8 @@
             </button>
 
             <div id="giftDisabledInfo" class="hidden rounded-2xl bg-gray-50 border border-gray-200 p-4 text-xs text-gray-700 leading-relaxed mb-4">
-              <div class="font-extrabold text-gray-900 mb-1">🧾 Doğrudan İkramsız Mod Aktif</div>
-              <p>İkram ayarı şu an <b>kapalı</b>. Otomatik gelen tüm siparişlerde sipariş içeriğine (içecek/menü) hiç bakılmadan, doğrudan <b>müşteri adıyla İkramsız kupon fişi</b> yazdırılır.</p>
+              <div class="font-extrabold text-gray-900 mb-1">İkram kapalı</div>
+              <p>Siparişte içecek olup olmadığına bakılmaz, müşteri adıyla ikramsız kupon fişi basılır.</p>
             </div>
 
             <div id="giftEnabledOptions" class="space-y-4">
@@ -1113,11 +1012,11 @@
                 <span class="block text-xs font-bold text-gray-700 mb-2">İkram Fişi Nasıl Belirlensin?</span>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <button type="button" data-gift-mode="smart" class="gift-mode-btn p-3.5 rounded-xl border-2 text-left transition active:scale-[0.99]">
-                    <div class="text-sm font-extrabold text-gray-900">🥤 İçecek / Menü Yoksa İkramlı</div>
+                    <div class="text-sm font-extrabold text-gray-900">İçecek / Menü Yoksa İkramlı</div>
                     <p class="text-xs text-gray-500 mt-1 leading-snug">Sipariş içeriğini okur; içecek veya içecekli menü <b>yoksa İkramlı</b>, varsa İkramsız fiş çıkarır.</p>
                   </button>
                   <button type="button" data-gift-mode="always" class="gift-mode-btn p-3.5 rounded-xl border-2 text-left transition active:scale-[0.99]">
-                    <div class="text-sm font-extrabold text-gray-900">🎁 Tüm Siparişlere İkramlı</div>
+                    <div class="text-sm font-extrabold text-gray-900">Tüm Siparişlere İkramlı</div>
                     <p class="text-xs text-gray-500 mt-1 leading-snug">Sipariş içeriğine bakmadan otomatik gelen her siparişe <b>İkramlı + Müşteri İsimli</b> fiş çıkarır.</p>
                   </button>
                 </div>
@@ -1135,7 +1034,7 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2 pt-4 mt-4 border-t border-gray-100">
-              <button type="button" id="saveGiftSettingsBtn" class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-gray-900 hover:bg-black text-white active:scale-95 transition">💾 İkram Ayarını Kaydet</button>
+              <button type="button" id="saveGiftSettingsBtn" class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-gray-900 hover:bg-black text-white active:scale-95 transition">Kaydet</button>
             </div>
           </div>
         </section>
@@ -1143,38 +1042,47 @@
         <!-- SEKME 3: YAZICI AYARLARI -->
         <section id="stab-printer" class="stab-pane hidden">
           <div class="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 shadow-sm">
-            <div class="mb-5">
-              <h2 class="text-base font-extrabold text-gray-900">🖨 Termal Yazıcı Ayarları</h2>
-              <p class="text-xs text-gray-500 mt-0.5">80 mm veya 58 mm termal yazıcı kağıt boyutunu, kesim modunu ve baskı tercihlerini belirleyin.</p>
-            </div>
+            <h2 class="text-lg font-extrabold text-gray-900">Yazıcı Ayarları</h2>
+            <p class="text-sm text-gray-700 mt-0.5">Her fişin hangi yazıcıdan çıkacağını seçin. Yazıcı, bu bilgisayarda Windows'a ekli olmalı.</p>
+            <ul id="printerRows" class="mt-3 divide-y divide-gray-200 border-y border-gray-200"></ul>
+            <details id="storePrinters" class="hidden mt-3">
+              <summary class="cursor-pointer text-sm font-bold text-gray-800">Bir restoranın fişleri başka yazıcıdan çıksın</summary>
+              <ul id="storePrinterRows" class="mt-2 space-y-2"></ul>
+            </details>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6 items-center">
               <div>
-                <span class="block text-xs font-bold text-gray-700 mb-2">Kağıt genişliği</span>
-                <div class="inline-flex bg-gray-100 p-1 rounded-xl w-full" role="radiogroup" aria-label="Kağıt genişliği">
-                  <button type="button" data-width="80" class="width-btn flex-1 py-2.5 text-sm font-bold rounded-lg transition">80 mm</button>
-                  <button type="button" data-width="58" class="width-btn flex-1 py-2.5 text-sm font-bold rounded-lg transition">58 mm</button>
-                </div>
-              </div>
-
-              <div>
-                <label for="copiesSelect" class="block text-xs font-bold text-gray-700 mb-2">Fiş adedi (kopya)</label>
+                <label for="copiesSelect" class="block text-xs font-bold text-gray-700 mb-1.5">Kupon fişi adedi</label>
                 <select id="copiesSelect" class="w-full px-3 py-2.5 text-sm font-bold rounded-xl border border-gray-300 bg-white focus:border-brand outline-none">
                   <option value="1">1 adet</option>
                   <option value="2">2 adet</option>
                   <option value="3">3 adet</option>
                 </select>
               </div>
+            <div class="space-y-3 sm:pt-5">
+              <label class="flex items-center gap-2.5 text-sm font-semibold text-gray-700 cursor-pointer select-none">
+                <input type="checkbox" id="bigFontCheck" class="w-4 h-4 accent-brand rounded">
+                <span>Fişlerde büyük yazı</span>
+              </label>
+              <label class="flex items-center gap-2.5 text-sm font-semibold text-gray-700 cursor-pointer select-none">
+                <input type="checkbox" id="autoClearCheck" class="w-4 h-4 accent-brand rounded">
+                <span>Kupon basınca müşteri adını temizle</span>
+              </label>
             </div>
 
+            </div>
+
+            <details class="mt-5 pt-4 border-t border-gray-200">
+              <summary class="cursor-pointer text-sm font-bold text-gray-800">Fiş kayıyor, kesiliyor veya boşluk bırakıyorsa</summary>
+              <div class="mt-4">
             <div class="mb-4">
               <label for="printModeSelect" class="block text-xs font-bold text-gray-700 mb-1.5">
-                Termal Sayfa Modu <span class="font-normal text-gray-400">(üst boşluk & yarım kesme çözümü)</span>
+                Kâğıt boyu
               </label>
               <select id="printModeSelect" class="w-full px-3 py-2.5 text-sm font-bold rounded-xl border border-gray-300 bg-white focus:border-brand outline-none">
-                <option value="roll297">80 × 297 mm Standart Rulo (Önerilen – Üst boşluğu & yarım kesmeyi önler)</option>
-                <option value="auto">Otomatik Ölçüm (+25 mm pay – Yazıcı 297 mm'de altta boşluk bırakıyorsa)</option>
-                <option value="driver">Yazıcı Sürücüsü Varsayılanı (Kağıt boyutu gönderme)</option>
+                <option value="roll297">Standart rulo, 297 mm (önerilen)</option>
+                <option value="auto">Fişin boyuna göre (altta boşluk kalıyorsa)</option>
+                <option value="driver">Yazıcının kendi ayarı</option>
               </select>
             </div>
 
@@ -1202,38 +1110,21 @@
               </div>
             </div>
 
-            <div class="space-y-3 mb-5">
-              <label class="flex items-center gap-2.5 text-sm font-semibold text-gray-700 cursor-pointer select-none">
-                <input type="checkbox" id="bigFontCheck" class="w-4 h-4 accent-brand rounded">
-                <span>Büyük yazı tipi (daha iri termal baskı)</span>
-              </label>
-              <label class="flex items-center gap-2.5 text-sm font-semibold text-gray-700 cursor-pointer select-none">
-                <input type="checkbox" id="autoClearCheck" class="w-4 h-4 accent-brand rounded">
-                <span>Yazdırdıktan sonra müşteri adını otomatik temizle</span>
-              </label>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2.5 pb-5 mb-5 border-b border-gray-100">
-              <button type="button" id="silentTestPrintBtn" class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-gray-900 hover:bg-black text-white active:scale-95 transition">
-                🖨 Test Fişi Yazdır
-              </button>
-              <button type="button" id="dialogTestPrintBtn" class="hidden px-4 py-2.5 rounded-xl text-xs font-extrabold bg-white hover:bg-gray-50 text-gray-800 border border-gray-300 active:scale-95 transition">
-                🪟 Yazıcı Penceresiyle Test Et
-              </button>
-            </div>
-
+                <button type="button" id="dialogTestPrintBtn" class="hidden mb-4 px-4 py-2.5 rounded-xl text-xs font-extrabold bg-white hover:bg-gray-50 text-gray-800 border border-gray-300 active:scale-95 transition">Windows yazdırma penceresiyle dene</button>
             <div class="bg-gray-50 border border-gray-200 rounded-xl p-4 text-xs text-gray-600 space-y-1.5 leading-relaxed">
-              <div class="font-bold text-gray-800 mb-1">Windows Termal Yazıcı İpuçları:</div>
+              <div class="font-bold text-gray-800 mb-1">Windows yazıcı ayarı</div>
               <p>• <b>Ayarlar → Yazıcılar → Termal Yazıcınız → Yazdırma Tercihleri → Gelişmiş</b> menüsünde Kağıt Boyutu <b>80(72.1) × 297 mm</b> (veya <b>80 × 210 mm</b>) seçili olsun.</p>
               <p>• Aynı pencerede <b>Üst Boşluk / Top Margin / Feed Before Print</b> ayarı varsa <b>0</b> yapın.</p>
             </div>
+              </div>
+            </details>
           </div>
         </section>
 
         <!-- SEKME 4: ENTEGRASYON AYARLARI -->
         <section id="stab-integrations" class="stab-pane hidden">
           <div id="integrationsWebNotice" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-5 text-sm text-amber-900">
-            <div class="font-extrabold mb-1">🖥️ Masaüstü Uygulaması Gerekli</div>
+            <div class="font-extrabold mb-1">Masaüstü Uygulaması Gerekli</div>
             <p class="text-xs leading-relaxed">Trendyol Go Yemek API otomatik sipariş dinleme ve pencere açmadan sessiz termal baskı özellikleri <b>FeroPos</b> masaüstü uygulamasında çalışır.</p>
           </div>
 
@@ -1255,7 +1146,7 @@
                   <h2 class="text-lg font-extrabold text-gray-900 flex items-center gap-2 flex-wrap"><span id="tyActivePageName">RESTORAN</span><span id="tyStateBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-gray-100 text-gray-600">Kapalı</span></h2>
                   <p id="tyStatusMsg" class="text-xs text-gray-600 mt-0.5"></p>
                 </div>
-                <button type="button" id="tyTogglePollBtn" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white active:scale-95 transition">▶ Başlat</button>
+                <button type="button" id="tyTogglePollBtn" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white active:scale-95 transition">Başlat</button>
               </div>
 
               <h3 class="text-sm font-extrabold text-gray-900 mb-2">Trendyol bilgileri</h3>
@@ -1266,7 +1157,7 @@
               </div>
               <div>
                 <label for="tyStoreId" class="block text-xs font-bold text-gray-700 mb-1">Store ID <span class="text-gray-400 font-normal">(çoklu şubede mutlaka yazın)</span></label>
-                <input id="tyStoreId" type="text" autocomplete="off" placeholder="Şube / Sayfa Store ID" class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-gray-300 focus:border-brand outline-none">
+                <input id="tyStoreId" type="text" autocomplete="off" placeholder="Şube Store ID" class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-gray-300 focus:border-brand outline-none">
               </div>
               <div>
                 <label for="tyApiKey" class="block text-xs font-bold text-gray-700 mb-1">API Key</label>
@@ -1284,12 +1175,6 @@
 
               <h3 class="text-sm font-extrabold text-gray-900 mb-2">Fiş</h3>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-              <div>
-                <label for="tyPrinterSelect" class="block text-xs font-bold text-gray-700 mb-1">Bu restoranın yazıcısı</label>
-                <select id="tyPrinterSelect" class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-gray-300 bg-white focus:border-brand outline-none">
-                  <option value="">Windows Varsayılan Yazıcısı</option>
-                </select>
-              </div>
               <div>
                 <label for="tyStatuses" class="block text-xs font-bold text-gray-700 mb-1">Kupon / ikram fişi ne zaman çıksın?</label>
                 <select id="tyStatuses" class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-gray-300 bg-white focus:border-brand outline-none">
@@ -1313,7 +1198,7 @@
                 <span>Program açılınca ve güncellenince otomatik başlat</span>
               </label>
               </div>
-              <p class="text-xs text-gray-700 mb-5"><span id="tyGiftRuleSummary" class="font-semibold">🎁 İkram Kuralı: Açık</span> <button type="button" id="tyJumpToGiftBtn" class="font-extrabold text-brand-dark underline">Değiştir</button></p>
+              <p class="text-xs text-gray-700 mb-5"><span id="tyGiftRuleSummary" class="font-semibold">İkram Kuralı: Açık</span> <button type="button" id="tyJumpToGiftBtn" class="font-extrabold text-brand-dark underline">Değiştir</button></p>
 
               <div class="flex flex-wrap items-center gap-2">
                 <button type="button" id="tySaveBtn" class="min-h-[42px] px-5 rounded-xl text-sm font-extrabold bg-gray-900 hover:bg-black text-white active:scale-95 transition disabled:opacity-60">Kaydet ve bağlan</button>
@@ -1327,7 +1212,6 @@
                 <div class="flex flex-wrap items-center gap-2 mt-4">
                   <button type="button" id="duplicatePageBtn" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-gray-100 hover:bg-gray-200 text-gray-800 active:scale-95 transition">Restoranı çoğalt</button>
                   <button type="button" id="tyClearPrintedBtn" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-gray-100 hover:bg-gray-200 text-gray-800 active:scale-95 transition">Sipariş hafızasını sıfırla</button>
-                  <button type="button" id="deletePageBtn" class="ml-auto px-3.5 py-2.5 rounded-xl text-xs font-bold bg-white hover:bg-red-50 text-red-700 border border-red-300 active:scale-95 transition">Restoranı sil</button>
                 </div>
               </details>
             </div>
@@ -1337,7 +1221,7 @@
         <!-- YAZARKASA (Beko X30TR) -->
         <section id="stab-fiscal" class="stab-pane hidden">
           <div class="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 shadow-sm">
-            <h2 class="text-base font-extrabold text-gray-900 mb-4">📠 Yazarkasa (Beko X30TR)</h2>
+            <h2 class="text-base font-extrabold text-gray-900 mb-4">Yazarkasa (Beko X30TR)</h2>
 
             <button type="button" id="fiscalToggle" role="switch" aria-checked="false" aria-describedby="fiscalToggleDesc" class="w-full flex items-center justify-between gap-4 text-left px-4 py-4 rounded-xl bg-gray-50 border border-gray-200">
               <span class="min-w-0">
@@ -1408,7 +1292,7 @@
 
         <section id="stab-updates" class="stab-pane hidden">
           <div id="updatesWebNotice" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-5 text-sm text-amber-900">
-            <div class="font-extrabold mb-1">🖥️ Masaüstü Uygulaması Gerekli</div>
+            <div class="font-extrabold mb-1">Masaüstü Uygulaması Gerekli</div>
             <p class="text-xs leading-relaxed">GitHub'dan 1 saniyede anlık güncelleme ve önceki sürüme geri dönüş özellikleri <b>FeroPos</b> masaüstü uygulamasında çalışır.</p>
           </div>
 
@@ -1485,11 +1369,11 @@
     </div>
   </div>
 
-  <!-- YENİ SAYFA / RESTORAN EKLEME MODALI -->
+  <!-- YENİ RESTORAN EKLEME PENCERESİ -->
   <div id="newPageModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="newPageModalTitle">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-gray-200">
       <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-        <h3 id="newPageModalTitle" class="text-base font-extrabold text-gray-900">＋ Yeni Restoran / Sayfa Ekle</h3>
+        <h3 id="newPageModalTitle" class="text-base font-extrabold text-gray-900">Yeni restoran</h3>
         <button type="button" id="closeNewPageModal" class="w-8 h-8 rounded-lg hover:bg-gray-100 text-gray-500 text-xl font-bold grid place-items-center">×</button>
       </div>
       <div class="p-5 space-y-3">
@@ -1505,7 +1389,7 @@
               <option value="🍖">🍖 Kebap</option>
               <option value="🍲">🍲 Yemek</option>
               <option value="🍮">🍮 Tatlı</option>
-              <option value="🏪">🏪 Mağaza</option>
+              <option value="🏪">🏪 Dükkân</option>
             </select>
           </div>
           <div class="col-span-8">
@@ -1530,7 +1414,7 @@
       </div>
       <div class="px-5 py-3.5 bg-gray-50 border-t border-gray-100 flex justify-end gap-2">
         <button type="button" id="cancelNewPageBtn" class="px-4 py-2 rounded-xl text-xs font-bold bg-white border border-gray-300 text-gray-700 hover:bg-gray-100">Vazgeç</button>
-        <button type="button" id="createNewPageBtn" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-brand hover:bg-brand-dark text-white">Sayfayı Ekle</button>
+        <button type="button" id="createNewPageBtn" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-brand hover:bg-brand-dark text-white">Ekle</button>
       </div>
     </div>
   </div>
@@ -1540,7 +1424,7 @@
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden border border-gray-200">
       <div class="flex items-center justify-between px-5 py-3.5 border-b border-gray-100">
         <div>
-          <h3 id="orderReceiptModalTitle" class="text-sm sm:text-base font-extrabold text-gray-900">🧾 Sipariş Fişi Önizleme</h3>
+          <h3 id="orderReceiptModalTitle" class="text-sm sm:text-base font-extrabold text-gray-900">Sipariş Fişi Önizleme</h3>
           <p id="orderReceiptModalSub" class="text-[11px] text-gray-500">80 mm termal çıktı görünümü</p>
         </div>
         <button type="button" id="closeOrderReceiptModal" class="w-8 h-8 rounded-lg hover:bg-gray-100 text-gray-500 text-xl font-bold grid place-items-center">×</button>
@@ -1551,10 +1435,10 @@
         </div>
       </div>
       <div class="px-5 py-3.5 bg-white border-t border-gray-100 flex flex-wrap items-center justify-between gap-2">
-        <button type="button" id="modalPrintCouponBtn" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-brand hover:bg-brand-dark text-white active:scale-95 transition">⭐ Kupon fişi bas</button>
+        <button type="button" id="modalPrintCouponBtn" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-brand hover:bg-brand-dark text-white active:scale-95 transition">Kupon fişi bas</button>
         <div class="flex items-center gap-2">
           <button type="button" id="modalCloseOrderReceiptBtn" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-gray-100 hover:bg-gray-200 text-gray-700">Kapat</button>
-          <button type="button" id="modalPrintOrderReceiptBtn" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-gray-900 hover:bg-black text-white active:scale-95 transition">🖨 Fişi yazdır</button>
+          <button type="button" id="modalPrintOrderReceiptBtn" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-gray-900 hover:bg-black text-white active:scale-95 transition">Fişi yazdır</button>
         </div>
       </div>
     </div>
@@ -5306,7 +5190,8 @@ function reportReceipt(s, title, dateStr) {
 }
 function printOrder(o) {
   const r = settings.receipt; const blocks = [];
-  if (r.kitchen) blocks.push(kitchenReceipt(o));
+  if (r.kitchen && HOST) printSlips([kitchenReceipt(o)], `Mutfak fişi ${orderNoText(o)}`, "kitchen");   // FeroPos'ta seçilen mutfak yazıcısından çıkar
+  else if (r.kitchen) blocks.push(kitchenReceipt(o));
   const copies = Math.min(3, Math.max(1, num(r.copies) || 1));
   for (let i = 0; i < copies; i++) blocks.push(customerReceipt(o));
   printSlips(blocks, `Fiş ${orderNoText(o)}`);
@@ -5318,9 +5203,9 @@ function sampleOrder() {
     subtotal: 1000, discount: 0, total: 1000, payment: "Nakit", cashGiven: 1200, note: "Bu bir test fişidir", courierName: "Kurye 1", createdAt: Date.now() };
 }
 let lastPrintMm = 0;
-function printSlips(blocks, title = "Fiş") {
+function printSlips(blocks, title = "Fiş", kind = "receipt") {
   const w = num(settings.receipt.width) === 58 ? 58 : 80, big = !!settings.receipt.big;
-  if (HOST) return HOST.print(blocks, title, pw => printCss(pw, big));
+  if (HOST) return HOST.print(blocks, title, pw => printCss(pw, big), kind);
   const css = printCss(w, big);
   const bodyHtml = blocks.map(b => `<div class="slip">${b}</div>`).join("");
   // Ctrl+P yedeği için ana sayfadaki alanı da güncelle
@@ -5585,7 +5470,7 @@ if (HOST) {
 </html></script>
 
   <script>
-    const UI_VERSION = "1.19.0";
+    const UI_VERSION = "1.20.0";
 
     /* =========================================================
        FEROPOS MOBİL
@@ -6166,7 +6051,7 @@ if (HOST) {
       const checkCls = { busy: "text-gray-600", ok: "text-emerald-700", err: "text-red-700" }[mobileCheck?.state];
       return `
         <div class="${paneCard}">
-          <h2 class="text-base font-extrabold text-gray-900">📱 FeroPos'u telefonda kullanın</h2>
+          <h2 class="text-base font-extrabold text-gray-900">FeroPos'u telefonda kullanın</h2>
           <p class="mt-1 ${text}">Bilgisayar kapalıyken bile telefondan sipariş kabul eder, geçmişe bakar, restoranı açıp kapatırsınız. API anahtarları telefonda şifreli durur, internette bir yerde saklanmaz.</p>
           <ol class="mt-4 space-y-5">
             ${step(1, "Bir kez: telefon adresini oluşturun", `
@@ -6333,7 +6218,7 @@ if (HOST) {
         executorEmail: "",
         agentName: "SelfIntegration",
         triggerStatuses: "Created,Picking",
-        printerName: "",
+        printerName: "",      // Sipariş fişinin çıktığı yazıcı (eski sürüme dönülürse kullanılır)
         firstNameOnly: true,
         autoNoteReply: false,
         autoStart: true, // Varsayılan olarak açılışta ve güncellemede otomatik başlar
@@ -6399,7 +6284,7 @@ if (HOST) {
     /* =========================================================
        DURUM & SAYFA YÖNLENDİRME
        ========================================================= */
-    let settings = { width: 80, copies: 1, big: false, autoClear: true, printMode: "roll297", printShift: 0, printTrim: 0 };
+    let settings = { width: 80, copies: 1, big: false, autoClear: true, printMode: "roll297", printShift: 0, printTrim: 0, printers: null };
     let pages = [createDefaultPage({ id: "restoran-1" })];
     let activePageId = pages[0].id;
     let printHistory = [];
@@ -6449,8 +6334,9 @@ if (HOST) {
     let hasUpdateDot = false;
 
     function getActivePage() {
-      return pages.find(p => p.id === activePageId) || pages[0];
+      return pages.find(p => p.id === activePageId) || pages[0] || noPage;
     }
+    const noPage = createDefaultPage({ id: "", brandName: "RESTORAN" });   // Hiç restoran yokken ekranların okuduğu boş kayıt; kaydedilmez
     function hasApiCreds(pg) {
       return Boolean(pg && String(pg.supplierId || "").trim() && String(pg.apiKey || "").trim() && String(pg.apiSecret || "").trim());
     }
@@ -6585,7 +6471,7 @@ if (HOST) {
         dark: "bg-gray-900 text-white"
       };
       el.className = `${colors[kind] || colors.dark} px-4 py-2.5 rounded-xl font-semibold text-sm shadow-lg text-center transition-all duration-200`;
-      el.textContent = msg;
+      el.textContent = String(msg).replace(/^(?:\p{Extended_Pictographic}\uFE0F?|[✓⏹])\s*/u, "");
       box.appendChild(el);
       while (box.children.length > 3) box.firstChild.remove();
       setTimeout(() => {
@@ -8358,8 +8244,14 @@ if (HOST) {
           <span class="text-[15px] font-bold min-w-0">${esc(s.name || "Restoran")} Trendyol'da kapandı, sipariş almıyor.</span>
           <span class="flex gap-2"><button type="button" data-alarm-open="${esc(s.key)}" class="bg-white text-[#b42318]">Restoranı aç</button><button type="button" data-alarm-quiet="${esc(s.key)}" class="border border-white/70 text-white">Bugün uyarma</button></span>
         </div>`).join(""));
-      document.documentElement.style.setProperty("--alarm", closed.length ? `${box.offsetHeight}px` : "0px");
+      measureStrips();
     }
+    // Üstte açılan şeritlerin (restoran kapandı, yeni güncelleme) boyu, tam ekran sayfalardan düşülür
+    function measureStrips() {
+      const height = ["storeAlarm", "updateBanner"].reduce((sum, id) => sum + document.getElementById(id).offsetHeight, 0);
+      document.documentElement.style.setProperty("--alarm", `${height}px`);
+    }
+    for (const id of ["storeAlarm", "updateBanner"]) new ResizeObserver(measureStrips).observe(document.getElementById(id));
 
     // İki tonlu, 5 saniyelik siren. Sipariş sesinden kolayca ayrılır.
     function composeStoreAlarm(ctx, at) {
@@ -8643,7 +8535,7 @@ if (HOST) {
         const count = startAllConfigured();
         if (count > 0) {
           await rememberStarted(pages.filter(p => getPageStatus(p.id).isPolling));
-          toast(`▶ ${count} mağaza otomatik dinlemeye başladı.`, "ok");
+          toast(`▶ ${count} restoran dinleniyor.`, "ok");
         } else {
           toast(window.electronAPI ? "Önce Ayarlar → Entegrasyonlar'dan API bilgilerini girin." : "Sipariş dinleme masaüstü uygulamasında çalışır.", "warn");
           navigateTo("settings", { tab: "integrations" });
@@ -9158,11 +9050,11 @@ if (HOST) {
     }
 
     async function printOrderReceipt(order, pageObj = null, { silent = true, fromAuto = false } = {}) {
-      const w = Number(settings.width) === 58 ? 58 : 80;
+      const w = slipWidth("receipt");
       const targetPage = pageObj || pages.find(p => p.id === order.pageId) || getActivePage();
       toast(`🧾 Sipariş fişi yazdırılıyor (#${order.orderCode})${fromAuto ? " · Otomatik" : ""}`, "ok");
       const ok = await printSlips([buildOrderReceiptInnerHTML(order, targetPage)], `Siparis Fisi ${order.orderCode}`, {
-        silent, pageObj: targetPage, css: orderReceiptCss(w, Boolean(settings.big)), slipClass: "slip oslip"
+        silent, pageObj: targetPage, css: orderReceiptCss(w, Boolean(settings.big)), slipClass: "slip oslip", kind: "receipt"
       });
       const hadError = receiptErrors.has(order.id);
       if (ok) receiptErrors.delete(order.id);
@@ -9172,11 +9064,11 @@ if (HOST) {
     }
 
     async function printKitchenSlip(order, pageObj = null, { fromAuto = false } = {}) {
-      const w = Number(settings.width) === 58 ? 58 : 80;
+      const w = slipWidth("kitchen");
       const pg = pageObj || pages.find(p => p.id === order.pageId) || getActivePage();
       toast(`Mutfak fişi yazdırılıyor (#${order.orderCode})${fromAuto ? " · Otomatik" : ""}`, "ok");
       const ok = await printSlips([buildKitchenInnerHTML(order, pg)], `Mutfak Fisi ${order.orderCode}`, {
-        pageObj: pg, css: kitchenCss(w, Boolean(settings.big)), slipClass: "slip oslip kslip"
+        pageObj: pg, css: kitchenCss(w, Boolean(settings.big)), slipClass: "slip oslip kslip", kind: "kitchen"
       });
       const hadError = kitchenErrors.has(order.id);
       if (ok) kitchenErrors.delete(order.id);
@@ -9188,9 +9080,9 @@ if (HOST) {
     function openOrderReceiptPreview(order, pageObj = null) {
       modalPreviewOrder = order;
       modalPreviewPage = pageObj || pages.find(p => p.id === order.pageId) || getActivePage();
-      const w = Number(settings.width) === 58 ? 58 : 80;
+      const w = slipWidth("receipt");
       const css = orderReceiptCss(w, Boolean(settings.big), true);
-      document.getElementById("orderReceiptModalTitle").textContent = `🧾 Sipariş Fişi (#${order.orderCode})`;
+      document.getElementById("orderReceiptModalTitle").textContent = `Sipariş Fişi (#${order.orderCode})`;
       document.getElementById("orderReceiptModalSub").textContent = `${w} mm baskı görünümü · ${order.storeName || modalPreviewPage.brandName}`;
       document.getElementById("orderReceiptPreviewPaper").style.width = w === 58 ? "236px" : "306px";
       document.getElementById("modalPrintCouponBtn").classList.remove("hidden");
@@ -9288,7 +9180,7 @@ if (HOST) {
     function buildCouponInnerHTML(rawName, isGift, hasNoteReply = false, pageObj = null) {
       const pg = pageObj || getActivePage();
       const upperName = toTurkishUpper(rawName);
-      const w58 = Number(settings.width) === 58;
+      const w58 = slipWidth("coupon") === 58;
       const field = (b, key) => blockField(pg, "coupon", b, key);
       const fill = (b, key = "text") => { const t = field(b, key); return t.trim() ? fillText(t, pg, upperName) : ""; };
       const simple = cls => b => { const t = fill(b); return t && `<div class="${cls}">${t}</div>`; };
@@ -9349,8 +9241,76 @@ if (HOST) {
         : `@media print { @page { margin: 0 !important; } html, body { width: ${w}mm !important; } }`;
     }
 
-    async function printSlips(blocks, title = "Kupon", { silent = true, pageObj = null, css = null, slipClass = "slip" } = {}) {
-      const w = Number(settings.width) === 58 ? 58 : 80;
+    /* ---------- Hangi fiş hangi yazıcıdan çıkar ----------
+       Sipariş fişinin yazıcısı ana yazıcıdır. Mutfak ve kupon fişi için ayrıca yazıcı seçilmediyse ikisi de oradan çıkar.
+       Bir restorana ayrı yazıcı verildiyse o restoranda ana yazıcının yerine geçer. Telefon siparişleri de aynı kurala uyar. */
+    const SLIPS = { receipt: "Sipariş fişi", kitchen: "Mutfak fişi", coupon: "Kupon fişi" };
+    const ownSlipPrinter = kind => (kind !== "receipt" && settings.printers?.[kind]?.name ? settings.printers[kind] : null);
+    const slipPrinter = (kind, pg) => ownSlipPrinter(kind)?.name || pg?.ownPrinter || settings.printers?.receipt?.name || "";
+    const slipWidth = kind => (Number(ownSlipPrinter(kind)?.width || settings.width) === 58 ? 58 : 80);
+    const printerLabel = name => {
+      const p = availablePrinters.find(x => (name ? x.name === name : x.isDefault));
+      return p ? p.displayName || p.name : name || "Windows varsayılan yazıcısı";
+    };
+    function printerSummary() {
+      const kitchen = ownSlipPrinter("kitchen");
+      return `${printerLabel(settings.printers?.receipt?.name || "")}${kitchen ? ` · Mutfak: ${printerLabel(kitchen.name)}` : ""}`;
+    }
+    // Eski sürümler yazıcıyı restorandan okur; önceki sürüme dönülürse fişler yine doğru yazıcıdan çıksın
+    function mirrorPrinters() {
+      pages.forEach(p => { p.printerName = slipPrinter("receipt", p); });
+      persistKey("pages", pages);
+    }
+
+    let printersAt = 0;
+    async function loadPrinters() {
+      if (typeof window.electronAPI?.getPrinters !== "function" || Date.now() - printersAt < 4000) return;
+      printersAt = Date.now();
+      try { availablePrinters = (await window.electronAPI.getPrinters()) || []; } catch {}
+      renderPrinterSettings();
+      renderHomeDashboard();
+    }
+
+    function renderPrinterSettings() {
+      const field = "min-h-[40px] px-3 text-sm font-semibold rounded-xl border border-gray-300 bg-white focus:border-brand outline-none";
+      const options = (value, first) => {
+        const known = availablePrinters.some(p => p.name === value);
+        return `<option value="">${esc(first)}</option>` + availablePrinters.map(p => `<option value="${esc(p.name)}"${p.name === value ? " selected" : ""}>${esc(p.displayName || p.name)}</option>`).join("") +
+          (value && !known ? `<option value="${esc(value)}" selected>${esc(value)} (bu bilgisayarda bulunamadı)</option>` : "");
+      };
+      const note = { receipt: "Telefon siparişleri dahil", kitchen: "Telefon siparişleri dahil", coupon: "" };
+      setHtml(document.getElementById("printerRows"), Object.entries(SLIPS).map(([kind, title]) => {
+        const base = kind === "receipt";
+        const name = settings.printers?.[kind]?.name || "";
+        const w = slipWidth(kind);
+        return `
+          <li class="py-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+            <span class="w-40 shrink-0"><span class="block text-[15px] font-extrabold text-gray-900">${title}</span>${note[kind] ? `<span class="block text-xs text-gray-600">${note[kind]}</span>` : ""}</span>
+            <select data-slip-printer="${kind}" aria-label="${title} yazıcısı" class="${field} flex-1 min-w-[200px]">${options(name, base ? `Windows varsayılanı (${printerLabel("")})` : "Sipariş fişiyle aynı yazıcı")}</select>
+            <select data-slip-width="${kind}" aria-label="${title} kâğıt genişliği" class="${field} w-[92px] ${base || name ? "" : "invisible"}">${[80, 58].map(mm => `<option value="${mm}"${mm === w ? " selected" : ""}>${mm} mm</option>`).join("")}</select>
+            <button type="button" data-slip-test="${kind}" class="min-h-[40px] px-4 rounded-xl text-sm font-bold bg-white border border-gray-300 text-gray-800 hover:bg-gray-50 active:scale-95 transition">Dene</button>
+          </li>`;
+      }).join(""));
+      document.getElementById("storePrinters").classList.toggle("hidden", pages.length < 2);
+      setHtml(document.getElementById("storePrinterRows"), pages.map(p => `
+        <li class="flex flex-wrap items-center gap-x-3 gap-y-1"><span class="w-40 shrink-0 text-sm font-bold text-gray-900 truncate">${esc(toTurkishUpper(p.brandName || "RESTORAN"))}</span>
+          <select data-store-printer="${esc(p.id)}" aria-label="${esc(p.brandName)} yazıcısı" class="${field} flex-1 min-w-[200px]">${options(p.ownPrinter || "", "Yukarıdaki yazıcı")}</select></li>`).join(""));
+    }
+
+    // Örnek fiş: gerçek sipariş ve kupon sayılarına karışmaz
+    async function testSlip(kind, silent = true) {
+      const pg = getActivePage();
+      const w = slipWidth(kind);
+      const big = Boolean(settings.big);
+      const [html, css, slipClass] = kind === "kitchen" ? [buildKitchenInnerHTML(buildSampleOrder(), pg), kitchenCss(w, big), "slip oslip kslip"]
+        : kind === "receipt" ? [buildOrderReceiptInnerHTML(buildSampleOrder(), pg), orderReceiptCss(w, big), "slip oslip"]
+        : [buildCouponInnerHTML("TEST", false, false, pg), couponCss(w, big, false), "slip"];
+      const ok = await printSlips([html], `${SLIPS[kind]} deneme`, { silent, pageObj: pg, css, slipClass, kind });
+      if (ok) toast(`${SLIPS[kind]} gönderildi: ${printerLabel(slipPrinter(kind, pg))}`, "ok");
+    }
+
+    async function printSlips(blocks, title = "Kupon", { silent = true, pageObj = null, css = null, slipClass = "slip", kind = "coupon" } = {}) {
+      const w = slipWidth(kind);
       const big = Boolean(settings.big);
       const mode = settings.printMode || "roll297";
       css = css || couponCss(w, big, false);
@@ -9364,7 +9324,7 @@ if (HOST) {
             html: fullHtml,
             widthMm: w,
             printMode: mode,
-            printerName: targetPage.printerName || "",
+            printerName: slipPrinter(kind, targetPage),
             silent
           });
           if (res && res.ok) return true;
@@ -9419,6 +9379,7 @@ if (HOST) {
     }
 
     function triggerPrint(isGift, overrideName = null, overrideNoteReply = null, opts = {}) {
+      if (!opts.pageObj && !pages.length) return toast("Önce Ayarlar → Entegrasyonlar'dan restoran ekleyin.", "warn");
       const targetPage = opts.pageObj || getActivePage();
       const isBackgroundAuto = Boolean(opts.fromTrendyol);
       const nameInput = document.getElementById("customerName");
@@ -9488,24 +9449,13 @@ if (HOST) {
       const anyPolling = pages.some(p => getPageStatus(p.id).isPolling);
       const runningCount = pages.filter(p => getPageStatus(p.id).isPolling).length;
       const anyErr = pages.some(p => getPageStatus(p.id).state === "error");
-      const w = Number(settings.width) === 58 ? 58 : 80;
-
-      document.getElementById("homeStoreIcon").textContent = pg.icon || "🍽️";
-      document.getElementById("homeGreetingTitle").textContent = brandUpper;
-
-      const homeSel = document.getElementById("homeStoreSelect");
-      setHtml(homeSel, pages.map(p =>
-        `<option value="${esc(p.id)}" ${p.id === activePageId ? "selected" : ""}>${esc(p.icon || "🍽️")} ${esc(toTurkishUpper(p.brandName || "SAYFA"))}</option>`
-      ).join(""));
-
       const allBtn = document.getElementById("homeToggleAllPollBtn");
       const readyCount = pages.filter(hasApiCreds).length;
       const allPolling = anyPolling && runningCount === readyCount;
-      allBtn.textContent = allPolling ? "⏹ Durdur" : "▶ Başlat";
-      allBtn.className = `px-3 py-2 rounded-xl text-xs font-extrabold active:scale-95 transition ${
-        allPolling
-          ? "bg-red-50 hover:bg-red-100 text-red-700 border border-red-200"
-          : "bg-white hover:bg-slate-50 text-slate-700 border border-slate-200"
+      allBtn.textContent = allPolling ? "Durdur" : "Başlat";
+      document.getElementById("homeAddPageBtn").classList.toggle("hidden", pages.length > 0);
+      allBtn.className = `${pages.length ? "" : "hidden "}min-h-[34px] px-3.5 rounded-xl text-xs font-extrabold active:scale-95 transition bg-white border ${
+        allPolling ? "hover:bg-red-50 text-red-700 border-red-300" : "hover:bg-slate-50 text-slate-800 border-slate-300"
       }`;
 
       const liveDot = document.getElementById("homeBannerLiveDot");
@@ -9518,25 +9468,24 @@ if (HOST) {
         liveLabel.textContent = "Trendyol bağlantı hatası";
       } else {
         liveDot.className = "w-2 h-2 rounded-full bg-gray-400";
-        liveLabel.textContent = hasApiCreds(pg) ? "Sipariş dinleme durduruldu" : "Trendyol bağlı değil";
+        liveLabel.textContent = !pages.length ? "Restoran eklenmedi" : readyCount ? "Sipariş dinleme durduruldu" : "Trendyol bağlı değil";
       }
 
       const giftEnabled = pg.giftEnabled !== false;
       const giftModeLabel = !giftEnabled
-        ? "Kapalı (Doğrudan İkramsız)"
-        : pg.giftMode === "always" ? "Açık (Tümüne İkramlı)" : "Açık (Akıllı İçecek Filtresi)";
+        ? "Bütün fişler ikramsız"
+        : pg.giftMode === "always" ? "Bütün fişler ikramlı" : "İçecek yoksa ikramlı";
 
-      document.getElementById("homeBannerGiftInfo").textContent = `İkram kuralı: ${giftModeLabel}`;
-      document.getElementById("homeBannerPrinterInfo").textContent = `Termal yazıcı: ${w} mm · ${settings.copies} kopya`;
-      document.getElementById("tileCouponSub").textContent = `${brandUpper} · ${pg.couponAmount || "200 TL"} kupon basımı`;
-      document.getElementById("tilePrinterSub").textContent = `${w} mm · ${settings.copies} adet kopya`;
+      document.getElementById("tileCouponSub").textContent = pages.length ? `${brandUpper} · ${pg.couponAmount || "200 TL"}` : "Önce restoran ekleyin";
+      document.getElementById("tilePrinterSub").textContent = printerSummary();
 
       const tileGiftBadge = document.getElementById("tileGiftBadge");
       tileGiftBadge.textContent = giftEnabled ? "Açık" : "Kapalı";
       tileGiftBadge.className = `text-[11px] font-extrabold px-2.5 py-1 rounded-full ${
         giftEnabled ? "bg-emerald-100 text-emerald-800" : "bg-gray-200 text-gray-700"
       }`;
-      document.getElementById("tileGiftSub").textContent = giftModeLabel;
+      document.getElementById("tileGiftSub").textContent = pages.length ? giftModeLabel : "Önce restoran ekleyin";
+      tileGiftBadge.classList.toggle("hidden", !pages.length);
 
       const newCount = getAllCollectedOrders().filter(o => o.bucket === "new").length;
       const badge = document.getElementById("tileOrdersBadge");
@@ -9551,7 +9500,7 @@ if (HOST) {
       else if (anyPolling) setBadge("bg-emerald-100 text-emerald-800", "bg-emerald-500", "Bağlı");
       else setBadge("bg-gray-100 text-gray-600", "bg-gray-400", "Bağlı değil");
       const day = dayCounts();
-      document.getElementById("tileOrdersSub").textContent = `Bugün ${day.total} sipariş, ${day.delivered} teslim · ${answersHere() ? `Otomatik onay ${isAutoAcceptOn() ? "açık" : "kapalı"}` : "Onay Sepettakip'te"}`;
+      document.getElementById("tileOrdersSub").textContent = answersHere() ? `Otomatik onay ${isAutoAcceptOn() ? "açık" : "kapalı"}` : "Onay Sepettakip'te";
       document.getElementById("homeDayOrders").textContent = String(day.total);
       document.getElementById("homeDayDelivered").textContent = String(day.delivered);
       renderFinanceSummary();
@@ -9570,7 +9519,6 @@ if (HOST) {
       document.getElementById("homeStatTotal").textContent = String(todayList.length);
       document.getElementById("homeStatGift").textContent = String(giftCount);
       document.getElementById("homeStatStd").textContent = String(todayList.length - giftCount);
-      document.getElementById("homeStatStores").textContent = `${pages.length} mağaza kayıtlı`;
       document.getElementById("homeUpdatePill").classList.toggle("hidden", !hasUpdateDot);
     }
 
@@ -9676,11 +9624,11 @@ if (HOST) {
         phoneChanged();
       },
       nextNo: () => (MOBIL ? 0 : lastDayNumber() + 1),   // Telefonda FeroJet, buluttaki ortak sayacı kullanır
-      print(blocks, title, cssFor) {
+      print(blocks, title, cssFor, kind = "receipt") {
         if (MOBIL) { toast("Telefondan fiş basılmaz, gerekirse bilgisayardan yazdırın.", "warn"); return Promise.resolve(false); }
-        const w = Number(settings.width) === 58 ? 58 : 80;
+        const w = slipWidth(kind);
         const { inner, margin } = printBox(w);
-        return printSlips(blocks, title, { css: `${cssFor(w)} .slip{width:${inner}mm!important;margin:${margin}!important}`, pageObj: pages[0] });
+        return printSlips(blocks, title, { css: `${cssFor(w)} .slip{width:${inner}mm!important;margin:${margin}!important}`, pageObj: pages[0], kind });
       },
       toast(msg, kind) {
         if (courierViewOpen()) return false;
@@ -9750,7 +9698,7 @@ if (HOST) {
       eye.classList.toggle("hidden", !sum);
       eye.textContent = financeShown ? "Tutarları gizle" : "Tutarları göster";
       eye.setAttribute("aria-pressed", String(financeShown));
-      const cell = (label, value, ok = true) => `<div class="min-w-0"><dt class="text-xs font-semibold text-slate-600">${label}</dt><dd class="text-[15px] font-extrabold tabular-nums whitespace-nowrap ${financeShown && ok && value < 0 ? "text-red-700" : "text-slate-900"}">${!ok ? "Okunamadı" : financeShown ? fmtMoney(value) : "₺ •••••"}</dd></div>`;
+      const cell = (label, value, ok = true) => `<div class="min-w-0"><dt class="text-xs font-semibold text-slate-600">${label}</dt><dd class="text-[15px] leading-tight font-extrabold tabular-nums whitespace-nowrap ${financeShown && ok && value < 0 ? "text-red-700" : "text-slate-900"}">${!ok ? "Okunamadı" : financeShown ? fmtMoney(value) : "₺ •••••"}</dd></div>`;
       setHtml(sums, sum ? cell("Banka", sum.bank) + cell("Nakit", sum.cash) + cell("Birikim", sum.savings, sum.savingsOk) + cell("Bugün net", sum.todayNet) : "");
     }
 
@@ -9857,12 +9805,12 @@ if (HOST) {
     }
 
     function openPhoneReceiptPreview(o) {
-      const w = Number(settings.width) === 58 ? 58 : 80;
+      const w = slipWidth("receipt");
       const r = phone.app.receipt(o.raw.id, w);
       if (!r) return;
       modalPreviewOrder = o;
       modalPreviewPage = pages[0];
-      document.getElementById("orderReceiptModalTitle").textContent = `🧾 Sipariş Fişi (#${o.receiptNo})`;
+      document.getElementById("orderReceiptModalTitle").textContent = `Sipariş Fişi (#${o.receiptNo})`;
       document.getElementById("orderReceiptModalSub").textContent = `${w} mm baskı görünümü · ${o.sourceName}`;
       document.getElementById("orderReceiptPreviewPaper").style.width = w === 58 ? "236px" : "306px";
       const frame = document.createElement("iframe");
@@ -9879,7 +9827,7 @@ if (HOST) {
     // Bugünün sayacı: iptaller hariç, bütün platformlar birlikte
     function dayCounts() {
       const day = businessDayStart();
-      const sources = new Map(pages.filter(hasApiCreds).map(p => [p.id, { name: toTurkishUpper(p.brandName || "SAYFA"), n: 0 }]));
+      const sources = new Map(pages.filter(hasApiCreds).map(p => [p.id, { name: toTurkishUpper(p.brandName || "RESTORAN"), n: 0 }]));
       if (phone.state === "ready") sources.set(PHONE_PAGE, { name: "Telefon ve masa", n: 0 });
       let total = 0;
       let delivered = 0;
@@ -9914,7 +9862,7 @@ if (HOST) {
         setHtml(bar, `<span class="min-w-0">${failed.map(p => `<b>${esc(p.brandName)}</b>: ${esc(getPageStatus(p.id).message)}`).join("<br>")}</span>${MOBIL ? btn("data-mob-retry", "Tekrar dene") : btn('data-go-settings="integrations"', "API ayarları")}`);
       } else if (idle.length) {
         bar.className = base + "bg-amber-50 border border-amber-200 text-amber-900";
-        setHtml(bar, `<span>${idle.length === configured.length ? "Sipariş dinleme kapalı, yeni siparişler buraya düşmez." : `${idle.map(p => esc(p.brandName)).join(", ")} dinlenmiyor.`}</span>${btn("data-orders-start", "▶ Dinlemeyi başlat")}`);
+        setHtml(bar, `<span>${idle.length === configured.length ? "Sipariş dinleme kapalı, yeni siparişler buraya düşmez." : `${idle.map(p => esc(p.brandName)).join(", ")} dinlenmiyor.`}</span>${btn("data-orders-start", "Dinlemeyi başlat")}`);
       } else if (fiscalConfig.enabled && fiscalLink.checkedAt && !fiscalLink.ready) {
         const waiting = fiscalOpen().length;
         bar.className = base + "bg-amber-50 border border-amber-200 text-amber-900";
@@ -10272,7 +10220,7 @@ if (HOST) {
       else if (d.reviewsOff) reviewBody = `<p class="text-sm text-[#475569]">Trendyol bu restoran için değerlendirme bilgisini vermiyor.</p>`;
       else if (loading) reviewBody = `<p class="text-sm text-[#64748b]">Değerlendirmeler yükleniyor...</p>`;
       else reviewBody = `<p class="text-sm text-[#475569]">${d.past.length ? "Bu müşteri henüz değerlendirme yapmamış." : "Daha önce siparişi olmadığı için değerlendirmesi yok."}</p>`;
-      if (d.reviewsFailed && !d.reviewsOff) reviewBody += `<p class="mt-3 text-xs text-red-700">Bazı değerlendirmeler okunamadı. Sayfayı kapatıp yeniden açarak tekrar deneyin.</p>`;
+      if (d.reviewsFailed && !d.reviewsOff) reviewBody += `<p class="mt-3 text-xs text-red-700">Bazı değerlendirmeler okunamadı. Siparişi kapatıp yeniden açarak tekrar deneyin.</p>`;
 
       box.innerHTML = `
         <section class="${card}">
@@ -10441,7 +10389,7 @@ if (HOST) {
         pages.map(p => {
           const st = getPageStatus(p.id);
           const dot = `<span class="w-2 h-2 rounded-full shrink-0 ${st.state === "error" ? "bg-red-500" : st.isPolling ? "bg-emerald-500" : "bg-gray-300"}"></span>`;
-          return chip(p.id, `${esc(p.icon || "🍽️")} ${esc(toTurkishUpper(p.brandName || "SAYFA"))}`, day.bySource.get(p.id) || 0, dot);
+          return chip(p.id, `${esc(p.icon || "🍽️")} ${esc(toTurkishUpper(p.brandName || "RESTORAN"))}`, day.bySource.get(p.id) || 0, dot);
         }).join("") +
         (phoneOn ? chip(PHONE_PAGE, "📞 Telefon ve masa", day.bySource.get(PHONE_PAGE) || 0, `<span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>`) : ""));
       document.getElementById("dayCountTotal").parentElement.classList.toggle("hidden", pages.length + (phoneOn ? 1 : 0) > 1);   // "Tümü" düğmesinde aynı sayı var
@@ -11020,7 +10968,7 @@ if (HOST) {
       document.querySelectorAll("[data-rp-tab]").forEach(b => { const on = b.dataset.rpTab === rep.tab; b.classList.toggle("is-active", on); b.setAttribute("aria-selected", String(on)); });
       document.getElementById("rpDates").classList.toggle("hidden", !rep.dates);
       for (const [id, day] of [["rpFrom", rep.from], ["rpTo", rep.to]]) { const el = document.getElementById(id); el.max = dayInput(today); if (document.activeElement !== el) el.value = dayInput(day); }
-      const names = new Map(pages.map(p => [p.id, toTurkishUpper(p.brandName || "SAYFA")]));
+      const names = new Map(pages.map(p => [p.id, toTurkishUpper(p.brandName || "RESTORAN")]));
       const storeSel = document.getElementById("rpStore");
       const phoneOn = phone.state === "ready";
       if (rep.store !== "all" && !names.has(rep.store) && !(phoneOn && rep.store === PHONE_PAGE)) rep.store = "all";
@@ -11113,7 +11061,7 @@ if (HOST) {
 
       const all = historyOrders();
       const opt = (value, label, current) => `<option value="${esc(value)}" ${value === current ? "selected" : ""}>${esc(label)}</option>`;
-      const names = new Map(pages.filter(hasApiCreds).map(p => [p.id, toTurkishUpper(p.brandName || "SAYFA")]));
+      const names = new Map(pages.filter(hasApiCreds).map(p => [p.id, toTurkishUpper(p.brandName || "RESTORAN")]));
       if (phone.state === "ready") names.set(PHONE_PAGE, "Telefon ve masa");
       if (hist.store !== "all" && !names.has(hist.store)) hist.store = "all";
       setHtml(document.getElementById("histStore"), opt("all", "Tümü", hist.store) + [...names].map(([id, n]) => opt(id, n, hist.store)).join(""));
@@ -11220,6 +11168,8 @@ if (HOST) {
       });
       // Restoran seçimi yalnızca restorana özel ayarlarda gösterilir; entegrasyonlarda restoranlar zaten listelenir
       document.getElementById("settingsStoreWrap").classList.toggle("hidden", !["receipt", "gift"].includes(activeSettingsTab));
+      renderNoStore();
+      if (activeSettingsTab === "printer") { renderPrinterSettings(); loadPrinters(); }
       renderIntegrations();
       renderUpdates();
       renderFiscalSettings();
@@ -11314,8 +11264,8 @@ if (HOST) {
           ? "Açık (Tüm siparişler İkramlı)"
           : "Açık (İçecek/menü yoksa İkramlı)";
 
-      document.getElementById("quickGiftStatusText").textContent = `🎁 Otomatik ikram ayarı: ${enabled ? "Açık" : "Kapalı"}`;
-      document.getElementById("tyGiftRuleSummary").textContent = `🎁 İkram Kuralı: ${ruleText}`;
+      document.getElementById("quickGiftStatusText").textContent = `İkram ayarı: ${enabled ? "Açık" : "Kapalı"}`;
+      document.getElementById("tyGiftRuleSummary").textContent = `İkram kuralı: ${ruleText}`;
     }
 
     function renderPageTabs() {
@@ -11342,7 +11292,7 @@ if (HOST) {
             }"
           >
             <span aria-hidden="true">${esc(p.icon || "🍽️")}</span>
-            <span>${esc(toTurkishUpper(p.brandName || "SAYFA"))}</span>
+            <span>${esc(toTurkishUpper(p.brandName || "RESTORAN"))}</span>
             ${window.electronAPI ? `<span class="w-2 h-2 rounded-full ${active && st.state === "idle" ? "bg-white/60" : dotColor}"></span>` : ""}
           </button>
         `;
@@ -11350,7 +11300,7 @@ if (HOST) {
 
       const storeSel = document.getElementById("settingsStoreSelect");
       setHtml(storeSel, pages.map(p =>
-        `<option value="${esc(p.id)}" ${p.id === activePageId ? "selected" : ""}>${esc(p.icon || "🍽️")} ${esc(toTurkishUpper(p.brandName || "SAYFA"))}</option>`
+        `<option value="${esc(p.id)}" ${p.id === activePageId ? "selected" : ""}>${esc(p.icon || "🍽️")} ${esc(toTurkishUpper(p.brandName || "RESTORAN"))}</option>`
       ).join(""));
 
       const readyCount = pages.filter(hasApiCreds).length;
@@ -11371,17 +11321,12 @@ if (HOST) {
       document.getElementById("pgIcon").value = pg.icon || "🍽️";
       if (document.activeElement !== document.getElementById("pgBrandName")) document.getElementById("pgBrandName").value = pg.brandName || "";
       renderDesignEditor();
-
-      const delBtn = document.getElementById("deletePageBtn");
-      delBtn.disabled = pages.length <= 1;
-      delBtn.classList.toggle("opacity-40", pages.length <= 1);
-      delBtn.classList.toggle("cursor-not-allowed", pages.length <= 1);
     }
 
     function fillTrendyolFormForActivePage() {
       if (!window.electronAPI) return;
       const pg = getActivePage();
-      const brandUpper = toTurkishUpper(pg.brandName || "SAYFA");
+      const brandUpper = toTurkishUpper(pg.brandName || "RESTORAN");
 
       document.getElementById("tyActivePageName").textContent = brandUpper;
       document.getElementById("tyListPageLabel").textContent = brandUpper;
@@ -11390,7 +11335,6 @@ if (HOST) {
       document.getElementById("tyApiKey").value = pg.apiKey || "";
       document.getElementById("tyApiSecret").value = pg.apiSecret || "";
       document.getElementById("tyEmail").value = pg.executorEmail || "";
-      document.getElementById("tyPrinterSelect").value = pg.printerName || "";
       document.getElementById("tyStatuses").value = ["Created,Picking", "Picking", "Invoiced"][couponStage(pg)];
       document.getElementById("tyFirstNameOnly").checked = Boolean(pg.firstNameOnly);
       document.getElementById("tyAutoNoteReply").checked = Boolean(pg.autoNoteReply);
@@ -11399,15 +11343,30 @@ if (HOST) {
       applyTrendyolStatusUI(getPageStatus(pg.id));
     }
 
+    // Hiç restoran yoksa kupon ve fiş ayarları yerine ekleme düğmesi görünür
+    function renderNoStore() {
+      const none = !pages.length;
+      const perStore = ["receipt", "gift"].includes(activeSettingsTab);
+      document.querySelectorAll("[data-needs-store]").forEach(el => el.classList.toggle("hidden", none));
+      document.querySelectorAll("[data-no-store]").forEach(el => {
+        setHtml(el, `<div class="bg-white border border-gray-200 rounded-2xl p-8 shadow-sm text-center"><h2 class="text-lg font-extrabold text-gray-900">Önce restoran ekleyin</h2><p class="mt-1 text-sm text-gray-700">Fiş ve kupon ayarları restorana göre kaydedilir.</p><button type="button" data-add-store class="mt-4 min-h-[42px] px-5 rounded-xl text-sm font-extrabold bg-gray-900 hover:bg-black text-white active:scale-95 transition">＋ Restoran ekle</button></div>`);
+        el.classList.toggle("hidden", !none || (el.id === "settingsNoStore" && !perStore));
+      });
+      if (perStore) {
+        document.getElementById(`stab-${activeSettingsTab}`).classList.toggle("hidden", none);
+        document.getElementById("settingsStoreWrap").classList.toggle("hidden", none);
+      }
+    }
+
     function renderAllPageUI() {
       const pg = getActivePage();
       const brandUpper = toTurkishUpper(pg.brandName || "RESTORAN");
 
-      document.getElementById("headerActiveStoreBadge").textContent = `${pg.icon || "🍽️"} ${brandUpper}`;
       document.getElementById("activePagePill").textContent = `${pg.icon || "🍽️"} ${brandUpper}`;
       document.getElementById("btnStandardSub").textContent = `Standart ${pg.couponAmount || "200 TL"} kupon fişi`;
 
       renderPageTabs();
+      renderNoStore();
       fillPageDesignForm();
       fillGiftSettingsForm();
       fillTrendyolFormForActivePage();
@@ -11442,7 +11401,8 @@ if (HOST) {
     }
 
     function renderPreview(customName = null, customNoteReply = null) {
-      const w = Number(settings.width) === 58 ? 58 : 80;
+      const w = slipWidth("coupon");
+      const dw = slipWidth(designKind);
       const big = Boolean(settings.big);
       const rawName = customName !== null ? customName : document.getElementById("customerName").value;
       const upperName = toTurkishUpper(rawName);
@@ -11456,19 +11416,19 @@ if (HOST) {
         btn.classList.toggle("text-gray-500", !active);
       });
 
-      const widthPx = w === 58 ? "236px" : "306px";
+      const widthPx = mm => (mm === 58 ? "236px" : "306px");
       const isGift = previewMode === "gift";
       const css = couponCss(w, big, true);
       const html = buildCouponInnerHTML(upperName, isGift, hasNoteReply, getActivePage());
       const contentMarkup = `<style>${css}</style><div class="preview-scope"><div class="slip">${html}</div></div>`;
 
-      document.getElementById("livePreviewPaper").style.width = widthPx;
+      document.getElementById("livePreviewPaper").style.width = widthPx(w);
       document.getElementById("livePreviewContent").innerHTML = contentMarkup;
-      document.getElementById("settingsPreviewPaper").style.width = widthPx;
+      document.getElementById("settingsPreviewPaper").style.width = widthPx(dw);
       document.getElementById("settingsPreviewContent").innerHTML = designKind === "kitchen"
-        ? `<style>${kitchenCss(w, big, true)}</style><div class="oslip kslip">${buildKitchenInnerHTML(buildSampleOrder(), getActivePage())}</div>`
+        ? `<style>${kitchenCss(dw, big, true)}</style><div class="oslip kslip">${buildKitchenInnerHTML(buildSampleOrder(), getActivePage())}</div>`
         : designKind === "receipt"
-        ? `<style>${orderReceiptCss(w, big, true)}</style><div class="oslip">${buildOrderReceiptInnerHTML(buildSampleOrder(), getActivePage())}</div>`
+        ? `<style>${orderReceiptCss(dw, big, true)}</style><div class="oslip">${buildOrderReceiptInnerHTML(buildSampleOrder(), getActivePage())}</div>`
         : contentMarkup;
     }
 
@@ -11482,8 +11442,7 @@ if (HOST) {
     }
 
     function renderSettingsUI() {
-      const w = Number(settings.width) === 58 ? 58 : 80;
-      document.getElementById("copiesBadge").textContent = `${settings.copies} adet kopya · ${w} mm`;
+      document.getElementById("copiesBadge").textContent = `${settings.copies} adet · ${slipWidth("coupon")} mm`;
       document.getElementById("copiesSelect").value = String(settings.copies);
       document.getElementById("printModeSelect").value = settings.printMode || "roll297";
       document.getElementById("printShiftSelect").value = String(settings.printShift || 0);
@@ -11491,14 +11450,7 @@ if (HOST) {
       document.getElementById("bigFontCheck").checked = Boolean(settings.big);
       document.getElementById("autoClearCheck").checked = Boolean(settings.autoClear);
 
-      document.querySelectorAll(".width-btn").forEach(btn => {
-        const active = Number(btn.dataset.width) === w;
-        btn.classList.toggle("bg-white", active);
-        btn.classList.toggle("text-gray-900", active);
-        btn.classList.toggle("shadow-sm", active);
-        btn.classList.toggle("text-gray-500", !active);
-      });
-
+      renderPrinterSettings();
       renderPreview();
       renderHomeDashboard();
     }
@@ -11509,14 +11461,14 @@ if (HOST) {
           <div class="min-w-0 flex items-center gap-1.5 flex-wrap">
             ${pages.length > 1 && item.pageName ? `<span class="text-[11px] font-extrabold px-1.5 py-0.5 rounded bg-white border border-gray-200 text-gray-700 shrink-0">${esc(item.pageIcon || "🍽️")} ${esc(item.pageName)}</span>` : ""}
             <span class="text-xs font-bold px-2 py-0.5 rounded-md shrink-0 ${item.isGift ? "bg-brand-light text-brand-dark border border-brand-mid" : "bg-gray-200 text-gray-800"}">
-              ${item.isGift ? "🎁 İkramlı" : "🧾 İkramsız"}
+              ${item.isGift ? "İkramlı" : "İkramsız"}
             </span>
-            ${item.fromTrendyol ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 shrink-0">🛵 API</span>` : ""}
-            ${item.noteReply ? `<span class="text-[11px] font-bold px-1.5 py-0.5 rounded-md shrink-0 bg-emerald-100 text-emerald-800">📝 Notlu</span>` : ""}
+            ${item.fromTrendyol ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 shrink-0">Otomatik</span>` : ""}
+            ${item.noteReply ? `<span class="text-[11px] font-bold px-1.5 py-0.5 rounded-md shrink-0 bg-emerald-100 text-emerald-800">Notlu</span>` : ""}
             <span class="font-bold text-gray-900 truncate">${esc(item.name || "İsimsiz")}</span>
             <span class="text-xs text-gray-400 shrink-0">${esc(item.time)}</span>
           </div>
-          <button type="button" data-reprint="${idx}" class="shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white border border-gray-300 text-gray-700 hover:bg-gray-100 active:scale-95 transition">🖨 Tekrar</button>
+          <button type="button" data-reprint="${idx}" class="shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white border border-gray-300 text-gray-700 hover:bg-gray-100 active:scale-95 transition">Tekrar</button>
         </div>
       `).join("");
     }
@@ -11553,14 +11505,14 @@ if (HOST) {
             <div class="flex items-center gap-1.5 flex-wrap">
               <span class="font-extrabold text-gray-900">${esc(o.customerName || "İSİMSİZ")}</span>
               <span class="text-[11px] font-bold px-1.5 py-0.5 rounded ${o.isGift ? "bg-brand-light text-brand-dark border border-brand-mid" : "bg-gray-200 text-gray-800"}">
-                ${o.isGift ? "🎁 İkramlı" : "🧾 İkramsız"}
+                ${o.isGift ? "İkramlı" : "İkramsız"}
               </span>
-              ${o.autoNoteReply ? `<span class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">📝 Notlu</span>` : ""}
+              ${o.autoNoteReply ? `<span class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">Notlu</span>` : ""}
               <span class="text-gray-400">#${esc(o.orderNumber)}</span>
             </div>
             <div class="text-[11px] text-gray-500 truncate mt-0.5">${esc(o.matchedReason)}</div>
           </div>
-          <button type="button" data-ty-print="${i}" class="shrink-0 px-2.5 py-1.5 rounded-lg font-bold bg-white border border-gray-300 text-gray-800 hover:bg-gray-100 active:scale-95 transition">🖨 Bas</button>
+          <button type="button" data-ty-print="${i}" class="shrink-0 px-2.5 py-1.5 rounded-lg font-bold bg-white border border-gray-300 text-gray-800 hover:bg-gray-100 active:scale-95 transition">Bas</button>
         </div>
       `).join(""));
       orderListEl._orders = orders;
@@ -11612,8 +11564,9 @@ if (HOST) {
             <span class="min-w-0 flex-1"><span class="block text-[15px] font-extrabold text-gray-900 truncate">${esc(toTurkishUpper(p.brandName || "RESTORAN"))}</span><span class="block text-xs text-gray-600">${esc(sub)}</span></span>
             <span class="text-xs font-extrabold px-2.5 py-1 rounded-md whitespace-nowrap ${cls}">${text}</span>
             <button type="button" data-integration-edit="${esc(p.id)}" aria-label="${esc(p.brandName)} entegrasyonunu ${ready ? "düzenle" : "bağla"}" class="min-h-[38px] px-4 rounded-xl text-sm font-bold active:scale-95 transition ${ready ? "bg-white border border-gray-300 text-gray-800 hover:bg-gray-50" : "bg-gray-900 hover:bg-black text-white"}">${ready ? "Düzenle" : "Bağla"}</button>
+            <button type="button" data-integration-delete="${esc(p.id)}" title="Sil" aria-label="${esc(p.brandName)} restoranını sil" class="w-[38px] h-[38px] grid place-items-center rounded-xl border border-gray-300 text-red-700 hover:bg-red-50 active:scale-95 transition"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button>
           </li>`;
-      }).join(""));
+      }).join("") || `<li class="py-8 text-center text-sm text-gray-700">Kayıtlı restoran yok. Eklemek için <b>＋ Yeni</b>'ye basın.</li>`);
     }
 
     function applyTrendyolStatusUI(st) {
@@ -11634,7 +11587,7 @@ if (HOST) {
       stateBadge.textContent = running ? "Dinliyor" : err ? "Hata" : "Kapalı";
       stateBadge.className = `text-[11px] font-extrabold px-2 py-0.5 rounded-md ${running ? "bg-emerald-100 text-emerald-800" : err ? "bg-red-100 text-red-700" : "bg-gray-100 text-gray-600"}`;
       statusMsg.textContent = st.message + (st.lastCheck ? ` (${st.lastCheck})` : "");
-      pollBtn.textContent = st.isPolling ? "⏹ Durdur" : "▶ Başlat";
+      pollBtn.textContent = st.isPolling ? "Durdur" : "Başlat";
       pollBtn.className = `px-4 py-2 rounded-xl text-xs font-extrabold text-white active:scale-95 transition ${st.isPolling ? "bg-red-600 hover:bg-red-700" : "bg-emerald-600 hover:bg-emerald-700"}`;
       pollBtn.dataset.polling = st.isPolling ? "1" : "0";
       if (st.recentOrders) renderOrdersListInto("tyOrderList", st.recentOrders.slice(0, 15), st.pageId);
@@ -11649,7 +11602,7 @@ if (HOST) {
         box.classList.add("hidden");
         box.textContent = "";
       } else {
-        box.textContent = "⚠️ " + msg;
+        box.textContent = msg;
         box.classList.remove("hidden");
       }
     }
@@ -11723,7 +11676,7 @@ if (HOST) {
       const ok = await openConfirmModal({
         title: isRollback ? `Eski Sürüme Dön (${release.tag})` : `Tam Sürüm Güncelleme (${release.tag})`,
         message: `${release.tag} kurulum dosyası indirilecek ve FeroPos yeniden başlatılacak.\n\nRestoran ve API ayarlarınız silinmez.`,
-        okText: isRollback ? "⏪ Geri Dön" : "⬇️ İndir ve Kur",
+        okText: isRollback ? "Bu sürüme dön" : "İndir ve kur",
         danger: isRollback
       });
       if (!ok) return;
@@ -11766,7 +11719,6 @@ if (HOST) {
     document.getElementById("headerSettingsBtn").addEventListener("click", () => navigateTo("settings", { tab: activeSettingsTab }));
     document.getElementById("headerTrendyolPill").addEventListener("click", () => navigateTo("orders"));
 
-    document.getElementById("homeStoreSelect").addEventListener("change", e => selectPage(e.target.value));
     document.getElementById("homeToggleAllPollBtn").addEventListener("click", toggleAllIntegrations);
 
     // Otomatik onay ve otomatik fiş birbirinden bağımsız açılıp kapanır
@@ -12141,24 +12093,31 @@ if (HOST) {
       toast(`${copy.brandName} oluşturuldu. Store ID girip kaydedin.`, "ok");
     });
 
-    document.getElementById("deletePageBtn").addEventListener("click", async () => {
-      if (pages.length <= 1) return toast("En az 1 restoran kalmalıdır.", "warn");
-      const cur = getActivePage();
+    async function deleteRestaurant(pageId) {
+      const pg = pages.find(p => p.id === pageId);
+      if (!pg) return;
       const ok = await openConfirmModal({
         title: "Restoranı sil",
-        message: `“${cur.brandName}” FeroPos'tan silinsin mi? API bilgileri ve fiş tasarımı da silinir. Trendyol'daki restoranınız etkilenmez.`,
-        okText: "🗑 Sil",
+        message: `“${pg.brandName}” FeroPos'tan silinsin mi? ${hasApiCreds(pg) ? "API bilgileri ve fiş ayarları da silinir, siparişleri artık buraya düşmez. Trendyol'daki restoranınız etkilenmez." : "Fiş ayarları da silinir."} İstediğiniz zaman ＋ Yeni ile tekrar ekleyebilirsiniz.`,
+        okText: "Sil",
         danger: true
       });
-      if (!ok) return;
-      stopPagePolling(cur.id, false);
-      pollers.delete(cur.id);
-      pages = pages.filter(p => p.id !== cur.id);
-      activePageId = pages[0].id;
+      if (!ok || !pages.includes(pg)) return;
+      stopPagePolling(pageId, false);
+      pollers.delete(pageId);
+      stoppedByUser.delete(pageId);
+      if (integrationWaiting?.id === pageId) integrationWaiting = null;
+      pages = pages.filter(p => p !== pg);
+      if (activePageId === pageId) activePageId = pages[0]?.id || "";
+      delete lastPollAt[pageId];
+      await persistKey("lastPollAt", lastPollAt);
       await savePagesState();
       closeIntegration();
-      toast(`🗑 ${cur.brandName} silindi.`);
-    });
+      renderSettingsTabs();
+      renderStoreStatus();
+      checkStoreAlarm();
+      toast(`${pg.brandName} silindi.`);
+    }
 
     document.getElementById("toggleGiftSettingBtn").addEventListener("click", async () => {
       const pg = getActivePage();
@@ -12200,6 +12159,7 @@ if (HOST) {
     const closeNewPageModal = () => newPageModal.classList.add("hidden");
 
     document.getElementById("addPageBtn").addEventListener("click", openNewPageModal);
+    document.addEventListener("click", e => { if (e.target.closest("[data-add-store]")) openNewPageModal(); });
     document.getElementById("homeAddPageBtn").addEventListener("click", openNewPageModal);
     document.getElementById("financeRetryBtn").addEventListener("click", mountFinanceApp);
     document.getElementById("homeFinanceEye").addEventListener("click", () => { financeShown = !financeShown; renderFinanceSummary(); });
@@ -12227,6 +12187,7 @@ if (HOST) {
       activePageId = newPg.id;
       await savePagesState();
       closeNewPageModal();
+      if (currentView === "home") navigateTo("settings", { tab: "integrations" });
       if (currentView === "settings" && activeSettingsTab === "integrations") openIntegration(newPg.id);
       toast(`${brand} eklendi.`, "ok");
     });
@@ -12258,13 +12219,26 @@ if (HOST) {
       });
     });
 
-    document.querySelectorAll(".width-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        settings.width = Number(btn.dataset.width) === 58 ? 58 : 80;
-        persistKey("settings", settings);
-        renderSettingsUI();
-        toast(`Kağıt genişliği: ${settings.width} mm`);
-      });
+    const savePrinters = () => { persistKey("settings", settings); renderSettingsUI(); };
+    document.getElementById("printerRows").addEventListener("change", e => {
+      const { slipPrinter: kind, slipWidth: widthOf } = e.target.dataset;
+      const conf = settings.printers[kind || widthOf];
+      if (kind) conf.name = e.target.value;
+      if (widthOf === "receipt") settings.width = Number(e.target.value);
+      else if (widthOf) conf.width = Number(e.target.value);
+      if (kind === "receipt") mirrorPrinters();
+      savePrinters();
+    });
+    document.getElementById("printerRows").addEventListener("click", e => {
+      const btn = e.target.closest("[data-slip-test]");
+      if (btn) testSlip(btn.dataset.slipTest);
+    });
+    document.getElementById("storePrinterRows").addEventListener("change", e => {
+      const pg = pages.find(p => p.id === e.target.dataset.storePrinter);
+      if (!pg) return;
+      pg.ownPrinter = e.target.value;
+      mirrorPrinters();
+      savePrinters();
     });
     document.getElementById("copiesSelect").addEventListener("change", e => {
       settings.copies = Number(e.target.value) || 1;
@@ -12275,14 +12249,14 @@ if (HOST) {
       settings.printMode = e.target.value || "roll297";
       persistKey("settings", settings);
       renderSettingsUI();
-      toast("Termal sayfa modu güncellendi.", "ok");
+      toast("Kâğıt boyu kaydedildi.", "ok");
     });
     [["printShiftSelect", "printShift"], ["printTrimSelect", "printTrim"]].forEach(([id, key]) => {
       document.getElementById(id).addEventListener("change", e => {
         settings[key] = Number(e.target.value) || 0;
         persistKey("settings", settings);
         renderSettingsUI();
-        toast("Kaydedildi. “Test Fişi Yazdır” ile kontrol edin.", "ok");
+        toast("Kaydedildi. “Dene” ile kontrol edin.", "ok");
       });
     });
     document.getElementById("bigFontCheck").addEventListener("change", e => {
@@ -12295,11 +12269,8 @@ if (HOST) {
       persistKey("settings", settings);
       renderSettingsUI();
     });
-    document.getElementById("silentTestPrintBtn").addEventListener("click", () => {
-      triggerPrint(previewMode === "gift", document.getElementById("customerName").value || "TEST", noteReplyOn, { silent: true });
-    });
     document.getElementById("dialogTestPrintBtn").addEventListener("click", () => {
-      triggerPrint(previewMode === "gift", document.getElementById("customerName").value || "TEST", noteReplyOn, { silent: false });
+      testSlip("receipt", false);
     });
 
     const handleReprintClick = e => {
@@ -12317,7 +12288,7 @@ if (HOST) {
       const ok = await openConfirmModal({
         title: "Geçmişi Temizle",
         message: "Tüm yazdırma geçmişi ve rapor sayaçları temizlensin mi?",
-        okText: "🗑 Temizle",
+        okText: "Temizle",
         danger: true
       });
       if (!ok) return;
@@ -12335,7 +12306,6 @@ if (HOST) {
       pg.apiKey = document.getElementById("tyApiKey").value.trim();
       pg.apiSecret = document.getElementById("tyApiSecret").value.trim();
       pg.executorEmail = document.getElementById("tyEmail").value.trim();
-      pg.printerName = document.getElementById("tyPrinterSelect").value;
       pg.triggerStatuses = document.getElementById("tyStatuses").value;
       pg.firstNameOnly = document.getElementById("tyFirstNameOnly").checked;
       pg.autoNoteReply = document.getElementById("tyAutoNoteReply").checked;
@@ -12345,8 +12315,9 @@ if (HOST) {
 
     document.getElementById("integrationBackBtn").addEventListener("click", closeIntegration);
     document.getElementById("integrationList").addEventListener("click", e => {
-      const btn = e.target.closest("[data-integration-edit]");
-      if (btn) openIntegration(btn.dataset.integrationEdit);
+      const { integrationEdit, integrationDelete } = e.target.closest("[data-integration-edit], [data-integration-delete]")?.dataset || {};
+      if (integrationEdit) openIntegration(integrationEdit);
+      if (integrationDelete) deleteRestaurant(integrationDelete);
     });
     document.getElementById("tySaveBtn").addEventListener("click", async () => {
       const pg = readTrendyolFormIntoActivePage();
@@ -12455,7 +12426,7 @@ if (HOST) {
       if (savedSettings && typeof savedSettings === "object") settings = { ...settings, ...savedSettings };
 
       const savedPages = loadedStore.pages || lsGet("feropos_pages", null) || lsGet("hp_kupon_pages_v1", null);
-      if (Array.isArray(savedPages) && savedPages.length) {
+      if (Array.isArray(savedPages)) {   // Boş liste de kayıttır: silinen restoran geri gelmesin
         pages = savedPages.map(p => createDefaultPage(p));
       }
 
@@ -12483,8 +12454,18 @@ if (HOST) {
         await persistKey("autoStartRepaired1151", true);
       }
 
+      // Eskiden yazıcı her restoranın içinde seçiliyordu; aynı yazıcılarla devam eder
+      if (!settings.printers) {
+        const names = pages.map(p => p.printerName || "");
+        settings.printers = { receipt: { name: names.includes("") ? "" : names[0] || "" }, kitchen: { name: "" }, coupon: { name: "" } };
+        await persistKey("settings", settings);
+      }
+      const unsorted = pages.filter(p => p.ownPrinter === undefined);   // Yalnızca o restoran için seçilen yazıcı
+      unsorted.forEach(p => { p.ownPrinter = p.printerName === settings.printers.receipt.name ? "" : p.printerName || ""; });
+      if (unsorted.length && savedPages) await persistKey("pages", pages);
+
       const savedActiveId = loadedStore.activePageId || lsGet("feropos_activePageId", null) || lsGet("hp_kupon_active_page_v1", null);
-      activePageId = pages.some(p => p.id === savedActiveId) ? savedActiveId : pages[0].id;
+      activePageId = pages.some(p => p.id === savedActiveId) ? savedActiveId : pages[0]?.id || "";
 
       const savedHistory = loadedStore.history || lsGet("feropos_history", null) || lsGet("hp_kupon_history_v2", null);
       if (Array.isArray(savedHistory)) printHistory = savedHistory.slice(0, 1000);
@@ -12532,19 +12513,13 @@ if (HOST) {
       if (isDesktop) {
         document.getElementById("dialogTestPrintBtn").classList.remove("hidden");
 
-        try {
-          availablePrinters = await window.electronAPI.getPrinters();
-          const sel = document.getElementById("tyPrinterSelect");
-          sel.innerHTML = `<option value="">Windows Varsayılan Yazıcısı</option>` +
-            availablePrinters.map(p => `<option value="${esc(p.name)}">${esc(p.displayName)}${p.isDefault ? " (Varsayılan)" : ""}</option>`).join("");
-        } catch {}
+        await loadPrinters();
 
         try {
           const ota = await window.electronAPI.otaGetState();
           if (ota) {
             const ver = ota.appVersion || UI_VERSION;
-            document.getElementById("headerVersionTag").textContent =
-              ota.activeSource === "ota" && ota.activeSha ? `v${ver} · ${ota.activeSha.slice(0, 7)}` : `v${ver}`;
+            document.getElementById("headerVersionTag").title = `Program ${ver}`;   // Etiket, yüklü FeroPos sürümünü gösterir
             document.getElementById("otaActiveBadge").textContent =
               ota.activeSource === "ota" && ota.activeSha
                 ? `Arayüz ${UI_VERSION} (${ota.activeSha.slice(0, 7)}) · Program ${ver}`
@@ -12638,7 +12613,7 @@ if (HOST) {
           const ok = await openConfirmModal({
             title: "Gömülü Sürüme Dön",
             message: "Uygulamanın kurulumdaki orijinal arayüzüne dönmek istiyor musunuz?\n\nRestoran ve API ayarlarınız korunur.",
-            okText: "🛡️ Gömülü Sürüme Dön",
+            okText: "Kurulumdaki sürüme dön",
             danger: true
           });
           if (ok) await window.electronAPI.otaResetBundled();
@@ -12699,7 +12674,7 @@ if (HOST) {
           }
         });
         if (startedCount > 0 && isDesktop) {
-          toast(`🛵 ${startedCount} mağaza entegrasyonu otomatik başlatıldı.`, "ok");
+          toast(`🛵 ${startedCount} restoran dinleniyor.`, "ok");
         }
         setInterval(keepPolling, 30 * 1000);
         if (isDesktop) window.electronAPI.signalReady();
