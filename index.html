@@ -15,7 +15,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -113,78 +113,65 @@
 
     /* Online Sipariş ekranı */
     .ob-icon { width: 36px; height: 36px; border-radius: 8px; display: grid; place-items: center; flex-shrink: 0; transition: background-color .15s ease; }
-    .ob-icon:hover { background: #e5e7eb; }
-    .ob-tab { padding: 0 clamp(10px, 1.6vw, 26px); font-size: 15px; font-weight: 600; color: #64748b; border-bottom: 3px solid transparent; border-top: 3px solid transparent; white-space: nowrap; }
-    .ob-tab:hover { color: #1f3247; }
-    .ob-tab.is-active { color: #1f3247; font-weight: 700; border-bottom-color: #2a8f6d; }
+    .ob-icon:hover { background: var(--b-e5e7eb); }
+    .ob-tab { padding: 0 clamp(10px, 1.6vw, 26px); font-size: 15px; font-weight: 600; color: var(--t-64748b); border-bottom: 3px solid transparent; border-top: 3px solid transparent; white-space: nowrap; }
+    .ob-tab:hover { color: var(--t-1f3247); }
+    .ob-tab.is-active { color: var(--t-1f3247); font-weight: 700; border-bottom-color: var(--l-2a8f6d); }
     .qs { display: block; width: clamp(146px, 11.4vw, 172px); }
-    .qs-label { display: block; margin-bottom: 4px; font-size: 13px; font-weight: 600; color: #475569; white-space: nowrap; }
+    .qs-label { display: block; margin-bottom: 4px; font-size: 13px; font-weight: 600; color: var(--t-475569); white-space: nowrap; }
     /* Üst çubuk: tek satır, ince. Boyutlar Ayarlar > Arayüz sayfasından gelir (--ui-*) */
     .ob-bar { zoom: var(--ui-bar, 1); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 6px 0; flex-shrink: 0; }
     .ob-top { zoom: var(--ui-bar, 1); }
     .ob-bar button, .ob-bar label { white-space: nowrap; }
-    .qb-store { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 9px; border-radius: 7px; font-size: 13px; font-weight: 600; color: #fff; background: #55616f; }
+    .qb-store { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 9px; border-radius: 7px; font-size: 13px; font-weight: 600; color: var(--t-ffffff); background: var(--b-55616f); }
     .qb-store > #storeQuickText, .qb-store > .qb-text { font-weight: 700; }
     .qb-store:hover { filter: brightness(.92); }
-    .qb-store.is-on { background: #237a5d; }
-    .qb-store.is-off { background: #b42318; }
-    .qb-store.is-mixed { background: #a34507; }
-    .qb-sw { display: inline-flex; align-items: center; gap: 7px; height: 28px; font-size: 13px; font-weight: 600; color: #334155; }
-    .qb-knob { width: 32px; height: 18px; padding: 2px; border-radius: 99px; background: #8b97a4; flex-shrink: 0; transition: background-color .15s ease; }
-    .qb-knob::before { content: ""; display: block; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .15s ease; }
-    .is-on > .qb-knob { background: #237a5d; }
+    .qb-store.is-on { background: var(--b-237a5d); }
+    .qb-store.is-off { background: var(--b-b42318); }
+    .qb-store.is-mixed { background: var(--b-a34507); }
+    .qb-sw { display: inline-flex; align-items: center; gap: 7px; height: 28px; font-size: 13px; font-weight: 600; color: var(--t-334155); }
+    .qb-knob { width: 32px; height: 18px; padding: 2px; border-radius: 99px; background: var(--b-8b97a4); flex-shrink: 0; transition: background-color .15s ease; }
+    .qb-knob::before { content: ""; display: block; width: 14px; height: 14px; border-radius: 50%; background: var(--b-ffffff); transition: transform .15s ease; }
+    .is-on > .qb-knob { background: var(--b-237a5d); }
     .is-on > .qb-knob::before { transform: translateX(14px); }
-    .qb-sel { height: 26px; padding: 0 4px; border-radius: 6px; border: 1px solid #c3cad3; background: #fff; font-size: 13px; font-weight: 700; color: #1f3247; cursor: pointer; }
-    .qb-hide { height: 28px; padding: 0 4px; font-size: 12px; font-weight: 500; color: #5b6978; text-decoration: underline; text-underline-offset: 3px; }
-    .qb-counts { display: inline-flex; align-items: baseline; gap: 12px; margin-left: auto; font-size: 13px; font-weight: 500; color: #475569; white-space: nowrap; }
-    .qb-counts b { font-size: 16px; font-weight: 800; color: #1f3247; font-variant-numeric: tabular-nums; }
+    .qb-sel { height: 26px; padding: 0 4px; border-radius: 6px; border: 1px solid var(--l-c3cad3); background: var(--b-ffffff); font-size: 13px; font-weight: 700; color: var(--t-1f3247); cursor: pointer; }
+    .qb-hide { height: 28px; padding: 0 4px; font-size: 12px; font-weight: 500; color: var(--t-5b6978); text-decoration: underline; text-underline-offset: 3px; }
+    .qb-counts { display: inline-flex; align-items: baseline; gap: 12px; margin-left: auto; font-size: 13px; font-weight: 500; color: var(--t-475569); white-space: nowrap; }
+    .qb-counts b { font-size: 16px; font-weight: 800; color: var(--t-1f3247); font-variant-numeric: tabular-nums; }
     .ob-bar .ob-chip { height: 28px; padding: 0 9px; border-radius: 7px; }
     /* Arayüz ayarları: önizleme gerçek ekranın küçültülmüş hâlidir */
-    .ui-stage { position: relative; overflow: hidden; border: 1px solid #c3cad3; border-radius: 10px; background: #eef1f5; }
+    .ui-stage { position: relative; overflow: hidden; border: 1px solid var(--l-c3cad3); border-radius: 10px; background: var(--b-eef1f5); }
     .ui-stage > div { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-    .ui-stage .ov { padding-left: 20px; padding-right: 20px; max-width: none; margin: 0; }
+    .ui-frame { display: flex; flex-direction: column; background: var(--ground); }
     .ui-range { display: grid; grid-template-columns: minmax(0, 1fr) 32px 32px; gap: 4px 6px; align-items: center; }
-    .ui-range input { width: 100%; accent-color: #237a5d; cursor: pointer; }
-    .ui-range button { width: 32px; height: 32px; border-radius: 8px; border: 1px solid #c3cad3; background: #fff; font-size: 17px; font-weight: 700; line-height: 1; color: #334155; }
-    .ui-range button:hover { background: #f1f3f6; }
-    .ob-field { height: 40px; padding: 0 10px; border-radius: 8px; border: 1px solid #c3cad3; background: #fff; font-size: 14px; font-weight: 600; color: #1f3247; }
-    .ob-chip { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #c3cad3; background: #fff; font-size: 13px; font-weight: 600; color: #334155; white-space: nowrap; }
-    .ob-chip:hover { background: #f1f3f6; }
-    .ob-chip.is-active { background: #1f3247; border-color: #1f3247; color: #fff; }
+    .ui-range input { width: 100%; accent-color: var(--b-237a5d); cursor: pointer; }
+    .ui-range button { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--l-c3cad3); background: var(--b-ffffff); font-size: 17px; font-weight: 700; line-height: 1; color: var(--t-334155); }
+    .ui-range button:hover { background: var(--b-f1f3f6); }
+    .ob-field { height: 40px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--l-c3cad3); background: var(--b-ffffff); font-size: 14px; font-weight: 600; color: var(--t-1f3247); }
+    .ob-chip { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--l-c3cad3); background: var(--b-ffffff); font-size: 13px; font-weight: 600; color: var(--t-334155); white-space: nowrap; }
+    .ob-chip:hover { background: var(--b-f1f3f6); }
+    .ob-chip.is-active { background: var(--b-1f3247); border-color: var(--l-1f3247); color: var(--t-ffffff); }
     .ob-board { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
     .ob-col { min-width: 0; }
-    .ob-title { zoom: var(--ui-title, 1); display: flex; align-items: center; gap: 8px; margin-bottom: 5px; font-size: 15px; font-weight: 700; color: #1f3247; }
-    .ob-count { min-width: 26px; padding: 1px 8px; border-radius: 99px; background: #dfe3e8; color: #475569; font-size: 13px; text-align: center; font-variant-numeric: tabular-nums; }
-    .ob-count.has { background: #2a8f6d; color: #fff; }
-    .ob-grid { display: flex; flex-wrap: wrap; gap: 4px 10px; text-align: left; }   /* Sütun çok daralırsa "Durumu" alta iner */
-    .ob-grid > * { flex: 30 1 80px; min-width: 0; }
-    .ob-grid > :nth-child(2) { flex: 40 1 94px; }
-    .ob-head { flex-wrap: nowrap; }
-    .ob-head { zoom: var(--ui-title, 1); padding: 6px 12px; border-radius: 8px 8px 0 0; background: #c9ced5; font-size: 13px; font-weight: 700; color: #334155; }
-    .ob-body { background: #fff; border: 1px solid #d5dae0; border-top: 0; border-radius: 0 0 8px 8px; }
-    .ob-row { border-bottom: 1px solid #e2e6eb; }
+    .ob-title { zoom: var(--ui-title, 1); display: flex; align-items: center; gap: 8px; margin-bottom: 5px; font-size: 15px; font-weight: 700; color: var(--t-1f3247); }
+    .ob-count { min-width: 26px; padding: 1px 8px; border-radius: 99px; background: var(--b-dfe3e8); color: var(--t-475569); font-size: 13px; text-align: center; font-variant-numeric: tabular-nums; }
+    .ob-count.has { background: var(--b-2a8f6d); color: var(--t-ffffff); }
+    .ob-body { background: var(--b-ffffff); border: 1px solid var(--l-d5dae0); border-top: 0; border-radius: 0 0 8px 8px; }
+    .ob-row { border-bottom: 1px solid var(--l-e2e6eb); }
     .ob-row:last-child { border-bottom: 0; }
-    /* Satırın rengi müşterinin önceki puanıdır; puanı olmayan beyaz kalır */
-    .ob-row.rate-good { background: #d8f3e4; box-shadow: inset 6px 0 0 #2a8f6d; }
-    .ob-row.rate-mid { background: #fdefbd; box-shadow: inset 6px 0 0 #d9930d; }
-    .ob-row.rate-bad { background: #fbd9d5; box-shadow: inset 6px 0 0 #c9281b; }
-    .ob-row[class*="rate-"] { border-bottom-color: #fff; border-bottom-width: 3px; }
-    .ob-row[class*="rate-"] :is(.ob-open, .ob-btns) { padding-left: 16px; }
-    .ob-row[class*="rate-"] :is([class*="5b6978"], [class*="64748b"]) { color: #3a4858; }
-    .ob-row.rate-good [data-rating] { color: #125240; } .ob-row.rate-mid [data-rating] { color: #6b4100; } .ob-row.rate-bad [data-rating] { color: #931a10; }
     .ob-open { zoom: var(--ui-card, 1); display: block; width: 100%; padding: calc(10px * var(--ui-gap, 1)) 12px; text-align: left; }
     .ob-open:hover { background: rgba(31, 50, 71, .04); }
     .ob-btns { zoom: var(--ui-btn, 1); display: flex; gap: 8px; padding: 0 12px calc(10px * var(--ui-gap, 1)); }
     .ob-btns button { min-height: 38px; padding: 0 8px; border-radius: 8px; white-space: nowrap; }
-    .ob-empty { padding: 14px 12px; text-align: center; font-size: 14px; font-weight: 500; color: #64748b; }
-    .ob-late { color: #b42318; font-weight: 700; }
+    .ob-empty { padding: 14px 12px; text-align: center; font-size: 14px; font-weight: 500; color: var(--t-64748b); }
+    .ob-late { color: var(--t-b42318); font-weight: 700; }
     .ob-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; }
-    .ob-table th { position: sticky; top: 0; z-index: 1; padding: 9px 10px; background: #c9ced5; font-size: 13px; font-weight: 700; color: #334155; text-align: left; white-space: nowrap; }
+    .ob-table th { position: sticky; top: 0; z-index: 1; padding: 9px 10px; background: var(--b-c9ced5); font-size: 13px; font-weight: 700; color: var(--t-334155); text-align: left; white-space: nowrap; }
     .ob-table th:first-child { border-radius: 8px 0 0 0; }
     .ob-table th:last-child { border-radius: 0 8px 0 0; }
-    .ob-table td { padding: 9px 10px; border-bottom: 1px solid #e2e6eb; background: #fff; color: #334155; vertical-align: top; }
+    .ob-table td { padding: 9px 10px; border-bottom: 1px solid var(--l-e2e6eb); background: var(--b-ffffff); color: var(--t-334155); vertical-align: top; }
     .ob-table tbody tr { cursor: pointer; }
-    .ob-table tbody tr:hover td { background: #f3f6f9; }
+    .ob-table tbody tr:hover td { background: var(--b-f3f6f9); }
     @media (max-width: 900px) { .ob-wide { display: none; } }
     @media (max-width: 640px) { .ob-table th, .ob-table td { padding: 9px 6px; } .ob-table { font-size: 13px; } .ob-table td * { white-space: normal; } .ob-scroll { overflow-x: auto; } .qs { width: calc(50% - 6px); } .ob-mid, .ob-desk { display: none; } }
     /* Geniş ekranda sayfa sabit durur, her sütun kendi içinde kayar */
@@ -198,100 +185,100 @@
     }
     [data-hist-more] { min-height: 40px; }
     summary::-webkit-details-marker { display: none; }
-    button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid #2a8f6d; outline-offset: 2px; }
+    button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--l-2a8f6d); outline-offset: 2px; }
 
     /* ===== Raporlar ===== */
-    .rp-tab { padding: 0 2px; height: 42px; font-size: 14px; font-weight: 600; color: #5b6978; border-bottom: 3px solid transparent; white-space: nowrap; }
-    .rp-tab:hover { color: #1f3247; }
-    .rp-tab.is-active { color: #1f3247; font-weight: 700; border-bottom-color: #2a8f6d; }
-    .rp-card { background: #fff; border: 1px solid #d5dae0; border-radius: 12px; padding: 14px 16px; min-width: 0; }
-    .rp-card h3 { font-size: 15px; font-weight: 700; color: #1f3247; }
-    .rp-note { font-size: 13px; color: #5b6978; line-height: 1.45; }
-    .rp-delta { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; white-space: nowrap; color: #5b6978; }
-    .rp-delta.good { color: #1d664e; }
-    .rp-delta.bad { color: #b42318; }
-    .rp-table { width: 100%; border-collapse: collapse; font-size: 14px; color: #334155; }
-    .rp-table th { padding: 6px 8px; font-size: 12px; font-weight: 600; color: #5b6978; text-align: right; border-bottom: 1px solid #d5dae0; white-space: nowrap; }
-    .rp-table td { padding: 8px; text-align: right; border-bottom: 1px solid #edf0f3; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .rp-table th:first-child, .rp-table td:first-child { text-align: left; padding-left: 0; white-space: normal; font-weight: 600; color: #1f3247; }
+    .rp-tab { padding: 0 2px; height: 42px; font-size: 14px; font-weight: 600; color: var(--t-5b6978); border-bottom: 3px solid transparent; white-space: nowrap; }
+    .rp-tab:hover { color: var(--t-1f3247); }
+    .rp-tab.is-active { color: var(--t-1f3247); font-weight: 700; border-bottom-color: var(--l-2a8f6d); }
+    .rp-card { background: var(--b-ffffff); border: 1px solid var(--l-d5dae0); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+    .rp-card h3 { font-size: 15px; font-weight: 700; color: var(--t-1f3247); }
+    .rp-note { font-size: 13px; color: var(--t-5b6978); line-height: 1.45; }
+    .rp-delta { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; white-space: nowrap; color: var(--t-5b6978); }
+    .rp-delta.good { color: var(--t-1d664e); }
+    .rp-delta.bad { color: var(--t-b42318); }
+    .rp-table { width: 100%; border-collapse: collapse; font-size: 14px; color: var(--t-334155); }
+    .rp-table th { padding: 6px 8px; font-size: 12px; font-weight: 600; color: var(--t-5b6978); text-align: right; border-bottom: 1px solid var(--l-d5dae0); white-space: nowrap; }
+    .rp-table td { padding: 8px; text-align: right; border-bottom: 1px solid var(--l-edf0f3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .rp-table th:first-child, .rp-table td:first-child { text-align: left; padding-left: 0; white-space: normal; font-weight: 600; color: var(--t-1f3247); }
     .rp-table th:last-child, .rp-table td:last-child { padding-right: 0; }
     .rp-table tr:last-child td { border-bottom: 0; }
     .rp-chart { position: relative; }
     .rp-chart svg { display: block; width: 100%; overflow: visible; }
-    .rp-tip { position: absolute; top: 0; z-index: 2; pointer-events: none; padding: 7px 10px; border-radius: 8px; background: #1f3247; color: #fff; font-size: 12px; line-height: 1.5; white-space: nowrap; box-shadow: 0 4px 14px rgba(15, 23, 42, .25); }
+    .rp-tip { position: absolute; top: 0; z-index: 2; pointer-events: none; padding: 7px 10px; border-radius: 8px; background: var(--b-1f3247); color: var(--t-ffffff); font-size: 12px; line-height: 1.5; white-space: nowrap; box-shadow: 0 4px 14px rgba(15, 23, 42, .25); }
     .rp-tip b { font-size: 14px; }
-    .rp-key { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: #475569; }
+    .rp-key { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: var(--t-475569); }
     .rp-grid { width: 100%; border-collapse: separate; border-spacing: 2px; font-size: 12px; table-layout: fixed; }
-    .rp-grid th { font-weight: 600; color: #5b6978; padding: 2px 0; text-align: center; }
+    .rp-grid th { font-weight: 600; color: var(--t-5b6978); padding: 2px 0; text-align: center; }
     .rp-grid th:first-child { width: 34px; text-align: left; }
     .rp-grid td { height: 28px; border-radius: 4px; text-align: center; font-variant-numeric: tabular-nums; }
-    .rp-map { position: relative; height: min(62vh, 560px); min-height: 320px; overflow: hidden; border-radius: 10px; background: #e9edf1; cursor: grab; touch-action: none; user-select: none; }
+    .rp-map { position: relative; height: min(62vh, 560px); min-height: 320px; overflow: hidden; border-radius: 10px; background: var(--b-e9edf1); cursor: grab; touch-action: none; user-select: none; }
     .rp-map.is-drag { cursor: grabbing; }
     .rp-map img { position: absolute; width: 256px; height: 256px; max-width: none; filter: grayscale(1) contrast(.9) brightness(1.06); }
     .rp-map canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
     .rp-map .rp-zoom { position: absolute; right: 10px; top: 10px; display: grid; gap: 6px; }
-    .rp-map .rp-zoom button { width: 44px; height: 44px; border-radius: 10px; background: #fff; border: 1px solid #c3cad3; font-size: 22px; font-weight: 700; color: #1f3247; box-shadow: 0 1px 4px rgba(15, 23, 42, .18); }
-    .rp-map .rp-attr { position: absolute; right: 0; bottom: 0; padding: 2px 6px; background: rgba(255, 255, 255, .85); font-size: 11px; color: #334155; }
+    .rp-map .rp-zoom button { width: 44px; height: 44px; border-radius: 10px; background: var(--b-ffffff); border: 1px solid var(--l-c3cad3); font-size: 22px; font-weight: 700; color: var(--t-1f3247); box-shadow: 0 1px 4px rgba(15, 23, 42, .18); }
+    .rp-map .rp-attr { position: absolute; right: 0; bottom: 0; padding: 2px 6px; background: rgba(255, 255, 255, .85); font-size: 11px; color: var(--t-334155); }
     @media (max-width: 480px) { .rp-table { font-size: 13px; } .rp-table td, .rp-table th { padding-left: 5px; padding-right: 5px; } .rp-card { padding: 13px 12px; } .rp-grid { font-size: 11px; border-spacing: 1px; } .rp-grid td { height: 26px; } }
     .rp-table th:last-child { white-space: normal; }
     @media (max-width: 360px) { .rp-table .rp-delta { white-space: normal; font-size: 12px; } .rp-table td, .rp-table th { padding-left: 4px; padding-right: 4px; } }
     /* Trendyol Takibi */
-    .wt-badge { display: inline-block; min-width: 19px; margin-left: 5px; padding: 0 5px; border-radius: 99px; background: #b42318; color: #fff; font-size: 12px; line-height: 19px; font-weight: 700; text-align: center; vertical-align: 1px; }
-    .wt-pill { display: inline-block; padding: 2px 9px; border-radius: 7px; background: #eef1f4; font-size: 12px; font-weight: 700; color: #475569; white-space: nowrap; }
-    .wt-pill.ok { background: #dcf3e8; color: #17583f; } .wt-pill.warn { background: #fdf0d2; color: #7a4a00; } .wt-pill.bad { background: #fde4e1; color: #a11b10; }
-    .wt-row { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid #edf0f3; }
+    .wt-badge { display: inline-block; min-width: 19px; margin-left: 5px; padding: 0 5px; border-radius: 99px; background: var(--b-b42318); color: var(--t-ffffff); font-size: 12px; line-height: 19px; font-weight: 700; text-align: center; vertical-align: 1px; }
+    .wt-pill { display: inline-block; padding: 2px 9px; border-radius: 7px; background: var(--b-eef1f4); font-size: 12px; font-weight: 700; color: var(--t-475569); white-space: nowrap; }
+    .wt-pill.ok { background: var(--b-dcf3e8); color: var(--t-17583f); } .wt-pill.warn { background: var(--b-fdf0d2); color: var(--t-7a4a00); } .wt-pill.bad { background: var(--b-fde4e1); color: var(--t-a11b10); }
+    .wt-row { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--l-edf0f3); }
     .wt-row:last-child { border-bottom: 0; }
-    .wt-row time { flex-shrink: 0; min-width: 42px; font-size: 14px; font-weight: 600; line-height: 22px; color: #5b6978; font-variant-numeric: tabular-nums; }
-    .wt-dot { width: 10px; height: 10px; margin-top: 6px; border-radius: 50%; background: #a3aebb; flex-shrink: 0; }
-    .wt-dot.ok { background: #2a8f6d; } .wt-dot.warn { background: #d9930d; } .wt-dot.bad { background: #c9281b; }
+    .wt-row time { flex-shrink: 0; min-width: 42px; font-size: 14px; font-weight: 600; line-height: 22px; color: var(--t-5b6978); font-variant-numeric: tabular-nums; }
+    .wt-dot { width: 10px; height: 10px; margin-top: 6px; border-radius: 50%; background: var(--b-a3aebb); flex-shrink: 0; }
+    .wt-dot.ok { background: var(--b-2a8f6d); } .wt-dot.warn { background: var(--b-d9930d); } .wt-dot.bad { background: var(--b-c9281b); }
     .acc-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 38px; min-height: 34px; padding: 0 10px; border: 1px solid #c3cad3; border-radius: 12px; background: #fff; font-size: 12px; font-weight: 700; color: #1f3247; white-space: nowrap; }
     .acc-btn:hover { background: #f3f6f9; } .acc-btn svg { width: 17px; height: 17px; }
     .acc-btn.is-in { width: 36px; min-width: 36px; height: 36px; padding: 0; border-radius: 50%; border-color: transparent; background: #2a8f6d; color: #fff; }
     .acc-btn.is-in:hover { background: #237a5d; } .acc-face { font-size: 15px; font-weight: 800; }
     .acc-dot { position: absolute; right: -1px; bottom: -1px; width: 11px; height: 11px; border: 2px solid #fff; border-radius: 50%; background: #16a34a; } .acc-dot.is-bad { background: #dc2626; }
     .fm .acc-btn { min-height: 38px; }
-    .wt-btn { min-height: 34px; padding: 0 12px; border: 1px solid #c3cad3; border-radius: 8px; background: #fff; font-size: 13px; font-weight: 700; color: #1f3247; white-space: nowrap; flex-shrink: 0; }
-    .wt-btn:hover { background: #f3f6f9; }
-    .wt-alert { margin-bottom: 12px; padding: 12px 16px; border: 1px solid #f1b5ae; border-radius: 12px; background: #fff5f4; color: #7c1a11; font-size: 14px; }
+    .wt-btn { min-height: 34px; padding: 0 12px; border: 1px solid var(--l-c3cad3); border-radius: 8px; background: var(--b-ffffff); font-size: 13px; font-weight: 700; color: var(--t-1f3247); white-space: nowrap; flex-shrink: 0; }
+    .wt-btn:hover { background: var(--b-f3f6f9); }
+    .wt-alert { margin-bottom: 12px; padding: 12px 16px; border: 1px solid var(--l-f1b5ae); border-radius: 12px; background: var(--b-fff5f4); color: var(--t-7c1a11); font-size: 14px; }
     .wt-alert h3 { font-size: 15px; font-weight: 700; }
     .wt-alert li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; }
     .wt-key { display: inline-block; width: 14px; height: 14px; border: 2px solid; border-radius: 4px; }
     .fm .wt-btn { min-height: 42px; }
-    .hk-bar { display: flex; gap: 2px; height: 8px; margin-top: 8px; border-radius: 99px; overflow: hidden; background: #eef1f4; }
-    .hk-bar i { display: block; height: 100%; } .hk-net { background: #2a8f6d; } .hk-cut { background: #d9660d; } .hk-off { background: #9aa7b5; }
+    .hk-bar { display: flex; gap: 2px; height: 8px; margin-top: 8px; border-radius: 99px; overflow: hidden; background: var(--b-eef1f4); }
+    .hk-bar i { display: block; height: 100%; } .hk-net { background: var(--b-2a8f6d); } .hk-cut { background: var(--b-d9660d); } .hk-off { background: var(--b-9aa7b5); }
     .hk-dot { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; }
     .hk-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 10px; }
-    .hk-item { border: 1px solid #dfe4ea; border-radius: 12px; padding: 12px 14px; background: #fbfcfd; min-width: 0; }
-    .hk-table { width: 100%; margin-top: 8px; font-size: 14px; color: #334155; font-variant-numeric: tabular-nums; }
+    .hk-item { border: 1px solid var(--l-dfe4ea); border-radius: 12px; padding: 12px 14px; background: var(--b-fbfcfd); min-width: 0; }
+    .hk-table { width: 100%; margin-top: 8px; font-size: 14px; color: var(--t-334155); font-variant-numeric: tabular-nums; }
     .hk-table th, .hk-table td { padding: 4px 0 4px 10px; text-align: right; font-weight: 500; white-space: nowrap; }
     .hk-table th[scope=row] { padding-left: 0; text-align: left; white-space: normal; }
-    .hk-table thead th { font-size: 12px; font-weight: 600; color: #5b6978; }
-    .hk-table .k-cut td { color: #a34507; font-weight: 700; }
-    .hk-table .k-net th, .hk-table .k-net td { border-top: 1px solid #dfe4ea; padding-top: 7px; font-size: 15px; font-weight: 800; color: #1c6b50; }
-    .hk-sum { margin-top: 12px; font-size: 14px; color: #334155; }
-    .hk-total { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 6px 0; padding: 10px 14px; border-radius: 12px; background: #e3f5ec; color: #14543f; font-size: 15px; font-weight: 700; }
+    .hk-table thead th { font-size: 12px; font-weight: 600; color: var(--t-5b6978); }
+    .hk-table .k-cut td { color: var(--t-a34507); font-weight: 700; }
+    .hk-table .k-net th, .hk-table .k-net td { border-top: 1px solid var(--l-dfe4ea); padding-top: 7px; font-size: 15px; font-weight: 800; color: var(--t-1c6b50); }
+    .hk-sum { margin-top: 12px; font-size: 14px; color: var(--t-334155); }
+    .hk-total { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 6px 0; padding: 10px 14px; border-radius: 12px; background: var(--b-e3f5ec); color: var(--t-14543f); font-size: 15px; font-weight: 700; }
     .hk-total dd { font-size: 22px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .hk-list { display: grid; gap: 8px; }
-    .hk-order { background: #fff; border: 1px solid #d5dae0; border-radius: 12px; padding: 12px 16px; min-width: 0; }
+    .hk-order { background: var(--b-ffffff); border: 1px solid var(--l-d5dae0); border-radius: 12px; padding: 12px 16px; min-width: 0; }
     .hk-head { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; }
     .ry-item { display: flex; flex-direction: column; border-left-width: 5px; }
-    .ry-item.good { border-left-color: #2a8f6d; } .ry-item.mid { border-left-color: #d9930d; } .ry-item.bad { border-left-color: #c9281b; }
+    .ry-item.good { border-left-color: var(--l-2a8f6d); } .ry-item.mid { border-left-color: var(--l-d9930d); } .ry-item.bad { border-left-color: var(--l-c9281b); }
     .ry-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
     @media (min-width: 860px) { .ry-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } .ry-cards { max-height: min(430px, 52vh); overflow-y: auto; } }
-    .ry-quote { padding: 12px 14px; border-radius: 12px; background: #f1f4f7; } .ry-quote.good { background: #e3f5ec; } .ry-quote.mid { background: #fdf3cf; } .ry-quote.bad { background: #fce5e2; }
+    .ry-quote { padding: 12px 14px; border-radius: 12px; background: var(--b-f1f4f7); } .ry-quote.good { background: var(--b-e3f5ec); } .ry-quote.mid { background: var(--b-fdf3cf); } .ry-quote.bad { background: var(--b-fce5e2); }
     .ry-cards { display: grid; gap: 8px; margin-top: 10px; align-content: start; }
-    .ry-card { display: block; width: 100%; padding: 11px 14px; border: 1px solid #c9d1da; border-radius: 12px; background: #fff; text-align: left; }
-    .ry-card:hover { background: #f5f8fa; } .ry-card.is-active { border-color: #2a8f6d; background: #eefaf4; box-shadow: inset 0 0 0 1px #2a8f6d; }
-    .ry-card b, .ry-line b { display: block; font-size: 14px; font-weight: 700; color: #1f3247; } .ry-card span, .ry-line p { display: block; margin-top: 2px; font-size: 14px; line-height: 1.45; color: #475569; }
-    .ry-ai { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; min-height: 48px; padding: 0 16px; border: 1.5px solid #5b4bb7; border-radius: 12px; background: #f3f1fd; color: #45379b; font-size: 15px; font-weight: 700; }
-    .ry-ai:hover { background: #e8e4fb; } .ry-ai:disabled { opacity: .75; } .ry-ai svg { width: 20px; height: 20px; flex: 0 0 auto; }
-    .ry-line { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 11px 14px; border: 1px solid #dfe4ea; border-radius: 12px; }
+    .ry-card { display: block; width: 100%; padding: 11px 14px; border: 1px solid var(--l-c9d1da); border-radius: 12px; background: var(--b-ffffff); text-align: left; }
+    .ry-card:hover { background: var(--b-f5f8fa); } .ry-card.is-active { border-color: var(--l-2a8f6d); background: var(--b-eefaf4); box-shadow: inset 0 0 0 1px var(--l-2a8f6d); }
+    .ry-card b, .ry-line b { display: block; font-size: 14px; font-weight: 700; color: var(--t-1f3247); } .ry-card span, .ry-line p { display: block; margin-top: 2px; font-size: 14px; line-height: 1.45; color: var(--t-475569); }
+    .ry-ai { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; min-height: 48px; padding: 0 16px; border: 1.5px solid var(--l-5b4bb7); border-radius: 12px; background: var(--b-f3f1fd); color: var(--t-45379b); font-size: 15px; font-weight: 700; }
+    .ry-ai:hover { background: var(--b-e8e4fb); } .ry-ai:disabled { opacity: .75; } .ry-ai svg { width: 20px; height: 20px; flex: 0 0 auto; }
+    .ry-line { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 11px 14px; border: 1px solid var(--l-dfe4ea); border-radius: 12px; }
     .ry-radio { position: relative; } .ry-radio input { position: absolute; opacity: 0; }
-    .ry-radio span { display: block; padding: 9px 8px; border: 1px solid #c9d1da; border-radius: 12px; text-align: center; font-size: 12px; color: #475569; cursor: pointer; } .ry-radio b { display: block; font-size: 14px; color: #1f3247; }
-    .ry-radio input:checked + span { border-color: #2a8f6d; background: #eefaf4; box-shadow: inset 0 0 0 1px #2a8f6d; } .ry-radio input:focus-visible + span { outline: 2px solid #1d5fa8; outline-offset: 2px; }
+    .ry-radio span { display: block; padding: 9px 8px; border: 1px solid var(--l-c9d1da); border-radius: 12px; text-align: center; font-size: 12px; color: var(--t-475569); cursor: pointer; } .ry-radio b { display: block; font-size: 14px; color: var(--t-1f3247); }
+    .ry-radio input:checked + span { border-color: var(--l-2a8f6d); background: var(--b-eefaf4); box-shadow: inset 0 0 0 1px var(--l-2a8f6d); } .ry-radio input:focus-visible + span { outline: 2px solid var(--l-1d5fa8); outline-offset: 2px; }
     .fm .fm-only.wt-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding-top: 10px; }
-    .fm .wt-switch button { height: 42px; white-space: nowrap; border-radius: 10px; border: 1px solid #c3cad3; background: #fff; font-size: 15px; font-weight: 700; color: #475569; }
-    .fm .wt-switch .is-active { background: #1f3247; border-color: #1f3247; color: #fff; }
+    .fm .wt-switch button { height: 42px; white-space: nowrap; border-radius: 10px; border: 1px solid var(--l-c3cad3); background: var(--b-ffffff); font-size: 15px; font-weight: 700; color: var(--t-475569); }
+    .fm .wt-switch .is-active { background: var(--b-1f3247); border-color: var(--l-1f3247); color: var(--t-ffffff); }
     .fm #watchTools .ob-chip, .fm #wtBody .ob-chip { height: 40px; flex-shrink: 0; }
     .fm #reportTools .ob-chip { height: 40px; flex-shrink: 0; }
     .fm #reportTools .ob-field { height: 40px; }
@@ -302,7 +289,7 @@
     .fm #storeAlarm button { min-height: 44px; }
 
     /* ===== Telefon (FeroPos Mobil): html.fm ===== */
-    :root { --alarm: 0px; --chrome: calc(56px + var(--alarm)); }
+    :root { --alarm: 0px; --head: 56px; --chrome: calc(var(--head) + var(--alarm)); }
     .fm-nav, .fm-only { display: none; }
     html.fm { --chrome: calc(58px + var(--alarm) + env(safe-area-inset-bottom, 0px)); -webkit-text-size-adjust: 100%; }
     html.fm.fm-courier { --chrome: calc(44px + var(--alarm)); }
@@ -333,7 +320,6 @@
     .fm .ob-bar .qb-sel { height: 36px; padding: 0 8px; }
     .fm .ob-bar .ob-chip { height: 38px; padding: 0 12px; }
     .fm #ordersStoreCards { flex: 1 0 100%; margin: 0 -12px; padding: 0 12px; }
-    .fm .ob-head { display: none; }
     .fm .ob-title { font-size: 17px; margin-bottom: 7px; }
     .fm .ob-body { border-top: 1px solid #d5dae0; border-radius: 12px; overflow: hidden; }
     .fm .ob-row { border-bottom-width: 6px; }
@@ -341,7 +327,6 @@
     .fm .ob-btns button { min-height: 46px; font-size: 15px; }
     .fm #ordersConnBar button { min-height: 44px; }
     .fm .ob-empty { padding: 11px 12px; }
-    @media (max-width: 359px) { .fm #fmTitle { display: none; } .fm-nav > button { font-size: 11px; } }
     /* Geçmiş */
     .fm #histPresets { flex: 1 0 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -12px; padding: 0 12px; }
     .fm #histPresets .ob-chip { height: 40px; flex-shrink: 0; }
@@ -353,6 +338,165 @@
     .fm #ordersHistoryPanel .qs:last-child { width: 100% !important; flex-basis: auto; }
     .fm .ob-table td { padding-top: 12px; padding-bottom: 12px; }
     @media (min-width: 1000px) { .fm .ov:not(.hidden) { height: calc(100dvh - var(--chrome)); } .fm .ob-body { overflow-y: auto; } .fm #ordersHistoryPanel .qs { width: auto !important; } }
+
+    /* Renkler. Sipariş sayfaları (.fx) açık renkte ilk, koyu renkte (.dk) ikinci değeri alır; öbür sayfalar eski rengiyle kalır */
+    :root { --ground: #F5F2FA; --bar: #2B1B3D; --tray: #E8E2F2; --traynew: #FFE4D3; --card: #FFFFFF; --hover: rgba(43,27,61,.035); --ink: #2B1B3D; --soft: #5E4F73; --line: #D9CFE7; --tool: #FFFFFF; --good: #D3F2E1; --goodt: #0B5B40; --mid: #FFEDB0; --midt: #6B4600; --bad: #FFD9D8; --badt: #97141F; --track: rgba(43,27,61,.12); --quiet: rgba(43,27,61,.08); --quiet2: rgba(43,27,61,.14); --go: #0E7F58; --go2: #0A6A49; --hot: #CF4A0E; --red: #C9242F; --ring1: #0E8A5F; --ring2: #E8590C; --ring3: #C9242F; --late: #B21B26; --disc: #DCD2EA; --disct: #2B1B3D; --chip: #FFFFFF; --chip2: #EEE7F6; --chipon: #2B1B3D; --chipont: #FFFFFF; --off: #8C7FA0; --ready: #E5DCF2; --readyt: #4A2F6B; --h0: #F3F0F8; --h1: #D3EEE1; --h2: #A3DCC3; --h3: #66BE9D; --h4: #23835F; --h5: #0E6B4A; --h6: #0A4631; --hlo: #2B1B3D; --hhi: #FFFFFF; --star: #D48806; --starno: #CBBFDA; --s0: #E8590C; --s1: #7A3FF2; --s2: #0E8A5F; --s3: #1D6FD1; --s4: #C2255C; --s5: #A87400; }
+    .dk { --ground: #160D21; --bar: #2E1D42; --tray: #22152F; --traynew: #40211A; --card: #34224A; --hover: rgba(255,255,255,.05); --ink: #F8F4FD; --soft: #C9BCDB; --line: #57407A; --tool: #22152F; --good: #11483A; --goodt: #A6F0CF; --mid: #524008; --midt: #FFE08A; --bad: #5A1B27; --badt: #FFC2C2; --track: rgba(255,255,255,.16); --quiet: rgba(255,255,255,.13); --quiet2: rgba(255,255,255,.2); --go: #0F8259; --go2: #13966A; --hot: #CF4A0E; --red: #C9242F; --ring1: #35D39A; --ring2: #FF8A4C; --ring3: #FF6B74; --late: #FF9BA1; --disc: #4B3566; --disct: #FFFFFF; --chip: #2E1D42; --chip2: #3C2954; --chipon: #F8F4FD; --chipont: #2B1B3D; --off: #7D6C95; --ready: #4B3566; --readyt: #E9DDF9; --h0: #3C2954; --h1: #1F4A43; --h2: #1B6150; --h3: #177358; --h4: #1FA57B; --h5: #35C496; --h6: #7CF0C6; --hlo: #F8F4FD; --hhi: #0B1F18; --star: #FFC24A; --starno: #6F5A8A; --s0: #FF8A4C; --s1: #A98BFF; --s2: #35D39A; --s3: #6FB1FF; --s4: #FF7FA8; --s5: #E8B93A; }
+    :root { --b-000000: #000000; --b-047857: #047857; --b-059669: #059669; --b-065f46: #065f46; --b-0f172a: #0f172a; --b-10b981: #10b981; --b-111827: #111827; --b-1d664e: #1d664e; --b-1f3247: #1f3247; --b-237a5d: #237a5d; --b-2a8f6d: #2a8f6d; --b-4f46e5: #4f46e5; --b-55616f: #55616f; --b-8b97a4: #8b97a4; --b-9aa7b5: #9aa7b5; --b-9ca3af: #9ca3af; --b-a34507: #a34507; --b-a3aebb: #a3aebb; --b-b42318: #b42318; --b-b45309: #b45309; --b-b91c1c: #b91c1c; --b-c7d2fe: #c7d2fe; --b-c9281b: #c9281b; --b-c9ced5: #c9ced5; --b-d1d5db: #d1d5db; --b-d1fae5: #d1fae5; --b-d9660d: #d9660d; --b-d9930d: #d9930d; --b-dbeafe: #dbeafe; --b-dc2626: #dc2626; --b-dcf3e8: #dcf3e8; --b-dfe3e8: #dfe3e8; --b-e0e7ff: #e0e7ff; --b-e0f2fe: #e0f2fe; --b-e3f5ec: #e3f5ec; --b-e5e7eb: #e5e7eb; --b-e8e4fb: #e8e4fb; --b-e9edf1: #e9edf1; --b-ecfdf5: #ecfdf5; --b-eef1f4: #eef1f4; --b-eef1f5: #eef1f5; --b-eef2ff: #eef2ff; --b-eefaf4: #eefaf4; --b-ef4444: #ef4444; --b-f0f9ff: #f0f9ff; --b-f0fdfa: #f0fdfa; --b-f1f3f6: #f1f3f6; --b-f1f4f7: #f1f4f7; --b-f1f4f8: #f1f4f8; --b-f1f5f9: #f1f5f9; --b-f3f1fd: #f3f1fd; --b-f3f4f6: #f3f4f6; --b-f3f6f9: #f3f6f9; --b-f59e0b: #f59e0b; --b-f5f3ff: #f5f3ff; --b-f5f8fa: #f5f8fa; --b-f8fafc: #f8fafc; --b-f9fafb: #f9fafb; --b-fbfcfd: #fbfcfd; --b-fce5e2: #fce5e2; --b-fde4e1: #fde4e1; --b-fdf0d2: #fdf0d2; --b-fdf3cf: #fdf3cf; --b-fee2e2: #fee2e2; --b-fef2f2: #fef2f2; --b-fef3c7: #fef3c7; --b-fff5f4: #fff5f4; --b-fffbeb: #fffbeb; --b-ffffff: #ffffff; --f-237a5d: #237a5d; --f-5b6978: #5b6978; --f-8b97a4: #8b97a4; --f-b4bcc6: #b4bcc6; --f-e6eaee: #e6eaee; --f-ffffff: #ffffff; --l-10b981: #10b981; --l-1d5fa8: #1d5fa8; --l-1f3247: #1f3247; --l-2a8f6d: #2a8f6d; --l-5b4bb7: #5b4bb7; --l-99f6e4: #99f6e4; --l-9ca3af: #9ca3af; --l-a7f3d0: #a7f3d0; --l-bae6fd: #bae6fd; --l-c3cad3: #c3cad3; --l-c7d2fe: #c7d2fe; --l-c9281b: #c9281b; --l-c9d1da: #c9d1da; --l-cbd5e1: #cbd5e1; --l-d1d5db: #d1d5db; --l-d5dae0: #d5dae0; --l-d9930d: #d9930d; --l-ddd6fe: #ddd6fe; --l-dfe4ea: #dfe4ea; --l-e2e6eb: #e2e6eb; --l-e2e8f0: #e2e8f0; --l-e5e7eb: #e5e7eb; --l-edf0f3: #edf0f3; --l-f1b5ae: #f1b5ae; --l-f3f4f6: #f3f4f6; --l-fca5a5: #fca5a5; --l-fde68a: #fde68a; --l-fecaca: #fecaca; --t-000000: #000000; --t-0369a1: #0369a1; --t-047857: #047857; --t-064e3b: #064e3b; --t-065f46: #065f46; --t-075985: #075985; --t-082f49: #082f49; --t-0c4a6e: #0c4a6e; --t-0f172a: #0f172a; --t-0f766e: #0f766e; --t-111827: #111827; --t-14543f: #14543f; --t-17583f: #17583f; --t-1c6b50: #1c6b50; --t-1d5fa8: #1d5fa8; --t-1d664e: #1d664e; --t-1e293b: #1e293b; --t-1e40af: #1e40af; --t-1f2937: #1f2937; --t-1f3247: #1f3247; --t-237a5d: #237a5d; --t-312e81: #312e81; --t-334155: #334155; --t-3730a3: #3730a3; --t-374151: #374151; --t-4338ca: #4338ca; --t-451a03: #451a03; --t-45379b: #45379b; --t-475569: #475569; --t-4b5563: #4b5563; --t-5b6978: #5b6978; --t-64748b: #64748b; --t-6b7280: #6b7280; --t-6b7785: #6b7785; --t-6d28d9: #6d28d9; --t-78350f: #78350f; --t-7a4a00: #7a4a00; --t-7c1a11: #7c1a11; --t-8b97a4: #8b97a4; --t-92400e: #92400e; --t-991b1b: #991b1b; --t-9ca3af: #9ca3af; --t-a11b10: #a11b10; --t-a34507: #a34507; --t-b42318: #b42318; --t-b45309: #b45309; --t-b91c1c: #b91c1c; --t-d1d5db: #d1d5db; --t-f59e0b: #f59e0b; --t-fca5a5: #fca5a5; --t-ffedd5: #ffedd5; --t-ffffff: #ffffff; }
+    .fx { --b-000000: #2b1b3d; --b-047857: #0e7f58; --b-059669: #0e7f58; --b-065f46: #0e7f58; --b-0f172a: #2b1b3d; --b-10b981: #0e7f58; --b-111827: #2b1b3d; --b-1d664e: #0e7f58; --b-1f3247: #2b1b3d; --b-237a5d: #0e7f58; --b-2a8f6d: #0e7f58; --b-4f46e5: #5b4bb7; --b-55616f: #2b1b3d; --b-8b97a4: #8c7fa0; --b-9aa7b5: #8c7fa0; --b-9ca3af: #8c7fa0; --b-a34507: #d9930d; --b-a3aebb: #8c7fa0; --b-b42318: #c9242f; --b-b45309: #d9930d; --b-b91c1c: #c9242f; --b-c7d2fe: #eae4fb; --b-c9281b: #c9242f; --b-c9ced5: #e0d8ec; --b-d1d5db: #e0d8ec; --b-d1fae5: #d8f4e5; --b-d9660d: #d9930d; --b-d9930d: #d9930d; --b-dbeafe: #e1eeff; --b-dc2626: #c9242f; --b-dcf3e8: #d8f4e5; --b-dfe3e8: #e0d8ec; --b-e0e7ff: #e1eeff; --b-e0f2fe: #e1eeff; --b-e3f5ec: #d8f4e5; --b-e5e7eb: #efeaf6; --b-e8e4fb: #eae4fb; --b-e9edf1: #e9e4f2; --b-ecfdf5: #d8f4e5; --b-eef1f4: #f6f3fb; --b-eef1f5: #f5f2fa; --b-eef2ff: #f6f3fb; --b-eefaf4: #d8f4e5; --b-ef4444: #c9242f; --b-f0f9ff: #f6f3fb; --b-f0fdfa: #d8f4e5; --b-f1f3f6: #f6f3fb; --b-f1f4f7: #f6f3fb; --b-f1f4f8: #f6f3fb; --b-f1f5f9: #f6f3fb; --b-f3f1fd: #f6f3fb; --b-f3f4f6: #f6f3fb; --b-f3f6f9: #f6f3fb; --b-f59e0b: #d9930d; --b-f5f3ff: #f6f3fb; --b-f5f8fa: #f6f3fb; --b-f8fafc: #f6f3fb; --b-f9fafb: #f6f3fb; --b-fbfcfd: #ffffff; --b-fce5e2: #ffe3e2; --b-fde4e1: #ffe3e2; --b-fdf0d2: #fff0c4; --b-fdf3cf: #fff0c4; --b-fee2e2: #ffe3e2; --b-fef2f2: #ffe3e2; --b-fef3c7: #fff0c4; --b-fff5f4: #ffe3e2; --b-fffbeb: #fff0c4; --b-ffffff: #ffffff; --f-237a5d: #0e8a5f; --f-5b6978: #5e4f73; --f-8b97a4: #7a6b8e; --f-b4bcc6: #d9cfe7; --f-e6eaee: #ede7f4; --f-ffffff: #ffffff; --l-10b981: #0e7f58; --l-1d5fa8: #1d5fa8; --l-1f3247: #2b1b3d; --l-2a8f6d: #0e7f58; --l-5b4bb7: #5b4bb7; --l-99f6e4: #9fdfc2; --l-9ca3af: #d9cfe7; --l-a7f3d0: #9fdfc2; --l-bae6fd: #b9d5f8; --l-c3cad3: #d9cfe7; --l-c7d2fe: #cbbdf2; --l-c9281b: #c9242f; --l-c9d1da: #d9cfe7; --l-cbd5e1: #d9cfe7; --l-d1d5db: #d9cfe7; --l-d5dae0: #d9cfe7; --l-d9930d: #d9930d; --l-ddd6fe: #cbbdf2; --l-dfe4ea: #d9cfe7; --l-e2e6eb: #ede7f4; --l-e2e8f0: #ede7f4; --l-e5e7eb: #ede7f4; --l-edf0f3: #ede7f4; --l-f1b5ae: #f6b6b5; --l-f3f4f6: #ede7f4; --l-fca5a5: #f6b6b5; --l-fde68a: #f2d489; --l-fecaca: #f6b6b5; --t-000000: #2b1b3d; --t-0369a1: #1d5fa8; --t-047857: #0b5b40; --t-064e3b: #0b5b40; --t-065f46: #0b5b40; --t-075985: #1d5fa8; --t-082f49: #1d5fa8; --t-0c4a6e: #1d5fa8; --t-0f172a: #2b1b3d; --t-0f766e: #0b5b40; --t-111827: #2b1b3d; --t-14543f: #0b5b40; --t-17583f: #0b5b40; --t-1c6b50: #0b5b40; --t-1d5fa8: #1d5fa8; --t-1d664e: #0b5b40; --t-1e293b: #2b1b3d; --t-1e40af: #1d5fa8; --t-1f2937: #2b1b3d; --t-1f3247: #2b1b3d; --t-237a5d: #0b5b40; --t-312e81: #4a2f8b; --t-334155: #43335a; --t-3730a3: #4a2f8b; --t-374151: #43335a; --t-4338ca: #4a2f8b; --t-451a03: #6b4600; --t-45379b: #4a2f8b; --t-475569: #43335a; --t-4b5563: #43335a; --t-5b6978: #5e4f73; --t-64748b: #5e4f73; --t-6b7280: #5e4f73; --t-6b7785: #5e4f73; --t-6d28d9: #4a2f8b; --t-78350f: #6b4600; --t-7a4a00: #6b4600; --t-7c1a11: #a5161f; --t-8b97a4: #7a6b8e; --t-92400e: #6b4600; --t-991b1b: #a5161f; --t-9ca3af: #7a6b8e; --t-a11b10: #a5161f; --t-a34507: #6b4600; --t-b42318: #a5161f; --t-b45309: #6b4600; --t-b91c1c: #a5161f; --t-d1d5db: #7a6b8e; --t-f59e0b: #6b4600; --t-fca5a5: #ffffff; --t-ffedd5: #ffffff; --t-ffffff: #ffffff; }
+    .dk .fx { --b-000000: #5a4478; --b-047857: #0f8259; --b-059669: #0f8259; --b-065f46: #0f8259; --b-0f172a: #5a4478; --b-10b981: #0f8259; --b-111827: #5a4478; --b-1d664e: #0f8259; --b-1f3247: #5a4478; --b-237a5d: #0f8259; --b-2a8f6d: #0f8259; --b-4f46e5: #6f5dd0; --b-55616f: #5a4478; --b-8b97a4: #7d6c95; --b-9aa7b5: #7d6c95; --b-9ca3af: #7d6c95; --b-a34507: #d9930d; --b-a3aebb: #7d6c95; --b-b42318: #c9242f; --b-b45309: #d9930d; --b-b91c1c: #c9242f; --b-c7d2fe: #43307a; --b-c9281b: #c9242f; --b-c9ced5: #57407a; --b-d1d5db: #57407a; --b-d1fae5: #14503f; --b-d9660d: #d9930d; --b-d9930d: #d9930d; --b-dbeafe: #1f3a5c; --b-dc2626: #c9242f; --b-dcf3e8: #14503f; --b-dfe3e8: #57407a; --b-e0e7ff: #1f3a5c; --b-e0f2fe: #1f3a5c; --b-e3f5ec: #14503f; --b-e5e7eb: #463161; --b-e8e4fb: #43307a; --b-e9edf1: #3c2954; --b-ecfdf5: #14503f; --b-eef1f4: #3c2954; --b-eef1f5: #160d21; --b-eef2ff: #3c2954; --b-eefaf4: #14503f; --b-ef4444: #c9242f; --b-f0f9ff: #3c2954; --b-f0fdfa: #14503f; --b-f1f3f6: #3c2954; --b-f1f4f7: #3c2954; --b-f1f4f8: #3c2954; --b-f1f5f9: #3c2954; --b-f3f1fd: #3c2954; --b-f3f4f6: #3c2954; --b-f3f6f9: #3c2954; --b-f59e0b: #d9930d; --b-f5f3ff: #3c2954; --b-f5f8fa: #3c2954; --b-f8fafc: #3c2954; --b-f9fafb: #3c2954; --b-fbfcfd: #34224a; --b-fce5e2: #5a1b27; --b-fde4e1: #5a1b27; --b-fdf0d2: #524008; --b-fdf3cf: #524008; --b-fee2e2: #5a1b27; --b-fef2f2: #5a1b27; --b-fef3c7: #524008; --b-fff5f4: #5a1b27; --b-fffbeb: #524008; --b-ffffff: #34224a; --f-237a5d: #35d39a; --f-5b6978: #c9bcdb; --f-8b97a4: #b3a4c8; --f-b4bcc6: #6a5388; --f-e6eaee: #4a3664; --f-ffffff: #34224a; --l-10b981: #0f8259; --l-1d5fa8: #2f6fbf; --l-1f3247: #f8f4fd; --l-2a8f6d: #0f8259; --l-5b4bb7: #6f5dd0; --l-99f6e4: #2a7b62; --l-9ca3af: #6a5388; --l-a7f3d0: #2a7b62; --l-bae6fd: #3a5f8c; --l-c3cad3: #6a5388; --l-c7d2fe: #6a53b0; --l-c9281b: #c9242f; --l-c9d1da: #6a5388; --l-cbd5e1: #6a5388; --l-d1d5db: #6a5388; --l-d5dae0: #6a5388; --l-d9930d: #d9930d; --l-ddd6fe: #6a53b0; --l-dfe4ea: #6a5388; --l-e2e6eb: #4a3664; --l-e2e8f0: #4a3664; --l-e5e7eb: #4a3664; --l-edf0f3: #4a3664; --l-f1b5ae: #8e3340; --l-f3f4f6: #4a3664; --l-fca5a5: #8e3340; --l-fde68a: #7e6417; --l-fecaca: #8e3340; --t-000000: #f8f4fd; --t-0369a1: #a9ceff; --t-047857: #8be8c4; --t-064e3b: #8be8c4; --t-065f46: #8be8c4; --t-075985: #a9ceff; --t-082f49: #a9ceff; --t-0c4a6e: #a9ceff; --t-0f172a: #f8f4fd; --t-0f766e: #8be8c4; --t-111827: #f8f4fd; --t-14543f: #8be8c4; --t-17583f: #8be8c4; --t-1c6b50: #8be8c4; --t-1d5fa8: #a9ceff; --t-1d664e: #8be8c4; --t-1e293b: #f8f4fd; --t-1e40af: #a9ceff; --t-1f2937: #f8f4fd; --t-1f3247: #f8f4fd; --t-237a5d: #8be8c4; --t-312e81: #d9ccff; --t-334155: #e4daf0; --t-3730a3: #d9ccff; --t-374151: #e4daf0; --t-4338ca: #d9ccff; --t-451a03: #ffdb8a; --t-45379b: #d9ccff; --t-475569: #e4daf0; --t-4b5563: #e4daf0; --t-5b6978: #c9bcdb; --t-64748b: #c9bcdb; --t-6b7280: #c9bcdb; --t-6b7785: #c9bcdb; --t-6d28d9: #d9ccff; --t-78350f: #ffdb8a; --t-7a4a00: #ffdb8a; --t-7c1a11: #ffb3b5; --t-8b97a4: #b3a4c8; --t-92400e: #ffdb8a; --t-991b1b: #ffb3b5; --t-9ca3af: #b3a4c8; --t-a11b10: #ffb3b5; --t-a34507: #ffdb8a; --t-b42318: #ffb3b5; --t-b45309: #ffdb8a; --t-b91c1c: #ffb3b5; --t-d1d5db: #b3a4c8; --t-f59e0b: #ffdb8a; --t-fca5a5: #ffffff; --t-ffedd5: #ffffff; --t-ffffff: #ffffff; }
+    .fx :is(.bg-black) { background-color: var(--b-000000); } .fx :is(.bg-emerald-700) { background-color: var(--b-047857); } .fx :is(.bg-emerald-600) { background-color: var(--b-059669); } .fx :is(.bg-emerald-800) { background-color: var(--b-065f46); } .fx :is(.bg-slate-900) { background-color: var(--b-0f172a); } .fx :is(.bg-emerald-500) { background-color: var(--b-10b981); } .fx :is(.bg-gray-900) { background-color: var(--b-111827); } .fx :is(.bg-\[\#1f3247\]) { background-color: var(--b-1f3247); } .fx :is(.bg-\[\#237a5d\]) { background-color: var(--b-237a5d); } .fx :is(.bg-\[\#2a8f6d\]) { background-color: var(--b-2a8f6d); } .fx :is(.bg-indigo-600) { background-color: var(--b-4f46e5); } .fx :is(.bg-gray-400) { background-color: var(--b-9ca3af); } .fx :is(.bg-\[\#b42318\]) { background-color: var(--b-b42318); } .fx :is(.bg-amber-700) { background-color: var(--b-b45309); } .fx :is(.bg-red-700) { background-color: var(--b-b91c1c); } .fx :is(.bg-indigo-200) { background-color: var(--b-c7d2fe); } .fx :is(.bg-gray-300) { background-color: var(--b-d1d5db); } .fx :is(.bg-emerald-100) { background-color: var(--b-d1fae5); } .fx :is(.bg-blue-100) { background-color: var(--b-dbeafe); } .fx :is(.bg-red-600) { background-color: var(--b-dc2626); } .fx :is(.bg-indigo-100) { background-color: var(--b-e0e7ff); } .fx :is(.bg-sky-100) { background-color: var(--b-e0f2fe); } .fx :is(.bg-gray-200) { background-color: var(--b-e5e7eb); } .fx :is(.bg-emerald-50, .bg-emerald-50\/70) { background-color: var(--b-ecfdf5); } .fx :is(.bg-indigo-50) { background-color: var(--b-eef2ff); } .fx :is(.bg-red-500) { background-color: var(--b-ef4444); } .fx :is(.bg-sky-50) { background-color: var(--b-f0f9ff); } .fx :is(.bg-teal-50) { background-color: var(--b-f0fdfa); } .fx :is(.bg-\[\#f1f4f8\]) { background-color: var(--b-f1f4f8); } .fx :is(.bg-slate-100) { background-color: var(--b-f1f5f9); } .fx :is(.bg-gray-100, .bg-gray-100\/80, .bg-gray-100\/90) { background-color: var(--b-f3f4f6); } .fx :is(.bg-amber-500) { background-color: var(--b-f59e0b); } .fx :is(.bg-violet-50) { background-color: var(--b-f5f3ff); } .fx :is(.bg-gray-50) { background-color: var(--b-f9fafb); } .fx :is(.bg-red-100) { background-color: var(--b-fee2e2); } .fx :is(.bg-red-50) { background-color: var(--b-fef2f2); } .fx :is(.bg-amber-100) { background-color: var(--b-fef3c7); } .fx :is(.bg-amber-50) { background-color: var(--b-fffbeb); } .fx :is(.bg-white) { background-color: var(--b-ffffff); } .fx :is(.border-emerald-500) { border-color: var(--l-10b981); } .fx :is(.border-\[\#2a8f6d\]) { border-color: var(--l-2a8f6d); } .fx :is(.border-teal-200) { border-color: var(--l-99f6e4); } .fx :is(.border-gray-400) { border-color: var(--l-9ca3af); } .fx :is(.border-emerald-200) { border-color: var(--l-a7f3d0); } .fx :is(.border-sky-200, .border-sky-200\/80) { border-color: var(--l-bae6fd); } .fx :is(.border-indigo-200) { border-color: var(--l-c7d2fe); } .fx :is(.border-slate-300) { border-color: var(--l-cbd5e1); } .fx :is(.border-gray-300) { border-color: var(--l-d1d5db); } .fx :is(.border-\[\#d5dae0\]) { border-color: var(--l-d5dae0); } .fx :is(.border-violet-200) { border-color: var(--l-ddd6fe); } .fx :is(.border-slate-200) { border-color: var(--l-e2e8f0); } .fx :is(.border-gray-200, .border-gray-200\/80, .divide-gray-200 > :not([hidden]) ~ :not([hidden])) { border-color: var(--l-e5e7eb); } .fx :is(.border-gray-100, .divide-gray-100 > :not([hidden]) ~ :not([hidden])) { border-color: var(--l-f3f4f6); } .fx :is(.border-red-300) { border-color: var(--l-fca5a5); } .fx :is(.border-amber-200) { border-color: var(--l-fde68a); } .fx :is(.border-red-200) { border-color: var(--l-fecaca); } .fx :is(.text-sky-700) { color: var(--t-0369a1); } .fx :is(.text-emerald-700) { color: var(--t-047857); } .fx :is(.text-emerald-900) { color: var(--t-064e3b); } .fx :is(.text-emerald-800) { color: var(--t-065f46); } .fx :is(.text-sky-800) { color: var(--t-075985); } .fx :is(.text-sky-950) { color: var(--t-082f49); } .fx :is(.text-sky-900) { color: var(--t-0c4a6e); } .fx :is(.text-slate-900) { color: var(--t-0f172a); } .fx :is(.text-teal-700) { color: var(--t-0f766e); } .fx :is(.text-gray-900) { color: var(--t-111827); } .fx :is(.text-\[\#1d5fa8\]) { color: var(--t-1d5fa8); } .fx :is(.text-slate-800) { color: var(--t-1e293b); } .fx :is(.text-blue-800) { color: var(--t-1e40af); } .fx :is(.text-gray-800) { color: var(--t-1f2937); } .fx :is(.text-\[\#1f3247\]) { color: var(--t-1f3247); } .fx :is(.text-\[\#237a5d\]) { color: var(--t-237a5d); } .fx :is(.text-indigo-900) { color: var(--t-312e81); } .fx :is(.text-\[\#334155\], .text-slate-700) { color: var(--t-334155); } .fx :is(.text-indigo-800) { color: var(--t-3730a3); } .fx :is(.text-gray-700) { color: var(--t-374151); } .fx :is(.text-indigo-700) { color: var(--t-4338ca); } .fx :is(.text-amber-950) { color: var(--t-451a03); } .fx :is(.text-\[\#475569\], .text-slate-600) { color: var(--t-475569); } .fx :is(.text-gray-600) { color: var(--t-4b5563); } .fx :is(.text-\[\#5b6978\]) { color: var(--t-5b6978); } .fx :is(.text-\[\#64748b\], .text-slate-500) { color: var(--t-64748b); } .fx :is(.text-gray-500) { color: var(--t-6b7280); } .fx :is(.text-\[\#6b7785\]) { color: var(--t-6b7785); } .fx :is(.text-violet-700) { color: var(--t-6d28d9); } .fx :is(.text-amber-900) { color: var(--t-78350f); } .fx :is(.text-\[\#8b97a4\]) { color: var(--t-8b97a4); } .fx :is(.text-amber-800) { color: var(--t-92400e); } .fx :is(.text-red-800) { color: var(--t-991b1b); } .fx :is(.text-gray-400) { color: var(--t-9ca3af); } .fx :is(.text-\[\#b42318\]) { color: var(--t-b42318); } .fx :is(.text-amber-700) { color: var(--t-b45309); } .fx :is(.text-red-700) { color: var(--t-b91c1c); } .fx :is(.text-gray-300) { color: var(--t-d1d5db); } .fx :is(.text-amber-500) { color: var(--t-f59e0b); } .fx :is(.text-red-300) { color: var(--t-fca5a5); } .fx :is(.text-orange-100) { color: var(--t-ffedd5); } .fx :is(.text-white) { color: var(--t-ffffff); } .fx :is([fill="#237a5d"]) { fill: var(--f-237a5d); } .fx :is([fill="#5b6978"]) { fill: var(--f-5b6978); } .fx :is([fill="#8b97a4"]) { fill: var(--f-8b97a4); } .fx :is([fill="#fff"]) { fill: var(--f-ffffff); } .fx :is([stroke="#8b97a4"]) { stroke: var(--f-8b97a4); } .fx :is([stroke="#b4bcc6"]) { stroke: var(--f-b4bcc6); } .fx :is([stroke="#e6eaee"]) { stroke: var(--f-e6eaee); } .fx :is([stroke="#fff"]) { stroke: var(--f-ffffff); } .fx :is(.hover\:bg-black:hover) { background-color: var(--b-000000); } .fx :is(.hover\:bg-emerald-700:hover) { background-color: var(--b-047857); } .fx :is(.hover\:bg-emerald-800:hover) { background-color: var(--b-065f46); } .fx :is(.hover\:bg-\[\#1d664e\]:hover) { background-color: var(--b-1d664e); } .fx :is(.hover\:bg-\[\#237a5d\]:hover) { background-color: var(--b-237a5d); } .fx :is(.hover\:bg-red-700:hover) { background-color: var(--b-b91c1c); } .fx :is(.hover\:bg-gray-200:hover, .hover\:bg-gray-200\/60:hover) { background-color: var(--b-e5e7eb); } .fx :is(.hover\:bg-emerald-50:hover) { background-color: var(--b-ecfdf5); } .fx :is(.hover\:bg-gray-100:hover, .hover\:bg-gray-100\/80:hover) { background-color: var(--b-f3f4f6); } .fx :is(.hover\:bg-slate-50:hover) { background-color: var(--b-f8fafc); } .fx :is(.hover\:bg-gray-50:hover) { background-color: var(--b-f9fafb); } .fx :is(.hover\:bg-red-100:hover) { background-color: var(--b-fee2e2); } .fx :is(.hover\:bg-red-50:hover) { background-color: var(--b-fef2f2); } .fx :is(.hover\:text-black:hover) { color: var(--t-000000); }
+    /* ===== Sipariş ekranlarının görünümü (.fx). Büyüklükler Ayarlar > Arayüz'deki --ui-* değerleriyle çarpılır ===== */
+    .fx { font-family: Rubik, Inter, "Segoe UI", system-ui, sans-serif; color: var(--ink); }
+    body.on-orders { background: var(--ground); }
+    .fx .rounded-2xl { border-radius: 26px; } .fx .rounded-xl { border-radius: 18px; } .fx .rounded-lg, .fx .rounded-md { border-radius: 12px; }
+    .fx button.rounded-xl, .fx button.rounded-lg, .fx a.rounded-xl { border-radius: 999px; }
+    .fx .font-extrabold, .fx .font-bold { font-weight: 600; } .fx .font-semibold { font-weight: 500; }
+    .fx :is(button, select, input, textarea):focus-visible { outline: 3px solid var(--ring2); outline-offset: 2px; }
+    .fx .ob-go { background: var(--go); color: #fff; } .fx .ob-go:hover { background: var(--go2); }
+    .fx .ob-no { background: var(--quiet); color: var(--ink); } .fx .ob-no:hover { background: var(--quiet2); }
+    .on-orders > header { display: none; }
+    body:not(.on-orders) #ordersHead { display: none; }
+    .ob-headwrap { padding: 10px 16px 0; background: var(--ground); flex-shrink: 0; }
+    #ordersHead { position: sticky; top: 0; z-index: 30; }
+    .fx .bg-brand { background-color: var(--hot); } .fx .qb-knob::before { background: #fff; }
+
+    /* Üst çubuk */
+    .fx .ob-top, .fx.ob-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 6px 14px; height: auto; padding: 6px 8px; border: 0; border-radius: 30px; background: var(--bar); color: #fff; }
+    .fx .ob-home { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 4px; border-radius: 99px; background: rgba(255, 255, 255, .12); color: #fff; font-size: 15px; font-weight: 600; white-space: nowrap; }
+    .fx .ob-home i { width: 32px; height: 32px; border-radius: 50%; background: var(--hot); display: grid; place-items: center; font-size: 18px; font-style: normal; font-weight: 700; }
+    .fx .ob-home:hover, .fx .ob-top .ob-icon:hover { background: rgba(255, 255, 255, .22); }
+    .fx .ob-tab { height: 40px; padding: 0 clamp(9px, 1.05vw, 16px); border: 0; border-radius: 99px; font-size: 15px; font-weight: 500; color: #e6dcf2; }
+    .fx .ob-tab:hover { background: rgba(255, 255, 255, .1); color: #fff; }
+    .fx .ob-tab.is-active { background: #fff; color: #2b1b3d; font-weight: 600; }
+    .fx .ob-top .ob-icon { width: 40px; height: 40px; border-radius: 50%; background: rgba(255, 255, 255, .12); color: #fff; }
+    .fx .ob-top .ob-icon svg { width: 21px; height: 21px; }
+    .fx .ob-top .ob-icon[aria-pressed="false"] { color: #b9a9cc; }
+    .fx .ob-acts { display: flex; align-items: center; gap: 7px; margin-left: auto; }
+    .fx .ob-new { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 99px; background: #fff; color: #2b1b3d; font-size: 15px; font-weight: 600; } .fx .ob-new:hover { background: #efe7f8; }
+    .fx .ob-new { gap: 6px; white-space: nowrap; padding: 0 17px 0 12px; } .fx .ob-new svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .fx .ob-ty .bg-emerald-500 { background-color: #35d39a; } .fx .ob-ty .bg-red-500 { background-color: #ff6b74; }
+    .fx .ob-top .ob-ty { height: 40px; padding: 0 4px; white-space: nowrap; border: 0; background: none; color: #fff; font-size: 14px; font-weight: 500; }
+    .fx .ob-top .ob-clock { padding: 0 4px; border: 0; background: none; color: #fff; font-size: 15px; font-weight: 600; }
+    .fx .ob-top .ob-set { width: 40px; height: 40px; padding: 0; justify-content: center; border-radius: 50%; background: rgba(255, 255, 255, .12); box-shadow: none; } .fx .ob-top .ob-set:hover { background: rgba(255, 255, 255, .22); }
+    .fx .ob-top .ob-set > span:first-child { display: none; } .fx .ob-top .ob-set > span:nth-child(2) { display: block; } .fx .ob-top .ob-set svg { width: 21px; height: 21px; }
+    .fx .ob-top .acc-btn { width: 40px; min-width: 40px; height: 40px; min-height: 40px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .12); color: #fff; } .fx .ob-top .acc-btn.is-in { background: var(--go); } .fx .ob-top .acc-btn > span:not(.acc-face):not(.sr-only) { display: none; } .fx .ob-top .acc-btn svg { width: 21px; height: 21px; }
+    .fx .wt-badge { min-width: 21px; line-height: 21px; background: var(--red); color: #fff; font-weight: 600; }
+    /* Pencere daraldıkça (fitTop) önce yazılar, sonra az kullanılan düğmeler gizlenir */
+    .fx .ob-top.t1 .ob-ty > span + span { display: none; } .fx .ob-top.t1 .ob-tab { padding: 0 11px; }
+    .fx .ob-top.t2 { gap: 6px 8px; } .fx .ob-top.t2 .ob-home b { display: none; } .fx .ob-top.t2 .ob-home { padding: 0 4px; } .fx .ob-top.t2 .ob-acts { gap: 5px; }
+    .fx .ob-top.t3 :is(.ob-clock, .ob-slip) { display: none; } .fx .ob-top.t3 .ob-tab { padding: 0 9px; font-size: 14px; }
+    .fx .ob-top.t4 .ob-new { width: 40px; padding: 0; justify-content: center; } .fx .ob-top.t4 .ob-new span { display: none; }
+
+    /* Restoran kapandı şeridi */
+    .on-orders #storeAlarm { padding: 8px 16px 0; background: none; } .on-orders #updateBanner { margin: 8px 16px 0; border-radius: 24px; }
+    .on-orders #storeAlarm > div { padding: 5px 5px 5px 18px; border: 0; border-radius: 24px; background: #c9242f; font-family: Rubik, Inter, sans-serif; } .on-orders #storeAlarm > div + div { margin-top: 6px; }
+    .on-orders #storeAlarm > div > span:first-child { font-weight: 500; }
+    .on-orders #storeAlarm button { border-radius: 99px; font-weight: 600; } .on-orders #storeAlarm button + button { border: 0; background: rgba(43, 10, 20, .28); font-weight: 500; }
+
+    /* Hızlı ayarlar ve süzgeçler */
+    .fx.ov { max-width: none; padding: 0 16px 14px; color: var(--ink); }
+    .fx .ob-bar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 8px 0; }
+    .ob-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; min-height: 42px; padding: 4px 16px 4px 5px; border-radius: 24px; background: var(--tool); }
+    .ob-bar.is-closed { grid-template-columns: auto minmax(0, 1fr); } .is-closed > .ob-tools { min-height: 32px; padding: 0 14px; }
+    .ob-filters { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; min-width: 0; } .ob-filters:not(:has(.ob-chip)) { justify-content: flex-end; }
+    .fx .qb-store { gap: 8px; height: 34px; padding: 0 10px 0 13px; border-radius: 99px; background: var(--quiet); color: var(--ink); font-size: 13px; font-weight: 600; }
+    .fx .qb-store::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--off); }
+    .fx .qb-store.is-on, .fx .qb-store.is-off, .fx .qb-store.is-mixed { background: var(--quiet); }
+    .fx .qb-store.is-on::before { background: var(--ring1); } .fx .qb-store.is-off::before { background: var(--ring3); } .fx .qb-store.is-mixed::before { background: var(--ring2); }
+    .fx .qb-sw { gap: 8px; height: 34px; font-size: 13px; font-weight: 500; color: var(--ink); }
+    .fx .qb-knob { width: 36px; height: 22px; padding: 3px; background: var(--off); } .fx .qb-knob::before { width: 16px; height: 16px; } .fx .is-on > .qb-knob { background: var(--go); }
+    .fx .qb-sel { height: 32px; padding: 0 9px; border: 0; border-radius: 99px; background: var(--quiet); font-weight: 600; color: var(--ink); }
+    .fx option { background: var(--card); color: var(--ink); }
+    .fx .qb-hide { height: 32px; margin-left: auto; font-size: 13px; font-weight: 500; color: var(--soft); text-decoration: none; } .fx .qb-hide:hover { color: var(--ink); text-decoration: underline; } .is-closed .qb-hide { margin-left: 0; }
+    .fx .qb-counts { gap: 14px; margin-left: 0; padding-right: 6px; font-size: 13px; color: var(--soft); } .fx .qb-counts b { font-weight: 600; color: var(--ink) !important; }
+    .fx .ob-chip { gap: 8px; height: 38px; padding: 0 15px; border: 0; border-radius: 99px; background: var(--chip); font-weight: 500; color: var(--ink); } .fx .ob-chip b { font-weight: 600; }
+    .fx .ob-chip:hover { background: var(--chip2); } .fx .ob-chip.is-active { background: var(--chipon); color: var(--chipont); }
+    .fx .ob-bar .ob-chip { height: 32px; padding: 0 13px; border-radius: 99px; }
+    .fx .ob-chip.is-bad { box-shadow: inset 0 0 0 2px var(--ring3); }
+    .ob-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .fx #storeMenu { border: 0; border-radius: 24px; box-shadow: 0 18px 50px -12px rgba(20, 8, 32, .45); }
+
+    /* Sütunlar */
+    .fx .ob-board { gap: 12px; }
+    .fx .ob-col { display: flex; flex-direction: column; gap: 7px; padding: 8px; border-radius: 28px; background: var(--tray); }
+    .fx .ob-col.is-hot { background: var(--traynew); }
+    .fx .ob-title { justify-content: space-between; margin: 0; padding: 2px 3px 0 10px; font-size: 17px; font-weight: 600; color: var(--ink); }
+    .fx .ob-count { min-width: 28px; height: 28px; padding: 0 8px; display: grid; place-items: center; background: var(--quiet); color: var(--ink); font-size: 14px; font-weight: 600; } .fx .ob-count.has { background: var(--chipon); color: var(--chipont); } .fx .is-hot .ob-count.has { background: var(--hot); color: #fff; }
+    .fx .ob-body { display: flex; flex-direction: column; gap: 7px; border: 0; border-radius: 20px; background: none; }
+    .fx .ob-panel > .rounded-lg { border: 0; border-radius: 24px; } .fx #settingsAlertDot { top: 0; right: 0; }
+    .fx .ob-body::-webkit-scrollbar, .fx .ob-scroll::-webkit-scrollbar { width: 10px; } .fx .ob-body::-webkit-scrollbar-thumb, .fx .ob-scroll::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: 99px; background: var(--off) content-box; }
+    .fx .ob-empty { padding: 16px 12px 18px; color: var(--soft); font-weight: 400; }
+    @media (min-width: 1000px) { .fx .ob-board { align-items: start; } .fx .ob-col { max-height: 100%; } }
+
+    /* Sipariş kartı */
+    .fx .ob-row { flex-shrink: 0; border: 0; border-radius: 20px; background: var(--card); color: var(--ink); --sub: var(--soft); overflow: hidden; }
+    .fx .ob-row.rate-good { background: var(--good); --sub: var(--goodt); } .fx .ob-row.rate-mid { background: var(--mid); --sub: var(--midt); } .fx .ob-row.rate-bad { background: var(--bad); --sub: var(--badt); }
+    .fx .ob-open { padding: calc(10px * var(--ui-gap, 1)) 12px; border-radius: 20px; } .fx .ob-open:hover { background: var(--hover); }
+    .oc-main { display: flex; align-items: center; gap: 11px; }
+    .oc-ring { position: relative; width: 48px; height: 48px; flex-shrink: 0; display: grid; place-items: center; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .oc-ring svg { position: absolute; inset: 0; width: 48px; height: 48px; transform: rotate(-90deg); } .oc-ring circle { fill: none; stroke-width: 5; stroke-linecap: round; stroke: var(--track); } .oc-ring circle + circle { stroke: var(--ring1); }
+    .oc-ring svg.is-mid circle + circle { stroke: var(--ring2); } .oc-ring svg.is-late circle + circle { stroke: var(--ring3); }
+    .oc-ring.is-done { border-radius: 50%; background: var(--disc); color: var(--disct); } .oc-ring.is-long { font-size: 12px; }
+    .oc-who { flex: 1; min-width: 0; } .oc-name { display: block; font-size: 15px; line-height: 19px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .oc-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; margin-top: 1px; font-size: 12.5px; line-height: 17px; color: var(--sub); } .oc-sub > span { white-space: nowrap; }
+    .oc-pay { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 1px; font-size: 12.5px; line-height: 16px; color: var(--sub); }
+    .fx .ob-row [data-rating] { font-size: 13px; font-weight: 600; color: var(--sub); } .fx .ob-row .oc-mute { font-size: 12.5px; font-weight: 400; color: var(--sub); }
+    .oc-right { flex-shrink: 0; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; } .oc-right b { display: block; font-size: 15.5px; line-height: 19px; font-weight: 600; } .oc-right [data-since] { display: block; font-size: 13.5px; line-height: 17px; font-weight: 600; } .oc-right small { display: block; font-size: 12px; line-height: 15px; color: var(--sub); }
+    .fx .ob-late { color: var(--late); font-weight: 600; }
+    .oc-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 22px; margin-top: 7px; font-size: 12px; line-height: 16px; color: var(--sub); }
+    .oc-foot > span:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 1px 10px; min-width: 0; } .oc-shop { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--ink); white-space: nowrap; } .oc-shop svg { width: 14px; height: 14px; }
+    .oc-tags { display: flex; gap: 5px; flex-shrink: 0; } .oc-tag { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 9px; border-radius: 99px; background: var(--quiet); color: var(--ink); font-size: 12px; font-weight: 600; white-space: nowrap; } .oc-tag svg { width: 14px; height: 14px; }
+    .oc-tag.is-ready { background: var(--ready); color: var(--readyt); } .oc-tag.is-way { background: var(--chipon); color: var(--chipont); }
+    .fx .ob-btns { gap: 7px; padding: 0 12px calc(11px * var(--ui-gap, 1)); margin-top: calc(-2px * var(--ui-gap, 1)); } .fx .ob-btns button { min-height: 38px; border-radius: 99px; font-size: 14px; font-weight: 600; } .fx .ob-btns .ob-no { flex: 0 1 92px; } .fx .ob-btns .ob-no.is-wide { flex: 1 1 30%; }
+
+    /* Sekmeler, kutular, tablolar */
+    .fx #reportTools, .fx #watchTools, .fx #ordersHistoryPanel > div:first-child { border: 0; }
+    .fx .rp-tab { height: 38px; margin: 8px 0 2px; padding: 0 14px; border: 0; border-radius: 99px; font-weight: 500; color: var(--soft); } .fx .rp-tab:hover { background: var(--quiet); color: var(--ink); } .fx .rp-tab.is-active { background: var(--chipon); color: var(--chipont); font-weight: 600; }
+    .fx #rpTabs, .fx #wtTabs { column-gap: 2px; }
+    .fx .ob-field { padding: 0 14px; border: 1px solid var(--line); border-radius: 99px; background: var(--card); font-weight: 500; color: var(--ink); } .fx textarea { border-radius: 18px !important; } .fx input::placeholder, .fx textarea::placeholder { color: var(--soft); opacity: 1; }
+    .fx #ordersHistoryPanel :is(.ob-field, .ob-chip) { padding: 0 11px; } .fx #histPay { max-width: 150px; } .fm .fx #histPay { max-width: none; }
+    .fx .qs-label { padding-left: 11px; font-weight: 500; color: var(--soft); }
+    .fx .rp-card, .fx .hk-order, .fx .wt-alert { border: 0; border-radius: 24px; padding: 16px 18px; } .fx .hk-item, .fx .hk-total, .fx .ry-quote, .fx .ry-card, .fx .ry-line { border-radius: 18px; } .fx .wt-alert { background: var(--bad); color: var(--badt); }
+    .fx .rp-card h3, .fx .wt-alert h3 { font-weight: 600; }
+    .fx .wt-btn { padding: 0 14px; border: 0; border-radius: 99px; background: var(--quiet); font-weight: 600; color: var(--ink); } .fx .wt-btn:hover { background: var(--quiet2); }
+    .fx .wt-pill { border-radius: 99px; font-weight: 600; } .fx .ry-item { border-left: 0; } .fx .ry-item.good { background: var(--good); } .fx .ry-item.mid { background: var(--mid); } .fx .ry-item.bad { background: var(--bad); } .fx .ry-item .bg-gray-100 { background: var(--quiet); }
+    .fx .ob-table { border-spacing: 0 6px; margin-top: -6px; } .fx .ob-table th { background: var(--ground); font-weight: 500; color: var(--soft); border-radius: 0; } .fx .ob-table td { border: 0; background: var(--card); color: var(--ink); } .fx .ob-table td:first-child { border-radius: 18px 0 0 18px; padding-left: 14px; } .fx .ob-table td:last-child { border-radius: 0 18px 18px 0; padding-right: 14px; } .fx .ob-table tbody tr:hover td { background: var(--chip2); }
+    .fx .rp-map, .fx .rp-map .rp-zoom button { border-radius: 18px; } .dk .fx .rp-map .rp-zoom button { color: var(--ink); }
+    .dk .fx .rp-map { background: #e9e4f2; } .dk .fx .rp-map .rp-attr { background: rgba(255, 255, 255, .85); color: #2b1b3d; }
+    .fx .text-amber-500 { color: var(--star); } .fx .text-gray-300 { color: var(--starno); }
+    .fx .rp-tip { background: var(--chipon); color: var(--chipont); }
+    .fx.ob-modal > div { border: 0; border-radius: 30px; }
+    .dk .fx.ob-modal :is(textarea, input:not([type=radio], [type=checkbox])) { background-color: #22152f; color: var(--ink); }
+    .dk .fx { color-scheme: dark; } .fx #histSummary > :first-child { border: 0; border-radius: 24px; }
+
+    /* Detay */
+    #view-order.fx > div:first-child { border: 0; }
+    .fx .od-no { min-width: 54px; padding: 8px 14px; border-radius: 99px; background: var(--chipon); color: var(--chipont); font-size: 20px; font-weight: 600; text-align: center; }
+
+    /* Kısa bildirimler köşede durur, düğmeleri örtmez */
+    .on-orders #toasts { left: auto; right: 16px; bottom: 14px; transform: none; width: auto; max-width: min(420px, calc(100% - 32px)); align-items: flex-end; font-family: Rubik, Inter, sans-serif; } .on-orders #toasts > div { border-radius: 24px; padding: 11px 18px; font-weight: 500; text-align: left; } .on-orders #toasts > .bg-gray-900 { background: var(--chipon); color: var(--chipont); }
+
+    /* Ayarlar: Sesler */
+    .snd-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 11px 0; }
+    .snd-tools { display: flex; align-items: center; gap: 8px; } .snd-tools .ob-field { width: 118px; } .snd-tools .wt-btn { min-height: 40px; }
+    .snd-sw { display: grid; place-items: center; width: 52px; height: 44px; } .snd-sw .qb-knob { width: 46px; height: 27px; padding: 3px; } .snd-sw .qb-knob::before { width: 21px; height: 21px; } .snd-sw.is-on > .qb-knob::before { transform: translateX(19px); }
+
+    /* Telefon */
+    .fm .fx .ob-top, .fm .fx.ob-top { border-radius: 0; background: var(--ground); color: var(--ink); height: 56px; padding: 6px 12px; }
+    .fm .fx .ob-top .ob-icon { width: 44px; height: 44px; background: var(--tray); color: var(--ink); } .fm .fx .ob-top .ob-icon[aria-pressed="false"] { color: var(--soft); }
+    .fm .fx .ob-new { width: 44px; height: 44px; padding: 0; justify-content: center; background: var(--tray); color: var(--ink); } .fm .fx #fmTitle { font-size: 26px; font-weight: 600; color: var(--ink); }
+    .fm .ob-tools { gap: 4px 12px; padding: 5px 14px 5px 5px; } .fm .fx .ob-bar .qb-store { height: 40px; } .fm .fx .ob-bar .qb-sw { height: 40px; } .fm .fx .ob-bar .ob-chip { height: 40px; }
+    .fm .ob-filters { flex-wrap: wrap; } .fm .fx .qb-knob { width: 42px; height: 26px; } .fm .fx .qb-knob::before { width: 20px; height: 20px; } .fm .fx .is-on > .qb-knob::before { transform: translateX(16px); }
+    .fm .fx .ob-body { border: 0; border-radius: 20px; } .fm .fx .ob-title { margin: 0; font-size: 19px; } .fm .fx .ob-btns button { min-height: 46px; } .fm .fx .rp-tab { height: 42px; } .fm .fx .wt-switch button { height: 44px; border: 0; border-radius: 99px; background: var(--chip); color: var(--ink); font-weight: 500; } .fm .fx .wt-switch .is-active { background: var(--chipon); color: var(--chipont); }
+    html.fm { --chrome: calc(80px + var(--alarm) + env(safe-area-inset-bottom, 0px)); }
+    .fm:not(.fm-courier) .fm-nav { left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); padding: 5px; border: 0; border-radius: 32px; background: #2b1b3d; font-family: Rubik, Inter, sans-serif; box-shadow: 0 10px 30px -8px rgba(20, 8, 32, .5); }
+    .dk.fm:not(.fm-courier) .fm-nav { background: #2e1d42; box-shadow: 0 0 0 1px #4a3664, 0 10px 30px -8px rgba(0, 0, 0, .6); }
+    .fm-nav > button { height: 54px; border-radius: 27px; font-size: 11.5px; font-weight: 500; color: #e6dcf2; } .fm-nav .is-active { background: #fff; color: #2b1b3d; font-weight: 600; } .fm-nav svg { width: 22px; height: 22px; }
+    .fm.on-orders #toasts, .fm .on-orders #toasts { left: 12px; right: 12px; bottom: calc(var(--chrome) - var(--alarm) + 6px); max-width: none; align-items: center; }
+    .fm .on-orders #storeAlarm { padding: 8px 12px 0; } .fm .fx.ov { padding: 0 12px 12px; }
+    .fm .snd-tools { width: 100%; } .fm .snd-tools .snd-sw { margin-left: auto; }
+    @media (max-width: 380px) { .fm:not(.fm-courier) .fm-nav { left: 6px; right: 6px; padding: 4px; } .fm-nav > button { font-size: 10px; letter-spacing: -.1px; } }
 
     #print-area { display: none; }
     @media print {
@@ -379,7 +523,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span class="font-black text-base sm:text-lg leading-tight tracking-tight text-gray-900">FeroPos</span>
-            <span id="headerVersionTag" class="hidden sm:inline text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">v1.25.0</span>
+            <span id="headerVersionTag" class="hidden sm:inline text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">v1.26.0</span>
           </div>
         </div>
       </button>
@@ -391,33 +535,54 @@
 
     </div>
 
-    <div class="flex items-center gap-2 shrink-0">
+    <div id="headerActs" class="flex items-center gap-2 shrink-0">
       <!-- Canlı Entegrasyon Göstergesi -->
       <button
         type="button"
         id="headerTrendyolPill"
         title="Online Sipariş ekranına git"
-        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200 active:scale-95 transition"
+        class="ob-ty inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200 active:scale-95 transition"
       >
         <span id="tyHeaderDot" class="w-2.5 h-2.5 rounded-full bg-gray-400"></span>
         <span id="tyHeaderText" class="hidden sm:inline">Bağlı Değil</span>
       </button>
 
       <!-- Canlı Saat -->
-      <span id="headerClock" class="hidden lg:inline-flex items-center text-xs font-bold text-gray-500 px-2.5 py-1.5 rounded-xl bg-gray-50 border border-gray-200/80 tabular-nums">--:--</span>
+      <span id="headerClock" class="ob-clock hidden lg:inline-flex items-center text-xs font-bold text-gray-500 px-2.5 py-1.5 rounded-xl bg-gray-50 border border-gray-200/80 tabular-nums">--:--</span>
 
       <button type="button" id="accountBtn" class="acc-btn active:scale-95 transition"></button>
 
       <button
         type="button"
         id="headerSettingsBtn"
-        class="relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gray-900 hover:bg-black text-white shadow-sm active:scale-95 transition"
+        class="ob-set relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gray-900 hover:bg-black text-white shadow-sm active:scale-95 transition"
       >
         <span class="hidden sm:inline">Ayarlar</span><span class="sm:hidden"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.900 4.900l2.100 2.100M17 17l2.100 2.100M4.900 19.100l2.100-2.100M17 7l2.100-2.100"/></svg></span>
         <span id="settingsAlertDot" class="hidden absolute -top-1 -right-1 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-white animate-pulse"></span>
       </button>
     </div>
   </header>
+
+  <!-- Sipariş sayfalarının tek üst çubuğu. Durum, saat, ayar ve hesap düğmeleri bu sayfalarda üst başlıktan buraya taşınır (placeHeader) -->
+  <div id="ordersHead" class="fx ob-headwrap">
+    <div id="ordersTop" class="ob-top">
+      <h1 id="fmTitle" class="fm-only">Siparişler</h1>
+      <button type="button" data-go-view="home" title="Ana sayfaya dön" aria-label="Ana Sayfa" class="pc-only ob-home"><i aria-hidden="true">F</i><b>Ana Sayfa</b></button>
+      <div class="pc-only flex items-center gap-0.5 max-w-full min-w-0 overflow-x-auto overflow-y-hidden no-scrollbar" role="tablist" aria-label="Online sipariş sayfaları">
+        <button type="button" role="tab" data-orders-panel="live" class="ob-tab">Sipariş Ekranı</button>
+        <button type="button" role="tab" data-orders-panel="history" class="ob-tab">Geçmiş Siparişler</button>
+        <button type="button" role="tab" data-orders-panel="reports" class="ob-tab">Raporlar</button>
+        <button type="button" role="tab" data-orders-panel="watch" class="ob-tab">Trendyol Takibi<span data-watch-badge class="wt-badge hidden">0</span></button>
+      </div>
+      <div id="ordersActs" class="ob-acts">
+        <span id="ordersSlot" class="ob-slot pc-only"></span>
+        <button type="button" id="newPhoneOrderBtn" aria-label="Telefon siparişi" class="ob-new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="pc-only">Telefon siparişi</span></button>
+        <button type="button" id="orderSoundBtn" aria-pressed="true" class="ob-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.500 10a5.500 5.500 0 0 1 11 0c0 5 2 6 2 6h-15s2-1 2-6z"/><path d="M10 19.500a2.200 2.200 0 0 0 4 0"/><path id="orderSoundOffLine" class="hidden" d="M4 4l16 16"/></svg></button>
+        <button type="button" id="ordersSampleReceiptBtn" title="Örnek fişi gör" aria-label="Örnek sipariş fişini gör" class="pc-only ob-icon ob-slip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2v20l2.300-1.400L9.700 22l2.300-1.400 2.300 1.400 2.400-1.400L19 22V2l-2.300 1.400L14.300 2 12 3.400 9.700 2 7.300 3.400 5 2z"/><path d="M9 9h6M9 13h6"/></svg></button>
+        <button type="button" id="ordersRefreshNowBtn" title="Siparişleri yenile" aria-label="Siparişleri yenile" class="ob-icon disabled:opacity-50"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.300 6.300"/><path d="M20 4v7h-7"/></svg></button>
+      </div>
+    </div>
+  </div>
 
   <!-- ANLIK GÜNCELLEME BİLDİRİM ŞERİDİ -->
   <div id="storeAlarm" class="hidden divide-y divide-white/25 shrink-0" role="alert"></div>
@@ -669,34 +834,7 @@
   <!-- =========================================================
        SAYFA 3: ONLİNE SİPARİŞ
        ========================================================= -->
-  <div id="view-orders" class="app-view ov hidden flex-1 w-full max-w-[1760px] mx-auto px-3 sm:px-5 pb-4">
-
-    <!-- Üst çubuk: ana ekran · sekmeler · işlemler -->
-    <div class="flex flex-wrap sm:flex-nowrap items-center gap-x-2 sm:h-11 border-b border-gray-300 shrink-0 ob-top">
-      <h1 id="fmTitle" class="fm-only text-xl font-extrabold text-[#1f3247]">Siparişler</h1>
-      <button type="button" data-go-view="home" title="Ana ekran" aria-label="Ana ekrana dön" class="pc-only ob-icon ob-desk text-[#55677a]">
-        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2.500 11.200a1 1 0 0 0 .7 1.800H5v7a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-7h1.800a1 1 0 0 0 .7-1.800z"/></svg>
-      </button>
-      <div class="pc-only flex items-stretch h-11 sm:h-full max-w-full min-w-0 overflow-x-auto overflow-y-hidden no-scrollbar" role="tablist" aria-label="Online sipariş sayfaları">
-        <button type="button" role="tab" data-orders-panel="live" class="ob-tab">Sipariş Ekranı</button>
-        <button type="button" role="tab" data-orders-panel="history" class="ob-tab">Geçmiş Siparişler</button>
-        <button type="button" role="tab" data-orders-panel="reports" class="ob-tab">Raporlar</button>
-        <button type="button" role="tab" data-orders-panel="watch" class="ob-tab">Trendyol Takibi<span data-watch-badge class="wt-badge hidden">0</span></button>
-      </div>
-      <div class="flex items-center gap-1 ml-auto py-1.5 sm:py-0">
-        <button type="button" id="newPhoneOrderBtn" class="px-3 h-8 rounded-lg text-sm font-bold bg-[#2a8f6d] hover:bg-[#237a5d] text-white transition active:scale-95 whitespace-nowrap">＋ Telefon siparişi</button>
-        <button type="button" id="orderSoundBtn" aria-pressed="true" class="ob-icon">
-          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.500 7 2.500 7h-17S6 15 6 9z"/><path d="M10 20a2.200 2.200 0 0 0 4 0"/><path id="orderSoundOffLine" class="hidden" d="M3.500 3.500l17 17"/></svg>
-        </button>
-        <button type="button" id="ordersSampleReceiptBtn" title="Örnek fişi gör" aria-label="Örnek sipariş fişini gör" class="pc-only ob-icon text-[#64748b]">
-          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2v20l2.3-1.4L9.700 22l2.3-1.4 2.3 1.4 2.400-1.4L19 22V2l-2.3 1.4L14.300 2 12 3.400 9.700 2 7.300 3.400 5 2z"/><path d="M9 9h6M9 13h6"/></svg>
-        </button>
-        <button type="button" id="ordersRefreshNowBtn" title="Siparişleri yenile" aria-label="Siparişleri yenile" class="ob-icon text-[#64748b] disabled:opacity-50">
-          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></svg>
-        </button>
-      </div>
-    </div>
-
+  <div id="view-orders" class="app-view fx ov hidden flex-1 w-full mx-auto">
     <div id="ordersWebNotice" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-900 mt-3 shrink-0">
       <div class="font-extrabold mb-0.5">Masaüstü uygulaması gerekli</div>
       <p class="text-xs leading-relaxed">Canlı Trendyol siparişleri ve sessiz yazdırma <b>FeroPos</b> masaüstü uygulamasında çalışır. Tarayıcıda yalnızca örnek fişi görebilirsiniz.</p>
@@ -707,6 +845,7 @@
 
       <!-- Üst çubuk: hızlı ayarlar · bugünün sayacı (06:00'da sıfırlanır) · restoran süzgeci -->
       <div id="quickBar" class="ob-bar">
+        <div class="ob-tools">
         <div id="quickItems" class="contents">
           <div class="relative">
             <button type="button" id="storeQuickBtn" aria-haspopup="true" aria-expanded="false" title="Restoranları aç / kapat" class="qb-store">
@@ -734,8 +873,11 @@
           </label>
         </div>
         <button type="button" id="quickHideBtn" aria-expanded="true" class="pc-only qb-hide">Gizle</button>
-        <span class="qb-counts"><span><b id="dayCountTotal">0</b> sipariş</span><span><b id="dayCountDelivered" class="!text-[#237a5d]">0</b> teslim</span></span>
-        <div id="ordersStoreCards" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0"></div>
+        </div>
+        <div class="ob-filters">
+          <div id="ordersStoreCards" class="flex items-center gap-2 overflow-x-auto no-scrollbar min-w-0"></div>
+          <span class="qb-counts"><span><b id="dayCountTotal">0</b> sipariş</span><span><b id="dayCountDelivered">0</b> teslim edildi</span></span>
+        </div>
       </div>
 
       <div id="ordersConnBar" class="hidden"></div>
@@ -744,18 +886,15 @@
       <!-- Üç sütun -->
       <div id="ordersLiveList" class="ob-board">
         <section class="ob-col" aria-labelledby="colNewTitle">
-          <h2 id="colNewTitle" class="ob-title">Yeni Sipariş <span id="colCountNew" class="ob-count">0</span></h2>
-          <div class="ob-grid ob-head" aria-hidden="true"><span>Platform</span><span>Müşteri</span><span>Durumu</span></div>
+          <h2 id="colNewTitle" class="ob-title">Yeni sipariş <span id="colCountNew" class="ob-count">0</span></h2>
           <div id="colNew" class="ob-body"></div>
         </section>
         <section class="ob-col" aria-labelledby="colReadyTitle">
           <h2 id="colReadyTitle" class="ob-title">Hazırlanıyor <span id="colCountReady" class="ob-count">0</span></h2>
-          <div class="ob-grid ob-head" aria-hidden="true"><span>Platform</span><span>Müşteri</span><span>Durumu</span></div>
           <div id="colReady" class="ob-body"></div>
         </section>
         <section class="ob-col" aria-labelledby="colWayTitle">
-          <h2 id="colWayTitle" class="ob-title"><span class="truncate" title="Hazırlandı – Yolda – Teslim Edilecek">Hazırlandı – Yolda – Teslim Edilecek</span> <span id="colCountWay" class="ob-count">0</span></h2>
-          <div class="ob-grid ob-head" aria-hidden="true"><span>Platform</span><span>Müşteri</span><span>Durumu</span></div>
+          <h2 id="colWayTitle" class="ob-title"><span class="truncate">Hazırlandı ve yolda</span> <span id="colCountWay" class="ob-count">0</span></h2>
           <div id="colWay" class="ob-body"></div>
         </section>
       </div>
@@ -850,7 +989,7 @@
   <!-- =========================================================
        SAYFA 3B: SİPARİŞ DETAYI & MÜŞTERİ GEÇMİŞİ
        ========================================================= -->
-  <div id="view-order" class="app-view hidden flex-1 w-full max-w-5xl mx-auto px-3 sm:px-6 pb-10">
+  <div id="view-order" class="app-view fx hidden flex-1 w-full max-w-5xl mx-auto px-3 sm:px-6 pb-10">
     <div class="relative flex items-center justify-between h-16 mb-3 border-b border-gray-200">
       <button type="button" data-go-view="orders" aria-label="Sipariş listesine dön" class="w-11 h-11 rounded-xl grid place-items-center text-[#8b97a4] hover:bg-gray-200/60 active:scale-95 transition">
         <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5"/><path d="M11 5l-7 7 7 7"/></svg>
@@ -982,6 +1121,10 @@
             <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
             <span class="flex-1">Arayüz</span>
           </button>
+          <button type="button" data-settings-tab="sounds" class="stab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition text-left">
+            <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.500 9H3v6h3.500L11 19z"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6"/><path d="M18.500 6a8.500 8.500 0 0 1 0 12"/></svg>
+            <span class="flex-1">Sesler</span>
+          </button>
           <button type="button" data-settings-tab="updates" class="stab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition text-left">
             <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
             <span class="flex-1">Güncelleme</span>
@@ -1067,9 +1210,13 @@
         <section id="stab-ui" class="stab-pane hidden">
           <div class="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 shadow-sm">
             <div class="sticky top-14 z-10 bg-white pt-1 pb-3">
-              <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-                <h2 class="text-base font-extrabold text-gray-900">Arayüz: Sipariş Ekranı</h2>
-                <div class="flex flex-wrap gap-1.5" id="uiPresets">
+              <div class="flex flex-wrap items-center gap-x-6 gap-y-2 mb-2.5">
+                <h2 class="mr-auto text-base font-extrabold text-gray-900">Arayüz: Sipariş Ekranı</h2>
+                <div class="flex flex-wrap gap-1.5" id="uiThemes" role="group" aria-label="Renk">
+                  <button type="button" data-ui-theme="light" class="ob-chip">Açık renk</button>
+                  <button type="button" data-ui-theme="dark" class="ob-chip">Koyu renk</button>
+                </div>
+                <div class="flex flex-wrap gap-1.5" id="uiPresets" role="group" aria-label="Büyüklük">
                   <button type="button" data-ui-preset="small" class="ob-chip">Küçük</button>
                   <button type="button" data-ui-preset="normal" class="ob-chip">Normal</button>
                   <button type="button" data-ui-preset="big" class="ob-chip">Büyük</button>
@@ -1399,6 +1546,8 @@
         <!-- SEKME 5: ANLIK index.html + TAM .EXE GÜNCELLEME & GERİ DÖNÜŞ -->
         <section id="stab-mobile" class="stab-pane hidden"><div id="mobilePane"></div></section>
 
+        <section id="stab-sounds" class="stab-pane hidden"><div id="soundsPane"></div></section>
+
         <section id="stab-account" class="stab-pane hidden"><div id="accountPane"></div></section>
 
         <section id="stab-updates" class="stab-pane hidden">
@@ -1556,7 +1705,7 @@
   </div>
 
   <!-- SİPARİŞ İPTAL MODALI -->
-  <div id="cancelOrderModal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="cancelOrderTitle">
+  <div id="cancelOrderModal" class="fx ob-modal hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="cancelOrderTitle">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden border border-gray-200">
       <div class="px-5 py-4 border-b border-gray-100">
         <h3 id="cancelOrderTitle" class="text-base font-extrabold text-gray-900">Siparişi iptal et</h3>
@@ -1574,7 +1723,7 @@
   </div>
 
   <!-- YORUMA CEVAP MODALI -->
-  <div id="replyModal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="replyTitle">
+  <div id="replyModal" class="fx ob-modal hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="replyTitle">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden border border-gray-200">
       <div class="pl-5 pr-3 py-3 border-b border-gray-100 flex items-center justify-between gap-3">
         <div class="min-w-0">
@@ -1599,7 +1748,7 @@
   </div>
 
   <!-- MÜŞTERİYİ ARAMA MODALI -->
-  <div id="callModal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="callTitle">
+  <div id="callModal" class="fx ob-modal hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="callTitle">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden border border-gray-200">
       <div class="pl-5 pr-3 py-3 border-b border-gray-100 flex items-center justify-between gap-3">
         <div class="min-w-0">
@@ -1613,7 +1762,7 @@
   </div>
 
   <!-- KURYE SEÇME MODALI -->
-  <div id="courierPickModal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="courierPickTitle">
+  <div id="courierPickModal" class="fx ob-modal hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="courierPickTitle">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden border border-gray-200">
       <div class="px-5 py-4 border-b border-gray-100"><h3 id="courierPickTitle" class="text-base font-extrabold text-gray-900">Kurye seçin</h3></div>
       <div id="courierPickList" class="flex-1 overflow-y-auto p-5 space-y-2"></div>
@@ -5958,7 +6107,7 @@ if (HOST) {
 </html></script>
 
   <script>
-    const UI_VERSION = "1.25.0";
+    const UI_VERSION = "1.26.0";
 
     /* =========================================================
        FEROPOS MOBİL
@@ -6620,9 +6769,9 @@ if (HOST) {
         </div>
         <div class="mt-4">${accountHtml()}</div>
         <div class="mt-4 ${paneCard} !py-2 divide-y divide-gray-100">
-          ${sw('data-mob-sw="sound"', onlineOrderConfig.sound !== false, "Yeni sipariş sesi", isIos ? "FeroPos açıkken çalar. iPhone sessizdeyse duyulmayabilir." : "FeroPos ekranda açıkken çalar.")}
           ${sw('data-mob-sw="answer"', answersHere(), "Onay ve hazır", "Kapalıyken bu telefondan onay ve hazır gönderilmez.")}
           ${!answersHere() ? "" : sw('data-mob-sw="accept"', isAutoAcceptOn(), "Otomatik onay", "Yalnızca FeroPos ekranda açıkken çalışır. Bilgisayar açıksa gerek yok.")}
+          ${sw('data-mob-sw="dark"', uiTheme === "dark", "Koyu renk", "Sipariş sayfaları koyu görünür.")}
           ${sw('data-mob-sw="awake"', keepAwake || isAutoAcceptOn(), "Ekran açık kalsın", isAutoAcceptOn() ? "Otomatik onay açıkken hep açık kalır." : "FeroPos açıkken telefon kendiliğinden kapanmaz.")}
         </div>
         <div class="mt-4 ${paneCard}">
@@ -6657,18 +6806,15 @@ if (HOST) {
         return location.reload();
       }
       const sw = e.target.closest("[data-mob-sw]")?.dataset.mobSw;
-      if (sw === "sound") {
-        onlineOrderConfig.sound = onlineOrderConfig.sound === false;
-        await saveOnlineOrderConfig();
-        if (onlineOrderConfig.sound) playOrderSound();
-      }
       if (sw === "answer") document.getElementById("answerHereBtn").click();
       if (sw === "accept") document.getElementById("autoAcceptBtn").click();
+      if (sw === "dark") setTheme(uiTheme === "dark" ? "light" : "dark");
       if (sw === "awake" && !isAutoAcceptOn()) { keepAwake = !keepAwake; await persistKey("keepAwake", keepAwake); syncWakeLock(); }
       renderMobilePane();
     }
 
     function bindMobile() {
+      if (MOBIL) document.getElementById("view-orders").prepend(document.getElementById("ordersTop"));   // Telefonda sayfayla birlikte durur
       document.getElementById("mobilePane").addEventListener("click", onMobilePaneClick);
       document.getElementById("transferCloseBtn").addEventListener("click", hideTransfer);
       document.addEventListener("keydown", e => {   // Esc yalnızca karekodu kapatsın, sayfadan çıkmasın
@@ -6873,6 +7019,26 @@ if (HOST) {
     /* =========================================================
        NAVİGASYON (HER MODÜL AYRI SAYFA)
        ========================================================= */
+    // Sipariş sayfalarında tek üst çubuk vardır; ortak düğmeler oraya taşınır, çıkınca yerine döner
+    function placeHeader() {
+      const inOrders = currentView === "orders" || currentView === "order", el = id => document.getElementById(id);
+      document.body.classList.toggle("on-orders", inOrders);
+      for (const id of ["confirmModal", "orderReceiptModal"]) for (const c of ["fx", "ob-modal"]) el(id).classList.toggle(c, inOrders);
+      if (MOBIL) return;
+      const pill = el("headerTrendyolPill"), clock = el("headerClock"), acc = el("accountBtn"), set = el("headerSettingsBtn");
+      if (inOrders && set.parentElement !== el("ordersActs")) { el("ordersSlot").append(pill, clock); el("ordersActs").append(set, acc); }
+      else if (!inOrders && set.parentElement !== el("headerActs")) el("headerActs").append(pill, clock, acc, set);
+      measureStrips();
+    }
+    // Üst çubuk tek satıra sığana kadar yazılar kısalır
+    function fitTop(top) {
+      const steps = ["t1", "t2", "t3", "t4"], acts = top.querySelector(".ob-acts"), home = top.querySelector(".ob-home");
+      top.classList.remove(...steps);
+      for (const c of steps) {
+        if (acts.getBoundingClientRect().top < home.getBoundingClientRect().bottom) return;
+        top.classList.add(c);
+      }
+    }
     function navigateTo(viewName, opts = {}) {
       const valid = ["home", "coupon", "orders", "order", "courier", "finance", "reports", "settings"];
       if (viewName === "orders" && currentView !== "order") ordersPanel = "live";   // Detaydan dönünce kaldığı sekmede kalır
@@ -6890,6 +7056,7 @@ if (HOST) {
         v.classList.toggle("hidden", v.id !== `view-${currentView}`);
       });
 
+      placeHeader();
       const isHome = currentView === "home";
       document.getElementById("headerHomeBtn").classList.toggle("hidden", isHome);
       document.getElementById("headerSettingsBtn").classList.toggle("hidden", currentView === "settings");
@@ -6955,6 +7122,13 @@ if (HOST) {
       });
     }
 
+    // Kendiliğinden basılan fişler tek satırda toplanır: "3 fiş basıldı"
+    let slipToast = null;
+    function noteSlip() {
+      const n = slipToast?.el.isConnected && Date.now() - slipToast.at < 3000 ? slipToast.n + 1 : 1;
+      if (n > 1) slipToast.el.remove();
+      slipToast = { n, at: Date.now(), el: toast(`${n} fiş basıldı`) };
+    }
     function toast(msg, kind = "dark") {
       const box = document.getElementById("toasts");
       const el = document.createElement("div");
@@ -6973,6 +7147,7 @@ if (HOST) {
         el.style.transform = "translateY(6px)";
         setTimeout(() => el.remove(), 220);
       }, 3000);
+      return el;
     }
 
     /* =========================================================
@@ -7824,6 +7999,7 @@ if (HOST) {
         .map(i => String(i.packageItemId));
       if (!itemIdList.length) throw new Error("Siparişin ürün bilgisi alınamadı. Listeyi yenileyip tekrar deneyin.");
       await trendyolRequest(pageCfg, `${supplierUrl(pageCfg)}/packages/unsupplied`, "PUT", { packageId: order.id, itemIdList, reasonId });
+      cancelledHere.add(order.id);
       setLocalStatus(order, "UnSupplied");
       return confirmPackageStatus(pageCfg, order, s => isCancelledStatus(s), "Trendyol isteği aldı ama siparişi hâlâ iptal göstermiyor. Panelden kontrol edin.");
     }
@@ -8208,14 +8384,13 @@ if (HOST) {
     function ratingHtml(o, pkg) {
       const pageCfg = pages.find(p => p.id === o.pageId);
       if (o.isPhone || !pkg || !pageCfg || !customerIdOf(pkg) || !pastOrdersOf(pageCfg, pkg).length) return "";
-      const mute = (text, title) => `<span class="text-xs font-semibold text-[#64748b] whitespace-nowrap" title="${title}">${text}</span>`;
+      const mute = (text, title) => `<span class="oc-mute" title="${title}">${text}</span>`;
       if (reviewsOffScopes.has(ledgerKey(pageCfg, pkg))) return mute("Puan alınamıyor", "Trendyol bu restoran için değerlendirme bilgisini vermiyor");
       const r = ratings.get(ratingKey(pageCfg, pkg));
       if (!r || (r.busy && !r.at)) return o.bucket === "done" ? "" : mute("★ …", "Puanları okunuyor");
       if (r.failed && !r.count) return "";
       if (!r.count) return mute("Puan vermemiş", "Önceki siparişlerini değerlendirmemiş");
-      const color = r.average >= 4 ? "text-[#237a5d]" : r.average >= 3 ? "text-amber-700" : "text-red-700";
-      return `<span data-rating class="text-sm font-bold ${color} tabular-nums whitespace-nowrap" title="Önceki siparişlerine verdiği puanların ortalaması (${r.count} değerlendirme)">★ ${(Math.round(r.average * 10) / 10).toFixed(1).replace(".", ",")} <span class="text-xs font-semibold">(${r.count})</span></span>`;
+      return `<span data-rating class="tabular-nums whitespace-nowrap" title="Önceki siparişlerine verdiği puanların ortalaması (${r.count} değerlendirme)">★ ${(Math.round(r.average * 10) / 10).toFixed(1).replace(".", ",")} <span class="oc-mute">(${r.count})</span></span>`;
     }
 
 
@@ -8358,6 +8533,7 @@ if (HOST) {
       } else if (res.durum === "basarisiz") {
         setFiscalState(id, { state: "failed", msg: `Cihaz fişi tamamlamadı${v.message ? ` (${v.message})` : ""}.` });
         toast(`Yazarkasa fişi kesilemedi · ${r.name}`, "err");
+        notify("print");
       } else if (res.durum === "ekran-kapali") {
         setFiscalState(id, { state: "waiting", basket: "", nextAt: Date.now() + 15000, msg: "Cihazda “TokenX Connect (Kablolu)” ekranı açık değil." });
       } else if (res.durum === "yok" && r.state === "sending" && r.sentAt > FISCAL_SESSION) {   // İstek köprüye hiç ulaşmadı
@@ -8670,40 +8846,319 @@ if (HOST) {
       }
     }
 
-    /* ---------- Sipariş sesi ----------
-       Dosya gerektirmez, bilgisayarda üretilir. Yaklaşık 2 saniye sürer. */
+    /* =========================================================
+       BİLDİRİM SESLERİ
+       Ses dosyası yoktur, hepsi cihazda üretilir ve en çok 3 saniye sürer. Ayarlar → Sesler sayfasında her olay için
+       ses açılıp kapatılır ve seçilir. Yeni sipariş açık, öbürleri kapalı gelir.
+       ========================================================= */
     let soundCtx = null;
     let soundFreeAt = 0;
-    function composeOrderSound(ctx, at) {
-      const master = ctx.createGain();
-      const limiter = ctx.createDynamicsCompressor();
-      master.gain.value = 0.7;
-      master.connect(limiter).connect(ctx.destination);
-      const note = (freq, start) => [[freq, "triangle", 0.8], [freq * 2, "sine", 0.35]].forEach(([f, type, level]) => {
-        const osc = ctx.createOscillator();
-        const env = ctx.createGain();
-        osc.type = type;
-        osc.frequency.value = f;
-        env.gain.setValueAtTime(0.0001, start);
-        env.gain.exponentialRampToValueAtTime(level, start + 0.012);
-        env.gain.exponentialRampToValueAtTime(0.0001, start + 0.54);
-        osc.connect(env).connect(master);
-        osc.start(start);
-        osc.stop(start + 0.55);
-      });
-      for (const loop of [0, 0.98]) [880, 1174.66, 1479.98].forEach((f, i) => note(f, at + loop + i * 0.22));
+    let soundEcho = null;            // Yankı bir kez hazırlanır
+    function echoOf(ctx) {
+      if (soundEcho?.sampleRate === ctx.sampleRate) return soundEcho;
+      const n = Math.round(ctx.sampleRate * 1.1);
+      soundEcho = ctx.createBuffer(2, n, ctx.sampleRate);
+      for (let ch = 0; ch < 2; ch++) { const d = soundEcho.getChannelData(ch); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3.2; }
+      return soundEcho;
+    }
+    // Tek nota: hızlı başlar, "len" saniyede söner. slide verilirse perde kayar
+    function soundNote(ctx, out, { at, freq, len, level, type = "sine", attack = 0.004, slide = 0, slideTime = 0.06 }) {
+      const osc = ctx.createOscillator(), env = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, at);
+      if (slide) osc.frequency.exponentialRampToValueAtTime(slide, at + slideTime);
+      env.gain.setValueAtTime(0.0001, at);
+      env.gain.exponentialRampToValueAtTime(level, at + attack);
+      env.gain.exponentialRampToValueAtTime(0.0001, at + len);
+      osc.connect(env).connect(out);
+      osc.start(at);
+      osc.stop(at + len + 0.02);
+    }
+    // Kuru ses ile yankıyı karıştıran çıkış
+    function soundBus(ctx, out, wet) {
+      const bus = ctx.createGain(), send = ctx.createGain(), room = ctx.createConvolver();
+      send.gain.value = wet;
+      room.buffer = echoOf(ctx);
+      bus.connect(out);
+      bus.connect(send).connect(room).connect(out);
+      return bus;
+    }
+    const SOUNDS = {
+      klasik: { name: "Klasik", len: 2, gain: 1.2, play(ctx, out, t) {
+        for (const loop of [0, 0.98]) [880, 1174.66, 1479.98].forEach((f, i) => {
+          soundNote(ctx, out, { at: t + loop + i * 0.22, freq: f, len: 0.54, level: 0.56, type: "triangle", attack: 0.012 });
+          soundNote(ctx, out, { at: t + loop + i * 0.22, freq: f * 2, len: 0.54, level: 0.25, attack: 0.012 });
+        });
+      } },
+      can: { name: "Çan", len: 2.8, gain: 0.8, play(ctx, out, t) {
+        const bus = soundBus(ctx, out, 0.16);
+        const strike = (at, f, g) => [[0.5, 0.22, 3], [1, 0.5, 2.7], [1.19, 0.16, 1.5], [2, 0.3, 1.2], [2.74, 0.16, 0.7], [3.76, 0.1, 0.45], [5.4, 0.06, 0.2]].forEach(([r, level, len]) => soundNote(ctx, bus, { at, freq: f * r, len, level: level * g, attack: 0.003 }));
+        strike(t, 783.99, 1);
+        strike(t + 0.52, 622.25, 1);
+      } },
+      kristal: { name: "Kristal", len: 2.4, gain: 1.2, play(ctx, out, t) {
+        const bus = soundBus(ctx, out, 0.3);
+        [1046.5, 1318.51, 1567.98, 1975.53, 2093, 2637.02].forEach((f, i) => {
+          const at = t + i * 0.095, last = i === 5;
+          soundNote(ctx, bus, { at, freq: f, len: last ? 2.6 : 1.1, level: 0.34 });
+          soundNote(ctx, bus, { at, freq: f * 2.006, len: 0.45, level: 0.12 });
+          soundNote(ctx, bus, { at, freq: f * 1.004, len: last ? 2.3 : 0.9, level: 0.16 });
+        });
+      } },
+      marimba: { name: "Marimba", len: 2.1, gain: 1, play(ctx, out, t) {
+        const bus = soundBus(ctx, out, 0.1);
+        [[0, 523.25], [0.16, 659.25], [0.32, 783.99], [0.56, 1046.5], [0.88, 783.99], [1.04, 1046.5], [1.2, 1318.51]].forEach(([d, f]) => {
+          soundNote(ctx, bus, { at: t + d, freq: f, len: 0.75, level: 0.62, attack: 0.003 });
+          soundNote(ctx, bus, { at: t + d, freq: f * 3.93, len: 0.12, level: 0.22, attack: 0.002 });
+          soundNote(ctx, bus, { at: t + d, freq: f * 9.2, len: 0.035, level: 0.1, attack: 0.001 });
+        });
+      } },
+      damla: { name: "Damla", len: 2.3, gain: 1.15, play(ctx, out, t) {
+        const bus = soundBus(ctx, out, 0.34);
+        [[0, 620, 1240], [0.2, 760, 1560], [0.36, 540, 1080], [0.72, 830, 1760], [0.92, 620, 1320], [1.1, 980, 2090], [1.42, 700, 1480], [1.62, 1100, 2350]].forEach(([d, a, b]) => {
+          soundNote(ctx, bus, { at: t + d, freq: a, slide: b, slideTime: 0.07, len: 0.3, level: 0.75, attack: 0.006 });
+          soundNote(ctx, bus, { at: t + d, freq: a * 2, slide: b * 2, slideTime: 0.07, len: 0.12, level: 0.16, attack: 0.006 });
+        });
+      } },
+      melodi: { name: "Melodi", len: 2.9, gain: 0.95, play(ctx, out, t) {
+        const bus = soundBus(ctx, out, 0.2);
+        const key = (at, f, len, g = 1) => [[1, 0.42, len], [2, 0.16, len * 0.6], [3, 0.07, len * 0.35], [14, 0.025, 0.08]].forEach(([r, level, l]) => soundNote(ctx, bus, { at, freq: f * r, len: l, level: level * g, attack: 0.006 }));
+        [[0, 659.25, 0.9], [0.2, 783.99, 0.9], [0.4, 987.77, 0.9], [0.68, 1174.66, 1.1], [1.02, 987.77, 0.9], [1.24, 1318.51, 1.6]].forEach(([d, f, l]) => key(t + d, f, l));
+        [[0, 329.63, 1.2], [0.68, 392, 1.2], [1.24, 329.63, 1.6]].forEach(([d, f, l]) => key(t + d, f, l, 0.7));
+      } },
+      siren: { name: "Siren", len: 3, gain: 1, play(ctx, out, t) {
+        const gate = ctx.createGain();
+        gate.connect(out);
+        gate.gain.setValueAtTime(0.0001, t);
+        gate.gain.exponentialRampToValueAtTime(0.75, t + 0.03);
+        gate.gain.setValueAtTime(0.75, t + 2.9);
+        gate.gain.exponentialRampToValueAtTime(0.0001, t + 3);
+        for (const [type, mul, level] of [["square", 1, 0.35], ["triangle", 2, 0.4]]) {
+          const osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = type;
+          gain.gain.value = level;
+          for (let s = 0; s < 3; s += 0.5) osc.frequency.setValueAtTime((Math.round(s * 2) % 2 ? 620 : 930) * mul, t + s);
+          osc.connect(gain).connect(gate);
+          osc.start(t);
+          osc.stop(t + 3);
+        }
+      } }
+    };
+    const SOUND_EVENTS = [
+      ["Siparişler", [
+        ["order", "Yeni sipariş", "Kabul edilene kadar 4 saniyede bir yinelenir.", "klasik"],
+        ["cancel", "Sipariş iptal edildi", "Müşteri veya Trendyol iptal edince.", "can"],
+        ["late", "Hazırlama süresi geçti", "Seçtiğiniz süre dolunca, sipariş başına bir kez.", "damla"],
+        ["courier", "Trendyol kuryesi yaklaştı", "Kurye restorana yaklaşınca.", "marimba"],
+        ["done", "Sipariş teslim edildi", "", "kristal"],
+        ["phone", "Telefon veya masa siparişi geldi", "FeroJet'ten girilen sipariş.", "marimba"]]],
+      ["Müşteriler", [
+        ["review", "Yeni yorum geldi", "Yorumlara 3 dakikada bir bakılır.", "melodi"],
+        ["claim", "İade talebi geldi", "", "can"],
+        ["score", "Restoran puanı değişti", "", "kristal"]]],
+      ["Restoran", [
+        ["store", "Restoran Trendyol'da kapandı", "Çalışma saatinde kapanırsa, açılana kadar dakikada bir.", "siren"],
+        ["change", "Trendyol'da değişiklik oldu", "Bölge daralınca, süre uzayınca; en az sepet, çalışma saati veya menü değişince.", "damla"]]],
+      ["Program", [
+        ["fail", "İşlem Trendyol'a iletilemedi", "Kabul, hazır, yola çıktı veya iptal gönderilemeyince.", "can"],
+        ["print", "Fiş basılamadı", "Sipariş, mutfak veya yazarkasa fişi.", "can"],
+        ["net", "Trendyol bağlantısı koptu", "Yarım dakikadan uzun sürerse.", "siren"],
+        ["update", "Yeni FeroPos sürümü hazır", "", "kristal"]]]
+    ];
+    const PC_ONLY_EVENTS = ["claim", "score", "change", "print", "update"];   // Telefon bunları izlemez
+    let soundConfig = { volume: 100, events: {} };          // Yeni siparişin açık olup olmadığı onlineOrderConfig.sound içindedir (zil düğmesi)
+    const soundEvent = key => SOUND_EVENTS.flatMap(([, list]) => list).find(e => e[0] === key);
+    const soundOn = key => (key === "order" ? onlineOrderConfig.sound !== false : soundConfig.events[key]?.on === true);
+    const soundOf = key => { const id = soundConfig.events[key]?.sound; return SOUNDS[id] ? id : soundEvent(key)[3]; };
+    function loadSoundConfig(saved) {
+      const events = {};
+      for (const [, list] of SOUND_EVENTS) for (const [key] of list) {
+        const e = saved?.events?.[key];
+        if (e) events[key] = { on: e.on === true, ...(SOUNDS[e.sound] ? { sound: e.sound } : {}) };
+      }
+      const v = Math.round(Number(saved?.volume));
+      soundConfig = { volume: v >= 10 && v <= 100 ? v : 100, events };
+    }
+    function withSound(play) {
+      try {
+        soundCtx = soundCtx || new AudioContext();
+        if (soundCtx.state === "running") play(soundCtx);
+        else soundCtx.resume().then(() => play(soundCtx)).catch(() => {});
+      } catch {}
+    }
+    function composeSound(ctx, id, at, volume = 1) {
+      const master = ctx.createGain(), limiter = ctx.createDynamicsCompressor();
+      master.gain.value = 0.9 * SOUNDS[id].gain * volume;
+      limiter.threshold.value = -10;
+      limiter.ratio.value = 8;
+      limiter.connect(master).connect(ctx.destination);
+      soundOut = master;
+      SOUNDS[id].play(ctx, limiter, at);
+    }
+    let soundNow = "", soundOut = null;
+    function playSound(id, key = "") {
+      soundNow = key;
+      soundFreeAt = Date.now() + SOUNDS[id].len * 1000;
+      withSound(ctx => composeSound(ctx, id, ctx.currentTime + 0.03, soundConfig.volume / 100));
     }
     let orderRingAt = 0;
+    const soundQueue = [];   // Sesler üst üste binmez, sırayla çalar
     function playOrderSound() {
-      if (Date.now() < soundFreeAt - 1000) return;   // Aynı anda gelen siparişlerde sesler üst üste binmesin
-      soundFreeAt = Date.now() + 2000;
+      if (Date.now() < soundFreeAt) {
+        if (soundNow !== "order" && !soundQueue.includes("order")) soundQueue.unshift("order");
+        return;
+      }
       orderRingAt = Date.now();
-      withSound(ctx => composeOrderSound(ctx, ctx.currentTime + 0.03));
+      playSound(soundOf("order"), "order");
+    }
+    // Olayın sesi açıksa çalar ve nedenini ekranda yazar
+    function notify(key, text, kind = "dark") {
+      if (!soundOn(key)) return;
+      if (text) toast(text, kind);
+      if (Date.now() >= soundFreeAt) playSound(soundOf(key), key);
+      else if (!soundQueue.includes(key) && soundQueue.length < 4) soundQueue.push(key);
+    }
+    function playQueued() {
+      const key = Date.now() >= soundFreeAt && soundQueue.shift();
+      if (!key) return Boolean(key);
+      if (key === "order") playOrderSound(); else playSound(soundOf(key), key);
+      return true;
+    }
+
+    /* ---------- Siparişte olanlar: iptal, kurye, teslim, gecikme ---------- */
+    const orderSeen = new Map();     // sipariş -> { status, near }
+    const lateSeen = new Set();
+    const cancelledHere = new Set(); // FeroPos'tan iptal edilen için ses çalmaz
+    const orderTitle = o => `${orderTag(o)} numaralı sipariş, ${o.receiptCustomerName}`;
+    function trackOrders(orders) {
+      for (const o of orders) {
+        const now = { status: String(o.status || "").toLowerCase(), near: Boolean(!o.isPhone && packageOf(o)?.isCourierNearby) }, was = orderSeen.get(o.id);
+        orderSeen.set(o.id, now);
+        if (!was) {
+          if (o.isPhone && o.bucket !== "done" && Date.now() - o.createdAt < 90000) notify("phone", `${o.sourceName}: ${orderTitle(o)}`, "ok");
+          continue;
+        }
+        if (now.status !== was.status) {
+          if (isCancelledStatus(o.status) && !isCancelledStatus(was.status)) { if (!o.isPhone && !cancelledHere.has(o.id)) notify("cancel", `İptal edildi: ${orderTitle(o)}`, "err"); }
+          else if (now.status === "delivered") notify("done", `Teslim edildi: ${orderTitle(o)}`, "ok");
+        }
+        if (now.near && !was.near && o.bucket === "preparing") notify("courier", `Kurye yaklaştı: ${orderTitle(o)}`, "warn");
+      }
+    }
+    const prepMs = () => (onlineOrderConfig.prepMinutes || 20) * 60000;
+    let lateCheckAt = 0;
+    function checkLateOrders() {
+      if (!soundOn("late") || Date.now() < lateCheckAt) return;
+      lateCheckAt = Date.now() + 5000;
+      for (const o of getAllCollectedOrders()) {
+        if (orderTabOf(o) !== "preparing" || lateSeen.has(o.id)) continue;
+        const over = Date.now() - o.createdAt - prepMs();
+        if (over < 0) continue;
+        lateSeen.add(o.id);
+        if (over < 2 * 60000) notify("late", `Süre geçti: ${orderTitle(o)}`, "warn");   // Program açıldığında çoktan gecikmiş olan için çalmaz
+      }
+    }
+
+    /* ---------- Yeni yorum ---------- */
+    const REVIEW_EVERY_MS = 3 * 60 * 1000;
+    const reviewWatch = new Map();   // restoran -> { ids, next }
+    let reviewBusy = false;
+    // Trendyol Takibi'ne düşen kayıtlardan hangisi ses çalar
+    function notifyWatch(store, kind, title, detail, tone) {
+      const key = kind === "score" ? "score" : tone !== "bad" && tone !== "warn" ? "" : kind === "claim" ? (title.startsWith("İade talebi") ? "claim" : "")
+        : ["limit", "menu"].includes(kind) && !title.startsWith("Restoran") ? "change" : "";
+      if (key) notify(key, `${store?.name ? `${store.name}: ` : ""}${title}. ${detail}`.slice(0, 160).trim(), tone === "bad" ? "err" : tone === "warn" ? "warn" : "dark");
+    }
+    async function checkNewReviews() {
+      if (reviewBusy || !soundOn("review") || !window.electronAPI) return;
+      reviewBusy = true;
+      try {
+        for (const s of watchStores()) {
+          const w = reviewWatch.get(s.key) || { ids: (await watchDb.get("snap", `yorum:${s.key}`)) || null, next: 0 };
+          reviewWatch.set(s.key, w);
+          if (Date.now() < w.next) continue;
+          w.next = Date.now() + REVIEW_EVERY_MS;
+          try {
+            const q = new URLSearchParams({ startDate: String(Date.now() - 2 * DAY_MS), endDate: String(Date.now()), page: "0", size: "50" });
+            const rows = (await trendyolRequest(s.page, `${reviewsUrl(s)}/filter?${q}`, "GET", undefined, 15000)).json?.content;
+            const list = (Array.isArray(rows) ? rows : []).map(r => ({ id: String(r.reviewId), avg: Number(r.rating?.average) || 0, text: String(r.comment?.text || "").trim(), at: toMs(r.createdDate) }));
+            const fresh = w.ids ? list.filter(r => !w.ids.includes(r.id)) : [];   // İlk okumada eski yorumlar yeni sayılmaz
+            w.ids = [...new Set([...list.map(r => r.id), ...(w.ids || [])])].slice(0, 300);
+            await watchDb.put("snap", `yorum:${s.key}`, w.ids);
+            const r = fresh.sort((a, b) => b.at - a.at)[0];
+            if (r) {
+              for (const key of watch.reviews.keys()) if (key.startsWith(`${s.key}|`)) watch.reviews.delete(key);   // Yorumlar sekmesi yeniden okusun
+              notify("review", `${fresh.length > 1 ? `${fresh.length} yeni yorum` : "Yeni yorum"}, ${s.name}: ${r.avg ? `${fmtScore(r.avg)} yıldız` : ""}${r.text ? ` “${r.text.slice(0, 90)}${r.text.length > 90 ? "…" : ""}”` : ""}`, r.avg && r.avg < 3 ? "err" : r.avg && r.avg < 4 ? "warn" : "ok");
+              if (watchIsOpen() && watch.tab === "reviews") loadReviews();
+            }
+          } catch (err) { if (serviceOff(err)) w.next = Date.now() + 30 * 60 * 1000; }
+          await wait(300);
+        }
+      } finally { reviewBusy = false; }
+    }
+
+    /* ---------- Ayarlar → Sesler ---------- */
+    function soundsHtml() {
+      const row = ([key, title, note, first]) => {
+        const on = soundOn(key), id = soundOf(key);
+        return `<li class="snd-row"><span class="min-w-0 flex-1 basis-[210px]"><b class="block text-[15px] text-gray-900">${title}</b>${note ? `<span class="block text-[13px] text-gray-600 leading-snug">${note}</span>` : ""}</span>
+          <span class="snd-tools"><select data-snd-pick="${key}" aria-label="${esc(title)} sesi" class="ob-field">${Object.entries(SOUNDS).map(([k, s]) => `<option value="${k}" ${k === id ? "selected" : ""}>${s.name}</option>`).join("")}</select>
+            <button type="button" data-snd-play="${key}" aria-label="${esc(title)} sesini dinle" class="wt-btn">Dinle</button>
+            <button type="button" role="switch" aria-checked="${on}" aria-label="${esc(title)}" data-snd-on="${key}" class="snd-sw ${on ? "is-on" : ""}"><span class="qb-knob fm-knob"></span></button></span></li>`;
+      };
+      const groups = SOUND_EVENTS.map(([name, list]) => [name, list.filter(([key]) => !MOBIL || !PC_ONLY_EVENTS.includes(key))]).filter(([, list]) => list.length);
+      return `<div class="${MOBIL ? "mt-4 " : ""}bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 shadow-sm">
+          <h2 class="text-base font-extrabold text-gray-900">Sesler</h2>
+          <p class="mt-1 text-sm text-gray-600">Ne olunca ses çalsın? Açık olan her olay ekranda da kısa bir yazıyla görünür.${MOBIL ? " Telefonda FeroPos ekranda açıkken çalar." : ""}${isIos ? " iPhone sessizdeyse duyulmayabilir." : ""}</p>
+          <label class="mt-3 flex items-center gap-4 text-[15px] font-bold text-gray-900"><span class="shrink-0">Ses düzeyi</span><input type="range" id="sndVolume" min="10" max="100" step="10" value="${soundConfig.volume}" class="flex-1 min-w-0 max-w-[340px] h-11 accent-emerald-600"><output id="sndVolumeOut" class="w-12 tabular-nums text-gray-600">%${soundConfig.volume}</output></label>
+          ${groups.map(([name, list]) => `<h3 class="mt-4 text-sm font-bold text-gray-600">${name}</h3><ul class="divide-y divide-gray-100">${list.map(row).join("")}</ul>`).join("")}
+        </div>`;
+    }
+    function renderSounds() {
+      if (currentView !== "settings" || (!MOBIL && activeSettingsTab !== "sounds")) return;
+      setHtml(document.getElementById("soundsPane"), MOBIL && !pages.some(hasApiCreds) ? "" : soundsHtml());
+    }
+    async function setSoundEvent(key, patch) {
+      if (key === "order" && "on" in patch) { onlineOrderConfig.sound = patch.on; await persistKey("onlineOrderConfig", onlineOrderConfig); renderOnlineOrderControlsUI(); }
+      soundConfig.events[key] = { on: soundOn(key), sound: soundOf(key), ...patch };
+      if (patch.on && key === "store") storeRingAt = 0;
+      if (patch.on && key === "review") for (const s of watchStores()) reviewWatch.set(s.key, { ids: null, next: 0 });   // Eski yorumlar için çalmaz
+      await persistKey("soundConfig", soundConfig);
+      renderSounds();
+      if (patch.on && key === "review") checkNewReviews();
+    }
+    // Dinle: çalan sesi keser, seçileni hemen çalar
+    function tryoutSound(key) {
+      soundQueue.length = 0;
+      soundOut?.disconnect();
+      playSound(soundOf(key), "dene");
+    }
+    function bindSounds() {
+      const pane = document.getElementById("soundsPane");
+      if (MOBIL) document.getElementById("mobilePane").after(pane);   // Telefonda ayarlar tek sayfadır
+      pane.addEventListener("click", async e => {
+        const { sndOn, sndPlay } = e.target.closest("[data-snd-on], [data-snd-play]")?.dataset || {};
+        if (sndPlay) return tryoutSound(sndPlay);
+        if (!sndOn) return;
+        const on = !soundOn(sndOn);
+        if (on) tryoutSound(sndOn);
+        await setSoundEvent(sndOn, { on });
+      });
+      pane.addEventListener("change", async e => {
+        const key = e.target.dataset.sndPick;
+        if (key) { setSoundEvent(key, { sound: e.target.value }); return tryoutSound(key); }
+        if (e.target.id !== "sndVolume") return;
+        soundConfig.volume = Number(e.target.value);
+        tryoutSound("order");
+        await persistKey("soundConfig", soundConfig);
+        renderSounds();
+      });
+      pane.addEventListener("input", e => { if (e.target.id === "sndVolume") document.getElementById("sndVolumeOut").textContent = `%${e.target.value}`; });
     }
 
     /* =========================================================
        RESTORAN KAPANDI UYARISI
-       Çalışma saatinde Trendyol'da kapalı görünen restoran için dakikada bir, 5 saniyelik ses çalar.
+       Çalışma saatinde Trendyol'da kapalı görünen restoran üstte kırmızı şeritle yazar. Ayarlar → Sesler'de açıksa dakikada bir ses çalar.
        Buradan bilerek kapatılan veya susturulan restoran o gün (06:00'ya kadar) uyarmaz.
        ========================================================= */
     const STORE_ALARM_MS = 60 * 1000;
@@ -8752,42 +9207,14 @@ if (HOST) {
     }
     // Üstte açılan şeritlerin (restoran kapandı, yeni güncelleme) boyu, tam ekran sayfalardan düşülür
     function measureStrips() {
-      const height = ["storeAlarm", "updateBanner"].reduce((sum, id) => sum + document.getElementById(id).offsetHeight, 0);
-      document.documentElement.style.setProperty("--alarm", `${height}px`);
+      const root = document.documentElement, head = document.getElementById("ordersHead");
+      const height = ["storeAlarm", "updateBanner"].reduce((sum, id) => { const el = document.getElementById(id); return sum + (el.offsetHeight ? el.offsetHeight + parseFloat(getComputedStyle(el).marginTop) : 0); }, 0);
+      root.style.setProperty("--alarm", `${height}px`);
+      if (MOBIL || !head.offsetWidth) return root.style.setProperty("--head", "56px");
+      fitTop(document.getElementById("ordersTop"));
+      root.style.setProperty("--head", `${head.offsetHeight}px`);
     }
-    for (const id of ["storeAlarm", "updateBanner"]) new ResizeObserver(measureStrips).observe(document.getElementById(id));
-
-    // İki tonlu, 5 saniyelik siren. Sipariş sesinden kolayca ayrılır.
-    function composeStoreAlarm(ctx, at) {
-      const master = ctx.createGain();
-      const limiter = ctx.createDynamicsCompressor();
-      master.connect(limiter).connect(ctx.destination);
-      master.gain.setValueAtTime(0.0001, at);
-      master.gain.exponentialRampToValueAtTime(0.6, at + 0.03);
-      master.gain.setValueAtTime(0.6, at + 4.9);
-      master.gain.exponentialRampToValueAtTime(0.0001, at + 5);
-      for (const [type, mul, level] of [["square", 1, 0.35], ["triangle", 2, 0.4]]) {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = type;
-        gain.gain.value = level;
-        for (let t = 0; t < 5; t += 0.5) osc.frequency.setValueAtTime((Math.round(t * 2) % 2 ? 620 : 930) * mul, at + t);
-        osc.connect(gain).connect(master);
-        osc.start(at);
-        osc.stop(at + 5);
-      }
-    }
-    function playStoreAlarm() {
-      soundFreeAt = Date.now() + 5000;
-      withSound(ctx => composeStoreAlarm(ctx, ctx.currentTime + 0.03));
-    }
-    function withSound(play) {
-      try {
-        soundCtx = soundCtx || new AudioContext();
-        if (soundCtx.state === "running") play(soundCtx);
-        else soundCtx.resume().then(() => play(soundCtx)).catch(() => {});
-      } catch {}
-    }
+    for (const id of ["storeAlarm", "updateBanner", "ordersHead"]) new ResizeObserver(measureStrips).observe(document.getElementById(id));
 
     /* Kabul edilmeyen sipariş varken sipariş sesi 4 saniyede bir yinelenir.
        Kabul veya iptal isteği gönderildiği anda susar, istek geçmezse yeniden başlar. */
@@ -8798,13 +9225,13 @@ if (HOST) {
       const now = Date.now();
       if (now < ringCheckAt) return;
       ringCheckAt = now + 500;
-      if (onlineOrderConfig.sound === false) return;
-      if (storeAlarm.size && now - storeRingAt >= STORE_ALARM_MS && now >= soundFreeAt) {
+      checkLateOrders();
+      if (now < soundFreeAt) return;
+      if (soundOn("store") && storeAlarm.size && now - storeRingAt >= STORE_ALARM_MS) {
         storeRingAt = now;
-        playStoreAlarm();
+        playSound(soundOf("store"), "store");
         if (MOBIL) navigator.vibrate?.([600, 200, 600]);
-      } else if (now - orderRingAt >= NEW_RING_MS && now >= soundFreeAt && waitingForAnswer()) {
-        orderRingAt = now;
+      } else if (!playQueued() && soundOn("order") && now - orderRingAt >= NEW_RING_MS && waitingForAnswer()) {
         playOrderSound();
         if (MOBIL) navigator.vibrate?.([250, 120, 250]);
       }
@@ -8819,7 +9246,7 @@ if (HOST) {
         // Açılışta yalnızca hâlâ onay bekleyen sipariş varsa çalar; sonrasında gelen her sipariş bir kez çalar
         if (o.bucket === "new" || (!firstRun && o.bucket !== "done" && Date.now() - o.createdAt < RESUME_WINDOW_MS)) ring = true;
       }
-      if (ring && onlineOrderConfig.sound !== false) playOrderSound();
+      if (ring && soundOn("order")) playOrderSound();
       if (ring && MOBIL) navigator.vibrate?.([250, 120, 250]);
     }
 
@@ -8837,6 +9264,7 @@ if (HOST) {
       }
       const accepting = new Map([...orders].reverse().filter(mayAutoAccept).map(o => [o.id, tryAutoAccept(o, pageCfg)]));
       ringForNewOrders(orders, firstRun);
+      trackOrders(orders);
       poller.status.recentOrders = orders;
       if (accepting.size) refreshOrderScreens();
 
@@ -9556,13 +9984,14 @@ if (HOST) {
     async function printOrderReceipt(order, pageObj = null, { silent = true, fromAuto = false } = {}) {
       const w = slipWidth("receipt");
       const targetPage = pageObj || pages.find(p => p.id === order.pageId) || getActivePage();
-      toast(`🧾 Sipariş fişi yazdırılıyor (#${order.orderCode})${fromAuto ? " · Otomatik" : ""}`, "ok");
+      if (!fromAuto) toast(`Sipariş fişi yazdırılıyor (#${order.orderCode})`, "ok");
       const ok = await printSlips([buildOrderReceiptInnerHTML(order, targetPage)], `Siparis Fisi ${order.orderCode}`, {
         silent, pageObj: targetPage, css: orderReceiptCss(w, Boolean(settings.big)), slipClass: "slip oslip", kind: "receipt"
       });
       const hadError = receiptErrors.has(order.id);
+      if (ok && fromAuto) noteSlip();
       if (ok) receiptErrors.delete(order.id);
-      else receiptErrors.add(order.id);
+      else { receiptErrors.add(order.id); notify("print"); }
       if (hadError === ok) refreshOrderScreens();
       return ok;
     }
@@ -9570,13 +9999,14 @@ if (HOST) {
     async function printKitchenSlip(order, pageObj = null, { fromAuto = false } = {}) {
       const w = slipWidth("kitchen");
       const pg = pageObj || pages.find(p => p.id === order.pageId) || getActivePage();
-      toast(`Mutfak fişi yazdırılıyor (#${order.orderCode})${fromAuto ? " · Otomatik" : ""}`, "ok");
+      if (!fromAuto) toast(`Mutfak fişi yazdırılıyor (#${order.orderCode})`, "ok");
       const ok = await printSlips([buildKitchenInnerHTML(order, pg)], `Mutfak Fisi ${order.orderCode}`, {
         pageObj: pg, css: kitchenCss(w, Boolean(settings.big)), slipClass: "slip oslip kslip", kind: "kitchen"
       });
       const hadError = kitchenErrors.has(order.id);
+      if (ok && fromAuto) noteSlip();
       if (ok) kitchenErrors.delete(order.id);
-      else kitchenErrors.add(order.id);
+      else { kitchenErrors.add(order.id); notify("print"); }
       if (hadError === ok) refreshOrderScreens();
       return ok;
     }
@@ -9902,7 +10332,7 @@ if (HOST) {
 
       const label = isGift ? "İkramlı" : "İkramsız";
       const docTitle = `${toTurkishUpper(targetPage.brandName || "KUPON")} - ${label}`;
-      printSlips(blocks, docTitle, { silent: opts.silent !== false, pageObj: targetPage });
+      const printed = printSlips(blocks, docTitle, { silent: opts.silent !== false, pageObj: targetPage });
 
       const now = new Date();
       const timeStr = now.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
@@ -9925,7 +10355,8 @@ if (HOST) {
       renderHomeDashboard();
 
       const pageTag = pages.length > 1 ? `[${targetPage.brandName}] ` : "";
-      toast(`🖨 ${pageTag}${label}${useNoteReply ? " (Notlu)" : ""} yazdırılıyor${upperName ? " · " + upperName : ""}`, "ok");
+      if (isBackgroundAuto) Promise.resolve(printed).then(ok => { if (ok) noteSlip(); });
+      else toast(`🖨 ${pageTag}${label}${useNoteReply ? " (Notlu)" : ""} yazdırılıyor${upperName ? " · " + upperName : ""}`, "ok");
 
       if (overrideName === null && !isBackgroundAuto) {
         if (noteReplyOn) {
@@ -10055,19 +10486,18 @@ if (HOST) {
       quick("kitchenSettingBtn", isAutoKitchenOn());
       quick("toggleAutoCouponReceiptBtn", Boolean(c.autoPrintCouponReceipt));
       const soundBtn = document.getElementById("orderSoundBtn");
-      const soundOn = c.sound !== false;
-      soundBtn.setAttribute("aria-pressed", String(soundOn));
-      soundBtn.title = soundOn ? "Sipariş sesi açık (kapatmak için basın)" : "Sipariş sesi kapalı (açmak için basın)";
+      const ringing = soundOn("order");
+      soundBtn.setAttribute("aria-pressed", String(ringing));
+      soundBtn.title = ringing ? "Sipariş sesi açık (kapatmak için basın)" : "Sipariş sesi kapalı (açmak için basın)";
       soundBtn.setAttribute("aria-label", "Yeni sipariş sesi");
-      soundBtn.classList.toggle("text-[#237a5d]", soundOn);
-      soundBtn.classList.toggle("text-[#8b97a4]", !soundOn);
-      document.getElementById("orderSoundOffLine").classList.toggle("hidden", soundOn);
+      document.getElementById("orderSoundOffLine").classList.toggle("hidden", ringing);
       const prep = document.getElementById("onlinePrepMinutes");
       if (document.activeElement !== prep) prep.value = String(c.prepMinutes || 20);
       const hideBtn = document.getElementById("quickHideBtn");
       const items = document.getElementById("quickItems");
       items.classList.toggle("hidden", quickBarHidden);
       items.classList.toggle("contents", !quickBarHidden);
+      document.getElementById("quickBar").classList.toggle("is-closed", quickBarHidden);
       hideBtn.textContent = quickBarHidden ? "Hızlı ayarları göster" : "Gizle";
       hideBtn.setAttribute("aria-expanded", String(!quickBarHidden));
     }
@@ -10125,6 +10555,7 @@ if (HOST) {
           if (firstReady || phoneMax[0] !== max || phoneMax[1] !== day) { phoneMax = [max, day]; numbersChanged(); }
           if (!phoneSignedInOnce) { phoneSignedInOnce = true; persistKey("phoneSignedInOnce", true); }
         }
+        trackOrders(phone.orders);
         phoneChanged();
       },
       googleLogin: () => googleFromFrame("jet"),
@@ -10260,12 +10691,12 @@ if (HOST) {
 
     function phoneActions(o) {
       const busy = acceptInFlight.has(o.id);
-      const light = "bg-white border border-gray-300 hover:bg-gray-50 text-slate-800 basis-1/4 grow";
-      const main = "bg-[#2a8f6d] hover:bg-[#237a5d] text-white basis-3/5 grow-[3]";
+      const light = "ob-no is-wide basis-1/4 grow";
+      const main = "ob-go basis-3/5 grow-[3]";
       const tab = orderTabOf(o);
       if (tab === "done") return "";
       if (tab === "shipped") return orderAction(o, "delivered", "Teslim Edildi", main, busy);
-      if (tab === "preparing") return orderAction(o, "cancel", "İptal Et", "bg-[#c2540a] hover:bg-[#a34507] text-white basis-1/4 grow", busy) + orderAction(o, "ready", "Hazırlandı", main, busy);
+      if (tab === "preparing") return orderAction(o, "cancel", "İptal Et", "ob-no basis-1/4 grow", busy) + orderAction(o, "ready", "Hazırlandı", main, busy);
       if (o.raw.courierId) return orderAction(o, "courier", "Kurye değiştir", light, busy) + orderAction(o, "onway", "Yola Çıktı", main, busy);
       if (o.raw.masa) return orderAction(o, "courier", "Kurye ver", light, busy) + orderAction(o, "delivered", "Teslim Edildi", main, busy);
       return orderAction(o, "courier", "Kurye Ver", main, busy);
@@ -10555,16 +10986,16 @@ if (HOST) {
       const status = String(o.status).toLowerCase();
       if (o.deliveryType === "STORE" && !packageOf(o)?.storePickupSelected && (status === "invoiced" || status === "shipped")) {
         const [kind, text] = status === "invoiced" ? ["onway", "Yola Çıktı"] : ["delivered", "Teslim Edildi"];
-        return orderAction(o, kind, busy ? "Gönderiliyor..." : text, "bg-[#2a8f6d] hover:bg-[#237a5d] text-white grow", busy);
+        return orderAction(o, kind, busy ? "Gönderiliyor..." : text, "ob-go grow", busy);
       }
       if (o.bucket !== "new" && status !== "picking") return "";
       if (!answersHere()) {   // İptal yalnızca sipariş detayında durur
         const text = o.bucket === "new" ? "Onay Sepettakip'te bekleniyor" : inDetail ? "Hazır bildirimi Sepettakip'te" : "";
-        return (text && `<span class="grow self-center py-1 text-sm font-semibold text-[#5b6978]">${text}</span>`) + (inDetail ? orderAction(o, "cancel", "İptal Et", "bg-[#c2540a] hover:bg-[#a34507] text-white", busy) : "");
+        return (text && `<span class="grow self-center py-1 text-sm font-semibold text-[#5b6978]">${text}</span>`) + (inDetail ? orderAction(o, "cancel", "İptal Et", "ob-no", busy) : "");
       }
       const main = o.bucket === "new" ? ["accept", "Kabul Et"] : ["ready", "Hazırlandı"];
-      return orderAction(o, "cancel", "İptal Et", "bg-[#c2540a] hover:bg-[#a34507] text-white basis-1/4 grow", busy) +
-        orderAction(o, main[0], busy ? "Gönderiliyor..." : main[1], "bg-[#2a8f6d] hover:bg-[#237a5d] text-white basis-3/5 grow-[3]", busy);
+      return orderAction(o, "cancel", "İptal Et", "ob-no basis-1/4 grow", busy) +
+        orderAction(o, main[0], busy ? "Gönderiliyor..." : main[1], "ob-go basis-3/5 grow-[3]", busy);
     }
 
     function orderErrorsHtml(o) {
@@ -10585,54 +11016,55 @@ if (HOST) {
       return html;
     }
 
-    // Sipariş ekranındaki satır: Platform · Müşteri · Durumu
+    // Halka, hazırlama süresinin ne kadarının geçtiğini gösterir: yeşil, son bölümde turuncu, süre geçince kırmızı
+    const ringHtml = o => {
+      const tag = String(orderTag(o)), live = o.bucket === "new" || orderTabOf(o) === "preparing";
+      return `<span class="oc-ring ${live ? "" : "is-done"} ${tag.length > 4 ? "is-long" : ""}" title="${orderTagTitle(o)}">${live ? `<svg viewBox="0 0 48 48" aria-hidden="true" data-ring="${o.createdAt}"><circle cx="24" cy="24" r="21"/><circle cx="24" cy="24" r="21" pathLength="100" stroke-dasharray="0 100"/></svg>` : ""}<span class="relative">${esc(tag)}</span></span>`;
+    };
+    const storeDot = pageId => { const i = pages.findIndex(p => p.id === pageId); return `<i class="ob-dot" style="background:var(--s${Math.max(0, i) % 6})"></i>`; };
+    const PHONE_ICON = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.600 10.800a15.500 15.500 0 0 0 6.600 6.600l2.200-2.200a1 1 0 0 1 1-.250 11.500 11.500 0 0 0 3.600.570 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.500a1 1 0 0 1 1 1c0 1.250.200 2.450.570 3.570a1 1 0 0 1-.250 1.020z"/></svg>`;
+    const priceText = v => fmtMoney(v).replace(/,00$/, "");
     function buildOrderRowHtml(o) {
-      const pkg = packageOf(o);
+      const pkg = packageOf(o), tab = orderTabOf(o), live = tab === "new" || tab === "preparing";
+      const app = o.isPhone ? "" : o.sourceName || sourceAppOf(pkg);     // Trendyol Go yazılmaz, siparişlerin neredeyse hepsi oradan gelir
       const actions = mainOrderActions(o);
-      const st = statusBadgeTurkish(o.status);
-      const rating = ratingHtml(o, pkg);
+      const n = o.customerOrderCount;
+      const count = n === 1 ? "İlk siparişi" : n ? `${n}. sipariş` : "";
       return `
         <article class="ob-row ${ratingRowClass(o, pkg)}">
           <button type="button" data-ord-open="${esc(o.id)}" aria-label="${esc(o.receiptCustomerName)} siparişinin detayını aç" class="ob-open">
-            <span class="ob-grid">
-              <span class="min-w-0">
-                <span class="flex items-center gap-1.5"><span class="min-w-[30px] text-center px-1.5 py-0.5 rounded-md bg-[#55616f] text-white text-sm font-bold tabular-nums" title="${orderTagTitle(o)}">${esc(orderTag(o))}</span><span class="text-base" aria-hidden="true">${esc(o.pageIcon)}</span></span>
-                <span class="block mt-1 text-[13px] font-semibold text-[#334155] truncate">${esc(o.sourceName || sourceAppOf(pkg))}</span>
-                <span class="block text-xs text-[#64748b] truncate">${esc(o.storeName)}</span>
-              </span>
-              <span class="min-w-0">
-                <span class="block text-[15px] font-bold text-[#1f3247] truncate">${esc(o.receiptCustomerName)}</span>
-                <span class="flex flex-wrap items-baseline gap-x-2 mt-0.5 text-xs font-medium text-[#5b6978]">${o.customerOrderCount ? `<span class="whitespace-nowrap">${o.customerOrderCount}. sipariş</span>` : ""}${rating}</span>
-                <span class="block mt-0.5 text-xs text-[#5b6978] line-clamp-2">${esc(o.paymentTypeLabel)}</span>
-              </span>
-              <span class="min-w-0">
-                <span class="inline-block text-xs font-bold px-2 py-1 rounded-md ${st.cls}">${esc(st.text)}</span>
-                <span class="block mt-1 text-[15px] font-bold text-[#1f3247] tabular-nums whitespace-nowrap">${fmtMoney(o.totalPrice)}</span>
-                <span class="block text-xs text-[#5b6978] tabular-nums whitespace-nowrap">${fmtHour(o.createdAt)} · <span data-since="${o.createdAt}"></span></span>
-              </span>
+            <span class="oc-main">${ringHtml(o)}
+              <span class="oc-who"><span class="oc-name">${esc(o.receiptCustomerName)}</span>
+                <span class="oc-sub">${count ? `<span>${count}</span>` : ""}${ratingHtml(o, pkg)}</span>
+                <span class="oc-pay">${esc(o.paymentTypeLabel)}</span></span>
+              <span class="oc-right"><b>${priceText(o.totalPrice)}</b><span data-since="${o.createdAt}" ${live ? "data-live" : ""}></span><small>${fmtHour(o.createdAt)}</small></span>
             </span>
-            <span class="mt-1.5 flex items-center justify-between gap-3 text-xs font-medium text-[#5b6978]">
-              <span class="min-w-0 truncate">${esc(courierTextOf(o, pkg))}${fiscalRecords[o.id] ? ` · Yazarkasa: ${esc(fiscalText(o))}` : ""}</span>
-              ${o.customerNote ? `<span class="inline-flex items-center gap-1 font-bold text-[#1d5fa8] shrink-0"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v12l-6 6H5z"/><path d="M9 8h6M9 12h4"/></svg>Not</span>` : ""}
-            </span>
+            <span class="oc-foot"><span><span class="oc-shop">${o.isPhone ? PHONE_ICON : storeDot(o.pageId)}${esc(o.isPhone ? o.sourceName : o.storeName)}</span>${app && app !== "Trendyol Go" ? `<span>${esc(app)}</span>` : ""}<span>${esc(courierTextOf(o, pkg))}${fiscalRecords[o.id] ? `, yazarkasa: ${esc(fiscalText(o))}` : ""}</span></span>
+              <span class="oc-tags">${o.customerNote ? `<span class="oc-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v12l-6 6H5z"/><path d="M9 8h6M9 12h4"/></svg>Not</span>` : ""}${live ? "" : `<span class="oc-tag ${tab === "waiting" ? "is-ready" : "is-way"}">${esc(statusBadgeTurkish(o.status).text)}</span>`}</span></span>
           </button>
           ${(html => html ? `<div class="px-3 pb-2.5 -mt-1">${html}</div>` : "")(orderErrorsHtml(o))}
           ${actions ? `<div class="ob-btns">${actions}</div>` : ""}
         </article>`;
     }
 
-    // Geçen süre yerinde yazılır, satırlar bunun için yeniden çizilmez
+    // Geçen süre ve halka yerinde yazılır, satırlar bunun için yeniden çizilmez
     function writeSince(el) {
       const min = Math.max(0, Math.floor((Date.now() - Number(el.dataset.since)) / 60000));
       const text = min < 60 ? `${min} dk` : `${Math.floor(min / 60)} sa ${min % 60} dk`;
       if (el.textContent !== text) el.textContent = text;
-      el.classList.toggle("ob-late", min >= 45);
+      el.classList.toggle("ob-late", min * 60000 >= ("live" in el.dataset ? prepMs() : 45 * 60000));
+    }
+    function writeRing(el) {
+      const part = Math.max(0, Date.now() - Number(el.dataset.ring)) / prepMs();
+      el.lastElementChild.setAttribute("stroke-dasharray", `${Math.min(100, Math.max(4, Math.round(part * 100)))} 100`);
+      el.classList.toggle("is-mid", part >= 0.6 && part < 1);
+      el.classList.toggle("is-late", part >= 1);
     }
     // Fiş numarasını bilgisayar verir; telefonda Trendyol siparişi onay koduyla gösterilir
     const orderTag = o => (MOBIL && !o.isPhone ? o.orderCode : o.receiptNo);
     const orderTagTitle = o => (MOBIL && !o.isPhone ? "Onay kodu" : "Fiş numarası");
     const callLink = (tel, text) => (MOBIL && /\d{7}/.test(tel.replace(/\D/g, "")) ? `<a href="tel:${esc(tel.replace(/[^\d+]/g, ""))}" class="inline-block py-1 text-[#1d5fa8] underline underline-offset-2">${text}</a>` : text);
-    const updateSince = () => document.querySelectorAll("#ordersLiveList [data-since]").forEach(writeSince);
+    const updateSince = () => { document.querySelectorAll("#ordersLiveList [data-since]").forEach(writeSince); document.querySelectorAll("#ordersLiveList [data-ring]").forEach(writeRing); };
 
     // Sipariş ekranlarından hangisi açıksa onu tazeler
     function refreshOrderScreens() {
@@ -10749,7 +11181,7 @@ if (HOST) {
             </div>
             <div class="flex items-center gap-2.5">
               ${canCallCustomer(o) ? orderAction(o, "call", `<svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.600 10.800a15.500 15.500 0 0 0 6.600 6.600l2.200-2.200a1 1 0 0 1 1-.250 11.500 11.500 0 0 0 3.600.570 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.500a1 1 0 0 1 1 1c0 1.250.200 2.450.570 3.570a1 1 0 0 1-.250 1.020z"/></svg>Müşteriyi ara`, `${light} inline-flex items-center gap-2`) : ""}
-              <div class="min-w-[52px] text-center px-3 py-1.5 rounded-lg bg-[#55677a] text-white text-xl font-bold tabular-nums" title="${orderTagTitle(o)}">${esc(orderTag(o))}</div>
+              <div class="od-no tabular-nums" title="${orderTagTitle(o)}">${esc(orderTag(o))}</div>
             </div>
           </div>
 
@@ -10921,6 +11353,14 @@ if (HOST) {
     let uiConfig = Object.fromEntries(UI_FIELDS.map(([key]) => [key, 100]));
     let uiSaveTimer = null;
 
+    let uiTheme = "light";           // Sipariş sayfalarının rengi: light | dark
+    function setTheme(name, save = true) {
+      uiTheme = name === "dark" ? "dark" : "light";
+      document.documentElement.classList.toggle("dk", uiTheme === "dark");
+      document.querySelectorAll("[data-ui-theme]").forEach(b => { const on = b.dataset.uiTheme === uiTheme; b.classList.toggle("is-active", on); b.setAttribute("aria-pressed", String(on)); });
+      if (save) persistKey("uiTheme", uiTheme);
+    }
+
     function setUiConfig(patch) {
       for (const [key, , min, max] of UI_FIELDS) {
         const n = Math.round(Number(patch?.[key]));
@@ -10978,29 +11418,37 @@ if (HOST) {
       renderOrdersBoard();
       const stage = document.getElementById("uiStage");
       const width = Math.max(window.innerWidth, 1000);
-      const height = Math.max(window.innerHeight, 600) - 56;
+      const height = Math.max(window.innerHeight, 600);
+      const head = document.createElement("div"), top = document.getElementById("ordersTop").cloneNode(true);
+      head.className = "ob-headwrap";
+      head.append(top);
+      for (const id of ["headerTrendyolPill", "headerClock"]) top.querySelector(".ob-slot").append(document.getElementById(id).cloneNode(true));
+      for (const id of ["headerSettingsBtn", "accountBtn"]) { const b = document.getElementById(id).cloneNode(true); b.classList.remove("hidden"); top.querySelector(".ob-acts").append(b); }
       const view = document.getElementById("view-orders").cloneNode(true);
       const part = id => view.querySelector(`#${id}`);
       ["storeMenu", "ordersConnBar", "ordersHistoryNote", "ordersHistoryPanel", "ordersReportPanel", "ordersWebNotice"].forEach(id => part(id).remove());
       part("ordersLivePanel").classList.remove("hidden");
-      view.querySelectorAll("[data-orders-panel]").forEach(b => b.classList.toggle("is-active", b.dataset.ordersPanel === "live"));
+      top.querySelectorAll("[data-orders-panel]").forEach(b => b.classList.toggle("is-active", b.dataset.ordersPanel === "live"));
       part("onlinePrepMinutes").value = String(onlineOrderConfig.prepMinutes || 20);
       part("storeQuickText").className = "qb-text";
       fillOrderColumns(uiSampleOrders(), part);
       part("dayCountTotal").textContent = "24";
       part("dayCountDelivered").textContent = "19";
       view.querySelectorAll("[data-since]").forEach(writeSince);
-      for (const el of [view, ...view.querySelectorAll("*")]) {
+      view.querySelectorAll("[data-ring]").forEach(writeRing);
+      for (const el of [view, ...view.querySelectorAll("*"), top, ...top.querySelectorAll("*")]) {
         for (const a of [...el.attributes]) if (a.name === "id" || a.name === "for" || a.name.startsWith("data-") || a.name === "aria-labelledby") el.removeAttribute(a.name);
       }
       view.classList.remove("hidden", "app-view");
-      view.style.height = `${height}px`;
+      view.style.cssText = "flex:1;min-height:0;height:auto";
       const frame = document.createElement("div");
+      frame.className = "fx ui-frame";
       frame.style.width = `${width}px`;
       frame.style.height = `${height}px`;
       frame.inert = true;
-      frame.append(view);
+      frame.append(head, view);
       stage.replaceChildren(frame);
+      fitTop(top);
       const scale = Math.min(stage.clientWidth / width, Math.max(260, window.innerHeight * 0.52) / height);
       frame.style.transform = `translateX(${Math.max(0, (stage.clientWidth - width * scale) / 2)}px) scale(${scale})`;
       stage.style.height = `${Math.round(height * scale)}px`;
@@ -11013,7 +11461,8 @@ if (HOST) {
         const count = part(`colCount${name}`);
         count.textContent = String(list.length);
         count.classList.toggle("has", list.length > 0);
-        setHtml(part(`col${name}`), list.length ? list.map(buildOrderRowHtml).join("") : `<p class="ob-empty">Siparişiniz bulunmuyor.</p>`);
+        count.closest(".ob-col").classList.toggle("is-hot", name === "New" && list.length > 0);
+        setHtml(part(`col${name}`), list.length ? list.map(buildOrderRowHtml).join("") : `<p class="ob-empty">${{ New: "Yeni sipariş yok", Ready: "Hazırlanan sipariş yok", Way: "Yolda sipariş yok" }[name]}</p>`);
       }
     }
 
@@ -11026,15 +11475,11 @@ if (HOST) {
       const day = dayCounts();
       document.getElementById("dayCountTotal").textContent = String(day.total);
       document.getElementById("dayCountDelivered").textContent = String(day.delivered);
-      const chip = (id, label, n, dot = "") => `<button type="button" data-orders-filter="${esc(id)}" aria-pressed="${ordersStoreFilter === id}" class="ob-chip ${ordersStoreFilter === id ? "is-active" : ""}">${dot}${label} <b class="tabular-nums">${n}</b></button>`;
+      const chip = (id, label, n, dot = "", cls = "") => `<button type="button" data-orders-filter="${esc(id)}" aria-pressed="${ordersStoreFilter === id}" class="ob-chip ${ordersStoreFilter === id ? "is-active" : ""} ${cls}">${dot}${label} <b class="tabular-nums">${n}</b></button>`;
       setHtml(document.getElementById("ordersStoreCards"), pages.length + (phoneOn ? 1 : 0) < 2 ? "" :
         chip("all", "Tümü", day.total) +
-        pages.map(p => {
-          const st = getPageStatus(p.id);
-          const dot = `<span class="w-2 h-2 rounded-full shrink-0 ${st.state === "error" ? "bg-red-500" : st.isPolling ? "bg-emerald-500" : "bg-gray-300"}"></span>`;
-          return chip(p.id, `${esc(p.icon || "🍽️")} ${esc(toTurkishUpper(p.brandName || "RESTORAN"))}`, day.bySource.get(p.id) || 0, dot);
-        }).join("") +
-        (phoneOn ? chip(PHONE_PAGE, "📞 Telefon ve masa", day.bySource.get(PHONE_PAGE) || 0, `<span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>`) : ""));
+        pages.map(p => chip(p.id, esc(toTurkishUpper(p.brandName || "RESTORAN")), day.bySource.get(p.id) || 0, storeDot(p.id), getPageStatus(p.id).state === "error" ? "is-bad" : "")).join("") +
+        (phoneOn ? chip(PHONE_PAGE, "Telefon ve masa", day.bySource.get(PHONE_PAGE) || 0, `<span class="oc-shop">${PHONE_ICON}</span>`) : ""));
       document.getElementById("dayCountTotal").parentElement.classList.toggle("hidden", pages.length + (phoneOn ? 1 : 0) > 1);   // "Tümü" düğmesinde aynı sayı var
 
       const loading = pages.filter(p => hasApiCreds(p) && historyRunning.has(scopeKey(p)) && !scopeState(p).done).map(scopeState);
@@ -11420,11 +11865,11 @@ if (HOST) {
         const hours = chartPoints.map(p => Number(p.name));
         const value = (d, h) => (count[d] ? (cells.get(`${d}|${h}`) || 0) / count[d] : 0);
         const max = Math.max(0.01, ...[0, 1, 2, 3, 4, 5, 6].flatMap(d => hours.map(h => value(d, h))));
-        const ramp = ["#f3f6f5", "#d3e8e0", "#a6d0c1", "#6fb39d", "#3f957a", "#237a5d", "#14513d"];
-        grid = `<div class="overflow-x-auto"><table class="rp-grid" style="min-width:${34 + hours.length * 24}px"><thead><tr><th></th>${hours.map(h => `<th>${pad2(h)}</th>`).join("")}</tr></thead><tbody>${[[1, "Pzt"], [2, "Sal"], [3, "Çar"], [4, "Per"], [5, "Cum"], [6, "Cmt"], [0, "Paz"]].map(([d, name]) => `<tr><th>${name}</th>${hours.map(h => { const v = value(d, h), i = v ? 1 + Math.min(5, Math.floor(v / max * 5.999)) : 0; return `<td style="background:${ramp[i]};color:${i > 3 ? "#fff" : "#1f3247"}" title="${name} ${pad2(h)}:00 – ortalama ${v.toLocaleString("tr-TR", { maximumFractionDigits: 1 })} sipariş">${v ? v.toLocaleString("tr-TR", { maximumFractionDigits: v < 10 ? 1 : 0 }) : ""}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div>`;
+        
+        grid = `<div class="overflow-x-auto"><table class="rp-grid" style="min-width:${34 + hours.length * 24}px"><thead><tr><th></th>${hours.map(h => `<th>${pad2(h)}</th>`).join("")}</tr></thead><tbody>${[[1, "Pzt"], [2, "Sal"], [3, "Çar"], [4, "Per"], [5, "Cum"], [6, "Cmt"], [0, "Paz"]].map(([d, name]) => `<tr><th>${name}</th>${hours.map(h => { const v = value(d, h), i = v ? 1 + Math.min(5, Math.floor(v / max * 5.999)) : 0; return `<td style="background:var(--h${i});color:var(--h${i > 3 ? "hi" : "lo"})" title="${name} ${pad2(h)}:00 – ortalama ${v.toLocaleString("tr-TR", { maximumFractionDigits: 1 })} sipariş">${v ? v.toLocaleString("tr-TR", { maximumFractionDigits: v < 10 ? 1 : 0 }) : ""}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div>`;
       }
       return `<section class="rp-card"><div class="flex flex-wrap items-center justify-between gap-2"><h3>Saatlere göre${days > 1 ? ", günlük ortalama" : ""}</h3><div class="flex gap-1.5">${chip("count", "Sipariş")}${chip("money", "Ciro")}</div></div><div class="mt-3">${chartPoints.length ? columnChart(chartPoints, { money, label: "Saatlere göre" }) : `<p class="rp-note">Bu tarihte sipariş yok.</p>`}</div></section>
-        <div class="mt-3">${card("Haftanın yoğun saatleri", grid, days >= 7 ? "Koyu kutu, daha yoğun saat. Sayılar o gün ve saatteki ortalama sipariştir." : "")}</div>`;
+        <div class="mt-3">${card("Haftanın yoğun saatleri", grid, days >= 7 ? "Rengi güçlü kutu, daha yoğun saat. Sayılar o gün ve saatteki ortalama sipariştir." : "")}</div>`;
     }
 
     /* ---------- Isı haritası ----------
@@ -11765,6 +12210,7 @@ if (HOST) {
       await watchDb.add({ at, kind, title, detail, tone, key: store?.key || "", name: store?.name || "" }, shape);
       watch.logKey = "";
       refreshWatch();
+      notifyWatch(store, kind, title, detail, tone);
     }
     const fmtHm = ms => new Date(ms).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
     const fmtSpan = ms => { const m = Math.max(1, Math.round(ms / 60000)); return m < 60 ? `${m} dk` : m < 1440 ? `${Math.floor(m / 60)} sa${m % 60 ? ` ${m % 60} dk` : ""}` : `${Math.round(m / 1440)} gün`; };
@@ -11944,11 +12390,12 @@ if (HOST) {
       if (!pg || !window.electronAPI) return;
       const store = { key: myStores().find(s => s.page === pg)?.key || "", name: toTurkishUpper(pg.brandName || "RESTORAN") }, bad = watch.net.get(pageId);
       if (state === "error" && !bad) watch.net.set(pageId, { at: Date.now(), message, noted: false });
-      else if (state === "error" && !bad.noted && Date.now() - bad.at > 30000) { bad.noted = true; watchNote(store, "error", "Trendyol'dan sipariş okunamadı", message, "bad", null, bad.at); }
+      else if (state === "error" && !bad.noted && Date.now() - bad.at > 30000) { bad.noted = true; notify("net", `${store.name}: Trendyol'dan sipariş okunamıyor.`, "err"); watchNote(store, "error", "Trendyol'dan sipariş okunamadı", message, "bad", null, bad.at); }
       else if (state === "idle") watch.net.delete(pageId);
       else if (/^Bağlı/.test(message) && bad) { watch.net.delete(pageId); if (bad.noted) watchNote(store, "error", "Trendyol bağlantısı düzeldi", `${fmtSpan(Date.now() - bad.at)} sürdü.`, "ok"); }
     }
     function watchActionError(order, action, message) {
+      notify("fail", `${action}: ${orderTitle(order)}`, "err");
       const pg = pages.find(p => p.id === order?.pageId);
       if (pg) watchNote({ key: myStores().find(s => s.page === pg)?.key || "", name: toTurkishUpper(pg.brandName || "RESTORAN") }, "error", action, `Sipariş ${order.orderCode || order.orderNumber || ""}: ${message}`, "bad");
     }
@@ -13066,6 +13513,7 @@ Kurallar:
       fiscalNextAt = 0;
       renderUiPreview();
       renderMobilePane();
+      renderSounds();
       renderAccount();
       if (account && !cloud.devices && !cloud.listError && (MOBIL || activeSettingsTab === "account")) loadDevices();
     }
@@ -13543,7 +13991,9 @@ Kurallar:
         textEl.textContent = "Yeni FeroPos güncellemesi hazır.";
         btnEl.textContent = "Güncelle";
       }
-      document.getElementById("updateBanner").classList.remove("hidden");
+      const banner = document.getElementById("updateBanner");
+      if (banner.classList.contains("hidden")) notify("update");
+      banner.classList.remove("hidden");
     }
 
     async function handleOtaInstall(commit) {
@@ -13649,11 +14099,10 @@ Kurallar:
     });
 
     document.getElementById("orderSoundBtn").addEventListener("click", async () => {
-      onlineOrderConfig.sound = onlineOrderConfig.sound === false;
-      if (onlineOrderConfig.sound) playOrderSound();
-      toast(onlineOrderConfig.sound ? "🔔 Sipariş sesi açıldı." : "🔕 Sipariş sesi kapatıldı.", onlineOrderConfig.sound ? "ok" : "dark");
-      await persistKey("onlineOrderConfig", onlineOrderConfig);
-      renderOnlineOrderControlsUI();
+      const on = !soundOn("order");
+      if (on) tryoutSound("order");
+      toast(on ? "Yeni sipariş sesi açıldı." : "Yeni sipariş sesi kapatıldı.", on ? "ok" : "dark");
+      await setSoundEvent("order", { on });
     });
 
     document.getElementById("onlinePrepMinutes").addEventListener("change", async e => {
@@ -13669,8 +14118,11 @@ Kurallar:
     });
 
     document.querySelectorAll("[data-orders-panel]").forEach(btn => btn.addEventListener("click", () => {
-      if (ordersPanel === btn.dataset.ordersPanel) return;
+      const back = currentView === "order", same = ordersPanel === btn.dataset.ordersPanel;
+      if (same && !back) return;
       ordersPanel = btn.dataset.ordersPanel;
+      if (back) navigateTo("orders");      // Sipariş detayındayken sekmeye basıldı
+      if (same) return;
       toggleStoreMenu(false);
       renderOrdersView();
       if (ordersPanel === "history") loadHistoryRange();
@@ -13682,6 +14134,7 @@ Kurallar:
       const btn = e.target.closest("[data-ui-step]");
       if (btn) changeUi({ [btn.dataset.uiFor]: uiConfig[btn.dataset.uiFor] + Number(btn.dataset.uiStep) });
     });
+    document.getElementById("uiThemes").addEventListener("click", e => { const name = e.target.closest("[data-ui-theme]")?.dataset.uiTheme; if (name) setTheme(name); });
     document.getElementById("uiPresets").addEventListener("click", e => {
       const key = e.target.closest("[data-ui-preset]")?.dataset.uiPreset;
       if (key) changeUi({ ...UI_PRESETS[key], ...(key === "normal" ? { c1: 100, c2: 100, c3: 100 } : {}) });
@@ -13712,6 +14165,7 @@ Kurallar:
     });
     setInterval(() => refreshStores(STORE_REFRESH_MS - 5000), STORE_REFRESH_MS);
     setInterval(updateSince, 15000);
+    setInterval(checkNewReviews, 30000);
 
     // Geçmiş siparişler
     document.getElementById("histPresets").addEventListener("click", e => {
@@ -13987,6 +14441,7 @@ Kurallar:
     bindFiscalSettings();
     bindReport();
     bindWatch();
+    bindSounds();
     bindAccount();
 
     document.getElementById("duplicatePageBtn").addEventListener("click", async () => {
@@ -14917,6 +15372,8 @@ Kurallar:
       if (savedNumbers?.map) { orderNumbers = savedNumbers.map; phoneMax = savedNumbers.phoneMax || phoneMax; }
       phoneReadyIds = new Set(loadedStore.phoneReadyIds || lsGet("feropos_phoneReadyIds", []));
       setUiConfig(loadedStore.uiConfig || lsGet("feropos_uiConfig", null));
+      setTheme(loadedStore.uiTheme || lsGet("feropos_uiTheme", "light"), false);
+      loadSoundConfig(loadedStore.soundConfig || lsGet("feropos_soundConfig", null));
       quickBarHidden = Boolean(loadedStore.quickBarHidden ?? lsGet("feropos_quickBarHidden", false));
       phoneSignedInOnce = Boolean(loadedStore.phoneSignedInOnce || lsGet("feropos_phoneSignedInOnce", false));
 
