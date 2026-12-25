@@ -164,7 +164,14 @@
     .ob-body { background: #fff; border: 1px solid #d5dae0; border-top: 0; border-radius: 0 0 8px 8px; }
     .ob-row { border-bottom: 1px solid #e2e6eb; }
     .ob-row:last-child { border-bottom: 0; }
-    .ob-row.is-new { background: #eefaf4; }
+    /* Satırın rengi müşterinin önceki puanıdır; puanı olmayan beyaz kalır */
+    .ob-row.rate-good { background: #d8f3e4; box-shadow: inset 6px 0 0 #2a8f6d; }
+    .ob-row.rate-mid { background: #fdefbd; box-shadow: inset 6px 0 0 #d9930d; }
+    .ob-row.rate-bad { background: #fbd9d5; box-shadow: inset 6px 0 0 #c9281b; }
+    .ob-row[class*="rate-"] { border-bottom-color: #fff; border-bottom-width: 3px; }
+    .ob-row[class*="rate-"] :is(.ob-open, .ob-btns) { padding-left: 16px; }
+    .ob-row[class*="rate-"] :is([class*="5b6978"], [class*="64748b"]) { color: #3a4858; }
+    .ob-row.rate-good [data-rating] { color: #125240; } .ob-row.rate-mid [data-rating] { color: #6b4100; } .ob-row.rate-bad [data-rating] { color: #931a10; }
     .ob-open { zoom: var(--ui-card, 1); display: block; width: 100%; padding: calc(10px * var(--ui-gap, 1)) 12px; text-align: left; }
     .ob-open:hover { background: rgba(31, 50, 71, .04); }
     .ob-btns { zoom: var(--ui-btn, 1); display: flex; gap: 8px; padding: 0 12px calc(10px * var(--ui-gap, 1)); }
@@ -244,6 +251,36 @@
     .wt-alert li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; }
     .wt-key { display: inline-block; width: 14px; height: 14px; border: 2px solid; border-radius: 4px; }
     .fm .wt-btn { min-height: 42px; }
+    .hk-bar { display: flex; gap: 2px; height: 8px; margin-top: 8px; border-radius: 99px; overflow: hidden; background: #eef1f4; }
+    .hk-bar i { display: block; height: 100%; } .hk-net { background: #2a8f6d; } .hk-cut { background: #d9660d; } .hk-off { background: #9aa7b5; }
+    .hk-dot { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; }
+    .hk-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 10px; }
+    .hk-item { border: 1px solid #dfe4ea; border-radius: 12px; padding: 12px 14px; background: #fbfcfd; min-width: 0; }
+    .hk-table { width: 100%; margin-top: 8px; font-size: 14px; color: #334155; font-variant-numeric: tabular-nums; }
+    .hk-table th, .hk-table td { padding: 4px 0 4px 10px; text-align: right; font-weight: 500; white-space: nowrap; }
+    .hk-table th[scope=row] { padding-left: 0; text-align: left; white-space: normal; }
+    .hk-table thead th { font-size: 12px; font-weight: 600; color: #5b6978; }
+    .hk-table .k-cut td { color: #a34507; font-weight: 700; }
+    .hk-table .k-net th, .hk-table .k-net td { border-top: 1px solid #dfe4ea; padding-top: 7px; font-size: 15px; font-weight: 800; color: #1c6b50; }
+    .hk-sum { margin-top: 12px; font-size: 14px; color: #334155; }
+    .hk-total { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 6px 0; padding: 10px 14px; border-radius: 12px; background: #e3f5ec; color: #14543f; font-size: 15px; font-weight: 700; }
+    .hk-total dd { font-size: 22px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .hk-list { display: grid; gap: 8px; }
+    .hk-order { background: #fff; border: 1px solid #d5dae0; border-radius: 12px; padding: 12px 16px; min-width: 0; }
+    .hk-head { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; }
+    .ry-item { display: flex; flex-direction: column; border-left-width: 5px; }
+    .ry-item.good { border-left-color: #2a8f6d; } .ry-item.mid { border-left-color: #d9930d; } .ry-item.bad { border-left-color: #c9281b; }
+    .ry-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    @media (min-width: 860px) { .ry-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } .ry-cards { max-height: min(430px, 52vh); overflow-y: auto; } }
+    .ry-quote { padding: 12px 14px; border-radius: 12px; background: #f1f4f7; } .ry-quote.good { background: #e3f5ec; } .ry-quote.mid { background: #fdf3cf; } .ry-quote.bad { background: #fce5e2; }
+    .ry-cards { display: grid; gap: 8px; margin-top: 10px; align-content: start; }
+    .ry-card { display: block; width: 100%; padding: 11px 14px; border: 1px solid #c9d1da; border-radius: 12px; background: #fff; text-align: left; }
+    .ry-card:hover { background: #f5f8fa; } .ry-card.is-active { border-color: #2a8f6d; background: #eefaf4; box-shadow: inset 0 0 0 1px #2a8f6d; }
+    .ry-card b, .ry-line b { display: block; font-size: 14px; font-weight: 700; color: #1f3247; } .ry-card span, .ry-line p { display: block; margin-top: 2px; font-size: 14px; line-height: 1.45; color: #475569; }
+    .ry-line { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 11px 14px; border: 1px solid #dfe4ea; border-radius: 12px; }
+    .ry-radio { position: relative; } .ry-radio input { position: absolute; opacity: 0; }
+    .ry-radio span { display: block; padding: 9px 8px; border: 1px solid #c9d1da; border-radius: 12px; text-align: center; font-size: 12px; color: #475569; cursor: pointer; } .ry-radio b { display: block; font-size: 14px; color: #1f3247; }
+    .ry-radio input:checked + span { border-color: #2a8f6d; background: #eefaf4; box-shadow: inset 0 0 0 1px #2a8f6d; } .ry-radio input:focus-visible + span { outline: 2px solid #1d5fa8; outline-offset: 2px; }
     .fm .fm-only.wt-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding-top: 10px; }
     .fm .wt-switch button { height: 42px; white-space: nowrap; border-radius: 10px; border: 1px solid #c3cad3; background: #fff; font-size: 15px; font-weight: 700; color: #475569; }
     .fm .wt-switch .is-active { background: #1f3247; border-color: #1f3247; color: #fff; }
@@ -334,7 +371,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span class="font-black text-base sm:text-lg leading-tight tracking-tight text-gray-900">FeroPos</span>
-            <span id="headerVersionTag" class="hidden sm:inline text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">v1.22.0</span>
+            <span id="headerVersionTag" class="hidden sm:inline text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">v1.23.0</span>
           </div>
         </div>
       </button>
@@ -773,6 +810,7 @@
           <button type="button" role="tab" data-wt-tab="moves" class="rp-tab">Hareketler</button>
           <button type="button" role="tab" data-wt-tab="zone" class="rp-tab">Teslimat bölgesi</button>
           <button type="button" role="tab" data-wt-tab="reviews" class="rp-tab">Yorumlar</button>
+          <button type="button" role="tab" data-wt-tab="money" class="rp-tab">Hakediş</button>
           <button type="button" role="tab" data-wt-tab="returns" class="rp-tab">İptal ve iade</button>
           <button type="button" role="tab" data-wt-tab="campaigns" class="rp-tab">Kampanyalar</button>
           <button type="button" role="tab" data-wt-tab="menu" class="rp-tab">Menü</button>
@@ -805,6 +843,7 @@
       <span class="w-11"></span>
     </div>
     <div id="orderDetailTop"></div>
+    <div id="orderDetailMoney"></div>
     <div id="orderDetailCustomer" class="mt-4"></div>
   </div>
 
@@ -1509,6 +1548,20 @@
         <button type="button" id="cancelOrderCloseBtn" class="min-h-[42px] px-4 rounded-xl text-sm font-bold bg-white border border-gray-300 text-gray-700 hover:bg-gray-100">Vazgeç</button>
         <button type="button" id="cancelOrderConfirmBtn" disabled class="min-h-[42px] px-4 rounded-xl text-sm font-bold bg-red-600 hover:bg-red-700 text-white disabled:opacity-40">Siparişi iptal et</button>
       </div>
+    </div>
+  </div>
+
+  <!-- YORUMA CEVAP MODALI -->
+  <div id="replyModal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="replyTitle">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden border border-gray-200">
+      <div class="pl-5 pr-3 py-3 border-b border-gray-100 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h3 id="replyTitle" class="text-base font-extrabold text-gray-900"></h3>
+          <p id="replyInfo" class="text-sm text-slate-600 truncate"></p>
+        </div>
+        <button type="button" id="replyCloseBtn" class="min-h-[42px] px-4 rounded-xl text-sm font-bold bg-white border border-gray-300 text-gray-700 hover:bg-gray-100 shrink-0">Kapat</button>
+      </div>
+      <div id="replyBody" class="flex-1 overflow-y-auto p-4 sm:p-5"></div>
     </div>
   </div>
 
@@ -5534,7 +5587,7 @@ if (HOST) {
 </html></script>
 
   <script>
-    const UI_VERSION = "1.22.0";
+    const UI_VERSION = "1.23.0";
 
     /* =========================================================
        FEROPOS MOBİL
@@ -7768,6 +7821,12 @@ if (HOST) {
       ratingWorkers--;
     }
 
+    // 4 ve üstü yeşil, 3 sarı, altı kırmızı. Yazan ortalama ile renk hep aynı puandan gelir.
+    function ratingRowClass(o, pkg) {
+      const pageCfg = pages.find(p => p.id === o.pageId);
+      const r = !o.isPhone && pkg && pageCfg && customerIdOf(pkg) && ratings.get(ratingKey(pageCfg, pkg));
+      return r && r.count ? `rate-${scoreTone(r.average)}` : "";
+    }
     // Kartın mevcut satırına sığar, kartın boyunu değiştirmez
     function ratingHtml(o, pkg) {
       const pageCfg = pages.find(p => p.id === o.pageId);
@@ -7779,7 +7838,7 @@ if (HOST) {
       if (r.failed && !r.count) return "";
       if (!r.count) return mute("Puan vermemiş", "Önceki siparişlerini değerlendirmemiş");
       const color = r.average >= 4 ? "text-[#237a5d]" : r.average >= 3 ? "text-amber-700" : "text-red-700";
-      return `<span class="text-sm font-bold ${color} tabular-nums whitespace-nowrap" title="Önceki siparişlerine verdiği puanların ortalaması (${r.count} değerlendirme)">★ ${(Math.round(r.average * 10) / 10).toFixed(1).replace(".", ",")} <span class="text-xs font-semibold">(${r.count})</span></span>`;
+      return `<span data-rating class="text-sm font-bold ${color} tabular-nums whitespace-nowrap" title="Önceki siparişlerine verdiği puanların ortalaması (${r.count} değerlendirme)">★ ${(Math.round(r.average * 10) / 10).toFixed(1).replace(".", ",")} <span class="text-xs font-semibold">(${r.count})</span></span>`;
     }
 
 
@@ -10152,7 +10211,7 @@ if (HOST) {
       const st = statusBadgeTurkish(o.status);
       const rating = ratingHtml(o, pkg);
       return `
-        <article class="ob-row ${o.bucket === "new" ? "is-new" : ""}">
+        <article class="ob-row ${ratingRowClass(o, pkg)}">
           <button type="button" data-ord-open="${esc(o.id)}" aria-label="${esc(o.receiptCustomerName)} siparişinin detayını aç" class="ob-open">
             <span class="ob-grid">
               <span class="min-w-0">
@@ -10222,6 +10281,7 @@ if (HOST) {
       if (!pageCfg) return;
       detail = { order: o, pkg, past: [], reviewsOff: false, open: new Set(), token: Symbol("detay"), customerId: pkg ? customerIdOf(pkg) : "" };
       navigateTo("order");
+      loadOrderMoney(o);
       loadCustomerDetail(pageCfg, detail);
     }
 
@@ -10277,6 +10337,7 @@ if (HOST) {
       const st = statusBadgeTurkish(o.status);
       const actions = mainOrderActions(o, true);
       const light = "bg-white border border-gray-300 hover:bg-gray-50 text-slate-800";
+      renderOrderMoney();
       const phone = String(pkg?.callCenterPhone || "").trim();
       const callCode = String(pkg?.address?.pinCode || "").trim() || o.orderNumber;
       const fact = (label, value) => value ? `<div class="min-w-0"><dt class="text-xs text-[#64748b]">${label}</dt><dd class="text-sm font-semibold text-[#1f3247] break-words">${value}</dd></div>` : "";
@@ -11549,7 +11610,7 @@ if (HOST) {
     }
 
     /* ---------- Ekran ---------- */
-    const watchDated = () => ["moves", "reviews", "returns", "campaigns"].includes(watch.tab);
+    const watchDated = () => ["moves", "reviews", "money", "returns", "campaigns"].includes(watch.tab);
     const watchEnd = () => shiftDay(watch.to, 1);
     function setWatchPreset(preset) {
       const today = businessDayStart();
@@ -11568,15 +11629,16 @@ if (HOST) {
     const shownStores = () => watchStores().filter(s => watch.store === "all" || s.key === watch.store);
     // Açık sekmenin ihtiyacı olan bilgiyi okur
     function loadWatch(force = false) {
-      const only = { summary: ["zone", "claims"], moves: ["zone", "claims"], zone: ["zone"], reviews: ["score"], returns: ["claims"], campaigns: [], menu: ["menu"] }[watch.tab];
+      const only = { summary: ["zone", "claims"], moves: ["zone", "claims"], zone: ["zone"], reviews: ["score"], money: [], returns: ["claims"], campaigns: [], menu: ["menu"] }[watch.tab];
       loadWatchSnaps();
       (async () => {
         await watch.running;
         await runWatch(force ? 1 : 60 * 1000, force && watch.tab === "summary" ? null : only);
         await runWatch();   // Zamanı gelen öbür bilgiler
       })();
-      if (["returns", "campaigns"].includes(watch.tab) || (watch.tab === "moves" && ["all", "cancel"].includes(watch.kind))) readHistoryDays(watch, watch.from, watch.to, refreshWatch);
+      if (["money", "returns", "campaigns"].includes(watch.tab) || (watch.tab === "moves" && ["all", "cancel"].includes(watch.kind))) readHistoryDays(watch, watch.from, watch.to, refreshWatch);
       if (watch.tab === "reviews") loadReviews(force);
+      if (watch.tab === "money") loadMoneyRange(force);
       if (watch.tab === "returns") loadClaimRange(force);
     }
     const rangeKey = s => `${s.key}|${watch.from}|${watch.to}`;
@@ -11606,7 +11668,7 @@ if (HOST) {
         if (!rows.length || !(page + 1 < Number(json?.totalPages || 0))) break;
         await wait(200);
       }
-      return out;
+      return withSentReplies(out);
     });
 
     // Neye bakılması gerekiyor? Sekmedeki sayı ve özetin başı aynı listeyi kullanır
@@ -11739,15 +11801,15 @@ if (HOST) {
     }
     function watchReviews() {
       const { list, busy, info } = rangeState(watch.reviews, "yorumları");
-      const tests = { all: () => true, text: r => r.text, low: r => r.avg && r.avg <= 3, open: r => r.text && (!r.answer || r.status === "REJECTED") };
+      const tests = { all: () => true, text: r => r.text, low: r => r.avg && r.avg <= 3, open: canReply };
       const chip = (id, text) => `<button type="button" data-wt-review="${id}" aria-pressed="${watch.reviewKind === id}" class="ob-chip ${watch.reviewKind === id ? "is-active" : ""}">${text} <b class="tabular-nums">${list.filter(tests[id]).length}</b></button>`;
       const rows = list.filter(tests[watch.reviewKind]);
       const scores = shownStores().map(s => { const x = watchData(s.key).score; return `<section class="rp-card"><h3>${esc(s.icon)} ${esc(s.name)}</h3>${x?.all ? `<dl class="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-3">${cell("Genel puan", starText(x.all), `${fmtN(x.ratings)} değerlendirme, ${fmtN(x.comments)} yorum`)}${cell("Lezzet", starText(x.flavor))}${cell("Servis", starText(x.service))}${cell("Teslimat", starText(x.delivery))}</dl>` : `<p class="rp-note mt-1">${watchData(s.key).scoreError ? "" : x ? "Genel puan için yeterli değerlendirme yok." : "Okunuyor."}</p>`}${errorLine(watchData(s.key).scoreError, "puanı")}</section>`; }).join("");
       const answer = r => (!r.answer ? "" : `<p class="mt-2 px-3 py-2 rounded-lg bg-gray-100 text-[14px] text-[#334155]"><b>Cevabınız${{ REJECTED: " (Trendyol reddetti)", WAITING_FOR_APPROVE: " (onay bekliyor)" }[r.status] || ""}:</b> ${esc(r.answer)}${r.status === "REJECTED" && r.reject ? `<br><b>Ret nedeni:</b> ${esc(r.reject)}` : ""}</p>`);
       return `${info}<div class="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start">${scores}</div>
-        <div class="flex flex-wrap gap-1.5 my-3">${chip("all", "Tümü")}${chip("text", "Yorum yazan")}${chip("low", "3 ve altı")}${chip("open", "Cevap bekleyen")}</div>
-        ${rows.length ? `<ul class="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start">${rows.slice(0, watch.rows).map(r => `<li class="rp-card"><div class="flex flex-wrap items-baseline justify-between gap-x-3"><p class="text-[16px] font-bold ${r.avg && r.avg <= 3 ? "text-red-700" : "text-[#1f3247]"}">${starText(r.avg)} <span class="text-[13px] font-medium text-[#5b6978]">Lezzet ${r.flavor || "–"} · Servis ${r.service || "–"} · Teslimat ${r.delivery || "–"}</span></p><time class="rp-note">${new Date(r.at).toLocaleDateString("tr-TR", { day: "numeric", month: "short" })} ${fmtHm(r.at)}</time></div>
-          ${r.text ? `<p class="mt-1 text-[15px] text-[#1f3247]">${esc(r.text)}</p>` : ""}<p class="rp-note mt-1">${esc([r.name, r.products.length ? few([...new Set(r.products)], 3) : "", r.order ? `Sipariş ${r.order}` : ""].filter(Boolean).join(" · "))}</p>${answer(r)}</li>`).join("")}</ul>` : busy ? "" : `<div class="rp-card"><p class="rp-note">Bu tarihte ${watch.reviewKind === "all" ? "değerlendirme" : "böyle bir yorum"} yok.</p></div>`}`;
+        <div class="flex flex-wrap items-center gap-1.5 my-3">${chip("all", "Tümü")}${chip("text", "Yorum yazan")}${chip("low", "3 ve altı")}${chip("open", "Cevap bekleyen")}<button type="button" data-reply-open class="wt-btn sm:ml-auto">Hazır cevaplar</button></div>
+        ${rows.length ? `<ul class="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start">${rows.slice(0, watch.rows).map(r => `<li class="rp-card ry-item ${scoreTone(r.avg)}"><div class="flex flex-wrap items-baseline justify-between gap-x-3"><p class="text-[16px] font-bold text-[#1f3247]">${starsHtml(r.avg)} ${starText(r.avg)} <span class="text-[13px] font-medium text-[#5b6978]">Lezzet ${r.flavor || "–"} · Servis ${r.service || "–"} · Teslimat ${r.delivery || "–"}</span></p><time class="rp-note">${new Date(r.at).toLocaleDateString("tr-TR", { day: "numeric", month: "short" })} ${fmtHm(r.at)}</time></div>
+          ${r.text ? `<p class="mt-1 text-[15px] text-[#1f3247]">${esc(r.text)}</p>` : ""}<p class="rp-note mt-1">${esc([r.name, r.products.length ? few([...new Set(r.products)], 3) : "", r.order ? `Sipariş ${r.order}` : ""].filter(Boolean).join(" · "))}</p>${answer(r)}${canReply(r) ? `<button type="button" data-reply="${esc(r.id)}" class="mt-3 self-start min-h-[42px] px-5 rounded-xl text-sm font-bold bg-[#2a8f6d] hover:bg-[#237a5d] text-white">${r.answer ? "Yeniden cevapla" : "Cevapla"}</button>` : ""}</li>`).join("")}</ul>` : busy ? "" : `<div class="rp-card"><p class="rp-note">Bu tarihte ${watch.reviewKind === "all" ? "değerlendirme" : "böyle bir yorum"} yok.</p></div>`}`;
     }
 
     function watchReturns() {
@@ -11782,7 +11844,7 @@ if (HOST) {
       return `${historyLoading()}<section class="rp-card"><h3>Siparişlerde kullanılan kampanyalar</h3>
           <dl class="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-3">${cell("Sipariş", fmtN(orders.length))}${cell("Kampanyalı sipariş", fmtN(used), orders.length ? `%${Math.round(used / orders.length * 100)}` : "")}${cell("Toplam indirim", fmtMoney(sum))}${cell("Kampanya çeşidi", fmtN(rows.length))}</dl>
           ${rows.length ? `<div class="overflow-x-auto mt-3"><table class="rp-table"><thead><tr><th>Kampanya</th><th>Sipariş</th><th>İndirim</th><th>Ciro</th></tr></thead><tbody>${rows.slice(0, 100).map(([k, g]) => `<tr><td>${esc(k)}</td><td>${fmtN(g.n)}</td><td>${fmtShort(g.sum)}</td><td>${fmtShort(g.total)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="rp-note mt-3">Bu tarihte kampanyalı sipariş yok.</p>`}
-          <p class="rp-note mt-3">Ciro, kampanyanın kullanıldığı siparişlerin ödenen tutarıdır. İndirimin ne kadarını sizin karşıladığınız burada görünmez.</p></section>
+          <p class="rp-note mt-3">Ciro, kampanyanın kullanıldığı siparişlerin ödenen tutarıdır. İndirimin ne kadarını sizin karşıladığınız Hakediş sayfasında yazar.</p></section>
         <section class="rp-card mt-3"><h3>Reklamlar</h3><p class="mt-1 text-[14px] text-[#334155]">Trendyol; reklam harcaması, gösterim ve tıklama bilgisini FeroPos gibi programlara vermiyor. Bunlar yalnızca Trendyol'un kendi panelinde görünür.</p><button type="button" data-wt-url="${TRENDYOL_PANEL}" class="wt-btn mt-3">Trendyol panelini aç</button></section>`;
     }
 
@@ -11811,7 +11873,7 @@ if (HOST) {
       const body = document.getElementById("wtBody"), before = body._html;
       setHtml(body, !window.electronAPI ? `<div class="rp-card"><p class="rp-note">Trendyol bilgileri masaüstü uygulamasında görünür.</p></div>`
         : !stores.length ? `<div class="rp-card"><p class="text-[15px] font-bold text-[#1f3247]">${pages.some(hasApiCreds) ? "Restoranlar Trendyol'dan okunuyor." : "Bağlı restoran yok."}</p>${pages.some(hasApiCreds) ? "" : `<button type="button" data-go-settings="integrations" class="wt-btn mt-3">Entegrasyonlara git</button>`}</div>`
-        : { summary: watchSummary, moves: watchMoves, zone: watchZonePage, reviews: watchReviews, returns: watchReturns, campaigns: watchCampaigns, menu: watchMenuPage }[watch.tab]());
+        : { summary: watchSummary, moves: watchMoves, zone: watchZonePage, reviews: watchReviews, money: watchMoney, returns: watchReturns, campaigns: watchCampaigns, menu: watchMenuPage }[watch.tab]());
       if (watch.tab === "zone" && (body._html !== before || !zoneMap.fitted)) drawZoneMap();
     }
 
@@ -11876,6 +11938,492 @@ if (HOST) {
       });
       bindMap(body, "wtMap", zoneMap, drawZoneMap);
       window.addEventListener("resize", () => { if (watchIsOpen() && watch.tab === "zone") drawZoneMap(); });
+    }
+
+    /* =========================================================
+       YORUMLARA CEVAP VE HAZIR CEVAPLAR
+       ========================================================= */
+    const REPLY_GROUPS = { good: "Memnun", mid: "Kararsız", bad: "Şikâyet" };
+    // words: yorumda bu sözler geçerse hazır cevap öne alınır (sade harflerle aranır)
+    const REPLY_DEFAULTS = [
+      { id: "d1", group: "good", title: "Teşekkür", text: "Güzel yorumunuz için teşekkür ederiz. Beğenmenize çok sevindik, yine bekleriz. Afiyet olsun." },
+      { id: "d2", group: "good", title: "Ustamıza iletelim", text: "Güzel sözleriniz için teşekkür ederiz, ustamıza da ileteceğiz. Yine bekleriz, afiyet olsun." },
+      { id: "d3", group: "good", title: "Kısa teşekkür", text: "Çok teşekkür ederiz, afiyet olsun." },
+      { id: "d4", group: "mid", title: "Daha iyisini yapacağız", text: "Değerlendirmeniz için teşekkür ederiz. Söylediklerinizi dikkate alıyoruz, bir sonraki siparişinizde sizi tam memnun etmek isteriz." },
+      { id: "d5", group: "bad", title: "Soğuk geldi", words: "soguk|ilik|sogumus|buz gibi", text: "Siparişiniz size sıcak ulaşmadığı için üzgünüz. Paketleme ve çıkış saatlerimizi gözden geçireceğiz. Bir sonraki siparişinizde telafi etmek isteriz." },
+      { id: "d6", group: "bad", title: "Geç geldi", words: "gec |gec$|gecik|bekled|beklet|saat|dakika|yavas", text: "Siparişinizi beklettiğimiz için özür dileriz. Bir sonraki siparişinizi daha hızlı ulaştırmak için elimizden geleni yapacağız." },
+      { id: "d7", group: "bad", title: "Eksik veya yanlış ürün", words: "eksik|yanlis|unut|gelmedi|gelmemis|yoktu|koymam|gonderilme", text: "Siparişinizdeki hata için özür dileriz. Paketlerimizi daha dikkatli kontrol edeceğiz. Uygulamadan bildirirseniz hemen ilgileniriz." },
+      { id: "d8", group: "bad", title: "Lezzet", words: "lezzet|tat|tuz|yagli|kuru|yanik|cig|sert|hamur|bayat", text: "Lezzetimizden memnun kalmadığınız için üzgünüz. Yorumunuzu ustamıza ileteceğiz. Bir sonraki siparişinizde size daha iyisini sunmak isteriz." },
+      { id: "d9", group: "bad", title: "Genel özür", text: "Yaşadığınız memnuniyetsizlik için özür dileriz. Söylediklerinizi dikkate alacağız. Bize bir şans daha verirseniz mutlu oluruz." }
+    ];
+    const REPLY_SENT_KEEP = 7 * DAY_MS;
+    let replyTemplates = REPLY_DEFAULTS.map(t => ({ ...t }));
+    let replyView = null;    // { r, text, picked, group, mode: write | sent | manage | edit, back, edit, error, busy }
+    let replySent = null;    // { yorumNo: { text, at } } Trendyol listesi geç güncellenirse aynı yoruma ikinci cevap yazılmasın
+
+    function loadReplyTemplates(saved) {
+      if (!Array.isArray(saved)) return;
+      replyTemplates = saved.filter(t => t && typeof t.text === "string" && t.text.trim()).map(t => ({ id: String(t.id || `k${Math.random().toString(36).slice(2)}`), group: REPLY_GROUPS[t.group] ? t.group : "good", title: String(t.title || "Hazır cevap"), text: t.text, words: typeof t.words === "string" ? t.words : undefined }));
+    }
+    const saveReplyTemplates = () => persistKey("replyTemplates", replyTemplates);
+    const scoreTone = avg => (!(avg > 0) ? "" : avg >= 4 ? "good" : avg >= 3 ? "mid" : "bad");
+    const canReply = r => Boolean(r.text) && (!r.answer || r.status === "REJECTED");
+    const waitingReviews = () => watchStores().flatMap(s => watch.reviews.get(rangeKey(s))?.list || []).filter(canReply).sort((a, b) => b.at - a.at);
+
+    // En uygun hazır cevap başta: önce yorumdaki sözler, sonra puan
+    function rankedReplies(r) {
+      const tone = scoreTone(r.avg) || "mid", text = foldTr(r.text);
+      const score = t => (t.group === tone ? (t.words ? 1 : 3) : 0) + (t.words && tone !== "good" && safeWords(t.words).test(text) ? 5 : 0);
+      return replyTemplates.map((t, i) => ({ t, i, n: score(t) })).sort((a, b) => b.n - a.n || a.i - b.i);
+    }
+    const safeWords = w => { try { return new RegExp(w); } catch { return /$^/; } };
+
+    function openReply(r) {
+      const first = rankedReplies(r)[0];
+      replyView = { r, text: "", picked: "", group: first?.n >= 3 ? "best" : "all", mode: "write", error: "", busy: false };
+      document.getElementById("replyModal").classList.remove("hidden");
+      renderReply();
+      if (!MOBIL) document.getElementById("replyText")?.focus();
+    }
+    function openReplyManager() {
+      replyView = { mode: "manage", error: "" };
+      document.getElementById("replyModal").classList.remove("hidden");
+      renderReply();
+    }
+    function closeReply() {
+      replyView = null;
+      document.getElementById("replyModal").classList.add("hidden");
+      document.getElementById("replyBody").innerHTML = "";
+    }
+
+    const reviewMeta = r => [r.products.length ? few([...new Set(r.products)], 3) : "", r.order ? `Sipariş ${r.order}` : ""].filter(Boolean).join(" · ");
+    const reviewStars = r => starsHtml(r.avg, "text-lg");
+    function replyCards(v) {
+      const list = v.group === "best" ? rankedReplies(v.r).filter(x => x.n >= 3).map(x => x.t) : replyTemplates.filter(t => v.group === "all" || t.group === v.group);
+      return list.length ? list.map(t => `<button type="button" data-reply-pick="${esc(t.id)}" aria-pressed="${v.picked === t.id}" class="ry-card ${v.picked === t.id ? "is-active" : ""}"><b>${esc(t.title)}</b><span>${esc(t.text)}</span></button>`).join("") : `<p class="rp-note py-2">Bu grupta hazır cevap yok.</p>`;
+    }
+    function renderReply() {
+      const v = replyView;
+      if (!v) return;
+      const main = "min-h-[48px] px-5 rounded-xl text-base font-bold bg-[#2a8f6d] hover:bg-[#237a5d] text-white disabled:opacity-60", light = "min-h-[48px] px-4 rounded-xl text-sm font-bold bg-white border border-gray-300 hover:bg-gray-50 text-slate-800";
+      const error = v.error ? `<p role="alert" class="mt-3 px-3 py-2.5 rounded-xl bg-red-50 border border-red-200 text-sm font-semibold text-red-800">${esc(v.error)}</p>` : "";
+      const chip = (id, text) => `<button type="button" data-reply-group="${id}" aria-pressed="${v.group === id}" class="ob-chip ${v.group === id ? "is-active" : ""}">${text}</button>`;
+      const title = { write: "Yorumu cevapla", sent: "Cevap gönderildi", manage: "Hazır cevaplar", edit: v.edit?.id ? "Hazır cevabı düzenle" : "Yeni hazır cevap" }[v.mode];
+      document.getElementById("replyTitle").textContent = title;
+      document.getElementById("replyInfo").textContent = v.mode === "write" || v.mode === "sent" ? v.r.name : "Yorumlara tek dokunuşla cevap yazmak için";
+      const quote = () => `<div class="ry-quote ${scoreTone(v.r.avg)}"><p class="flex flex-wrap items-center justify-between gap-x-3">${reviewStars(v.r)}<span class="text-[13px] text-[#475569]">${new Date(v.r.at).toLocaleDateString("tr-TR", { day: "numeric", month: "long" })} ${fmtHm(v.r.at)}</span></p><p class="mt-1 text-[16px] font-semibold text-[#1f3247] break-words">${esc(v.r.text)}</p><p class="mt-1 text-[13px] text-[#475569]">${esc(reviewMeta(v.r))}</p></div>`;
+      let html = "";
+      if (v.mode === "write") {
+        const isNew = v.text.trim() && !replyTemplates.some(t => t.text.trim() === v.text.trim());
+        html = `<div class="ry-grid"><div class="min-w-0">${quote()}
+            <label for="replyText" class="block mt-4 text-sm font-bold text-slate-800">Cevabınız</label>
+            <textarea id="replyText" rows="${MOBIL ? 3 : 5}" placeholder="Yazın veya hazır cevaplardan seçin" ${v.busy ? "disabled" : ""} class="mt-1.5 w-full p-3 rounded-xl border border-gray-300 text-[16px] leading-relaxed text-[#1f3247]">${esc(v.text)}</textarea>
+            <p class="rp-note mt-1">Cevabı herkes görür, Trendyol onayladıktan sonra yayınlanır. Telefon, adres ve müşterinin adını yazmayın.</p>${error}
+            <div class="mt-3 flex flex-wrap gap-2"><button type="button" id="replySendBtn" ${v.busy || !v.text.trim() ? "disabled" : ""} class="${main} grow">${v.busy ? "Gönderiliyor..." : "Cevabı gönder"}</button><button type="button" id="replyKeepBtn" class="${light} ${isNew ? "" : "hidden"}">Hazır cevaplara ekle</button></div></div>
+          <div class="min-w-0"><div class="flex items-center justify-between gap-2"><h4 class="text-sm font-bold text-slate-800">Hazır cevaplar</h4><button type="button" data-reply-manage class="wt-btn">Düzenle</button></div>
+            <div class="mt-2 flex gap-1.5 overflow-x-auto no-scrollbar">${rankedReplies(v.r).some(x => x.n >= 3) ? chip("best", "Önerilen") : ""}${Object.entries(REPLY_GROUPS).map(([k, n]) => chip(k, n)).join("")}${chip("all", "Tümü")}</div>
+            <div id="replyCards" class="ry-cards">${replyCards(v)}</div></div></div>`;
+      } else if (v.mode === "sent") {
+        const left = waitingReviews();
+        html = `<p role="status" class="px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-base font-semibold text-emerald-900">Cevabınız Trendyol'a iletildi. Onaylanınca yorumun altında görünür.</p>
+          <p class="mt-3 px-4 py-3 rounded-xl bg-gray-100 text-[15px] text-[#334155]">${esc(v.text)}</p>
+          <div class="mt-4 flex flex-wrap gap-2">${left.length ? `<button type="button" data-reply-next class="${main} grow">Sıradaki yorum (${left.length})</button>` : ""}<button type="button" data-reply-close class="${light} ${left.length ? "" : "grow"}">Bitir</button></div>`;
+      } else if (v.mode === "manage") {
+        html = `<button type="button" data-reply-edit="" class="${main} w-full">Yeni hazır cevap</button>
+          ${Object.entries(REPLY_GROUPS).map(([k, n]) => { const list = replyTemplates.filter(t => t.group === k); return list.length ? `<h4 class="mt-5 mb-2 text-sm font-bold text-slate-800">${n}</h4><ul class="space-y-2">${list.map(t => `<li class="ry-line"><div class="min-w-0"><b>${esc(t.title)}</b><p>${esc(t.text)}</p></div><button type="button" data-reply-edit="${esc(t.id)}" class="wt-btn">Düzenle</button></li>`).join("")}</ul>` : ""; }).join("")}
+          <div class="mt-5 flex flex-wrap gap-2">${v.back ? `<button type="button" data-reply-back class="${light} grow">Cevaba dön</button>` : ""}${REPLY_DEFAULTS.some(d => !replyTemplates.some(t => t.id === d.id)) ? `<button type="button" data-reply-defaults class="${light} grow">Silinen hazır cevapları geri getir</button>` : ""}</div>`;
+      } else {
+        const t = v.edit;
+        html = `<form id="replyForm" novalidate><label for="replyEditTitle" class="block text-sm font-bold text-slate-800">Adı</label><input id="replyEditTitle" maxlength="40" value="${esc(t.title)}" placeholder="Örnek: Paket dağılmış" class="mt-1.5 w-full h-12 px-4 rounded-xl border border-gray-300 text-[16px] text-[#1f3247]">
+          <fieldset class="mt-4"><legend class="text-sm font-bold text-slate-800">Hangi yorumlarda önerilsin?</legend><div class="mt-1.5 grid grid-cols-3 gap-2">${Object.entries({ good: "4 ve 5 yıldız", mid: "3 yıldız", bad: "1 ve 2 yıldız" }).map(([k, n]) => `<label class="ry-radio"><input type="radio" name="replyEditGroup" value="${k}" ${t.group === k ? "checked" : ""}><span><b>${REPLY_GROUPS[k]}</b>${n}</span></label>`).join("")}</div></fieldset>
+          <label for="replyEditText" class="block mt-4 text-sm font-bold text-slate-800">Cevap</label><textarea id="replyEditText" rows="5" class="mt-1.5 w-full p-3 rounded-xl border border-gray-300 text-[16px] leading-relaxed text-[#1f3247]">${esc(t.text)}</textarea>${error}
+          <div class="mt-4 flex flex-wrap gap-2"><button type="submit" class="${main} grow">Kaydet</button><button type="button" data-reply-cancel class="${light}">Vazgeç</button>${t.id ? `<button type="button" data-reply-delete="${esc(t.id)}" class="min-h-[48px] px-4 rounded-xl text-sm font-bold bg-white border border-red-300 hover:bg-red-50 text-red-700">Sil</button>` : ""}</div></form>`;
+      }
+      document.getElementById("replyBody").innerHTML = html;
+    }
+
+    async function loadReplySent() { replySent ||= (await watchDb.get("snap", "replies")) || {}; return replySent; }
+    async function rememberReply(id, text) {
+      await loadReplySent();
+      replySent[id] = { text, at: Date.now() };
+      for (const [k, x] of Object.entries(replySent)) if (Date.now() - x.at > REPLY_SENT_KEEP) delete replySent[k];
+      await watchDb.put("snap", "replies", replySent);
+    }
+    // Trendyol henüz göstermiyorsa az önce gönderilen cevap yerine konur
+    async function withSentReplies(list) {
+      await loadReplySent();
+      for (const r of list) { const s = replySent[r.id]; if (s && Date.now() - s.at < DAY_MS && !r.answer) Object.assign(r, { answer: s.text, status: "WAITING_FOR_APPROVE" }); }
+      return list;
+    }
+
+    async function sendReply() {
+      const v = replyView, text = v?.text.trim();
+      if (!v || v.busy || !text) return;
+      const s = watchStores().find(x => x.key === v.r.key);
+      if (!s) { v.error = "Bu yorumun restoranı FeroPos'ta kayıtlı değil."; return renderReply(); }
+      Object.assign(v, { busy: true, error: "" });
+      renderReply();
+      try {
+        await trendyolRequest(s.page, `${reviewsUrl(s)}/${encodeURIComponent(v.r.id)}/answer`, "POST", { text });
+        await rememberReply(v.r.id, text);
+        for (const x of watch.reviews.values()) for (const r of x.list || []) if (r.id === v.r.id) Object.assign(r, { answer: text, status: "WAITING_FOR_APPROVE", reject: "" });
+        Object.assign(v, { mode: "sent", text });
+        refreshWatch();
+      } catch (err) {
+        v.error = serviceOff(err) ? `Trendyol bu restoran için yorum cevaplamayı açmıyor (${err.status}). Uber Eats'e geçen restoranlarda bu servis kapalıdır.`
+          : err.status === 409 ? "Trendyol bu yoruma cevap kabul etmiyor (409). Daha önce cevap verilmiş olabilir."
+          : err.status ? err.message : "Trendyol'dan cevap gelmedi. Cevabın ulaşıp ulaşmadığı belli değil. Tekrar göndermeden önce listeyi yenileyip bakın.";
+      }
+      v.busy = false;
+      if (replyView === v) renderReply();
+    }
+
+    function saveReplyTemplate() {
+      const v = replyView, title = document.getElementById("replyEditTitle").value.trim(), text = document.getElementById("replyEditText").value.trim(), group = document.querySelector("[name=replyEditGroup]:checked")?.value || "good";
+      v.edit = { ...v.edit, title, text, group };
+      if (!text) { v.error = "Cevap metnini yazın."; return renderReply(); }
+      const t = { ...v.edit, id: v.edit.id || `k${Date.now().toString(36)}`, title: title || text.split(/\s+/).slice(0, 4).join(" ") };
+      const at = replyTemplates.findIndex(x => x.id === t.id);
+      if (at < 0) replyTemplates.push(t); else replyTemplates[at] = t;
+      saveReplyTemplates();
+      if (v.from === "write") replyView = { ...v.back, picked: t.id, group: t.group };
+      else replyView = { mode: "manage", back: v.back, error: "" };
+      renderReply();
+    }
+
+    function bindReply() {
+      const modal = document.getElementById("replyModal");
+      document.getElementById("wtBody").addEventListener("click", e => {
+        const d = e.target.closest("[data-reply], [data-reply-open]")?.dataset;
+        if (!d) return;
+        if ("replyOpen" in d) return openReplyManager();
+        const r = [...watch.reviews.values()].flatMap(x => x.list || []).find(x => x.id === d.reply);
+        if (r) openReply(r);
+      });
+      document.getElementById("replyCloseBtn").addEventListener("click", closeReply);
+      modal.addEventListener("input", e => {
+        if (e.target.id !== "replyText" || !replyView) return;
+        replyView.text = e.target.value;
+        if (replyView.picked) { replyView.picked = ""; modal.querySelectorAll(".ry-card.is-active").forEach(c => { c.classList.remove("is-active"); c.setAttribute("aria-pressed", "false"); }); }
+        const text = replyView.text.trim();
+        document.getElementById("replySendBtn").disabled = !text;
+        document.getElementById("replyKeepBtn").classList.toggle("hidden", !text || replyTemplates.some(t => t.text.trim() === text));
+      });
+      modal.addEventListener("submit", e => { e.preventDefault(); saveReplyTemplate(); });
+      modal.addEventListener("click", e => {
+        const v = replyView, b = e.target.closest("button");
+        if (!v || !b) return;
+        const d = b.dataset;
+        if (b.id === "replySendBtn") return sendReply();
+        if ("replyClose" in d) return closeReply();
+        if (v.busy) return;
+        if (b.id === "replyKeepBtn") { replyView = { mode: "edit", from: "write", back: v, edit: { title: "", text: v.text.trim(), group: scoreTone(v.r.avg) || "good" }, error: "" }; return renderReply(); }
+        if (d.replyPick) {
+          const t = replyTemplates.find(x => x.id === d.replyPick);
+          if (!t) return;
+          Object.assign(v, { text: t.text, picked: t.id, error: "" });
+          const scroll = document.getElementById("replyCards").scrollTop;
+          renderReply();
+          document.getElementById("replyCards").scrollTop = scroll;
+          if (MOBIL) document.getElementById("replyText").scrollIntoView({ block: "center" });
+          return;
+        }
+        if (d.replyGroup) { v.group = d.replyGroup; return renderReply(); }
+        if ("replyNext" in d) { const next = waitingReviews()[0]; return next ? openReply(next) : closeReply(); }
+        if ("replyManage" in d) { replyView = { mode: "manage", back: v, error: "" }; return renderReply(); }
+        if ("replyBack" in d) { replyView = v.back; return renderReply(); }
+        if ("replyEdit" in d) { replyView = { mode: "edit", back: v.back, edit: { ...(replyTemplates.find(t => t.id === d.replyEdit) || { title: "", text: "", group: "good" }) }, error: "" }; return renderReply(); }
+        if ("replyCancel" in d) { replyView = v.from === "write" ? v.back : { mode: "manage", back: v.back, error: "" }; return renderReply(); }
+        if (d.replyDelete) { replyTemplates = replyTemplates.filter(t => t.id !== d.replyDelete); saveReplyTemplates(); replyView = { mode: "manage", back: v.back, error: "" }; return renderReply(); }
+        if ("replyDefaults" in d) { for (const t of REPLY_DEFAULTS) if (!replyTemplates.some(x => x.id === t.id)) replyTemplates.push({ ...t }); saveReplyTemplates(); return renderReply(); }
+      });
+    }
+
+    /* =========================================================
+       HAKEDİŞ
+       Trendyol'un hesap kayıtları (satış, indirim, komisyon, iade) siparişin ürünlerine dağıtılır.
+       Kayıt sipariş teslim edildikten sonra oluşur; o zamana kadar son teslimlerdeki orana göre tahmin gösterilir.
+       ========================================================= */
+    const MONEY_BASE = "https://api.tgoapis.com/integrator/settlement/meal/sellers";
+    const MONEY_CHUNK = 14 * DAY_MS;      // Trendyol tek istekte en çok 15 gün veriyor
+    const MONEY_TTL = 3 * 60 * 1000;
+    const MONEY_TYPES = {                 // late: kayıt teslimden günler sonra da gelebilir · soft: Trendyol bu türü tanımıyorsa hata sayılmaz
+      Sale: { kind: "sale", sign: 1 }, Discount: { kind: "discount", sign: -1 }, Coupon: { kind: "discount", sign: -1 },
+      DiscountCancel: { kind: "discount", sign: 1, late: true }, CouponCancel: { kind: "discount", sign: 1, late: true }, Return: { kind: "refund", sign: -1, late: true },
+      ManualRefund: { kind: "refund", sign: -1, late: true, soft: true }, ManualRefundCancel: { kind: "refund", sign: 1, late: true, soft: true },
+      Stoppage: { kind: "extra", sign: -1, late: true, other: true, name: "Stopaj" }, DeductionInvoices: { kind: "extra", sign: -1, late: true, other: true, name: "Hizmet faturası" }
+    };
+    const money = { orders: new Map(), loose: new Map(), days: new Map(), done: new Map(), chain: new Map(), rates: new Map(), asked: new Map(), open: new Set(), kind: "all", detailOpen: false };
+
+    // Tutarların toplamı kuruşu kuruşuna tutsun diye yuvarlama farkı satırlara yedirilir
+    function splitMoney(total, weights) {
+      const sum = weights.reduce((a, w) => a + w, 0);
+      let acc = 0, prev = 0;
+      return weights.map((w, i) => {
+        acc += sum > 0 ? w : 1;
+        const upTo = i === weights.length - 1 ? round2(total) : round2(total * acc / (sum > 0 ? sum : weights.length));
+        const part = round2(upTo - prev);
+        prev = upTo;
+        return part;
+      });
+    }
+    function readMoneyRow(r, type) {
+      const t = MONEY_TYPES[type], debt = Math.abs(Number(r?.debt) || 0), credit = Math.abs(Number(r?.credit) || 0);
+      return {
+        id: `${type}|${r?.id ?? `${r?.orderNumber}|${r?.barcode}|${r?.transactionDate}`}`, kind: t.kind, sign: debt > credit ? -1 : credit > debt ? 1 : t.sign,
+        amount: Math.max(debt, credit), commission: t.other ? 0 : Math.abs(Number(r?.commissionAmount) || 0), rate: Number(r?.commissionRate) || 0,
+        name: t.other ? String(r?.description || r?.transactionType || t.name).trim() || t.name : "", at: toMs(r?.transactionDate), payAt: toMs(r?.paymentDate), payId: r?.paymentOrderId ? String(r.paymentOrderId) : ""
+      };
+    }
+    function keepMoneyRow(supplier, orderNo, row) {
+      const key = orderNo ? `${supplier}|${orderNo}` : supplier, map = orderNo ? money.orders : money.loose;
+      if (!map.has(key)) map.set(key, new Map());
+      map.get(key).set(row.id, row);
+    }
+    async function fetchMoney(pageCfg, type, start, end, once = false) {
+      const supplier = supplierOf(pageCfg), t = MONEY_TYPES[type];
+      for (let page = 0; page < 60; page++) {
+        const q = new URLSearchParams({ transactionType: type, startDate: String(start), endDate: String(end), page: String(page), size: "1000" });
+        const read = () => trendyolRequest(pageCfg, `${MONEY_BASE}/${encodeURIComponent(supplier)}/${t.other ? "otherfinancials" : "settlements"}?${q}`, "GET", undefined, 20000);
+        let res;
+        try { res = await read(); }
+        catch (err) {
+          if (once || !(err.status === 429 || err.status === 0 || err.status >= 500)) throw err;
+          await wait(3000);
+          res = await read();
+        }
+        const json = res.json;
+        const rows = Array.isArray(json?.content) ? json.content : [];
+        for (const r of rows) { const row = readMoneyRow(r, type); if (row.amount) keepMoneyRow(supplier, String(r.orderNumber || "").trim(), row); }
+        if (!rows.length || !(page + 1 < Number(json?.totalPages || 0))) break;
+      }
+    }
+    // Verilen günlerin kayıtlarını okur. Aynı satıcının istekleri sırayla gider.
+    function loadMoney(pageCfg, from, end, force = false, onlySale = false) {
+      const supplier = supplierOf(pageCfg);
+      const days = [];
+      for (let d = from; d < end; d = shiftDay(d, 1)) days.push(`${supplier}|${d}`);
+      const run = async () => {
+        const now = Date.now(), jobs = [];
+        for (const [type, t] of Object.entries(MONEY_TYPES)) {
+          if (onlySale && type !== "Sale") continue;
+          const last = Math.min(now, end + (t.late ? MONEY_CHUNK : 2 * DAY_MS));
+          for (let a = from; a < last; a += MONEY_CHUNK) {
+            const b = Math.min(a + MONEY_CHUNK, last) - 1, key = `${supplier}|${type}|${a}|${b >= now - 60000 ? `${end}+` : b}`, at = money.done.get(key);
+            if (at && !force && (b < now - DAY_MS || now - at < MONEY_TTL)) continue;
+            jobs.push({ type, a, b, key, soft: t.soft, other: t.other });
+          }
+        }
+        if (!jobs.length) return;
+        if (!onlySale) days.forEach(k => money.days.set(k, { ...money.days.get(k), busy: true }));
+        refreshMoney();
+        let error = null, otherError = null;
+        const worker = async () => {
+          for (let j; (j = jobs.shift());) {
+            if (error) return;   // Biri okunamadıysa hesap zaten eksik, gerisi sorulmaz
+            try { await fetchMoney(pageCfg, j.type, j.a, j.b, onlySale); money.done.set(j.key, Date.now()); }
+            catch (err) { if (j.other) otherError = err; else if (!(j.soft && err.status === 400)) error = err; }
+          }
+        };
+        await Promise.all([worker(), worker(), worker()]);
+        if (!onlySale) days.forEach(k => money.days.set(k, { at: Date.now(), error, otherError }));
+        refreshMoney();
+      };
+      const next = (money.chain.get(supplier) || Promise.resolve()).then(run).catch(() => {});
+      money.chain.set(supplier, next);
+      return next;
+    }
+    let moneyTimer = null;
+    function refreshMoney() {
+      moneyTimer ||= setTimeout(() => {
+        moneyTimer = null;
+        if (currentView === "order") renderOrderMoney();
+        else if (watchIsOpen() && watch.tab === "money") renderWatch();
+      }, 120);
+    }
+
+    const moneyRowsOf = o => { const pg = pages.find(p => p.id === o.pageId); return pg ? [...(money.orders.get(`${supplierOf(pg)}|${o.orderNumber}`)?.values() || [])] : []; };
+    const moneyDayOf = o => { const pg = pages.find(p => p.id === o.pageId); return pg ? money.days.get(`${supplierOf(pg)}|${businessDayStart(o.createdAt)}`) : null; };
+    // Tahminde kullanılan komisyon oranı: önce bu restoranın, yoksa satıcının son teslimleri
+    const rateKeyOf = o => `rate:${o.pageId}|${o.storeName}`;
+    function moneyRate(o) {
+      const own = money.rates.get(rateKeyOf(o));
+      if (own) return own;
+      const pg = pages.find(p => p.id === o.pageId), prefix = pg && `${supplierOf(pg)}|`;
+      let base = 0, cut = 0;
+      if (pg) for (const [key, rows] of money.orders) if (key.startsWith(prefix)) for (const r of rows.values()) if (r.kind === "sale") { base += r.amount; cut += r.commission; }
+      return base ? cut / base : null;
+    }
+    function learnMoneyRates(orders) {
+      const sums = new Map();
+      for (const o of orders) {
+        const m = moneyOf(o, true);
+        if (m?.state !== "final" || m.refund) continue;
+        const k = rateKeyOf(o), g = sums.get(k) || { base: 0, cut: 0, n: 0 };
+        g.base += m.gross - m.discount; g.cut += m.commission; g.n++;
+        sums.set(k, g);
+      }
+      for (const [k, g] of sums) if (g.base > 0 && (g.n >= 5 || !money.rates.has(k))) { const rate = Math.round(g.cut / g.base * 1e4) / 1e4; if (money.rates.get(k) !== rate) { money.rates.set(k, rate); watchDb.put("snap", k, { rate, at: Date.now() }); } }
+    }
+    async function loadMoneyRate(o) {
+      const k = rateKeyOf(o);
+      if (!money.rates.has(k)) { const saved = await watchDb.get("snap", k); if (saved?.rate >= 0 && !money.rates.has(k)) money.rates.set(k, saved.rate); }
+      const pg = pages.find(p => p.id === o.pageId), today = businessDayStart();
+      // Oran okunamazsa her sipariş açılışında yeniden sorulmaz
+      if (pg && moneyRate(o) === null && Date.now() - (money.asked.get(supplierOf(pg)) || 0) > 10 * 60 * 1000) {
+        money.asked.set(supplierOf(pg), Date.now());
+        await loadMoney(pg, shiftDay(today, -3), today, false, true);
+      }
+      refreshMoney();
+    }
+
+    /* Bir siparişin hesabı. state: final (Trendyol kaydı) · estimate (tahmin) · waiting (oran bilinmiyor) · cancelled
+       Her satır: tutar − sizin indiriminiz − iade − Trendyol kesintisi = size kalan */
+    function moneyOf(o, onlyFinal = false) {
+      const items = (o.detailedItems || []).filter(i => i.qty > 0), weights = items.map(i => Math.max(0, Number(i.lineTotal) || 0)), listed = round2(weights.reduce((a, w) => a + w, 0));
+      const rows = moneyRowsOf(o), sales = rows.filter(r => r.kind === "sale"), sum = (kind, f) => round2(rows.filter(r => r.kind === kind).reduce((a, r) => a + f(r), 0));
+      let m;
+      if (sales.length) {
+        const net = r => r.sign * r.commission;
+        const gross = sum("sale", r => r.sign * r.amount), discount = Math.max(0, sum("discount", r => -r.sign * r.amount)), refund = Math.max(0, sum("refund", r => -r.sign * r.amount));
+        const extras = new Map();
+        for (const r of rows) if (r.kind === "extra") extras.set(r.name, round2((extras.get(r.name) || 0) - r.sign * r.amount));
+        const commission = round2(rows.reduce((a, r) => a + (r.kind === "extra" ? 0 : net(r)), 0)), extra = round2([...extras.values()].reduce((a, v) => a + v, 0));
+        const paid = sales.filter(r => r.payAt).sort((a, b) => b.payAt - a.payAt)[0];
+        m = { state: "final", gross, discount, refund, commission, extra, extras: [...extras].filter(([, v]) => v), payAt: paid?.payAt || 0, payId: sales.find(r => r.payId)?.payId || "" };
+        const rates = [...new Set(sales.map(r => r.rate))];
+        m.rates = rates;
+        m.approx = Math.abs(gross - listed) > 0.05;   // Kayıt ürünlerin toplamını tutmuyorsa paylar oranla dağıtılır
+        if (rates.length > 1) {   // Ürünlerin komisyonu farklıysa kayıtlar tutarından ürünlere eşlenir
+          const left = [...sales], take = (amount, n) => { const got = []; for (let i = 0; i < n; i++) { const at = left.findIndex(r => Math.abs(r.amount - amount) < 0.02); if (at < 0) { left.push(...got); return null; } got.push(left.splice(at, 1)[0]); } return got; };
+          const own = items.map((it, i) => take(weights[i], 1) || take(round2(weights[i] / it.qty), it.qty));
+          if (!m.approx && !left.length && own.every(Boolean)) m.weights = own.map((list, i) => list.reduce((a, r) => a + r.commission, 0));
+          else m.approx = true;
+        }
+      } else {
+        if (onlyFinal) return null;
+        if (isCancelledStatus(o.status)) return { state: "cancelled" };
+        const rate = moneyRate(o), gross = listed || o.totalPrice, discount = Math.max(0, round2(gross - o.totalPrice));
+        if (rate === null) return { state: "waiting", gross, discount };
+        m = { state: "estimate", gross, discount, refund: 0, commission: round2((gross - discount) * rate), extra: 0, extras: [], rates: [Math.round(rate * 1000) / 10], payAt: 0, payId: "" };
+      }
+      m.cut = round2(m.commission + m.extra);
+      m.net = round2(m.gross - m.discount - m.refund - m.cut);
+      const g = splitMoney(m.gross, weights), d = splitMoney(m.discount, weights), f = splitMoney(m.refund, weights);
+      const c = m.weights ? splitMoney(m.cut, m.weights) : splitMoney(m.cut, weights);
+      m.lines = items.map((it, i) => ({ name: it.name, qty: it.qty, gross: g[i], discount: d[i], refund: f[i], cut: c[i], net: round2(g[i] - d[i] - f[i] - c[i]) }));
+      return m;
+    }
+
+    /* ---------- Görünüm ---------- */
+    const minus = v => (v > 0 ? `−${fmtMoney(v)}` : v < 0 ? `+${fmtMoney(-v)}` : fmtMoney(0));
+    const moneyPill = m => ({ final: wtPill("Kesinleşti", "ok"), estimate: wtPill("Tahmini", "warn"), waiting: wtPill("Bekliyor"), cancelled: wtPill("İptal", "bad") }[m.state]);
+    function moneyBar(m) {
+      const pct = v => `${Math.max(0, Math.min(100, m.gross > 0 ? v / m.gross * 100 : 0)).toFixed(2)}%`;
+      return `<span class="hk-bar" aria-hidden="true"><i class="hk-net" style="width:${pct(m.net)}"></i><i class="hk-cut" style="width:${pct(m.cut)}"></i><i class="hk-off" style="width:${pct(m.discount + m.refund)}"></i></span>`;
+    }
+    const rateText = m => (m.rates?.length ? ` (%${[...new Set(m.rates)].map(r => Number(r).toLocaleString("tr-TR", { maximumFractionDigits: 1 })).join(", %")})` : "");
+    function moneyDetailHtml(m) {
+      const line = l => {
+        const many = l.qty > 1, per = v => round2(v / l.qty);
+        const row = (label, v, cls, f = minus) => `<tr class="${cls}"><th scope="row">${label}</th>${many ? `<td>${f(per(v))}</td>` : ""}<td>${f(v)}</td></tr>`;
+        return `<li class="hk-item"><div class="flex items-baseline justify-between gap-3"><p class="min-w-0 text-[15px] font-bold text-[#1f3247]"><span class="text-[#237a5d]">${l.qty} ×</span> ${esc(l.name)}</p></div>${moneyBar(l)}
+          <table class="hk-table"><thead><tr><th scope="col"><span class="sr-only">Kalem</span></th>${many ? `<th scope="col">Tanesi</th><th scope="col">${l.qty} adet</th>` : `<th scope="col">Tutar</th>`}</tr></thead><tbody>
+            ${row("Satış fiyatı", l.gross, "", fmtMoney)}${m.discount ? row("Sizin indiriminiz", l.discount, "k-off") : ""}${m.refund ? row("İade", l.refund, "k-off") : ""}${row("Trendyol kesintisi", l.cut, "k-cut")}${row("Size kalan", l.net, "k-net", fmtMoney)}
+          </tbody></table></li>`;
+      };
+      const sum = (label, v, cls = "") => `<div class="flex items-baseline justify-between gap-4 py-1 ${cls}"><dt>${label}</dt><dd class="tabular-nums font-semibold whitespace-nowrap">${v}</dd></div>`;
+      return `<ul class="hk-items">${m.lines.map(line).join("")}</ul>
+        <dl class="hk-sum">${sum("Ürünlerin toplamı", fmtMoney(m.gross))}${m.discount ? sum("Sizin karşıladığınız indirim", minus(m.discount)) : ""}${m.refund ? sum("Müşteriye iade", minus(m.refund)) : ""}${sum(`Trendyol komisyonu${rateText(m)}`, minus(m.commission))}${m.extras.map(([k, v]) => sum(esc(k), minus(v))).join("")}
+          <div class="hk-total"><dt>${m.state === "estimate" ? "Size kalacak (tahmini)" : "Size kalan"}</dt><dd>${fmtMoney(m.net)}</dd></div>
+          ${m.payAt ? sum("Ödeme tarihi", fmtDay(m.payAt)) : ""}</dl>
+        <p class="rp-note mt-2">${m.state === "estimate" ? "Trendyol kesin tutarı sipariş teslim edildikten sonra yazar. Bu hesap son teslimlerinizdeki komisyon oranıyla yapıldı, indirimin tamamı sizden sayıldı." : "Trendyol'un hesap kaydı. Reklam ve hizmet faturaları siparişe yazılmıyorsa burada görünmez."}${m.approx ? " Kesinti ürünlere fiyatlarına göre paylaştırıldı." : ""}</p>`;
+    }
+    const moneyErrorText = err => ([401, 403].includes(err.status) ? `Trendyol hesap bilgisini vermedi (${err.status}). API anahtarınızın finans yetkisi olmayabilir.` : err.status === 404 ? "Trendyol bu restoran için hesap bilgisini vermiyor (404)." : err.message);
+
+    // Sipariş detayındaki tek satırlık kart; dokununca ürün ürün açılır
+    function renderOrderMoney() {
+      const box = document.getElementById("orderDetailMoney"), o = detail?.order;
+      if (!o || o.isPhone || !o.orderNumber) return setHtml(box, "");
+      const m = moneyOf(o), day = moneyDayOf(o), open = money.detailOpen, full = m.lines;
+      const status = day?.busy && m.state !== "final" ? "Trendyol'dan okunuyor" : m.state === "cancelled" ? "Bu sipariş iptal, hakediş yok" : m.state === "waiting" ? "Teslim edilince Trendyol'dan okunur" : `Trendyol kesintisi ${fmtMoney(m.cut)}`;
+      setHtml(box, `<section class="mt-4 bg-white border border-gray-200 rounded-2xl overflow-hidden">
+        <button type="button" data-money-detail aria-expanded="${open}" class="w-full px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-gray-50">
+          <span class="min-w-0"><span class="flex flex-wrap items-center gap-2"><span class="text-base font-bold text-[#1f3247]">Hakediş</span>${moneyPill(m)}</span><span class="block mt-0.5 text-sm text-[#5b6978]">${status}</span></span>
+          <span class="flex items-center gap-3 shrink-0">${full ? `<span class="text-right"><span class="block text-xs text-[#64748b]">${m.state === "estimate" ? "Size kalacak" : "Size kalan"}</span><span class="block text-xl font-extrabold text-[#237a5d] tabular-nums">${fmtMoney(m.net)}</span></span>` : ""}
+          <svg class="w-5 h-5 text-[#5b6978] transition-transform ${open ? "rotate-180" : ""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
+        </button>
+        ${open ? `<div class="px-4 sm:px-6 pb-5">${day?.error && m.state !== "final" ? `<div class="mb-3 px-4 py-2.5 rounded-lg border bg-red-50 border-red-200 text-sm font-semibold text-red-800 flex flex-wrap items-center justify-between gap-3"><span>${esc(moneyErrorText(day.error))}</span><button type="button" data-money-retry class="wt-btn">Tekrar oku</button></div>` : ""}${full ? moneyDetailHtml(m) : `<p class="rp-note">${m.state === "cancelled" ? "İptal edilen siparişte ödeme olmaz." : "Ürün başına kesinti, sipariş teslim edilip Trendyol hesabı yazınca burada görünür."}</p>`}</div>` : ""}
+      </section>`);
+    }
+    function loadOrderMoney(o, force = false) {
+      const pg = pages.find(p => p.id === o.pageId);
+      if (o.isPhone || !pg || !hasApiCreds(pg) || !window.electronAPI) return;
+      const day = businessDayStart(o.createdAt);
+      if (String(o.status).toLowerCase() === "delivered") loadMoney(pg, day, shiftDay(day, 1), force).then(() => learnMoneyRates([o])).then(() => loadMoneyRate(o));
+      else loadMoneyRate(o);
+    }
+
+    // Trendyol Takibi → Hakediş
+    const moneyPages = () => [...new Map(shownStores().map(s => [supplierOf(s.page), s.page])).values()];
+    async function loadMoneyRange(force = false) {
+      const from = watch.from, end = watchEnd();
+      for (const s of shownStores()) { const k = `rate:${s.page.id}|${s.name}`; if (!money.rates.has(k)) { const saved = await watchDb.get("snap", k); if (saved?.rate >= 0) money.rates.set(k, saved.rate); } }
+      await Promise.all(moneyPages().map(async pg => {
+        await loadMoney(pg, from, end, force);
+        learnMoneyRates(moneyOrders());
+        const today = businessDayStart();
+        const o = moneyOrders().find(x => x.pageId === pg.id && moneyOf(x).state === "waiting");
+        if (o) await loadMoney(pg, shiftDay(today, -3), today, false, true);
+      }));
+      refreshMoney();
+    }
+    const moneyOrders = () => historyOrders(watch.from, watchEnd()).filter(o => !o.isPhone && inWatch(o));
+    function watchMoney() {
+      const orders = moneyOrders(), all = orders.map(o => ({ o, m: moneyOf(o) })).filter(x => x.m.state !== "cancelled");
+      const tests = { all: () => true, final: x => x.m.state === "final", open: x => x.m.state !== "final" };
+      const chip = (id, text) => `<button type="button" data-money-kind="${id}" aria-pressed="${money.kind === id}" class="ob-chip ${money.kind === id ? "is-active" : ""}">${text} <b class="tabular-nums">${all.filter(tests[id]).length}</b></button>`;
+      const known = all.filter(x => x.m.lines), rows = all.filter(tests[money.kind]), total = f => round2(known.reduce((a, x) => a + f(x.m), 0));
+      const finals = all.filter(tests.final).length, blind = all.length - known.length, dayMs = watch.from !== watch.to;
+      const states = moneyPages().flatMap(pg => { const out = []; for (let d = watch.from; d < watchEnd(); d = shiftDay(d, 1)) { const s = money.days.get(`${supplierOf(pg)}|${d}`); if (s) out.push({ pg, ...s }); } return out; });
+      const busy = states.some(s => s.busy), bad = [...new Map(states.filter(s => s.error && !s.busy).map(s => [supplierOf(s.pg), s])).values()];
+      const loose = new Map();
+      for (const pg of moneyPages()) for (const r of money.loose.get(supplierOf(pg))?.values() || []) if (r.at >= watch.from && r.at < watchEnd()) loose.set(r.name, round2((loose.get(r.name) || 0) - r.sign * r.amount));
+      const sums = { gross: total(m => m.gross), discount: total(m => m.discount + m.refund), refund: 0, cut: total(m => m.cut), net: total(m => m.net) };
+      const item = ({ o, m }) => {
+        const open = money.open.has(o.id), what = few((o.detailedItems || []).map(i => `${i.qty} ${i.name}`), 3);
+        return `<li class="hk-order"><button type="button" data-money-open="${esc(o.id)}" aria-expanded="${open}" class="hk-head">
+            <span class="min-w-0 flex-1"><span class="flex flex-wrap items-center gap-x-2 gap-y-1"><span class="text-[15px] font-bold text-[#1f3247]">${esc(o.receiptCustomerName)}</span>${moneyPill(m)}</span>
+              <span class="block mt-0.5 text-[13px] text-[#5b6978] truncate">${dayMs ? `${new Date(o.createdAt).toLocaleDateString("tr-TR", { day: "numeric", month: "short" })} ` : ""}${fmtHm(o.createdAt)} · ${esc(what || o.orderCode)}${shownStores().length > 1 ? ` · ${esc(o.storeName)}` : ""}</span></span>
+            <span class="text-right shrink-0">${m.lines ? `<span class="block text-[17px] font-extrabold text-[#237a5d] tabular-nums">${fmtMoney(m.net)}</span><span class="block text-[12px] text-[#5b6978] tabular-nums">kesinti ${fmtMoney(m.cut)}</span>` : `<span class="block text-[14px] font-semibold text-[#5b6978]">${fmtMoney(o.totalPrice)}</span>`}</span>
+            <svg class="w-5 h-5 text-[#5b6978] shrink-0 transition-transform ${open ? "rotate-180" : ""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+          ${m.lines ? moneyBar(m) : ""}
+          ${open ? `<div class="pt-3">${m.lines ? moneyDetailHtml(m) : `<p class="rp-note">Ürün başına kesinti, sipariş teslim edilip Trendyol hesabı yazınca burada görünür.</p>`}<button type="button" data-ord-open="${esc(o.id)}" class="wt-btn mt-3">Siparişi aç</button></div>` : ""}</li>`;
+      };
+      return `${historyLoading()}${busy ? `<p class="rp-note mb-3">Trendyol'dan hesap kayıtları okunuyor.</p>` : ""}${bad.map(s => `<div class="mb-3 px-4 py-2.5 rounded-lg border bg-red-50 border-red-200 text-sm font-semibold text-red-800 flex flex-wrap items-center justify-between gap-3"><span>${esc(toTurkishUpper(s.pg.brandName || "RESTORAN"))}: ${esc(moneyErrorText(s.error))}</span><button type="button" data-money-retry class="wt-btn">Tekrar oku</button></div>`).join("")}
+        <section class="rp-card"><div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-2"><div><p class="text-[13px] text-[#5b6978]">Size kalan</p><p class="text-[30px] leading-tight font-extrabold text-[#237a5d] tabular-nums">${fmtMoney(sums.net)}</p></div>
+            <p class="rp-note">${fmtN(finals)} sipariş kesinleşti${known.length - finals ? `, ${fmtN(known.length - finals)} sipariş tahmini` : ""}${blind ? `, ${fmtN(blind)} siparişin tutarı henüz bilinmiyor` : ""}</p></div>${moneyBar(sums)}
+          <dl class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-3">${[["", "Satış fiyatları", fmtMoney(sums.gross)], ["hk-off", "Sizin indiriminiz ve iadeler", minus(sums.discount)], ["hk-cut", "Trendyol kesintisi", minus(sums.cut)]].map(([dot, k, v]) => `<div class="flex sm:block items-baseline justify-between gap-3"><dt class="text-[13px] text-[#5b6978]">${dot ? `<i class="hk-dot ${dot}"></i>` : ""}${k}</dt><dd class="text-[16px] font-bold text-[#1f3247] tabular-nums">${v}</dd></div>`).join("")}</dl></section>
+        ${loose.size ? `<section class="rp-card mt-3"><h3>Siparişe yazılmayan kesintiler</h3><dl class="mt-1">${[...loose].map(([k, v]) => `<div class="flex items-baseline justify-between gap-4 py-1.5 text-[14px] text-[#334155]"><dt>${esc(k)}</dt><dd class="font-bold tabular-nums whitespace-nowrap">${minus(v)}</dd></div>`).join("")}</dl><p class="rp-note mt-1">Trendyol'un hizmetleri için kestiği faturalar. Yukarıdaki toplama katılmaz.</p></section>` : ""}
+        <div class="flex flex-wrap gap-1.5 my-3">${chip("all", "Tümü")}${chip("final", "Kesinleşen")}${chip("open", "Bekleyen")}</div>
+        ${rows.length ? `<ul class="hk-list">${rows.slice(0, watch.rows).map(item).join("")}</ul>${rows.length > watch.rows ? `<button type="button" data-wt-more class="wt-btn mt-3">Daha fazla göster</button>` : ""}` : `<div class="rp-card"><p class="rp-note">${watch.done < watch.total ? "Okunuyor." : "Bu tarihte sipariş yok."}</p></div>`}`;
+    }
+
+    function bindMoney() {
+      document.getElementById("orderDetailMoney").addEventListener("click", e => {
+        if (e.target.closest("[data-money-retry]")) return loadOrderMoney(detail.order, true);
+        if (!e.target.closest("[data-money-detail]")) return;
+        money.detailOpen = !money.detailOpen;
+        renderOrderMoney();
+      });
+      document.getElementById("wtBody").addEventListener("click", e => {
+        const d = e.target.closest("[data-money-open], [data-money-kind], [data-money-retry]")?.dataset;
+        if (!d) return;
+        if ("moneyRetry" in d) return loadMoneyRange(true);
+        if (d.moneyKind) money.kind = d.moneyKind;
+        if (d.moneyOpen && !money.open.delete(d.moneyOpen)) money.open.add(d.moneyOpen);
+        renderWatch();
+      });
     }
 
     function refreshHistoryPanel() {
@@ -12870,6 +13418,8 @@ if (HOST) {
     });
     document.getElementById("courierRetryBtn").addEventListener("click", mountCourierApp);
     bindCallModal();
+    bindReply();
+    bindMoney();
     document.getElementById("courierPickCloseBtn").addEventListener("click", closeCourierPick);
     document.getElementById("courierPickModal").addEventListener("click", e => {
       if (e.target.id === "courierPickModal") return closeCourierPick();
@@ -12906,6 +13456,7 @@ if (HOST) {
       }
       if (!document.getElementById("confirmModal").classList.contains("hidden")) return;
       if (!document.getElementById("cancelOrderModal").classList.contains("hidden")) return closeCancelModal();
+      if (!document.getElementById("replyModal").classList.contains("hidden")) return closeReply();
       if (!document.getElementById("callModal").classList.contains("hidden")) return closeCallModal();
       if (!document.getElementById("courierPickModal").classList.contains("hidden")) return closeCourierPick();
       if (currentView === "order") navigateTo("orders");   // Diğer sayfalarda Esc sayfadan çıkarmaz
@@ -13504,6 +14055,7 @@ if (HOST) {
 
       mobileUrl = loadedStore.mobileUrl || lsGet("feropos_mobileUrl", "") || "";
       loadCallConfig(loadedStore.callConfig || lsGet("feropos_callConfig", null));
+      loadReplyTemplates(loadedStore.replyTemplates || lsGet("feropos_replyTemplates", null));
       keepAwake = Boolean(loadedStore.keepAwake);
       if (MOBIL) {
         const last = loadedStore.lastPage;
