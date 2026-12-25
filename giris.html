@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>FeroPos - Google ile giriş</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 20px; background: #eef2f6; color: #1f3247; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { width: min(440px, 100%); padding: 28px 24px; background: #fff; border: 1px solid #d9e0e8; border-radius: 20px; }
+  h1 { margin: 0; font-size: 24px; line-height: 1.25; }
+  p { margin: 10px 0 0; color: #475569; }
+  .code { margin: 18px 0 0; padding: 14px; border-radius: 14px; background: #f1f4f8; text-align: center; font-size: 34px; font-weight: 800; letter-spacing: .12em; font-variant-numeric: tabular-nums; color: #1f3247; }
+  button { width: 100%; min-height: 52px; margin-top: 18px; border: 0; border-radius: 14px; background: #1f3247; color: #fff; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; }
+  button:hover { background: #14263a; } button:disabled { opacity: .6; cursor: default; }
+  button:focus-visible { outline: 3px solid #1d5fa8; outline-offset: 3px; }
+  .err { margin-top: 16px; padding: 12px 14px; border-radius: 12px; background: #fdecea; color: #931a10; font-weight: 600; }
+  .ok { margin-top: 16px; padding: 14px; border-radius: 12px; background: #e3f5ec; color: #14543f; font-weight: 700; }
+  small { display: block; margin-top: 16px; color: #5b6978; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">Google ile giriş</h1>
+  <p id="lead">Hazırlanıyor.</p>
+  <div id="code" class="code" hidden></div>
+  <button type="button" id="go" hidden>Google hesabımı seç</button>
+  <div id="note" role="status" hidden></div>
+  <small id="foot" hidden>Bu sayfayı FeroPos'tan siz açmadıysanız kapatın.</small>
+</main>
+<script type="module">
+  /* FeroPos giriş sayfası.
+     FeroPos bu sayfayı bilgisayarın tarayıcısında açar. Google girişinin sonucu, yalnızca o FeroPos'un açabileceği
+     şekilde şifrelenip birkaç saniyeliğine Firestore'a bırakılır; FeroPos okuyunca siler. */
+  const CONFIG = { apiKey: "AIzaSyC_hO0JmWpHQnaGl-Zio1y5_HkBw6cWMuY", authDomain: "finanshayal.firebaseapp.com", projectId: "finanshayal" };
+  const SDK = "https://www.gstatic.com/firebasejs/12.19.0/";
+  const $ = id => document.getElementById(id);
+  const show = (id, on = true) => { $(id).hidden = !on; };
+  const say = (text, cls) => { $("note").textContent = text; $("note").className = cls; show("note", Boolean(text)); };
+
+  const args = new URLSearchParams(location.hash.slice(1));
+  const sid = args.get("s") || "", pub = args.get("k") || "", hint = args.get("e") || "";
+  const bytes = b64 => Uint8Array.from(atob(b64.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+  const base64 = buf => { let s = ""; for (const b of new Uint8Array(buf)) s += String.fromCharCode(b); return btoa(s); };
+
+  const texts = {
+    "auth/popup-blocked": "Tarayıcı Google penceresini engelledi. Bu sayfa için açılır pencerelere izin verip tekrar deneyin.",
+    "auth/popup-closed-by-user": "Google penceresi kapandı. Tekrar deneyin.",
+    "auth/cancelled-popup-request": "Google penceresi kapandı. Tekrar deneyin.",
+    "auth/unauthorized-domain": `Firebase'de bu adrese izin yok. Authentication, Settings, Authorized domains bölümüne "${location.hostname}" ekleyin.`,
+    "auth/operation-not-allowed": "Firebase'de Google ile giriş kapalı. Authentication, Sign-in method bölümünden Google'ı açın.",
+    "auth/configuration-not-found": "Firebase'de Google ile giriş kapalı. Authentication, Sign-in method bölümünden Google'ı açın.",
+    "auth/network-request-failed": "İnternet bağlantısı yok. Bağlantınızı kontrol edip tekrar deneyin.",
+    "auth/user-disabled": "Bu hesap kapatılmış."
+  };
+
+  async function seal(data) {
+    const theirs = await crypto.subtle.importKey("raw", bytes(pub), { name: "ECDH", namedCurve: "P-256" }, false, []);
+    const mine = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, false, ["deriveKey"]);
+    const key = await crypto.subtle.deriveKey({ name: "ECDH", public: theirs }, mine.privateKey, { name: "AES-GCM", length: 256 }, false, ["encrypt"]);
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const box = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(JSON.stringify(data)));
+    return { k: base64(await crypto.subtle.exportKey("raw", mine.publicKey)), iv: base64(iv), d: base64(box) };
+  }
+  async function handOver(box, token) {
+    const doc = `projects/${CONFIG.projectId}/databases/(default)/documents`;
+    const fields = { k: { stringValue: box.k }, iv: { stringValue: box.iv }, d: { stringValue: box.d }, at: { timestampValue: new Date().toISOString() } };
+    const res = await fetch(`https://firestore.googleapis.com/v1/${doc}:commit`, {
+      method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ writes: [{ update: { name: `${doc}/girisler/${sid}`, fields }, currentDocument: { exists: false } }] })
+    }).catch(() => null);
+    if (!res) throw new Error("FeroPos'a iletilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.");
+    if (res.ok) return;
+    const why = (await res.json().catch(() => null))?.error || {};
+    if (/does not exist|has not been used|it is disabled/i.test(why.message || "")) throw new Error("Firestore veritabanı henüz oluşturulmamış.");
+    if (res.status === 403) throw new Error("Firestore kuralları girişe izin vermiyor. Kurulumdaki kuralları yapıştırıp yayınlayın.");
+    if (res.status === 409) throw new Error("Bu giriş zaten kullanıldı. FeroPos'tan yeniden başlatın.");
+    throw new Error(`FeroPos'a iletilemedi (${res.status}). ${String(why.message || "").slice(0, 120)}`);
+  }
+
+  async function start() {
+    if (!/^[0-9a-f]{32}$/.test(sid) || !/^[\w-]{80,100}$/.test(pub)) {
+      $("lead").textContent = "Bu sayfa FeroPos'un içinden açılır. FeroPos'ta \"Google ile giriş yap\" düğmesine basın.";
+      return;
+    }
+    const mark = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(sid + pub)));
+    const no = String(((mark[0] << 16) | (mark[1] << 8) | mark[2]) % 10000).padStart(4, "0");
+    const [{ initializeApp }, { initializeAuth, inMemoryPersistence, browserPopupRedirectResolver, GoogleAuthProvider, signInWithPopup, signOut }] =
+      await Promise.all([import(SDK + "firebase-app.js"), import(SDK + "firebase-auth.js")]);
+    const auth = initializeAuth(initializeApp(CONFIG), { persistence: inMemoryPersistence, popupRedirectResolver: browserPopupRedirectResolver });
+    auth.languageCode = "tr";
+    $("code").textContent = `${no.slice(0, 2)} ${no.slice(2)}`;
+    $("lead").textContent = "FeroPos ekranında da bu sayı yazıyorsa devam edin.";
+    show("code"); show("go"); show("foot");
+    $("go").addEventListener("click", async () => {
+      $("go").disabled = true;
+      say("", "");
+      try {
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: "select_account", ...(hint ? { login_hint: hint } : {}) });
+        const result = await signInWithPopup(auth, provider);
+        const google = GoogleAuthProvider.credentialFromResult(result)?.idToken;
+        if (!google) throw new Error("Google giriş bilgisini vermedi. Tekrar deneyin.");
+        await handOver(await seal({ google, email: result.user.email || "", name: result.user.displayName || "" }), await result.user.getIdToken());
+        const email = result.user.providerData.find(p => p.providerId === "google.com")?.email || result.user.email;
+        await signOut(auth).catch(() => {});
+        $("title").textContent = "Giriş tamam";
+        $("lead").textContent = `${email || "Hesabınız"} FeroPos'a iletildi.`;
+        show("code", false); show("go", false); show("foot", false);
+        say("FeroPos'a dönün. Bu sekmeyi kapatabilirsiniz.", "ok");
+      } catch (err) {
+        $("go").disabled = false;
+        say(texts[err?.code] || (err?.code ? `Giriş yapılamadı (${err.code}).` : err?.message) || "Giriş yapılamadı.", "err");
+      }
+    });
+  }
+  start().catch(() => { $("lead").textContent = "Giriş sayfası açılamadı. İnternet bağlantınızı kontrol edip sayfayı yenileyin."; });
+</script>
+</body>
+</html>

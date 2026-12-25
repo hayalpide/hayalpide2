@@ -244,6 +244,12 @@
     .wt-row time { flex-shrink: 0; min-width: 42px; font-size: 14px; font-weight: 600; line-height: 22px; color: #5b6978; font-variant-numeric: tabular-nums; }
     .wt-dot { width: 10px; height: 10px; margin-top: 6px; border-radius: 50%; background: #a3aebb; flex-shrink: 0; }
     .wt-dot.ok { background: #2a8f6d; } .wt-dot.warn { background: #d9930d; } .wt-dot.bad { background: #c9281b; }
+    .acc-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 38px; min-height: 34px; padding: 0 10px; border: 1px solid #c3cad3; border-radius: 12px; background: #fff; font-size: 12px; font-weight: 700; color: #1f3247; white-space: nowrap; }
+    .acc-btn:hover { background: #f3f6f9; } .acc-btn svg { width: 17px; height: 17px; }
+    .acc-btn.is-in { width: 36px; min-width: 36px; height: 36px; padding: 0; border-radius: 50%; border-color: transparent; background: #2a8f6d; color: #fff; }
+    .acc-btn.is-in:hover { background: #237a5d; } .acc-face { font-size: 15px; font-weight: 800; }
+    .acc-dot { position: absolute; right: -1px; bottom: -1px; width: 11px; height: 11px; border: 2px solid #fff; border-radius: 50%; background: #16a34a; } .acc-dot.is-bad { background: #dc2626; }
+    .fm .acc-btn { min-height: 38px; }
     .wt-btn { min-height: 34px; padding: 0 12px; border: 1px solid #c3cad3; border-radius: 8px; background: #fff; font-size: 13px; font-weight: 700; color: #1f3247; white-space: nowrap; flex-shrink: 0; }
     .wt-btn:hover { background: #f3f6f9; }
     .wt-alert { margin-bottom: 12px; padding: 12px 16px; border: 1px solid #f1b5ae; border-radius: 12px; background: #fff5f4; color: #7c1a11; font-size: 14px; }
@@ -373,7 +379,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span class="font-black text-base sm:text-lg leading-tight tracking-tight text-gray-900">FeroPos</span>
-            <span id="headerVersionTag" class="hidden sm:inline text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">v1.24.0</span>
+            <span id="headerVersionTag" class="hidden sm:inline text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">v1.25.0</span>
           </div>
         </div>
       </button>
@@ -399,6 +405,8 @@
 
       <!-- Canlı Saat -->
       <span id="headerClock" class="hidden lg:inline-flex items-center text-xs font-bold text-gray-500 px-2.5 py-1.5 rounded-xl bg-gray-50 border border-gray-200/80 tabular-nums">--:--</span>
+
+      <button type="button" id="accountBtn" class="acc-btn active:scale-95 transition"></button>
 
       <button
         type="button"
@@ -435,6 +443,12 @@
        SAYFA 1: ANA EKRAN (MODÜLER DASHBOARD)
        ========================================================= -->
   <div id="view-home" class="app-view flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-4 space-y-4 min-[860px]:space-y-0">
+
+    <!-- Yeni kurulan bilgisayar: eski ayarlar Google hesabından gelir -->
+    <div id="homeRestore" class="hidden rounded-2xl p-4 bg-white border border-gray-200 shadow-sm flex flex-wrap items-center justify-between gap-3 shrink-0">
+      <p class="min-w-0 flex-1 basis-[260px] text-[15px] text-gray-700"><b class="block text-base text-gray-900">FeroPos'u daha önce kullandınız mı?</b>Google hesabınızla girin, bütün ayarlarınız geri gelsin.</p>
+      <button type="button" data-acc="login" class="min-h-[46px] px-5 rounded-xl text-sm font-bold bg-[#2a8f6d] hover:bg-[#237a5d] text-white">Google ile giriş yap</button>
+    </div>
 
     <!-- Bugün: sipariş sayıları ve FeroFinans özeti -->
     <section class="rounded-3xl p-4 border border-sky-200/80 shadow-md flex flex-col gap-2.5 shrink-0" style="background: linear-gradient(125deg, #e0f2fe 0%, #eff6ff 48%, #f8fafc 100%);">
@@ -960,6 +974,10 @@
             <span class="flex-1">Mobil</span>
           </button>
           <span class="hidden lg:block px-3.5 pt-2.5 pb-0.5 text-xs font-bold text-gray-500">Program</span>
+          <button type="button" data-settings-tab="account" class="stab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition text-left">
+            <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19a4.5 4.5 0 0 0 .5-8.97A6 6 0 0 0 6.3 9.2 5 5 0 0 0 7 19h10.5Z"/><path d="M12 17v-6"/><path d="m9.5 13.2 2.5-2.5 2.5 2.5"/></svg>
+            <span class="flex-1">Google hesabı</span>
+          </button>
           <button type="button" data-settings-tab="ui" class="stab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition text-left">
             <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
             <span class="flex-1">Arayüz</span>
@@ -1381,6 +1399,8 @@
         <!-- SEKME 5: ANLIK index.html + TAM .EXE GÜNCELLEME & GERİ DÖNÜŞ -->
         <section id="stab-mobile" class="stab-pane hidden"><div id="mobilePane"></div></section>
 
+        <section id="stab-account" class="stab-pane hidden"><div id="accountPane"></div></section>
+
         <section id="stab-updates" class="stab-pane hidden">
           <div id="updatesWebNotice" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-5 text-sm text-amber-900">
             <div class="font-extrabold mb-1">Masaüstü Uygulaması Gerekli</div>
@@ -1564,6 +1584,17 @@
         <button type="button" id="replyCloseBtn" class="min-h-[42px] px-4 rounded-xl text-sm font-bold bg-white border border-gray-300 text-gray-700 hover:bg-gray-100 shrink-0">Kapat</button>
       </div>
       <div id="replyBody" class="flex-1 overflow-y-auto p-4 sm:p-5"></div>
+    </div>
+  </div>
+
+  <!-- GOOGLE İLE GİRİŞ MODALI -->
+  <div id="loginModal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden border border-gray-200">
+      <div class="pl-5 pr-3 py-3 border-b border-gray-100 flex items-center justify-between gap-3">
+        <h3 id="loginTitle" class="text-base font-extrabold text-gray-900">Google ile giriş</h3>
+        <button type="button" data-acc="cancel" class="min-h-[42px] px-4 rounded-xl text-sm font-bold bg-white border border-gray-300 text-gray-700 hover:bg-gray-100 shrink-0">Kapat</button>
+      </div>
+      <div id="loginBody" class="flex-1 overflow-y-auto p-5"></div>
     </div>
   </div>
 
@@ -1826,13 +1857,13 @@ body[aria-busy=true] .busy-bar{display:block}
 <div id="toastWrap" class="toast-wrap" aria-live="polite"><div class="toast"><span id="toastIcon" class="toast-icon">i</span><span id="toastMessage">Bilgilendirme</span></div></div>
 <div id="modalOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal"><div class="modal-head"><h3 id="modalTitle">Bilgi</h3><button class="icon-btn" onclick="closeModal()" aria-label="Pencereyi kapat">×</button></div><div id="modalBody" class="modal-body"></div><div id="modalFooter" class="modal-footer"></div></div></div>
 
-<section id="loginScreen" class="login-screen"><div class="login-card"><div class="login-brand"><div class="brand-mark">₺</div><h1>FeroFinans</h1><p>Finans ve rapor merkezi</p></div><div class="login-tabs"><button id="loginTab" class="login-tab active" onclick="showLoginTab('login')">Giriş yap</button><button id="registerTab" class="login-tab" onclick="showLoginTab('register')">Yeni hesap</button></div><div id="loginError" class="login-error hidden" style="margin-bottom:12px"></div><div id="loginInfo" class="note-box green hidden" style="margin-bottom:12px"></div><form id="loginForm" class="form-stack" onsubmit="loginUser();return false"><div><label for="loginEmail">E-posta adresi</label><input id="loginEmail" type="email" autocomplete="email" inputmode="email" autocapitalize="off" placeholder="ornek@hayalpide.com" required></div><div><label for="loginPassword">Şifre</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Şifreniz" required></div><button class="btn btn-primary btn-full" type="submit">Güvenli giriş yap →</button><div class="row between wrap"><span class="tiny muted">Kayıtlı hesabınızla devam edin.</span><button type="button" class="link-btn" onclick="resetPassword()">Şifremi unuttum</button></div></form><form id="registerForm" class="form-stack hidden" onsubmit="registerUser();return false"><div id="registerError" class="login-error hidden"></div><div><label for="registerName">Ad soyad / işletme unvanı</label><input id="registerName" required placeholder="Örn. Hayal Pide"></div><div><label for="registerEmail">E-posta adresi</label><input id="registerEmail" type="email" autocomplete="email" inputmode="email" autocapitalize="off" required placeholder="ornek@hayalpide.com"></div><div><label for="registerPassword">Şifre (en az 6 karakter)</label><input id="registerPassword" type="password" autocomplete="new-password" minlength="6" required placeholder="Şifre oluşturun"></div><button class="btn btn-primary btn-full" type="submit">Hesap oluştur →</button><p class="tiny muted text-center">Yeni hesap, mevcut kullanıcı verilerini etkilemez.</p></form></div></section>
+<section id="loginScreen" class="login-screen"><div class="login-card"><div class="login-brand"><div class="brand-mark">₺</div><h1>FeroFinans</h1><p>Finans ve rapor merkezi</p></div><div class="login-tabs"><button id="loginTab" class="login-tab active" onclick="showLoginTab('login')">Giriş yap</button><button id="registerTab" class="login-tab" onclick="showLoginTab('register')">Yeni hesap</button></div><div id="loginError" class="login-error hidden" style="margin-bottom:12px"></div><div id="loginInfo" class="note-box green hidden" style="margin-bottom:12px"></div><div id="googlePick" class="hidden"></div><button type="button" id="googleBtn" class="btn btn-secondary btn-full" style="margin-bottom:14px" onclick="googleButton()">Google ile giriş yap</button><form id="loginForm" class="form-stack" onsubmit="loginUser();return false"><div><label for="loginEmail">E-posta adresi</label><input id="loginEmail" type="email" autocomplete="email" inputmode="email" autocapitalize="off" placeholder="ornek@hayalpide.com" required></div><div><label for="loginPassword">Şifre</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Şifreniz" required></div><button class="btn btn-primary btn-full" type="submit">Güvenli giriş yap →</button><div class="row between wrap"><span class="tiny muted">Kayıtlı hesabınızla devam edin.</span><button type="button" class="link-btn" onclick="resetPassword()">Şifremi unuttum</button></div></form><form id="registerForm" class="form-stack hidden" onsubmit="registerUser();return false"><div id="registerError" class="login-error hidden"></div><div><label for="registerName">Ad soyad / işletme unvanı</label><input id="registerName" required placeholder="Örn. Hayal Pide"></div><div><label for="registerEmail">E-posta adresi</label><input id="registerEmail" type="email" autocomplete="email" inputmode="email" autocapitalize="off" required placeholder="ornek@hayalpide.com"></div><div><label for="registerPassword">Şifre (en az 6 karakter)</label><input id="registerPassword" type="password" autocomplete="new-password" minlength="6" required placeholder="Şifre oluşturun"></div><button class="btn btn-primary btn-full" type="submit">Hesap oluştur →</button><p class="tiny muted text-center">Yeni hesap, mevcut kullanıcı verilerini etkilemez.</p></form></div></section>
 
 <div id="app" class="app-shell hidden"><header class="topbar"><div class="brand" onclick="openPage('dashboard')" onkeydown="if(event.key==='Enter')openPage('dashboard')" role="button" tabindex="0"><div class="brand-mark">₺</div><div><div class="brand-name">FeroFinans</div><div class="brand-caption">Finans ve rapor merkezi</div></div></div><div class="top-actions"><span id="connPill" class="pill conn-pill">Bağlanıyor…</span><div class="user-chip"><div id="userAvatar" class="user-avatar">H</div><div><div id="topUserName" class="user-name">Kullanıcı</div><div class="user-role">İşletme hesabı</div></div></div><span id="liveClock" class="pill">--:--</span><button class="icon-btn" onclick="logoutPrompt()" title="Oturumu kapat" aria-label="Oturumu kapat">↪</button></div></header><div class="app-layout"><aside class="sidebar"><div class="side-label">Çalışma alanı</div><div id="sideNav"></div><div class="side-foot"><strong style="display:block;color:#35424e;margin-bottom:4px">Bilgi</strong>Kayıtlarınız Firebase hesabınızda saklanır. Değişiklikler giriş yaptığınız hesaba kaydedilir.</div></aside><main class="main"><div id="pageContent" class="page stack"></div></main></div><nav class="mobile-nav no-print" aria-label="Mobil gezinme"><button data-page="dashboard" class="active" onclick="openPage('dashboard')"><span class="mobile-icon">▦</span><span>Özet</span></button><button data-page="income" onclick="openPage('income')"><span class="mobile-icon">↗</span><span>Gelir</span></button><button class="mobile-add" onclick="quickActionModal()"><span class="mobile-icon">＋</span><span>Hızlı kayıt</span></button><button data-page="expense" onclick="openPage('expense')"><span class="mobile-icon">↙</span><span>Gider</span></button><button data-more="1" onclick="openMobileMenu()"><span class="mobile-icon">☰</span><span>Diğer</span></button></nav></div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
+import { getAuth, initializeAuth, inMemoryPersistence, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail, GoogleAuthProvider, signInWithPopup, signInWithCredential, linkWithCredential, deleteUser, reload } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
 import { getDatabase, ref, set, get, push, update, onValue, increment, runTransaction } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-database.js";
 
 const firebaseConfig={apiKey:"AIzaSyC_hO0JmWpHQnaGl-Zio1y5_HkBw6cWMuY",authDomain:"finanshayal.firebaseapp.com",databaseURL:"https://finanshayal-default-rtdb.europe-west1.firebasedatabase.app",projectId:"finanshayal",storageBucket:"finanshayal.firebasestorage.app",messagingSenderId:"580304791747",appId:"1:580304791747:web:efbe1c238fe319efcd9a76"};
@@ -1900,7 +1931,7 @@ function sortedTx(){return txs().slice().sort((a,b)=>String(b.date||'').localeCo
 function isExpenseTx(tx){return tx?.type==='expense'||tx?.type==='supplier_payment'||tx?.type==='salary_payment'}
 function isDebtTx(tx){return tx?.type==='supplier_debt_add'}
 function expenseCategory(tx){if(tx?.type==='supplier_payment')return `Tedarikçi ödemesi — ${tx.supplierName||tx.category||'Tedarikçi'}`;if(tx?.type==='salary_payment')return 'Personel Maaş & Avans';return tx?.category||'Diğer'}
-function rentAmount(){return num(finance.rentSettings?.amount)||DEFAULT_RENT}
+function rentAmount(){return num(finance.rentSettings?.amount)||(rentUnset(finance.rentSettings)?0:DEFAULT_RENT)}
 function effectiveDueDay(){const d=new Date();return Math.min(num(finance.rentSettings?.dueDay)||10,daysInMonth(d.getFullYear(),d.getMonth()))}
 
 /* ================= Arayüz yardımcıları ================= */
@@ -1923,9 +1954,72 @@ window.showLoginTab=tab=>{const login=tab==='login';$('loginForm').classList.tog
 function authError(e){const map={'auth/email-already-in-use':'Bu e-posta adresiyle zaten hesap açılmış.','auth/invalid-email':'E-posta adresini kontrol edin.','auth/weak-password':'Şifre en az 6 karakter olmalı.','auth/invalid-credential':'E-posta veya şifre hatalı.','auth/wrong-password':'E-posta veya şifre hatalı.','auth/user-not-found':'Bu e-posta ile kayıtlı hesap bulunamadı.','auth/missing-email':'Önce e-posta adresinizi yazın.','auth/network-request-failed':'İnternet bağlantınızı kontrol edin.','auth/too-many-requests':'Çok fazla deneme yapıldı. Bir süre sonra tekrar deneyin.','auth/operation-not-allowed':'Firebase Console’da e-posta/şifre girişi etkin olmalı.'};return map[e?.code]||e?.message||'İşlem sırasında hata oluştu.'}
 window.loginUser=async()=>{if(actionBusy)return;const email=$('loginEmail').value.trim(),password=$('loginPassword').value,err=$('loginError');err.classList.add('hidden');$('loginInfo').classList.add('hidden');try{setBusy(true);await signInWithEmailAndPassword(auth,email,password)}catch(e){err.textContent=authError(e);err.classList.remove('hidden')}finally{setBusy(false)}};
 window.resetPassword=async()=>{const email=$('loginEmail').value.trim(),err=$('loginError'),info=$('loginInfo');err.classList.add('hidden');info.classList.add('hidden');if(!email){err.textContent='Şifre sıfırlama bağlantısı için önce e-posta adresinizi yazın.';err.classList.remove('hidden');$('loginEmail').focus();return}try{setBusy(true);await sendPasswordResetEmail(auth,email);info.textContent=`${email} adresine şifre sıfırlama bağlantısı gönderildi. Gelen kutunuzu ve spam klasörünü kontrol edin.`;info.classList.remove('hidden')}catch(e){err.textContent=authError(e);err.classList.remove('hidden')}finally{setBusy(false)}};
-window.registerUser=async()=>{if(actionBusy)return;const name=$('registerName').value.trim(),email=$('registerEmail').value.trim(),password=$('registerPassword').value,err=$('registerError');err.classList.add('hidden');if(password.length<6){err.textContent='Şifre en az 6 karakter olmalı.';err.classList.remove('hidden');return}let created=null;registrationInProgress=true;setBusy(true);try{const cred=await createUserWithEmailAndPassword(auth,email,password);created=cred.user;currentUser=created;await set(ref(db,`users/${created.uid}`),{...defaults(),profile:{name:name||email,email,createdAt:Date.now()}});showToast('Hesabınız oluşturuldu.','success')}catch(e){err.textContent=authError(e);err.classList.remove('hidden')}finally{registrationInProgress=false;setBusy(false);if(created&&auth.currentUser?.uid===created.uid){currentUser=created;showApp();await loadFinance()}}};
+window.registerUser=async()=>{if(actionBusy)return;const name=$('registerName').value.trim(),email=$('registerEmail').value.trim(),password=$('registerPassword').value,err=$('registerError');err.classList.add('hidden');if(password.length<6){err.textContent='Şifre en az 6 karakter olmalı.';err.classList.remove('hidden');return}let created=null;registrationInProgress=true;setBusy(true);try{const cred=await createUserWithEmailAndPassword(auth,email,password);created=cred.user;currentUser=created;await set(ref(db,`users/${created.uid}`),{...freshAccount(),profile:{name:name||email,email,createdAt:Date.now()}});showToast('Hesabınız oluşturuldu.','success')}catch(e){err.textContent=authError(e);err.classList.remove('hidden')}finally{registrationInProgress=false;setBusy(false);if(created&&auth.currentUser?.uid===created.uid){currentUser=created;showApp();await loadFinance()}}};
 window.logoutPrompt=()=>showModal('Oturumu kapat','<p class="small muted" style="margin:0">Hesabınızdan çıkış yapılacak. Verileriniz Firebase’de güvende kalır.</p>','<button class="btn btn-secondary" onclick="closeModal()">Vazgeç</button><button class="btn btn-red" onclick="logoutUser()">Çıkış yap</button>');
 window.logoutUser=async()=>{closeModal();try{await signOut(auth)}catch(e){showToast(authError(e),'error')}};
+
+/* ================= Google ile giriş =================
+   FeroPos içinde Google bilgisi programdan gelir; tarayıcıda Google penceresi açılır.
+   Eski e-posta/şifre hesabı Google'a bağlanınca kimliği ve kayıtları aynı kalır. */
+let googleToken='',relinking=false;
+const googleOf=u=>u?.providerData.find(p=>p.providerId==='google.com')||null;
+const tokenUser=t=>{try{return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub||''}catch{return ''}};
+const googleErrors={'auth/operation-not-allowed':'Firebase’de Google ile giriş kapalı (FeroFinans projesi).','auth/invalid-credential':'Google bilgisi kabul edilmedi. Yeniden giriş yapın.','auth/network-request-failed':'İnternet bağlantısı yok.','auth/popup-closed-by-user':'Google penceresi kapandı.','auth/popup-blocked':'Tarayıcı Google penceresini engelledi.','auth/unauthorized-domain':'Firebase’de bu adrese izin yok (Authorized domains).'};
+const googleError=e=>googleErrors[e?.code]||authError(e);
+async function googleIn(token,force=false){
+  googleToken=token;await auth.authStateReady();
+  const cred=GoogleAuthProvider.credential(token);let u=auth.currentUser;
+  // Aynı e-posta Google ile açıldıysa eski oturum düşmüş olabilir; hesabın son hali okunur
+  if(u)try{await reload(u)}catch(e){if(!String(e?.code).includes('network'))u=null}
+  try{
+    if(u&&!force){
+      const g=googleOf(u);
+      if(g)return{state:g.uid===tokenUser(token)?'ok':'other',email:u.email,uid:u.uid};
+      await linkWithCredential(u,cred);return{state:'ok',linked:true,email:u.email,uid:u.uid};
+    }
+    const r=await signInWithCredential(auth,cred);currentUser=r.user;
+    return{state:await readUserData().then(isBlank,()=>false)?'new':'ok',email:r.user.email,uid:r.user.uid};
+  }catch(e){
+    if(['auth/credential-already-in-use','auth/email-already-in-use','auth/provider-already-linked'].includes(e?.code))return{state:'other',email:u?.email||''};
+    return{state:'error',message:googleError(e)};
+  }
+}
+async function googleWho(){await auth.authStateReady();const u=auth.currentUser;return u?{uid:u.uid,email:u.email||'',google:Boolean(googleOf(u))}:null}
+window.googleButton=async()=>{const err=$('loginError');err.classList.add('hidden');if(HOST?.googleLogin)return HOST.googleLogin();try{const r=await signInWithPopup(auth,new GoogleAuthProvider());googleToken=GoogleAuthProvider.credentialFromResult(r)?.idToken||''}catch(e){err.textContent=googleError(e);err.classList.remove('hidden')}};
+/* Yeni hesap boş açılır: kira tutarı girilmeden kira kaydı ve uyarısı oluşmaz */
+function freshAccount(){return{...defaults(),rentSettings:{amount:0,dueDay:10,autoRecord:false,title:'Kira'}}}
+const rentUnset=r=>r?.amount===0&&r.autoRecord===false;
+/* Google ile ilk kez gelen ve hiç kaydı olmayan hesap: yeni mi, eski hesabı mı var? */
+const isBlank=d=>DATA_KEYS.every(k=>d[k]===undefined||d[k]===null);
+function showFirstChoice(){
+  dataLoaded=false;tellHost('signedout');$('app').classList.add('hidden');$('loginScreen').classList.remove('hidden');
+  for(const id of ['loginForm','registerForm','googleBtn'])$(id).classList.add('hidden');
+  document.querySelector('.login-tabs').classList.add('hidden');$('loginInfo').classList.add('hidden');$('loginError').classList.add('hidden');
+  const box=$('googlePick');box.classList.remove('hidden');
+  box.innerHTML=`<p style="margin:0 0 14px"><b>${esc(currentUser.email||'Google hesabınız')}</b> ile ilk kez giriyorsunuz.</p><button type="button" class="btn btn-primary btn-full" onclick="googleNew()">Yeni FeroFinans hesabı aç</button>
+    <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:800;padding:8px 0">Eski FeroFinans hesabım var</summary><form class="form-stack" style="margin-top:10px" onsubmit="googleOld();return false"><p class="small muted" style="margin:0">Eski e-posta ve şifrenizi bir kez yazın. Kayıtlarınız aynen gelir, sonra Google ile girersiniz.</p><div><label for="oldEmail">E-posta adresi</label><input id="oldEmail" type="email" autocomplete="email" inputmode="email" autocapitalize="off" required></div><div><label for="oldPassword">Şifre</label><input id="oldPassword" type="password" autocomplete="current-password" required></div><button class="btn btn-secondary btn-full" type="submit">Eski hesabımı bağla</button></form></details>
+    <button type="button" class="link-btn" style="margin-top:12px" onclick="logoutUser()">Başka hesapla gir</button>`;
+}
+function hideFirstChoice(){if($('googlePick').classList.contains('hidden'))return;$('googlePick').classList.add('hidden');$('googlePick').innerHTML='';for(const id of ['loginForm','googleBtn'])$(id).classList.remove('hidden');document.querySelector('.login-tabs').classList.remove('hidden');showLoginTab('login')}
+const pickError=t=>{$('loginError').textContent=t;$('loginError').classList.remove('hidden')};
+window.googleNew=async()=>{if(actionBusy)return;setBusy(true);try{await set(ref(db,`users/${currentUser.uid}`),freshAccount());hideFirstChoice();showApp();buildNav();await loadFinance()}catch(e){pickError(friendlyError(e))}finally{setBusy(false)}};
+window.googleOld=async()=>{
+  if(actionBusy)return;const email=$('oldEmail').value.trim(),password=$('oldPassword').value;if(!email||!password)return pickError('E-posta ve şifrenizi yazın.');
+  if(!googleToken)return pickError('Süre doldu. Yeniden Google ile giriş yapın.');
+  setBusy(true);relinking=true;let side=null;
+  try{
+    side=initializeAuth(initializeApp(firebaseConfig,`bagla-${Date.now()}`),{persistence:inMemoryPersistence});
+    const old=(await signInWithEmailAndPassword(side,email,password)).user;
+    if(googleOf(old))throw new Error('Bu eski hesap başka bir Google hesabına bağlı.');
+    if(HOST?.clearForRelink&&!(await HOST.clearForRelink()))throw new Error('Bu Google hesabında başka bir bilgisayarın yedeği var. Önce o bilgisayarda çözün ya da başka bir Google hesabı seçin.');
+    await signInWithCredential(auth,GoogleAuthProvider.credential(googleToken)); // Silmek için girişin taze olması gerekir
+    await deleteUser(auth.currentUser);
+    try{await linkWithCredential(old,GoogleAuthProvider.credential(googleToken))}catch(e){relinking=false;hideFirstChoice();await signInWithEmailAndPassword(auth,email,password);showToast(`Eski hesabınız açıldı ama Google'a bağlanamadı: ${googleError(e)}`,'error');return}
+    relinking=false;hideFirstChoice();await signInWithEmailAndPassword(auth,email,password);
+    showToast('Eski hesabınız Google hesabınıza bağlandı.','success');HOST?.relinked?.();
+  }catch(e){pickError(e?.code?authError(e):e.message)}
+  finally{relinking=false;setBusy(false);if(side)signOut(side).catch(()=>{})}
+};
 
 /* ================= Firebase okuma / yazma (önceki sürümle aynı yapı) ================= */
 const DATA_KEYS=['profile','bankBalance','cashBalance','savingsBalance','foodCards','foodCardReceivables','suppliers','transactions','bills','rentSettings'];
@@ -1948,13 +2042,13 @@ function normaliseMap(v){return v&&typeof v==='object'?v:{}}
 let rawData={};
 /* Kayıtlı değere fark ekler. Değer eskiden yazı olarak saklandıysa Firebase onu sıfır sayar; o zaman tam tutar yazılır */
 function plus(path,delta){const v=path.split("/").reduce((o,k)=>o?.[k],rawData);return v===undefined||v===null||typeof v==="number"?increment(delta):round2(num(v)+delta)}
-function applyData(d){rawData=d;const rs=d.rentSettings&&typeof d.rentSettings==='object'?d.rentSettings:{};finance={profile:d.profile&&typeof d.profile==='object'?d.profile:{name:currentUser.displayName||currentUser.email||'Kullanıcı',email:currentUser.email||''},bankBalance:round2(d.bankBalance),cashBalance:round2(d.cashBalance),savingsBalance:round2(d.savingsBalance),foodCards:normaliseObject(d.foodCards,{edenred:0,multinet:0,sodexo:0,setcard:0,other:0}),foodCardReceivables:normaliseMap(d.foodCardReceivables),suppliers:Object.fromEntries(Object.entries(normaliseMap(d.suppliers)).map(([k,v])=>[k,v&&typeof v==='object'?{...v,debt:round2(v.debt)}:v])),transactions:normaliseMap(d.transactions),bills:normaliseMap(d.bills),rentSettings:{...rs,amount:num(rs.amount)||DEFAULT_RENT,dueDay:num(rs.dueDay)||10,autoRecord:rs.autoRecord!==false,title:rs.title||'Kira',skippedMonths:normaliseMap(rs.skippedMonths)}};invalidateAll()}
-async function loadFinance(){if(!currentUser)return;stopLive();dataLoaded=false;tellHost('loading');showLoadError('Veriler yükleniyor…',false);try{const d=await readUserData();applyData(d);dataLoaded=true;updateUserChip();buildNav();tellHost('ready');startLive();await ensureAutoRent();renderPage(currentPage)}catch(e){console.error('Finans verileri yüklenemedi:',e);dataLoaded=false;tellHost('error');showLoadError(friendlyError(e),true)}}
+function applyData(d){rawData=d;const rs=d.rentSettings&&typeof d.rentSettings==='object'?d.rentSettings:{};finance={profile:d.profile&&typeof d.profile==='object'?d.profile:{name:currentUser.displayName||currentUser.email||'Kullanıcı',email:currentUser.email||''},bankBalance:round2(d.bankBalance),cashBalance:round2(d.cashBalance),savingsBalance:round2(d.savingsBalance),foodCards:normaliseObject(d.foodCards,{edenred:0,multinet:0,sodexo:0,setcard:0,other:0}),foodCardReceivables:normaliseMap(d.foodCardReceivables),suppliers:Object.fromEntries(Object.entries(normaliseMap(d.suppliers)).map(([k,v])=>[k,v&&typeof v==='object'?{...v,debt:round2(v.debt)}:v])),transactions:normaliseMap(d.transactions),bills:normaliseMap(d.bills),rentSettings:{...rs,amount:num(rs.amount)||(rentUnset(rs)?0:DEFAULT_RENT),dueDay:num(rs.dueDay)||10,autoRecord:rs.autoRecord!==false,title:rs.title||'Kira',skippedMonths:normaliseMap(rs.skippedMonths)}};invalidateAll()}
+async function loadFinance(){if(!currentUser)return;stopLive();dataLoaded=false;tellHost('loading');showLoadError('Veriler yükleniyor…',false);try{const d=await readUserData();if(googleOf(currentUser)&&isBlank(d))return showFirstChoice();applyData(d);dataLoaded=true;updateUserChip();buildNav();tellHost('ready');startLive();await ensureAutoRent();renderPage(currentPage)}catch(e){console.error('Finans verileri yüklenemedi:',e);dataLoaded=false;tellHost('error');showLoadError(friendlyError(e),true)}}
 function updateUserChip(){const name=finance.profile?.name||currentUser?.email||'Kullanıcı';$('topUserName').textContent=name;$('userAvatar').textContent=(String(name).trim()[0]||'H').toLocaleUpperCase('tr-TR')}
 function showLoadError(message,retry){$('pageContent').innerHTML=`<div class="card card-pad"><div class="eyebrow">Veri bağlantısı</div><h2 style="margin-top:8px">${retry?'İşletme verileri yüklenemedi':'Veriler yükleniyor'}</h2><p class="subhead">${esc(message)}</p>${retry?`<div class="note-box yellow" style="margin-top:14px">Boş değerlerin gerçek bakiye olarak kaydedilmesine izin verilmez. Veriler yüklenmeden kayıt işlemleri kapalı tutulur. Firebase Realtime Database kurallarında bu kullanıcıya ait kayıtların okunabildiğini kontrol edin.</div><button class="btn btn-primary" style="margin-top:14px" onclick="retryLoadFinance()">↻ Tekrar dene</button>`:'<div class="small muted" style="margin-top:10px">Lütfen bekleyin…</div>'}</div>`}
 window.retryLoadFinance=()=>loadFinance();
 function showApp(){$('loginScreen').classList.add('hidden');$('app').classList.remove('hidden')}
-onAuthStateChanged(auth,async user=>{currentUser=user;if(!user){stopLive();dataLoaded=false;tellHost('signedout');finance=emptyFinance();invalidateAll();$('loginScreen').classList.remove('hidden');$('app').classList.add('hidden');$('loginPassword').value='';return}if(registrationInProgress)return;showApp();buildNav();await loadFinance()});
+onAuthStateChanged(auth,async user=>{currentUser=user;if(!user){stopLive();dataLoaded=false;tellHost('signedout');finance=emptyFinance();invalidateAll();if(relinking)return;hideFirstChoice();$('loginScreen').classList.remove('hidden');$('app').classList.add('hidden');$('loginPassword').value='';return}if(registrationInProgress)return;showApp();buildNav();await loadFinance()});
 onValue(ref(db,'.info/connected'),snap=>{online=snap.val()===true;if(online)everConnected=true;const p=$('connPill');p.className=`pill conn-pill ${online?'on':'off'}`;p.textContent=online?'● Çevrimiçi':(everConnected?'● Çevrimdışı':'Bağlanıyor…');if(everConnected&&!online)showToast('İnternet bağlantısı kesildi. Bağlantı gelene kadar kayıt yapılamaz.','error');if(online&&dataLoaded)ensureAutoRent().then(ch=>{if(ch&&$('modalOverlay').classList.contains('hidden'))renderPage(currentPage)})});
 
 /* ================= Gezinme ================= */
@@ -1981,12 +2075,12 @@ window.saveBalance=acc=>runAction(async()=>{acc=accNorm(acc);const k=accKey(acc)
 function greeting(){const h=new Date().getHours();return h<6?'İyi geceler':h<12?'Günaydın':h<18?'İyi günler':'İyi akşamlar'}
 function periodTotals(start,end){let inc=0,exp=0,count=0;for(const tx of txs()){const d=String(tx.date||'');if(start&&d<start)continue;if(end&&d>end)continue;if(tx.type==='income'){inc+=num(tx.amount);count++}else if(isExpenseTx(tx)){exp+=num(tx.amount);count++}}return{inc,exp,net:inc-exp,count}}
 function monthTotals(){const key=monthKey();if(monthlyCache&&monthlyCacheKey===key)return monthlyCache;monthlyCache=periodTotals(`${key}-01`,`${key}-31`);monthlyCacheKey=key;return monthlyCache}
-function alertsList(){const out=[],t=today(),soon=addDays(t,3);for(const b of bills()){if(b.status!=='unpaid')continue;if(b.dueDate&&b.dueDate<t)out.push(['danger',`${b.type} faturasının son ödeme tarihi geçti`,`Son ödeme: ${fmtDate(b.dueDate)} · ${money(b.amount)}`,'bills']);else if(b.dueDate&&b.dueDate<=soon)out.push(['warn',`${b.type} faturasının son ödemesi yaklaşıyor`,`Son ödeme: ${fmtDate(b.dueDate)} · ${money(b.amount)}`,'bills'])}const rt=receivableTotals();if(rt.due>0)out.push(['warn','Vadesi gelen yemek kartı alacağı var',`${money(rt.due)} tahsil edilmeyi bekliyor`,'foodreceivables']);if(!hasCurrentRent()){const dd=effectiveDueDay(),d=new Date().getDate();if(d>dd)out.push(['danger','Bu ayın kirası ödenmedi',`Ödeme günü ${dayLabel(dd)} idi · ${money(rentAmount())}`,'rent']);else if(dd-d<=3)out.push(['warn','Kira ödeme günü yaklaşıyor',`${dayLabel(dd)} · ${money(rentAmount())}`,'rent'])}if(num(finance.bankBalance)<0)out.push(['danger','Banka bakiyesi eksiye düştü',money(finance.bankBalance),'dashboard']);if(num(finance.cashBalance)<0)out.push(['danger','Nakit kasa eksiye düştü',money(finance.cashBalance),'dashboard']);if(num(finance.savingsBalance)<0)out.push(['danger','Birikim hesabı eksiye düştü',money(finance.savingsBalance),'dashboard']);if(savingsReadFailed)out.push(['danger','Birikim bakiyesi okunamadı','Firebase kurallarında savingsBalance alanına okuma/yazma izni verin','settings']);return out}
+function alertsList(){const out=[],t=today(),soon=addDays(t,3);for(const b of bills()){if(b.status!=='unpaid')continue;if(b.dueDate&&b.dueDate<t)out.push(['danger',`${b.type} faturasının son ödeme tarihi geçti`,`Son ödeme: ${fmtDate(b.dueDate)} · ${money(b.amount)}`,'bills']);else if(b.dueDate&&b.dueDate<=soon)out.push(['warn',`${b.type} faturasının son ödemesi yaklaşıyor`,`Son ödeme: ${fmtDate(b.dueDate)} · ${money(b.amount)}`,'bills'])}const rt=receivableTotals();if(rt.due>0)out.push(['warn','Vadesi gelen yemek kartı alacağı var',`${money(rt.due)} tahsil edilmeyi bekliyor`,'foodreceivables']);if(!hasCurrentRent()&&rentAmount()>0){const dd=effectiveDueDay(),d=new Date().getDate();if(d>dd)out.push(['danger','Bu ayın kirası ödenmedi',`Ödeme günü ${dayLabel(dd)} idi · ${money(rentAmount())}`,'rent']);else if(dd-d<=3)out.push(['warn','Kira ödeme günü yaklaşıyor',`${dayLabel(dd)} · ${money(rentAmount())}`,'rent'])}if(num(finance.bankBalance)<0)out.push(['danger','Banka bakiyesi eksiye düştü',money(finance.bankBalance),'dashboard']);if(num(finance.cashBalance)<0)out.push(['danger','Nakit kasa eksiye düştü',money(finance.cashBalance),'dashboard']);if(num(finance.savingsBalance)<0)out.push(['danger','Birikim hesabı eksiye düştü',money(finance.savingsBalance),'dashboard']);if(savingsReadFailed)out.push(['danger','Birikim bakiyesi okunamadı','Firebase kurallarında savingsBalance alanına okuma/yazma izni verin','settings']);return out}
 function renderDashboardPage(){const month=monthTotals(),day=periodTotals(today(),today()),s=snapshot(),unpaid=bills().filter(b=>b.status==='unpaid'),al=alertsList(),firstName=String(finance.profile?.name||'Hayal Pide').trim();return `${pageHead('İşletme özeti',`${greeting()}, ${esc(firstName)} 👋`,'Kasa, borç, tahsilat ve aylık sonuçlarınızı tek ekrandan takip edin.','<button class="btn btn-primary" onclick="quickActionModal()">＋ Hızlı kayıt</button>')}
 <div class="metric-grid"><button class="metric accent-blue" onclick="openPage('financial')"><div class="metric-label"><span class="metric-icon">🏦</span>Banka bakiyesi</div><div class="metric-value money ${s.bank<0?'text-red':''}">${money(s.bank)}</div><div class="metric-note">Ana banka hesabı</div></button><button class="metric accent-green" onclick="openPage('financial')"><div class="metric-label"><span class="metric-icon">💵</span>Nakit kasa</div><div class="metric-value money ${s.cash<0?'text-red':''}">${money(s.cash)}</div><div class="metric-note">Kasadaki mevcut para</div></button><button class="metric accent-teal" onclick="openPage('financial')"><div class="metric-label"><span class="metric-icon">💰</span>Birikim</div><div class="metric-value money ${s.savings<0?'text-red':''}">${money(s.savings)}</div><div class="metric-note">${savingsReadFailed?'<span class="text-red">Okunamadı — izinleri kontrol edin</span>':'Birikim hesabındaki para'}</div></button><button class="metric accent-red" onclick="openPage('suppliers')"><div class="metric-label"><span class="metric-icon">🚚</span>Tedarikçi borcu</div><div class="metric-value money">${money(s.suppliers)}</div><div class="metric-note">Kayıtlı tedarikçi borçları</div></button></div>
 <div class="card card-pad"><div class="card-head" style="margin-bottom:10px;padding-bottom:10px"><div><h3>Bugün</h3><p class="small muted">${fmtDate(today())} tarihli kayıtlar</p></div><button class="btn btn-secondary btn-sm" onclick="openTodayReport()">Detay →</button></div><div class="today-strip"><div class="stat-box"><div class="stat-label">Gelir</div><div class="stat-value money text-green">${money(day.inc)}</div></div><div class="stat-box"><div class="stat-label">Gider</div><div class="stat-value money text-red">${money(day.exp)}</div></div><div class="stat-box"><div class="stat-label">Net</div><div class="stat-value money ${day.net>=0?'text-green':'text-red'}">${money(day.net)}</div></div></div></div>
 ${al.length?`<div class="card card-pad"><div class="card-head"><div><h3>Dikkat gerektirenler</h3><p class="small muted">Yaklaşan ve geciken ödemeler.</p></div><span class="pill pill-red">${al.length}</span></div><div class="list">${al.map(([lvl,t,sub,page])=>`<button class="entry-row alert-row ${lvl}" onclick="openPage('${page}')"><div class="entry-row-main"><div class="entry-row-title">${esc(t)}</div><div class="entry-row-sub">${esc(sub)}</div></div><span class="muted">›</span></button>`).join('')}</div></div>`:''}
-<div class="quick-grid"><button class="mini-metric" onclick="openPage('bills')"><span class="metric-icon accent-blue">▤</span><div class="grow"><span>Ödenmemiş faturalar</span><strong>${money(s.bills)}</strong><div class="tiny muted">${unpaid.length} fatura</div></div></button><button class="mini-metric" onclick="openPage('rent')"><span class="metric-icon accent-orange">⌂</span><div class="grow"><span>Bu ay kira</span><strong>${money(rentAmount())}</strong><div class="tiny muted">${hasCurrentRent()?'Ödendi':dayLabel(effectiveDueDay())}</div></div></button><button class="mini-metric" onclick="openPage('foodcards')"><span class="metric-icon accent-yellow">💳</span><div class="grow"><span>Yemek kartları</span><strong>${money(s.food)}</strong><div class="tiny muted">Kart bakiyeleri</div></div></button><button class="mini-metric" onclick="openPage('foodreceivables')"><span class="metric-icon accent-yellow">⇣</span><div class="grow"><span>Beklenen yemek kartı</span><strong>${money(s.receivable)}</strong><div class="tiny muted">${s.receivableCount} kayıt bekliyor</div></div></button><button class="mini-metric" onclick="openPage('financial')"><span class="metric-icon accent-purple">∑</span><div class="grow"><span>Borçlar sonrası net</span><strong class="${s.netPosition<0?'text-red':''}">${money(s.netPosition)}</strong><div class="tiny muted">Para + alacak − borç</div></div></button><button class="mini-metric" onclick="openMonthlyReport()"><span class="metric-icon accent-green">↗</span><div class="grow"><span>Aylık net durum</span><strong class="${month.net<0?'text-red':''}">${money(month.net)}</strong><div class="tiny muted">Gelir − gider</div></div></button></div>
+<div class="quick-grid"><button class="mini-metric" onclick="openPage('bills')"><span class="metric-icon accent-blue">▤</span><div class="grow"><span>Ödenmemiş faturalar</span><strong>${money(s.bills)}</strong><div class="tiny muted">${unpaid.length} fatura</div></div></button><button class="mini-metric" onclick="openPage('rent')"><span class="metric-icon accent-orange">⌂</span><div class="grow"><span>Bu ay kira</span><strong>${money(rentAmount())}</strong><div class="tiny muted">${hasCurrentRent()?'Ödendi':rentAmount()>0?dayLabel(effectiveDueDay()):'Tutar girilmedi'}</div></div></button><button class="mini-metric" onclick="openPage('foodcards')"><span class="metric-icon accent-yellow">💳</span><div class="grow"><span>Yemek kartları</span><strong>${money(s.food)}</strong><div class="tiny muted">Kart bakiyeleri</div></div></button><button class="mini-metric" onclick="openPage('foodreceivables')"><span class="metric-icon accent-yellow">⇣</span><div class="grow"><span>Beklenen yemek kartı</span><strong>${money(s.receivable)}</strong><div class="tiny muted">${s.receivableCount} kayıt bekliyor</div></div></button><button class="mini-metric" onclick="openPage('financial')"><span class="metric-icon accent-purple">∑</span><div class="grow"><span>Borçlar sonrası net</span><strong class="${s.netPosition<0?'text-red':''}">${money(s.netPosition)}</strong><div class="tiny muted">Para + alacak − borç</div></div></button><button class="mini-metric" onclick="openMonthlyReport()"><span class="metric-icon accent-green">↗</span><div class="grow"><span>Aylık net durum</span><strong class="${month.net<0?'text-red':''}">${money(month.net)}</strong><div class="tiny muted">Gelir − gider</div></div></button></div>
 <div class="two-col"><div class="card card-pad"><div class="card-head"><div><h3>Bakiye düzeltme</h3><p class="small muted">Güncel hesap bakiyesini bildiğiniz tutara eşitleyin.</p></div><span class="pill">Manuel</span></div><div class="form-stack">${ACCS.map(a=>`<div><label for="manualBalance_${a}">${accIcon(a)} ${a==='cash'?'Nakit kasa':`${accLabel(a)} bakiyesi`} (₺)</label><div class="row"><input id="manualBalance_${a}" type="text" inputmode="decimal" value="${String(accBalance(a)).replace('.',',')}"><button class="btn btn-secondary" onclick="saveBalance('${a}')">Güncelle</button></div></div>`).join('')}</div><p class="tiny muted" style="margin:11px 0 0">Manuel düzeltme bakiyeyi değiştirir; ayrı gelir/gider hareketi oluşturmaz. Bankadan nakde para çekme veya birikime para ayırma gibi işlemler için <button class="link-btn" onclick="transferModal()">hesaplar arası transfer</button> kullanın.</p></div><div class="card card-pad"><div class="card-head"><div><h3>${esc(monthName())} finans özeti</h3><p class="small muted">Bu ay kaydedilen gelir ve giderler.</p></div><span class="pill pill-blue">Bu ay</span></div><div class="three-col"><div class="stat-box"><div class="stat-label">Toplam gelir</div><div class="stat-value money text-green">${money(month.inc)}</div></div><div class="stat-box"><div class="stat-label">Toplam gider</div><div class="stat-value money text-red">${money(month.exp)}</div></div><div class="stat-box"><div class="stat-label">Net fark</div><div class="stat-value money ${month.net>=0?'text-green':'text-red'}">${money(month.net)}</div></div></div><div class="note-box yellow" style="margin-top:11px">Tedarikçiye yapılan ödemeler işlem tarihine göre gider kabul edilir. Yeni borç eklemek ise ödeme yapılana kadar gider sayılmaz.</div></div></div>
 <div class="card card-pad"><div class="card-head"><div><h3>Son finansal hareketler</h3><p class="small muted">En son yapılan 5 kayıt.</p></div><button class="btn btn-secondary btn-sm" onclick="openPage('transactions')">Tümü →</button></div>${txListHtml(sortedTx().slice(0,5))}</div>`}
 function txListHtml(list){if(!list.length)return '<div class="empty">Henüz finansal hareket yok.</div>';return `<div class="list">${list.map(tx=>{const income=tx.type==='income',expense=isExpenseTx(tx),transfer=tx.type==='transfer';return `<div class="entry-row"><div class="entry-row-main"><div class="entry-row-title">${esc(tx.category||'Kategorisiz')}</div><div class="entry-row-sub">${fmtDate(tx.date)} · ${transfer?esc(transferLabel(tx)):isDebtTx(tx)?'Borç kaydı':accLabel(tx.account)}${tx.description?' · '+esc(tx.description):''}</div></div><strong class="entry-row-amount money ${income?'text-green':expense?'text-red':'text-purple'}">${income?'+':expense?'−':''}${money(tx.amount)}</strong></div>`}).join('')}</div>`}
@@ -2060,7 +2154,7 @@ function currentRentDebt(){return hasCurrentRent()?0:rentAmount()}
 function renderRentPage(){const r=finance.rentSettings||{},amount=rentAmount(),day=num(r.dueDay)||10,paid=hasCurrentRent(),history=sortedTx().filter(t=>t.sourceType==='rent').slice(0,12);return `${pageHead('Aylık sabit gider','Kira takibi','Aylık kira tutarını ve ödeme gününü ayarlayın. Ödeme kaydı seçilen hesaptan düşülür ve gider raporuna yansır.')}<div class="page-grid"><div class="card form-card"><div class="card-head"><div><h3>Kira ayarları</h3><p class="small muted">Kısa aylarda ödeme günü ayın son gününe kaydırılır.</p></div></div><form id="rentForm" class="form-stack" onsubmit="saveRentSettings(event)"><div class="field-grid"><div><label for="rentAmount">Aylık kira (₺)</label><input id="rentAmount" type="text" inputmode="decimal" value="${String(amount).replace('.',',')}" required></div><div><label for="rentDueDay">Ödeme günü</label><select id="rentDueDay">${Array.from({length:31},(_,i)=>i+1).map(d=>`<option value="${d}" ${d===day?'selected':''}>${dayLabel(d)}</option>`).join('')}</select></div></div><label class="row" style="align-items:flex-start;padding:11px;background:#f8fafb;border:1px solid var(--line);border-radius:10px;margin:0"><input id="rentAutoRecord" type="checkbox" ${r.autoRecord!==false?'checked':''}><span><strong style="display:block;color:var(--text);font-size:12px">Kira gününde otomatik gider kaydı</strong><span class="small muted">Ödeme günü geldiğinde uygulama açılışında bankadan otomatik düşülür. Geri aldığınız ay için tekrar otomatik kayıt yapılmaz.</span></span></label><button class="btn btn-primary btn-full" type="submit">Kira ayarlarını kaydet</button></form></div><div class="card card-pad"><div class="eyebrow">Bu ayın durumu</div><div class="money" style="font-size:30px;font-weight:900;margin-top:7px">${money(amount)}</div><div class="row wrap" style="margin:7px 0 16px"><span class="pill ${paid?'pill-green':'pill-yellow'}">${paid?'Ödendi':'Bekliyor'}</span><span class="small muted">${esc(monthName())}</span></div><div class="divider"></div><div class="row between"><span class="small muted">Bu ayki ödeme günü</span><strong>${dayLabel(effectiveDueDay())}</strong></div>${paid?'<button class="btn btn-secondary btn-full" style="margin-top:15px" disabled>Bu ayın kirası ödendi</button>':`<div style="margin-top:15px">${accButtons(a=>`payCurrentRent('${a}')`,'öde')}</div>`}<div class="note-box" style="margin-top:12px">Aynı ay için ikinci kira kaydı oluşturulmaz. Yanlış kaydı Hareket geçmişinden geri alabilirsiniz.</div></div></div><div class="card card-pad"><div class="card-head"><div><h3>Kira ödeme geçmişi</h3><p class="small muted">Son 12 kira kaydı.</p></div></div>${txListHtml(history)}</div>`}
 window.saveRentSettings=e=>{e.preventDefault();runAction(async()=>{const amount=parseAmount($('rentAmount').value);if(amount<=0)return showToast('Kira tutarı sıfırdan büyük olmalı.','error');const s={...finance.rentSettings,amount,dueDay:num($('rentDueDay').value)||10,autoRecord:$('rentAutoRecord').checked,title:finance.rentSettings?.title||'Kira'};await persist({rentSettings:s});finance.rentSettings=s;showToast('Kira ayarları kaydedildi.','success');refresh()})};
 async function createRentPayment(acc='bank'){if(hasCurrentRent())return false;const amount=rentAmount();await createTxAndBalance({date:today(),type:'expense',category:'Kira',description:`${monthName()} kira ödemesi`,amount,account:acc,sourceType:'rent',sourceId:`rent-${monthKey()}`},-amount);return true}
-window.payCurrentRent=(acc,force)=>runAction(async()=>{acc=accNorm(acc);if(hasCurrentRent())return showToast('Bu ayın kirası zaten ödenmiş.','info');if(!force&&accBalance(acc)<rentAmount())return askForce(acc,rentAmount(),()=>payCurrentRent(acc,true));await createRentPayment(acc);showToast('Kira ödendi olarak kaydedildi.','success');refresh()});
+window.payCurrentRent=(acc,force)=>runAction(async()=>{acc=accNorm(acc);if(rentAmount()<=0)return showToast('Önce aylık kira tutarını yazıp kaydedin.','error');if(hasCurrentRent())return showToast('Bu ayın kirası zaten ödenmiş.','info');if(!force&&accBalance(acc)<rentAmount())return askForce(acc,rentAmount(),()=>payCurrentRent(acc,true));await createRentPayment(acc);showToast('Kira ödendi olarak kaydedildi.','success');refresh()});
 async function ensureAutoRent(){const s=finance.rentSettings||{};if(rentRunning||!dataLoaded||!online||s.autoRecord!==true||new Date().getDate()<effectiveDueDay()||hasCurrentRent()||s.skippedMonths?.[monthKey()]||accBalance('bank')<rentAmount())return false;rentRunning=true;try{await freshen();if(hasCurrentRent()||finance.rentSettings.skippedMonths?.[monthKey()]||accBalance('bank')<rentAmount())return false;const lock=userPath(`rentSettings/autoLock/${monthKey()}`),turn=await runTransaction(lock,v=>v&&Date.now()-num(v)<6e5?undefined:Date.now()).catch(e=>{if(/permission/i.test(`${e?.code} ${e?.message}`))return{committed:true};throw e});if(!turn.committed)return false;const done=await createRentPayment('bank');if(done)showToast(`${monthName()} kirası otomatik olarak bankadan düşüldü.`,'info');return done}catch(e){console.warn('Otomatik kira kaydı atlandı:',e);return false}finally{rentRunning=false}}
 
 /* ================= Finansal özet ================= */
@@ -2130,7 +2224,7 @@ function doQuick(data,force){runAction(async()=>{if(data.amount<=0)return showTo
 let lastDay=today();
 function tick(){$('liveClock').textContent=new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});const d=today();if(d!==lastDay){lastDay=d;invalidateAll();if(dataLoaded){ensureAutoRent().then(()=>{if($('modalOverlay').classList.contains('hidden'))renderPage(currentPage);tellHost()})}}}
 tick();setInterval(tick,15000);
-HOST?.connect({open:openPage});
+HOST?.connect({open:openPage,google:googleIn,who:googleWho});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')tick()});
 <\/script>
 </body>
@@ -2191,6 +2285,10 @@ html.in-host .topbar .brand{font-size:17px}
 .login h1{font-size:23px;letter-spacing:-.5px;margin:26px 0 6px}
 .login p{color:var(--muted);margin:0 0 22px;font-size:13.5px}
 .login-foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:12.5px;color:var(--muted)}
+.role-card{display:flex;align-items:flex-start;gap:12px;width:100%;margin-bottom:10px;padding:14px;border:1px solid var(--line2);border-radius:14px;background:#fff;text-align:left}
+.role-card:hover{border-color:var(--brand)}.role-card>span:first-child{font-size:26px;line-height:1.1}.role-card b{display:block;font-size:15.5px;color:var(--ink)}.role-card small{display:block;margin-top:2px;font-size:13px;line-height:1.4;color:var(--ink2)}
+.old-acc{margin-top:6px;border-top:1px solid var(--line);padding-top:8px}.old-acc summary{cursor:pointer;padding:8px 0;font-size:14px;font-weight:700;color:var(--ink2)}.old-acc p{margin:4px 0 12px}
+.join-card{border-color:var(--brand)}
 .err-text{color:var(--red);font-size:13px;font-weight:650;margin-top:12px;min-height:18px}
 
 /* ---------- Form ---------- */
@@ -2770,15 +2868,19 @@ body.role-courier .toasts{top:calc(var(--hh) + 10px);bottom:auto}
 <div id="login" class="login">
   <div class="login-card">
     <div class="brand"><div class="brand-mark" aria-hidden="true">🛵</div><div>FeroJet<small>POS ve paket servis</small></div></div>
+    <div id="loginPick" class="hidden"></div>
+    <div id="loginMain">
     <h1>Giriş yap</h1>
     <p>Yönetici ve kuryeler aynı ekrandan giriş yapar. Ekran rolünüze göre açılır.</p>
+    <button type="button" class="btn btn-ghost btn-block btn-lg" data-act="acc-google" style="margin-bottom:16px">Google ile giriş yap</button>
     <form id="loginForm" novalidate>
       <div class="field"><label for="email">E-posta</label><input id="email" type="email" inputmode="email" autocomplete="username" placeholder="E-posta adresiniz" required></div>
       <div class="field"><label for="password">Şifre</label><input id="password" type="password" autocomplete="current-password" placeholder="Şifreniz" required></div>
       <button id="loginBtn" type="submit" class="btn btn-primary btn-block btn-lg">Giriş yap</button>
     </form>
     <div id="loginErr" class="err-text" role="alert"></div>
-    <div class="login-foot"><button type="button" class="link-btn" data-act="forgot">Şifremi unuttum</button><span>v3.4</span></div>
+    <div class="login-foot"><button type="button" class="link-btn" data-act="forgot">Şifremi unuttum</button><button type="button" class="link-btn" data-act="acc-pick">Hesap oluştur</button><span>v4.0</span></div>
+    </div>
   </div>
 </div>
 
@@ -2991,7 +3093,7 @@ body.role-courier .toasts{top:calc(var(--hh) + 10px);bottom:auto}
 
 <script type="module" data-cfasync="false">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
-import { getAuth, initializeAuth, inMemoryPersistence, signInWithEmailAndPassword, onAuthStateChanged, signOut, createUserWithEmailAndPassword, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js";
+import { getAuth, initializeAuth, inMemoryPersistence, signInWithEmailAndPassword, onAuthStateChanged, signOut, createUserWithEmailAndPassword, sendPasswordResetEmail, GoogleAuthProvider, signInWithPopup, signInWithCredential, linkWithCredential, deleteUser, reload } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js";
 import { getDatabase, ref, set, update, remove, onValue, get, push, runTransaction, serverTimestamp, onDisconnect } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-database.js";
 
 /* =========================================================
@@ -3013,6 +3115,7 @@ const ADMIN = "Rmf7DZGAsLRuQ00JAJOwERvPIGC3";
 const DEFAULT_COURIER = "EkrRQkpLKXby9vDwlmap6EA6ZkD3";
 // Ayarlar ekranında kayıt yoksa fişte kullanılacak bilgiler
 const RESTAURANT = { name: "HAYAL PİDE", city: "İstanbul", district: "Bahçelievler" };
+const HOME_RESTAURANT = { ...RESTAURANT };   // Yalnızca ilk işletme için; yeni işletmeler kendi adıyla açılır
 
 /* FeroPos masaüstü programının içinde açıldıysa oradaki köprü; tarayıcıda veya telefonda açıldıysa null */
 const HOST = (() => { try { return window.parent !== window && window.parent.FeroHost ? window.parent.FeroHost : null; } catch { return null; } })();
@@ -3022,6 +3125,8 @@ if (HOST) document.documentElement.classList.add("in-host");
 const fbApp = initializeApp(firebaseConfig);
 const auth = getAuth(fbApp);
 const db = getDatabase(fbApp);
+let BASE = "";   // Açık işletmenin veri kökü; ilk işletmede boştur
+const dref = path => (path === undefined ? (BASE ? ref(db, BASE) : ref(db)) : ref(db, BASE && !path.startsWith(".info") ? `${BASE}/${path}` : path));
 
 /* =========================================================
    SABİTLER
@@ -3797,6 +3902,7 @@ $("loginForm").addEventListener("submit", async e => {
   catch (err) { console.error(err); errEl.textContent = authErr(err); }
   finally { btn.disabled = false; btn.textContent = "Giriş yap"; }
 });
+$("loginPick").addEventListener("submit", e => { e.preventDefault(); if (e.target.id === "signupForm") submitSignup(); else if (e.target.id === "oldForm") linkOldAccount(); });
 async function forgotPassword() {
   const email = $("email").value.trim();
   if (!email) { $("loginErr").textContent = "Önce e-posta adresinizi yazın, sonra “Şifremi unuttum”a dokunun."; return; }
@@ -3808,10 +3914,261 @@ async function logout() {
   if (!ok) return;
   try {
     if (!isAdmin && currentUser && couriers[currentUser.uid]) {
-      await Promise.race([update(ref(db, `couriers/${currentUser.uid}`), { online: false, lastSeen: Date.now() }), new Promise(r => setTimeout(r, 1500))]).catch(() => {});
+      await Promise.race([update(dref(`couriers/${currentUser.uid}`), { online: false, lastSeen: Date.now() }), new Promise(r => setTimeout(r, 1500))]).catch(() => {});
     }
     await signOut(auth);
   } catch (e) { console.error(e); toast("Çıkış yapılamadı. Tekrar deneyin.", "err"); }
+}
+
+/* =========================================================
+   HESAP TÜRÜ, İŞLETMELER VE GOOGLE
+   İlk işletmenin (ADMIN) verisi veritabanının kökünde durur ve yeri değişmez.
+   Sonradan açılan satıcı hesapları isletmeler/{satıcı} altında kendi siparişi, menüsü ve kuryeleriyle çalışır.
+   uyeler/{kişi}: { rol: "satici" | "kurye", isletme: "ana" | satıcı kimliği }
+   Kurye, işletmenin koduyla başvurur; satıcı onaylayınca paketleri görür.
+   ========================================================= */
+const JOIN_URL = "https://hayalpide.github.io/hayalpide2/ferojet.html";
+const CODE_CHARS = "ABCDEFGHJKLMNPRSTUVYZ23456789";
+let signup = null;          // { type: "satici" | "kurye" } hesap açma formu
+let member = null;          // { rol, isletme }
+let googleToken = "", accountBusy = false, pendingTimer = null, requests = {}, courierCode = "";
+const shopKey = () => (BASE ? currentUser?.uid : "ana");
+const googleOf = u => u?.providerData.find(p => p.providerId === "google.com") || null;
+const roleKey = uid => `hp_role_${uid}`;
+const timed = (promise, ms) => Promise.race([promise, new Promise((_, no) => setTimeout(() => no(new Error("zaman aşımı")), ms))]);
+const tokenSub = t => { try { return JSON.parse(atob(t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).sub || ""; } catch { return ""; } };
+const GOOGLE_ERR = {
+  "auth/operation-not-allowed": "Firebase'de Google ile giriş kapalı (FeroJet projesi).",
+  "auth/invalid-credential": "FeroJet projesi bu Google girişini tanımıyor. Firebase'de Google sağlayıcısının içine FeroFinans projesinin istemci kimliğini (Web client ID) ekleyin.",
+  "auth/invalid-idp-response": "FeroJet projesi bu Google girişini tanımıyor. Firebase'de Google sağlayıcısının içine FeroFinans projesinin istemci kimliğini (Web client ID) ekleyin.",
+  "auth/popup-closed-by-user": "Google penceresi kapandı.", "auth/popup-blocked": "Tarayıcı Google penceresini engelledi. İzin verip tekrar deneyin.",
+  "auth/unauthorized-domain": "Firebase'de bu adrese izin yok (FeroJet projesi, Authorized domains)."
+};
+const googleErr = e => GOOGLE_ERR[e?.code] || authErr(e);
+
+async function googleIn(token, force = false) {
+  googleToken = token;
+  await auth.authStateReady();
+  const cred = GoogleAuthProvider.credential(token);
+  let u = auth.currentUser;
+  // Aynı e-posta Google ile açıldıysa eski oturum düşmüş olabilir; hesabın son hali okunur
+  if (u) try { await reload(u); } catch (e) { if (!String(e?.code).includes("network")) u = null; }
+  const done = async (user, linked) => {
+    const m = user.uid === ADMIN ? { rol: "satici" } : await findMember(user).catch(() => null);
+    return { state: m ? "ok" : "new", linked, email: user.email || "", uid: user.uid };
+  };
+  try {
+    if (u && !force) {
+      const g = googleOf(u);
+      if (g) return g.uid === tokenSub(token) ? done(u) : { state: "other", email: u.email || "" };
+      await linkWithCredential(u, cred);
+      return done(u, true);
+    }
+    return done((await signInWithCredential(auth, cred)).user);
+  } catch (e) {
+    if (["auth/credential-already-in-use", "auth/email-already-in-use", "auth/provider-already-linked"].includes(e?.code)) return { state: "other", email: u?.email || "" };
+    return { state: "error", message: googleErr(e) };
+  }
+}
+async function googleWho() { await auth.authStateReady(); const u = auth.currentUser; return u ? { uid: u.uid, email: u.email || "", google: Boolean(googleOf(u)) } : null; }
+async function googleButton() {
+  $("loginErr").textContent = "";
+  if (HOST?.googleLogin) return HOST.googleLogin();
+  try { const r = await signInWithPopup(auth, new GoogleAuthProvider()); googleToken = GoogleAuthProvider.credentialFromResult(r)?.idToken || ""; }
+  catch (e) { $("loginErr").textContent = googleErr(e); }
+}
+
+/* Kişinin hangi işletmede ne olduğunu bulur; hiçbir yere bağlı değilse null */
+async function findMember(user) {
+  const read = path => timed(get(ref(db, path)), 8000).then(s => s.val());
+  let denied = false;
+  try { const m = await read(`uyeler/${user.uid}`); if (m?.isletme && (m.rol === "satici" || m.rol === "kurye")) return { rol: m.rol, isletme: m.isletme }; }
+  catch (e) { if (!isPerm(e)) throw e; denied = true; }
+  // Eskiden yöneticinin eklediği kuryelerin üyelik kaydı yoktur
+  try { if (await read(`couriers/${user.uid}`)) return { rol: "kurye", isletme: "ana", eski: true }; }
+  catch (e) { if (!isPerm(e)) throw e; denied = true; }
+  // Kayıt okunamıyorsa şifreli eski hesaplar bugüne kadar olduğu gibi açılır
+  return denied && user.providerData.some(p => p.providerId === "password") ? { rol: "kurye", isletme: "ana", eski: true } : null;
+}
+function applyMember(m) {
+  member = m;
+  isAdmin = m.rol === "satici";
+  BASE = m.isletme === "ana" ? "" : `isletmeler/${m.isletme}`;
+  Object.assign(RESTAURANT, BASE ? { name: "", city: "", district: "" } : HOME_RESTAURANT);
+  Object.assign(DEFAULT_SETTINGS.shop, { name: RESTAURANT.name, city: RESTAURANT.city, district: RESTAURANT.district });
+  settings = clone(DEFAULT_SETTINGS); catalog = BASE ? {} : clone(defaultCatalog);
+  requests = {}; courierCode = "";
+}
+async function openAccount(user) {
+  clearTimeout(pendingTimer);
+  if (user.uid === ADMIN) { applyMember({ rol: "satici", isletme: "ana" }); return startApp(user); }
+  let m = lsGet(roleKey(user.uid), null);
+  if (!m?.isletme) {
+    loginNote("Hesabınız açılıyor…");
+    try { m = await findMember(user); }
+    catch (e) { if (auth.currentUser === user) loginScreen(`<h1>Bağlanılamadı</h1><p>${esc(authErr(e).startsWith("İşlem") ? "İnternet bağlantınızı kontrol edin." : authErr(e))}</p><button type="button" class="btn btn-primary btn-block btn-lg" data-act="acc-retry">Tekrar dene</button>${leaveHTML()}`); feedHost(); return; }
+    if (auth.currentUser !== user) return;
+    if (!m) { showRolePick(); feedHost(); return; }
+    if (m.rol === "kurye" && !m.eski && !(await isApproved(user, m))) { if (auth.currentUser === user) showPending(user, m); feedHost(); return; }
+    if (auth.currentUser !== user) return;
+    lsSet(roleKey(user.uid), { rol: m.rol, isletme: m.isletme });
+  }
+  applyMember(m);
+  startApp(user);
+}
+const memberPath = (m, p) => (m.isletme === "ana" ? p : `isletmeler/${m.isletme}/${p}`);
+async function isApproved(user, m) { try { return Boolean((await timed(get(ref(db, memberPath(m, `couriers/${user.uid}`))), 8000)).val()); } catch { return false; } }
+
+/* ---------- Giriş kartının ekranları ---------- */
+function loginScreen(html) {
+  $("login").classList.remove("hidden"); $("app").classList.add("hidden");
+  $("loginMain").classList.toggle("hidden", Boolean(html)); $("loginPick").classList.toggle("hidden", !html);
+  $("loginPick").innerHTML = html || "";
+}
+const loginNote = text => loginScreen(`<h1>FeroJet</h1><p role="status">${esc(text)}</p>`);
+const leaveHTML = () => `<div class="login-foot"><button type="button" class="link-btn" data-act="acc-leave">Başka hesapla gir</button></div>`;
+const pickCard = (act, icon, title, text) => `<button type="button" class="role-card" data-act="${act}"><span aria-hidden="true">${icon}</span><span><b>${title}</b><small>${text}</small></span></button>`;
+function showRolePick() {
+  const u = auth.currentUser;
+  loginScreen(`<h1>Hesap türünü seçin</h1><p>${u ? `<b>${esc(u.email || "Hesabınız")}</b> henüz bir işletmeye bağlı değil.` : "FeroJet'te iki tür hesap var."}</p>
+    ${pickCard("acc-seller", "🏪", "Satıcı hesabı oluştur", "Sipariş alan, menüyü ve kuryeleri yöneten işletme. Boş bir hesapla başlar.")}
+    ${pickCard("acc-courier", "🛵", "Kurye hesabı oluştur", "Paketleri taşıyan kişi. İşletmenizin verdiği kod gerekir.")}
+    ${u && googleOf(u) ? `<details class="old-acc"><summary>Eski FeroJet hesabım var</summary><form id="oldForm" novalidate><p>Eski e-posta ve şifrenizi bir kez yazın. Kayıtlarınız aynen kalır, sonra Google ile girersiniz.</p>
+      <div class="field"><label for="oldEmail">E-posta</label><input id="oldEmail" type="email" inputmode="email" autocomplete="username"></div><div class="field"><label for="oldPass">Şifre</label><input id="oldPass" type="password" autocomplete="current-password"></div>
+      <button type="submit" class="btn btn-ghost btn-block btn-lg">Eski hesabımı bağla</button></form></details>` : ""}
+    <div id="pickErr" class="err-text" role="alert"></div>
+    ${u ? `<p class="hint" style="margin:10px 0 0">Yönetici sizi elle ekleyecekse kimliğiniz: <code>${esc(u.uid)}</code> <button type="button" class="link-btn" data-act="copy" data-text="${esc(u.uid)}">Kopyala</button></p>${leaveHTML()}` : `<div class="login-foot"><button type="button" class="link-btn" data-act="acc-back">Girişe dön</button></div>`}`);
+}
+function showSignup(type) {
+  signup = { type };
+  const u = auth.currentUser, seller = type === "satici";
+  loginScreen(`<h1>${seller ? "Satıcı hesabı" : "Kurye hesabı"}</h1><p>${seller ? "İşletmeniz için boş bir hesap açılır. Menünüzü ve kuryelerinizi sonra eklersiniz." : "Başvurunuz işletmeye gider. Onaylayınca paketleri görürsünüz."}</p>
+    <form id="signupForm" novalidate>
+      ${seller ? `<div class="field"><label for="suShop">İşletme adı</label><input id="suShop" maxlength="60" autocomplete="organization"></div>
+        <div class="field-row"><div class="field"><label for="suCity">İl</label><input id="suCity" maxlength="40" placeholder="İstanbul"></div><div class="field"><label for="suDistrict">İlçe</label><input id="suDistrict" maxlength="40"></div></div>`
+      : `<div class="field"><label for="suCode">İşletme kodu</label><input id="suCode" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC234" style="text-transform:uppercase;letter-spacing:.12em;font-weight:700"></div>
+        <div class="field"><label for="suName">Adınız</label><input id="suName" maxlength="40" autocomplete="name" value="${esc(u?.displayName || "")}"></div>
+        <div class="field"><label for="suPhone">Telefonunuz</label><input id="suPhone" inputmode="tel" maxlength="20" autocomplete="tel"></div>`}
+      ${u ? `<p class="hint" style="margin:0 0 12px">Hesap: ${esc(u.email || "")}</p>` : `<div class="field"><label for="suEmail">E-posta</label><input id="suEmail" type="email" inputmode="email" autocomplete="username"></div>
+        <div class="field"><label for="suPass">Şifre belirleyin</label><input id="suPass" type="password" autocomplete="new-password" placeholder="En az 6 karakter"></div>`}
+      <button id="suBtn" type="submit" class="btn btn-primary btn-block btn-lg">${seller ? "Satıcı hesabını aç" : "Başvuruyu gönder"}</button>
+    </form><div id="pickErr" class="err-text" role="alert"></div>
+    <div class="login-foot"><button type="button" class="link-btn" data-act="acc-pick">Geri</button></div>`);
+}
+function showPending(user, m) {
+  loginScreen(`<h1>Onay bekleniyor</h1><p>Başvurunuz işletmeye iletildi. İşletme, FeroJet'te <b>Kuryeler</b> sayfasından onaylayınca bu ekran kendiliğinden açılır.</p>
+    <button type="button" class="btn btn-primary btn-block btn-lg" data-act="acc-retry">Şimdi kontrol et</button>
+    <div class="login-foot"><button type="button" class="link-btn" data-act="acc-pick">Kodu yanlış yazdım</button><button type="button" class="link-btn" data-act="acc-leave">Başka hesapla gir</button></div>`);
+  clearTimeout(pendingTimer);
+  pendingTimer = setTimeout(async function look() {
+    if (auth.currentUser !== user || $("loginPick").classList.contains("hidden") || signup) return;
+    if (document.visibilityState === "visible" && await isApproved(user, m)) return openAccount(user);
+    pendingTimer = setTimeout(look, 12000);
+  }, 12000);
+}
+const pickErr = text => { const el = $("pickErr"); if (el) el.textContent = text; };
+const ruleErr = e => (isPerm(e) ? "FeroJet'in Firebase kuralları yeni hesaba izin vermiyor. Kurulumdaki kuralları yapıştırıp yayınlayın." : e?.code ? authErr(e) : e?.message || "İşlem yapılamadı.");
+const newCode = () => Array.from(crypto.getRandomValues(new Uint32Array(6)), n => CODE_CHARS[n % CODE_CHARS.length]).join("");
+// Kod boştaysa alınır; kurallar dolu kodun üzerine yazdırmaz
+async function claimCode(owner) {
+  for (let i = 0; i < 4; i++) {
+    const code = newCode();
+    if ((await get(ref(db, `kodlar/${code}`))).exists()) continue;
+    await set(ref(db, `kodlar/${code}`), owner);
+    return code;
+  }
+  throw new Error("İşletme kodu oluşturulamadı, tekrar deneyin.");
+}
+async function submitSignup() {
+  if (accountBusy) return;
+  const seller = signup.type === "satici", val = id => tidy($(id)?.value || "", 60);
+  const shop = val("suShop"), city = val("suCity"), district = val("suDistrict"), name = val("suName"), phone = val("suPhone"), code = val("suCode").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (seller && (!shop || !city)) return pickErr("İşletme adını ve ili yazın.");
+  if (!seller && code.length !== 6) return pickErr("İşletmenizin verdiği 6 haneli kodu yazın.");
+  if (!seller && (!name || digits(phone).length < 10)) return pickErr("Adınızı ve telefonunuzu yazın.");
+  const email = $("suEmail")?.value.trim(), pass = $("suPass")?.value;
+  if (!auth.currentUser && (!email || pass.length < 6)) return pickErr("E-posta ve en az 6 karakterli şifre yazın.");
+  accountBusy = true; pickErr(""); $("suBtn").disabled = true;
+  try {
+    const user = auth.currentUser || (await createUserWithEmailAndPassword(auth, email, pass)).user, uid = user.uid, now = Date.now();
+    if (seller) {
+      await set(ref(db, `uyeler/${uid}`), { rol: "satici", isletme: uid, ad: shop, at: now });
+      const kod = await claimCode(uid);
+      await update(ref(db, `isletmeler/${uid}/settings`), { shop: { ...DEFAULT_SETTINGS.shop, name: shop, city, district, phone: "", address: "" }, courierCode: kod });
+    } else {
+      const owner = (await get(ref(db, `kodlar/${code}`))).val();
+      if (!owner) throw new Error("Bu kodla bir işletme bulunamadı. Kodu işletmenizden yeniden isteyin.");
+      if (owner === uid) throw new Error("Bu kod kendi işletmenizin kodu.");
+      await set(ref(db, `basvurular/${owner}/${uid}`), { name, phone, email: user.email || null, at: now });
+      await set(ref(db, `uyeler/${uid}`), { rol: "kurye", isletme: owner, ad: name, at: now });
+    }
+    signup = null; accountBusy = false;
+    lsSet(roleKey(uid), null);
+    await openAccount(user);
+  } catch (e) {
+    console.error(e);
+    accountBusy = false;
+    if (auth.currentUser && $("suEmail")) { const typed = Object.fromEntries([...$("signupForm").elements].filter(x => x.id).map(x => [x.id, x.value])); showSignup(signup.type); for (const [id, v] of Object.entries(typed)) if ($(id)) $(id).value = v; }
+    pickErr(ruleErr(e));
+    if ($("suBtn")) $("suBtn").disabled = false;
+  }
+}
+// Google ile yeni açılan boş hesap silinir, Google girişi eski hesaba bağlanır; eski kimlik ve kayıtlar değişmez
+async function linkOldAccount() {
+  if (accountBusy) return;
+  const email = $("oldEmail").value.trim(), pass = $("oldPass").value;
+  if (!email || !pass) return pickErr("Eski e-posta ve şifrenizi yazın.");
+  if (!googleToken) return pickErr("Süre doldu. Yeniden Google ile giriş yapın.");
+  accountBusy = true; pickErr("");
+  const side = getSecondaryAuth();
+  try {
+    const old = (await signInWithEmailAndPassword(side, email, pass)).user;
+    if (googleOf(old)) throw new Error("Bu eski hesap başka bir Google hesabına bağlı.");
+    await signInWithCredential(auth, GoogleAuthProvider.credential(googleToken));   // Silmek için girişin taze olması gerekir
+    await deleteUser(auth.currentUser);
+    let warn = "";
+    try { await linkWithCredential(old, GoogleAuthProvider.credential(googleToken)); } catch (e) { warn = googleErr(e); }
+    accountBusy = false;
+    await signInWithEmailAndPassword(auth, email, pass);
+    toast(warn ? `Eski hesabınız açıldı ama Google'a bağlanamadı: ${warn}` : "Eski hesabınız Google hesabınıza bağlandı.", warn ? "err" : "ok");
+  } catch (e) { console.error(e); pickErr(e?.code ? authErr(e) : e.message); }
+  finally { accountBusy = false; signOut(side).catch(() => {}); }
+}
+async function leaveAccount() { signup = null; clearTimeout(pendingTimer); await signOut(auth).catch(() => {}); loginScreen(""); }
+// Kurye listeden çıkarıldıysa kayıtlı rolü silinir, isterse başka işletmeye başvurur
+function changeShop() { if (currentUser) lsSet(roleKey(currentUser.uid), null); stopListeners(); showRolePick(); }
+
+/* ---------- Satıcı: işletme kodu ve başvurular ---------- */
+function joinHTML() {
+  const list = Object.entries(requests).filter(([, r]) => r).sort((a, b) => num(a[1].at) - num(b[1].at));
+  const cards = list.map(([uid, r]) => `<article class="card join-card"><div><div class="card-title">${esc(r.name || "Kurye")}</div><div class="card-sub">${esc(r.phone || "")}${r.email ? ` · ${esc(r.email)}` : ""}</div><div class="muted small">Kurye olmak istiyor${r.at ? ` · ${esc(agoText(r.at))}` : ""}</div></div>
+      <div class="card-actions"><button type="button" class="btn btn-primary btn-sm" data-act="join-yes" data-uid="${esc(uid)}">Onayla</button><button type="button" class="btn btn-ghost btn-sm" data-act="join-no" data-uid="${esc(uid)}">Reddet</button></div></article>`).join("");
+  return cards + `<div class="banner info" style="grid-column:1/-1;margin:0"><b>Kurye kendi hesabını açabilir.</b> Telefonunda <code>${esc(JOIN_URL.replace("https://", ""))}</code> adresini açar, “Kurye hesabı oluştur”a basıp bu kodu yazar; başvurusu burada görünür.
+      <div class="uid-box">${courierCode ? `<span>İşletme kodu:</span><code style="font-size:17px;font-weight:800;letter-spacing:.12em">${esc(courierCode)}</code><button type="button" class="btn btn-ghost btn-sm" data-act="copy" data-text="${esc(`FeroJet kurye girişi: ${JOIN_URL}\nİşletme kodu: ${courierCode}`)}">Adresi ve kodu kopyala</button>` : `<button type="button" class="btn btn-ghost btn-sm" data-act="join-code">İşletme kodu oluştur</button>`}</div></div>`;
+}
+async function makeCode() {
+  try { const kod = await claimCode(shopKey()); await commit(set(dref("settings/courierCode"), kod)); courierCode = kod; renderCouriers(); }
+  catch (e) { console.error(e); toast(ruleErr(e), "err"); }
+}
+async function approveCourier(uid) {
+  const r = requests[uid]; if (!r) return;
+  try {
+    await commit(set(dref(`couriers/${uid}`), clean({ ...(couriers[uid] || {}), name: tidy(r.name, 40) || "Kurye", phone: tidy(r.phone, 20) || null, email: r.email || null, active: true, createdAt: couriers[uid]?.createdAt || Date.now() })));
+    await commit(remove(ref(db, `basvurular/${shopKey()}/${uid}`)));
+    toast(`${r.name || "Kurye"} kurye olarak eklendi.`, "ok");
+  } catch (e) { console.error(e); toast("Onaylanamadı.", "err"); }
+}
+async function rejectCourier(uid) {
+  const r = requests[uid]; if (!r) return;
+  if (!(await confirmBox(`${r.name || "Bu kişinin"} başvurusu silinsin mi?`, { title: "Başvuruyu reddet", okText: "Reddet", danger: true }))) return;
+  try { await commit(remove(ref(db, `basvurular/${shopKey()}/${uid}`))); } catch (e) { console.error(e); toast("Silinemedi.", "err"); }
+}
+function onRequests(v) {
+  const before = Object.keys(requests).length;
+  requests = v && typeof v === "object" ? v : {};
+  const now = Object.keys(requests).length;
+  if (now > before) toast(`${now} kurye başvurusu bekliyor. Kuryeler sayfasından onaylayın.`, "warn");
+  if (page === "couriers") renderCouriers();
 }
 
 onAuthStateChanged(auth, user => {
@@ -3821,14 +4178,19 @@ onAuthStateChanged(auth, user => {
   orders = {}; customers = {}; couriers = {}; eods = {}; firstOrders = true; ordersError = null; couriersLoaded = false; presenceDone = false; migrated = false; settingsKey = ""; orderCounter = null; eodsLoaded = false;
   lateAlerted.clear(); lateSeeded = false;
   if (!user) {
+    clearTimeout(pendingTimer);
+    if (accountBusy) return;   // Eski hesap bağlanırken oturum bir an kapanır
     document.body.classList.remove("role-admin", "role-courier", "has-cartbar");
-    $("login").classList.remove("hidden"); $("app").classList.add("hidden");
+    loginScreen("");
     cart = []; closeModal(); document.title = "FeroJet | Paket Servis & Kurye";
     if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
     stopSfx(); updateAudioBar(); feedHost();
     return;
   }
-  isAdmin = user.uid === ADMIN;
+  if (!accountBusy) openAccount(user);
+});
+function startApp(user) {
+  loginScreen("");
   document.body.classList.toggle("role-admin", isAdmin);
   document.body.classList.toggle("role-courier", !isAdmin);
   $("login").classList.add("hidden"); $("app").classList.remove("hidden");
@@ -3844,14 +4206,14 @@ onAuthStateChanged(auth, user => {
   loadSounds([soundRole()]);
   if (isAdmin) restoreDraft();
   else { askNotif(false); if (wantWake) setWake(true, true); }
-});
+}
 
 /* =========================================================
    VERİ DİNLEYİCİLERİ
    ========================================================= */
 function stopListeners() { for (const s of listeners) { try { s(); } catch (e) { console.warn(e); } } listeners = []; }
 function safeListen(path, cb, { silent = false, onError = null } = {}) {
-  const stop = onValue(ref(db, path), snap => { try { cb(snap); } catch (e) { console.error("Ekran güncellenemedi:", path, e); } }, err => {
+  const stop = onValue(dref(path), snap => { try { cb(snap); } catch (e) { console.error("Ekran güncellenemedi:", path, e); } }, err => {
     console.warn("Dinleyici hatası:", path, err);
     if (onError) onError(err);
     if (!silent) toast(isPerm(err) ? `“${path}” verisine erişim izni yok. Firebase kurallarını güncelleyin.` : "Veri bağlantısı kurulamadı.", "err");
@@ -3872,7 +4234,8 @@ function listenData() {
     safeListen("menu", snap => onMenu(snap.val()));
     safeListen("customers", snap => { customers = snap.val() || {}; renderAddrLists(); if (page === "customers") renderCustomers(); if (page === "new") updateCustInfo(); feedHost(); });
     safeListen("endOfDays", snap => { eods = snap.val() || {}; eodsLoaded = true; if (page === "eod") renderEOD(); feedHost(); }, { onError: () => { eodsLoaded = true; feedHost(); } });
-    migrateLegacy();
+    if (!BASE) migrateLegacy();
+    listeners.push(onValue(ref(db, `basvurular/${shopKey()}`), snap => onRequests(snap.val()), e => console.warn("Başvurular okunamadı", e)));
   }
 }
 let connTimer = null;
@@ -3939,9 +4302,9 @@ function markSelf(id) { selfOps.add(id); setTimeout(() => selfOps.delete(id), 80
 function onCouriers(v) {
   // Varsayılan kurye yalnızca hiç kurye görülmemiş ilk kurulumda eklenir; son kurye silinince geri gelmez
   if (v) { courierSeeded = true; if (isAdmin && !lsGet("hp_seen_couriers", false)) lsSet("hp_seen_couriers", true); }
-  else if (DEFAULT_COURIER && isAdmin && !courierSeeded && !lsGet("hp_seen_couriers", false)) {
+  else if (DEFAULT_COURIER && isAdmin && !BASE && !courierSeeded && !lsGet("hp_seen_couriers", false)) {
     courierSeeded = true;
-    set(ref(db, `couriers/${DEFAULT_COURIER}`), { name: "Kurye 1", active: true, createdAt: Date.now() }).catch(e => console.warn("Varsayılan kurye eklenemedi", e));
+    set(dref(`couriers/${DEFAULT_COURIER}`), { name: "Kurye 1", active: true, createdAt: Date.now() }).catch(e => console.warn("Varsayılan kurye eklenemedi", e));
   }
   couriers = v || {}; couriersLoaded = true;
   trySetPresence();
@@ -3953,13 +4316,14 @@ function trySetPresence() {
   if (presenceDone || !connected || isAdmin || !currentUser || !couriers[currentUser.uid]) return;
   presenceDone = true;
   const base = `couriers/${currentUser.uid}`;
-  onDisconnect(ref(db, base + "/online")).set(false).catch(() => {});
-  onDisconnect(ref(db, base + "/lastSeen")).set(serverTimestamp()).catch(() => {});
-  update(ref(db, base), { online: true, lastSeen: serverTimestamp() }).catch(e => console.warn("Çevrimiçi durumu yazılamadı", e));
+  onDisconnect(dref(base + "/online")).set(false).catch(() => {});
+  onDisconnect(dref(base + "/lastSeen")).set(serverTimestamp()).catch(() => {});
+  update(dref(base), { online: true, lastSeen: serverTimestamp() }).catch(e => console.warn("Çevrimiçi durumu yazılamadı", e));
 }
 function onSettings(v) {
   v = v || {};
   orderCounter = v.orderCounter || null;
+  if (courierCode !== String(v.courierCode || "")) { courierCode = String(v.courierCode || ""); if (isAdmin && page === "couriers") renderCouriers(); }
   const key = JSON.stringify([v.shop, v.receipt, v.catOrder]);
   if (key === settingsKey) return;   // yalnızca sipariş sayacı değişti: açık ekran ve yazılanlar bozulmasın
   settingsKey = key;
@@ -3984,7 +4348,7 @@ function restoreEmptyCats() { for (const k of settings.catOrder || []) if (k && 
 function onMenu(raw) {
   // Varsayılan menü yalnızca ilk kurulumda yazılır; son kategori silinince eski menü geri gelmez
   if (raw && typeof raw === "object" && Object.keys(raw).length) { catalog = normalizeCatalog(raw); menuSeeded = true; if (!lsGet("hp_seen_menu", false)) lsSet("hp_seen_menu", true); }
-  else if (!menuSeeded && !lsGet("hp_seen_menu", false)) { menuSeeded = true; catalog = clone(defaultCatalog); set(ref(db, "menu"), catalog).catch(e => console.warn("Varsayılan menü kaydedilemedi", e)); }
+  else if (!BASE && !menuSeeded && !lsGet("hp_seen_menu", false)) { menuSeeded = true; catalog = clone(defaultCatalog); set(dref("menu"), catalog).catch(e => console.warn("Varsayılan menü kaydedilemedi", e)); }
   else catalog = {};
   restoreEmptyCats();
   if (selectedCat !== "Tümü" && !catalog[selectedCat]) selectedCat = "Tümü";
@@ -3996,9 +4360,9 @@ function onMenu(raw) {
 async function migrateLegacy() {
   if (migrated) return; migrated = true;
   try {
-    const snap = await get(ref(db, "courierOrders"));
+    const snap = await get(dref("courierOrders"));
     const data = snap.val(); if (!data || typeof data !== "object") return;
-    const cur = (await get(ref(db, "orders"))).val() || {};
+    const cur = (await get(dref("orders"))).val() || {};
     const rank = { kurye_bekliyor: 1, yolda: 2, teslim_edildi: 3, iptal: 4 };
     const updates = {};
     for (const [cid, list] of Object.entries(data)) {
@@ -4014,7 +4378,7 @@ async function migrateLegacy() {
       }
     }
     updates.courierOrders = null;
-    await update(ref(db), updates);
+    await update(dref(), updates);
     console.info("Eski kurye sipariş verisi taşındı.");
   } catch (e) { console.warn("Eski veri taşınamadı (sorun değil):", e); }
 }
@@ -4361,7 +4725,7 @@ async function nextOrderNo() {
   if (!connected) return local;
   try {
     const res = await Promise.race([
-      runTransaction(ref(db, "settings/orderCounter"), cur => ({ n: next(cur), resetAt: Date.now() })),
+      runTransaction(dref("settings/orderCounter"), cur => ({ n: next(cur), resetAt: Date.now() })),
       new Promise((_, rej) => setTimeout(() => rej(new Error("zaman aşımı")), 3500))
     ]);
     if (res?.committed && num(res.snapshot.val()?.n) > 0) return num(res.snapshot.val().n);
@@ -4390,7 +4754,7 @@ async function createOrder() {
   const courierId = $("courier").value || null;
   const btn = $("createOrder"); btn.disabled = true; btn.textContent = "Kaydediliyor…";
   try {
-    const key = push(ref(db, "orders")).key;
+    const key = push(dref("orders")).key;
     const no = await nextOrderNo();
     const now = Date.now();
     const order = clean({
@@ -4412,13 +4776,13 @@ async function createOrder() {
     }
     if (courierId) markSelf(key);
     const failMsg = masa ? "Masa siparişi sunucuya gönderilemedi!" : "Sipariş sunucuya gönderilemedi!";
-    try { await commit(update(ref(db), ups), failMsg); }
+    try { await commit(update(dref(), ups), failMsg); }
     catch (e) {
       if (!isPerm(e) || !addr) throw e;
       // Firebase kuralları yeni "addr" alanını kabul etmezse sipariş tek satırlık adresle yine kaydedilir
       console.warn("Ayrı adres alanları reddedildi, tek satır adresle kaydediliyor:", e);
       for (const v of Object.values(ups)) if (v && typeof v === "object") delete v.addr;
-      await commit(update(ref(db), ups), failMsg);
+      await commit(update(dref(), ups), failMsg);
     }
     const doPrint = $("printOnCreate").checked; lsSet("hp_printOnCreate", doPrint);
     if (doPrint) printOrder(order);
@@ -4560,7 +4924,7 @@ async function adminAssign(id, uid) {
   const patch = uid
     ? { courierId: uid, courierName: courierNameOf(uid) || "Kurye", assignedAt: now, updatedAt: now }
     : { courierId: null, courierName: null, assignedAt: null, pickedAt: null, status: "kurye_bekliyor", updatedAt: now };
-  try { await commit(update(ref(db, `orders/${id}`), patch)); toast(uid ? `${orderNoText(o)} → ${patch.courierName}` : `${orderNoText(o)} havuza alındı`, "ok"); }
+  try { await commit(update(dref(`orders/${id}`), patch)); toast(uid ? `${orderNoText(o)} → ${patch.courierName}` : `${orderNoText(o)} havuza alındı`, "ok"); }
   catch (e) { console.error(e); toast("Kurye ataması yapılamadı.", "err"); }
 }
 async function adminSetStatus(id, status) {
@@ -4570,7 +4934,7 @@ async function adminSetStatus(id, status) {
   if (status === "teslim_edildi") patch.deliveredAt = now;
   if (status === "kurye_bekliyor") { patch.cancelledAt = null; patch.cancelReason = null; patch.deliveredAt = null; patch.pickedAt = null; }
   const totals = o.status === "iptal" && status !== "iptal" ? custTotalsPatch(o, 1) : {};
-  try { await commit(update(ref(db), { ...orderPatch(id, patch), ...totals })); return true; }
+  try { await commit(update(dref(), { ...orderPatch(id, patch), ...totals })); return true; }
   catch (e) { console.error(e); toast("Durum güncellenemedi.", "err"); return false; }
 }
 function adminCancel(id) {
@@ -4584,13 +4948,13 @@ function adminCancel(id) {
 async function cancelOrder(id, reason) {
   const o = orders[id]; if (!o || o.status === "iptal") return true;
   const now = Date.now();
-  await commit(update(ref(db), { ...orderPatch(id, { status: "iptal", cancelledAt: now, cancelReason: reason || null, updatedAt: now }), ...custTotalsPatch(o, -1) }));
+  await commit(update(dref(), { ...orderPatch(id, { status: "iptal", cancelledAt: now, cancelReason: reason || null, updatedAt: now }), ...custTotalsPatch(o, -1) }));
   toast(`${orderNoText(o)} iptal edildi.`, "warn"); return true;
 }
 async function adminPayChange(id, pay) {
   const o = orders[id]; if (!o || !pay) return;
   markSelf(id);
-  try { await commit(update(ref(db, `orders/${id}`), { payment: pay, updatedAt: Date.now() })); toast(`${orderNoText(o)} ödeme yöntemi: ${pay}`, "ok"); }
+  try { await commit(update(dref(`orders/${id}`), { payment: pay, updatedAt: Date.now() })); toast(`${orderNoText(o)} ödeme yöntemi: ${pay}`, "ok"); }
   catch (e) { console.error(e); toast("Ödeme yöntemi değiştirilemedi.", "err"); }
 }
 
@@ -4598,10 +4962,10 @@ async function adminPayChange(id, pay) {
 function courierProblemHTML() {
   if (ordersError) {
     return `<div class="banner err"><b>Paketler yüklenemedi.</b> ${isPerm(ordersError) ? "Hesabınızın paketleri görme izni yok." : "Bağlantı hatası."}
-      Yöneticinin Firebase kurallarını güncellemesi ve sizi “Kuryeler” bölümüne eklemesi gerekiyor.<div class="uid-box"><span>Kurye kimliğiniz (UID):</span><code>${esc(myUid())}</code><button type="button" class="btn btn-ghost btn-sm" data-act="copy" data-text="${esc(myUid())}">Kopyala</button></div></div>`;
+      Yöneticinin Firebase kurallarını güncellemesi ve sizi “Kuryeler” bölümüne eklemesi gerekiyor.<div class="uid-box"><span>Kurye kimliğiniz (UID):</span><code>${esc(myUid())}</code><button type="button" class="btn btn-ghost btn-sm" data-act="copy" data-text="${esc(myUid())}">Kopyala</button><button type="button" class="btn btn-ghost btn-sm" data-act="acc-change">İşletme koduyla başvur</button></div></div>`;
   }
   if (couriersLoaded && !couriers[myUid()]) {
-    return `<div class="banner warn"><b>Kurye listesinde kaydınız yok.</b> Yönetici sizi “Kuryeler” bölümünden bu kimlikle eklemeli.<div class="uid-box"><code>${esc(myUid())}</code><button type="button" class="btn btn-ghost btn-sm" data-act="copy" data-text="${esc(myUid())}">Kopyala</button></div></div>`;
+    return `<div class="banner warn"><b>Kurye listesinde kaydınız yok.</b> Yönetici sizi “Kuryeler” bölümünden bu kimlikle eklemeli.<div class="uid-box"><code>${esc(myUid())}</code><button type="button" class="btn btn-ghost btn-sm" data-act="copy" data-text="${esc(myUid())}">Kopyala</button><button type="button" class="btn btn-ghost btn-sm" data-act="acc-change">İşletme koduyla başvur</button></div></div>`;
   }
   if (couriersLoaded && couriers[myUid()]?.active === false) return `<div class="banner warn"><b>Hesabınız pasif.</b> Paket alabilmek için yöneticinin hesabınızı aktifleştirmesi gerekiyor.</div>`;
   return "";
@@ -4612,7 +4976,7 @@ async function claim(id) {
   markSelf(id);
   const now = Date.now();
   try {
-    await commit(update(ref(db, `orders/${id}`), { courierId: myUid(), courierName: myName(), assignedAt: now, updatedAt: now }));
+    await commit(update(dref(`orders/${id}`), { courierId: myUid(), courierName: myName(), assignedAt: now, updatedAt: now }));
     playSfx("kurye-ustume-aldim"); toast(`📥 ${orderNoText(o)} üstünüze alındı.`, "ok"); vibrate(40);
   } catch (e) {
     console.error(e);
@@ -4625,14 +4989,14 @@ async function release(id) {
   if (!ok) return;
   markSelf(id);
   try {
-    await commit(update(ref(db, `orders/${id}`), { courierId: null, courierName: null, assignedAt: null, pickedAt: null, status: "kurye_bekliyor", updatedAt: Date.now() }));
+    await commit(update(dref(`orders/${id}`), { courierId: null, courierName: null, assignedAt: null, pickedAt: null, status: "kurye_bekliyor", updatedAt: Date.now() }));
     playSfx("kurye-havuza-biraktim"); toast(`↩ ${orderNoText(o)} havuza bırakıldı.`);
   } catch (e) { console.error(e); toast("Paket havuza bırakılamadı.", "err"); }
 }
 async function courierRoad(id) {
   const o = orders[id]; if (!o || o.courierId !== myUid()) return;
   const now = Date.now();
-  try { await commit(update(ref(db, `orders/${id}`), { status: "yolda", pickedAt: now, updatedAt: now })); playSfx("kurye-yola-ciktim"); toast(`🛵 ${orderNoText(o)} yolda. İyi yolculuklar!`, "ok"); }
+  try { await commit(update(dref(`orders/${id}`), { status: "yolda", pickedAt: now, updatedAt: now })); playSfx("kurye-yola-ciktim"); toast(`🛵 ${orderNoText(o)} yolda. İyi yolculuklar!`, "ok"); }
   catch (e) { console.error(e); toast("Durum güncellenemedi.", "err"); }
 }
 function courierDeliver(id) {
@@ -4645,7 +5009,7 @@ function courierDeliver(id) {
     onSave: async () => {
       const now = Date.now(); const patch = { status: "teslim_edildi", deliveredAt: now, updatedAt: now };
       if (modalPay !== o.payment) patch.payment = modalPay;
-      try { await commit(update(ref(db, `orders/${id}`), patch)); playSfx("kurye-teslim-ettim"); toast(`✅ ${orderNoText(o)} teslim edildi (${modalPay}).`, "ok"); return true; }
+      try { await commit(update(dref(`orders/${id}`), patch)); playSfx("kurye-teslim-ettim"); toast(`✅ ${orderNoText(o)} teslim edildi (${modalPay}).`, "ok"); return true; }
       catch (e) { console.error(e); toast(isPerm(e) ? "Teslim kaydedilemedi: yetki yok." : "Teslim kaydedilemedi.", "err"); return false; }
     } });
 }
@@ -4654,7 +5018,7 @@ async function bulkRoad() {
   if (!list.length) return;
   const now = Date.now();
   try {
-    await Promise.all(list.map(o => commit(update(ref(db, `orders/${o.id}`), { status: "yolda", pickedAt: now, updatedAt: now }))));
+    await Promise.all(list.map(o => commit(update(dref(`orders/${o.id}`), { status: "yolda", pickedAt: now, updatedAt: now }))));
     playSfx("kurye-yola-ciktim"); toast(`🛵 ${list.length} paket yolda.`, "ok");
   } catch (e) { console.error(e); toast("Bazı paketler güncellenemedi.", "err"); }
 }
@@ -4755,11 +5119,11 @@ function openCustomerModal(key) {
       if (note) rec.note = note; else delete rec.note;
       const ups = { [`customers/${newKey}`]: clean(rec) };
       if (key && key !== newKey) ups[`customers/${key}`] = null;
-      try { await commit(update(ref(db), ups)); }
+      try { await commit(update(dref(), ups)); }
       catch (e) {
         if (!isPerm(e) || !addr) throw e;
         delete ups[`customers/${newKey}`].addr;   // kurallar ayrı adres alanını kabul etmezse tek satır kaydedilir
-        await commit(update(ref(db), ups));
+        await commit(update(dref(), ups));
       }
       toast(c ? "Müşteri güncellendi." : "Müşteri rehbere eklendi.", "ok"); return true;
     } });
@@ -4767,7 +5131,7 @@ function openCustomerModal(key) {
 async function deleteCustomer(key) {
   const c = customers[key]; if (!c) return;
   if (!(await confirmBox(`${c.name || key} rehberden silinsin mi? Geçmiş siparişler etkilenmez.`, { title: "Müşteriyi sil", okText: "Sil", danger: true }))) return;
-  try { await commit(remove(ref(db, `customers/${key}`))); toast("Müşteri silindi."); } catch (e) { console.error(e); toast("Müşteri silinemedi.", "err"); }
+  try { await commit(remove(dref(`customers/${key}`))); toast("Müşteri silindi."); } catch (e) { console.error(e); toast("Müşteri silinemedi.", "err"); }
 }
 function customerToOrder(key) {
   const c = customers[key]; if (!c) return;
@@ -4791,7 +5155,7 @@ function courierStats(uid) {
 }
 function renderCouriers() {
   const list = Object.entries(couriers).filter(([, c]) => c).sort((a, b) => (b[1].active !== false) - (a[1].active !== false) || (b[1].online ? 1 : 0) - (a[1].online ? 1 : 0) || String(a[1].name || "").localeCompare(String(b[1].name || ""), "tr"));
-  $("courierList").innerHTML = (list.length ? list.map(([uid, c]) => {
+  $("courierList").innerHTML = joinHTML() + (list.length ? list.map(([uid, c]) => {
     const s = courierStats(uid); const on = c.online && c.active !== false;
     return `<article class="card ${c.active === false ? "inactive" : ""}">
       <div class="card-top"><div style="display:flex;gap:11px;min-width:0"><div class="avatar">${esc((c.name || "K").trim().charAt(0).toLocaleUpperCase("tr-TR"))}<span class="dot ${on ? "on" : ""}"></span></div><div style="min-width:0"><div class="card-title">${esc(c.name || "Kurye")}</div><div class="card-sub">${c.active === false ? "Pasif" : on ? "Çevrimiçi" : "Çevrimdışı, son görülme " + esc(agoText(c.lastSeen))}${c.email ? " · " + esc(c.email) : ""}</div></div></div>
@@ -4801,7 +5165,7 @@ function renderCouriers() {
       <div class="card-actions"><button type="button" class="btn btn-ghost btn-sm" data-act="courier-edit" data-uid="${esc(uid)}">Düzenle</button>${c.phone ? `<a class="btn btn-ghost btn-sm" href="tel:${esc(digits(c.phone))}">📞 Ara</a>` : ""}<button type="button" class="btn btn-ghost btn-sm" data-act="copy" data-text="${esc(uid)}">UID kopyala</button><button type="button" class="btn btn-danger btn-sm" data-act="courier-del" data-uid="${esc(uid)}">Kaldır</button></div>
     </article>`;
   }).join("") : `<div class="empty"><b>Henüz kurye yok</b>“Kurye ekle” ile hesap açın.</div>`)
-  + `<div class="banner info" style="grid-column:1/-1;margin:0"><b>Kurye nasıl giriş yapar?</b> Bu sayfayı telefonunda açar ve verdiğiniz e-posta ile şifreyle giriş yapar. Ekran otomatik olarak kurye moduna geçer. Pasif kuryeler giriş yapabilir ama paket göremez.</div>`;
+  + (BASE ? "" : `<div class="banner info" style="grid-column:1/-1;margin:0"><b>Kurye nasıl giriş yapar?</b> Bu sayfayı telefonunda açar ve verdiğiniz e-posta ile şifreyle giriş yapar. Ekran otomatik olarak kurye moduna geçer. Pasif kuryeler giriş yapabilir ama paket göremez.</div>`);
 }
 let secondaryAuth = null;
 function getSecondaryAuth() {
@@ -4812,7 +5176,7 @@ function getSecondaryAuth() {
 }
 function openCourierAdd() {
   openModal({ title: "Kurye ekle", saveText: "Kuryeyi ekle",
-    body: `<div class="seg" style="align-self:flex-start"><button type="button" class="on" data-act="cm-mode" data-m="new">Yeni hesap aç</button><button type="button" data-act="cm-mode" data-m="uid">Var olan hesabı ekle</button></div>
+    body: `<div class="seg ${BASE ? "hidden" : ""}" style="align-self:flex-start"><button type="button" class="on" data-act="cm-mode" data-m="new">Yeni hesap aç</button><button type="button" data-act="cm-mode" data-m="uid">Var olan hesabı ekle</button></div>
       <div class="field mb0"><label for="cmName">Kurye adı</label><input id="cmName" class="control" maxlength="40" placeholder="Örn. Ahmet"></div>
       <div class="field mb0"><label for="cmPhone">Telefon (isteğe bağlı)</label><input id="cmPhone" class="control" inputmode="tel" maxlength="20"></div>
       <div id="cmNew"><div class="field"><label for="cmEmail">Giriş e-postası</label><input id="cmEmail" class="control" type="email" autocomplete="off" placeholder="Kuryenin giriş adresi"></div>
@@ -4826,14 +5190,14 @@ function openCourierAdd() {
       if (mode === "uid") {
         uid = $("cmUidIn").value.trim();
         if (!/^[A-Za-z0-9_-]{10,128}$/.test(uid)) { toast("UID geçersiz görünüyor.", "err"); return false; }
-        if (uid === ADMIN) { toast("Yönetici hesabı kurye olarak eklenemez.", "err"); return false; }
+        if (uid === ADMIN || uid === currentUser.uid) { toast("Yönetici hesabı kurye olarak eklenemez.", "err"); return false; }
       } else {
         email = $("cmEmail").value.trim(); const pass = $("cmPass").value;
         if (!email || pass.length < 6) { toast("E-posta ve en az 6 karakterli şifre girin.", "err"); return false; }
-        try { const a2 = getSecondaryAuth(); const cred = await createUserWithEmailAndPassword(a2, email, pass); uid = cred.user.uid; await signOut(a2).catch(() => {}); }
+        try { const a2 = getSecondaryAuth(); const cred = await createUserWithEmailAndPassword(a2, email, pass); uid = cred.user.uid; if (BASE) await set(ref(getDatabase(a2.app), `uyeler/${uid}`), { rol: "kurye", isletme: shopKey(), ad: name, at: Date.now() }); await signOut(a2).catch(() => {}); }
         catch (err) { console.error(err); toast(authErr(err), "err"); return false; }
       }
-      await commit(set(ref(db, `couriers/${uid}`), clean({ ...(couriers[uid] || {}), name, phone: phone || null, email: email || couriers[uid]?.email || null, active: true, createdAt: couriers[uid]?.createdAt || Date.now() })));
+      await commit(set(dref(`couriers/${uid}`), clean({ ...(couriers[uid] || {}), name, phone: phone || null, email: email || couriers[uid]?.email || null, active: true, createdAt: couriers[uid]?.createdAt || Date.now() })));
       toast(`${name} kurye olarak eklendi.`, "ok"); return true;
     } });
 }
@@ -4846,14 +5210,14 @@ function openCourierEdit(uid) {
       <div class="hint">UID: <code>${esc(uid)}</code></div>`,
     onSave: async () => {
       const name = $("ceName").value.trim(); if (!name) { toast("Ad boş olamaz.", "err"); return false; }
-      await commit(update(ref(db, `couriers/${uid}`), { name, phone: $("cePhone").value.trim() || null, active: $("ceActive").checked }));
+      await commit(update(dref(`couriers/${uid}`), { name, phone: $("cePhone").value.trim() || null, active: $("ceActive").checked }));
       toast("Kurye güncellendi.", "ok"); return true;
     } });
 }
 async function toggleCourier(uid) {
   const c = couriers[uid]; if (!c) return;
   const next = c.active === false;
-  try { await commit(update(ref(db, `couriers/${uid}`), { active: next })); toast(`${c.name || "Kurye"} ${next ? "aktifleştirildi" : "pasife alındı"}.`); }
+  try { await commit(update(dref(`couriers/${uid}`), { active: next })); toast(`${c.name || "Kurye"} ${next ? "aktifleştirildi" : "pasife alındı"}.`); }
   catch (e) { console.error(e); toast("Güncellenemedi.", "err"); }
 }
 async function deleteCourier(uid) {
@@ -4863,7 +5227,7 @@ async function deleteCourier(uid) {
   if (!ok) return;
   const ups = { [`couriers/${uid}`]: null }; const now = Date.now();
   for (const o of act) { markSelf(o.id); Object.assign(ups, { [`orders/${o.id}/courierId`]: null, [`orders/${o.id}/courierName`]: null, [`orders/${o.id}/assignedAt`]: null, [`orders/${o.id}/pickedAt`]: null, [`orders/${o.id}/status`]: "kurye_bekliyor", [`orders/${o.id}/updatedAt`]: now }); }
-  try { await commit(update(ref(db), ups)); toast("Kurye kaldırıldı."); } catch (e) { console.error(e); toast("Kaldırılamadı.", "err"); }
+  try { await commit(update(dref(), ups)); toast("Kurye kaldırıldı."); } catch (e) { console.error(e); toast("Kaldırılamadı.", "err"); }
 }
 
 /* =========================================================
@@ -4964,7 +5328,7 @@ function closeDay() {
         byPayment: s.pay, byGroup: s.groups, byCourier: s.cour, archivedOrders: archived };
       const ups = { [`endOfDays/${now}`]: clean(rec) };
       finished.forEach(o => { ups[`orders/${o.id}`] = null; });
-      await commit(update(ref(db), ups), "Gün sonu kaydedilemedi!");
+      await commit(update(dref(), ups), "Gün sonu kaydedilemedi!");
       if (doPrint) printSlips([reportReceipt(s, "GÜN SONU (Z) RAPORU", rec.dateString)], "Z raporu");
       playSfx("kasa-gun-sonu"); toast("✓ Gün sonu arşivlendi. Yeni gün başladı.", "ok");
       showPage("eod"); return true;
@@ -5004,7 +5368,7 @@ async function deleteEod(key) {
   const n = Object.keys(rec.archivedOrders || {}).length;
   const ok = await confirmBox(`${rec.dateString || fmtDateTime(rec.timestamp || key)} gün sonu kaydı${n ? ` ve içindeki ${n} sipariş` : ""} kalıcı olarak silinsin mi? Bu işlem geri alınamaz.`, { title: "Gün sonu kaydını sil", okText: "Kalıcı olarak sil", danger: true });
   if (!ok) return;
-  try { await commit(remove(ref(db, `endOfDays/${key}`)), "Silme işlemi sunucuya gönderilemedi!"); toast("Gün sonu kaydı silindi.", "ok"); }
+  try { await commit(remove(dref(`endOfDays/${key}`)), "Silme işlemi sunucuya gönderilemedi!"); toast("Gün sonu kaydı silindi.", "ok"); }
   catch (err) { console.error(err); toast(isPerm(err) ? "Silme izni yok. Firebase kurallarında yöneticiye “endOfDays” yazma izni verin." : "Kayıt silinemedi.", "err"); }
 }
 function openDataClean() {
@@ -5027,7 +5391,7 @@ function openDataClean() {
       if (doEod) { const keys = Object.keys(eods); keys.forEach(k => { ups[`endOfDays/${k}`] = null; }); parts.push(`${keys.length} gün sonu`); }
       if (doOrders) { const keys = Object.keys(orders); keys.forEach(k => { ups[`orders/${k}`] = null; }); ups["settings/orderCounter"] = { n: 0, resetAt: now }; parts.push(`${keys.length} sipariş`); }
       if (doCust) { const keys = Object.keys(customers); keys.forEach(k => { ups[`customers/${k}`] = null; }); parts.push(`${keys.length} müşteri`); }
-      try { await commit(update(ref(db), ups), "Silme işlemi sunucuya gönderilemedi!"); }
+      try { await commit(update(dref(), ups), "Silme işlemi sunucuya gönderilemedi!"); }
       catch (err) { console.error(err); toast(isPerm(err) ? "Silme izni yok. Firebase kurallarında yöneticiye yazma izni verin." : "Silme işlemi tamamlanamadı.", "err"); return false; }
       if (doOrders) lateAlerted.clear();
       toast(`✓ Silindi: ${parts.join(", ")}.`, "ok"); return true;
@@ -5039,12 +5403,12 @@ function openDataClean() {
    ========================================================= */
 function serializeCatalog() { const out = {}; for (const [k, items] of Object.entries(catalog)) out[k] = items.map(([n, p, so]) => so ? [n, round2(p), true] : [n, round2(p)]); return out; }
 async function saveMenu() {
-  try { await commit(set(ref(db, "menu"), serializeCatalog())); return true; }
+  try { await commit(set(dref("menu"), serializeCatalog())); return true; }
   catch (e) { console.error(e); toast("Menü kaydedilemedi.", "err"); return false; }
 }
 async function saveCatOrder(order) {
   settings.catOrder = order;
-  try { await commit(set(ref(db, "settings/catOrder"), order)); } catch (e) { console.error(e); toast("Sıralama kaydedilemedi.", "err"); }
+  try { await commit(set(dref("settings/catOrder"), order)); } catch (e) { console.error(e); toast("Sıralama kaydedilemedi.", "err"); }
 }
 function renderMenu() {
   const cats = orderedCats();
@@ -5172,7 +5536,7 @@ async function saveSettings() {
   const shop = { name: $("setName").value.trim() || RESTAURANT.name, phone: $("setPhone").value.trim(), address: $("setAddr").value.trim(), city: tidy($("setCity").value, 40) || DEFAULT_SETTINGS.shop.city, district: tidy($("setDistrict").value, 40), footer: $("setFooter").value.trim() };
   const width = $("setWidth").querySelector(".on")?.dataset.w === "58" ? 58 : 80;
   const receipt = { width, copies: num($("setCopies").value) || 1, kitchen: $("setKitchen").checked, big: $("setBig").checked };
-  try { await commit(update(ref(db, "settings"), { shop, receipt })); settings.shop = shop; settings.receipt = receipt; settingsDirty = false; toast("Ayarlar kaydedildi.", "ok"); }
+  try { await commit(update(dref("settings"), { shop, receipt })); settings.shop = shop; settings.receipt = receipt; settingsDirty = false; toast("Ayarlar kaydedildi.", "ok"); }
   catch (e) { console.error(e); toast("Ayarlar kaydedilemedi.", "err"); }
 }
 
@@ -5371,6 +5735,9 @@ const ACTIONS = {
   more: () => openMore(),
   logout: () => logout(),
   forgot: () => forgotPassword(),
+  "acc-google": () => googleButton(), "acc-pick": () => { signup = null; showRolePick(); }, "acc-back": () => { signup = null; loginScreen(""); },
+  "acc-seller": () => showSignup("satici"), "acc-courier": () => showSignup("kurye"), "acc-retry": () => { if (auth.currentUser) openAccount(auth.currentUser); }, "acc-leave": () => leaveAccount(), "acc-change": () => changeShop(),
+  "join-yes": el => approveCourier(el.dataset.uid), "join-no": el => rejectCourier(el.dataset.uid), "join-code": () => makeCode(),
   "sound-toggle": () => toggleSound(),
   notif: () => askNotif(true),
   wakelock: () => setWake(!wantWake),
@@ -5539,7 +5906,7 @@ function hostOrder(o) {
 function feedHost() {
   if (!HOST) return;
   let state = "signedout";
-  if (currentUser) state = !isAdmin ? "courier" : ordersError ? "error" : firstOrders || !eodsLoaded ? "loading" : "ready";
+  if (currentUser && member && !$("app").classList.contains("hidden")) state = !isAdmin ? "courier" : ordersError ? "error" : firstOrders || !eodsLoaded ? "loading" : "ready";
   const list = new Map();
   if (state === "ready") {
     for (const o of todaysOrders()) list.set(o.id, o);
@@ -5553,6 +5920,8 @@ if (HOST) {
     if (a && HOST.openUrl(a.href)) e.preventDefault();
   });
   HOST.connect({
+    google: (token, force) => googleIn(token, force),
+    who: () => googleWho(),
     showPage: p => { if (currentUser) showPage(p); },
     setStatus: (id, status) => adminSetStatus(id, status),
     assign: (id, uid) => adminAssign(id, uid),
@@ -5580,7 +5949,7 @@ if (HOST) {
     },
     syncCounter: n => {
       if (!isAdmin || !connected || (orderCounter && num(orderCounter.n) === n && num(orderCounter.resetAt) >= dayStartOf())) return;
-      set(ref(db, "settings/orderCounter"), { n, resetAt: Date.now() }).catch(e => console.warn("Sayaç yazılamadı", e));
+      set(dref("settings/orderCounter"), { n, resetAt: Date.now() }).catch(e => console.warn("Sayaç yazılamadı", e));
     }
   });
 }
@@ -5589,7 +5958,7 @@ if (HOST) {
 </html></script>
 
   <script>
-    const UI_VERSION = "1.24.0";
+    const UI_VERSION = "1.25.0";
 
     /* =========================================================
        FEROPOS MOBİL
@@ -5637,7 +6006,7 @@ if (HOST) {
         const iv = crypto.getRandomValues(new Uint8Array(12));
         return { iv, data: await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await cryptoKey(), new TextEncoder().encode(JSON.stringify(value))) };
       };
-      const SEALED = ["pages", "aiConfig"];   // Anahtar içeren kayıtlar
+      const SEALED = ["pages", "aiConfig", "googleAccount"];   // Anahtar içeren kayıtlar
       const unseal = async box => JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: box.iv }, await cryptoKey(), box.data)));
 
       return {
@@ -6173,7 +6542,7 @@ if (HOST) {
       return `
         <div class="${paneCard}">
           <h2 class="text-base font-extrabold text-gray-900">FeroPos'u telefonda kullanın</h2>
-          <p class="mt-1 ${text}">Bilgisayar kapalıyken bile telefondan sipariş kabul eder, geçmişe bakar, restoranı açıp kapatırsınız. API anahtarları telefonda şifreli durur, internette bir yerde saklanmaz.</p>
+          <p class="mt-1 ${text}">Bilgisayar kapalıyken bile telefondan sipariş kabul eder, geçmişe bakar, restoranı açıp kapatırsınız. API anahtarları telefonda şifreli durur. Google hesabınızla giriş yaptıysanız telefonda da aynı hesapla girin, karekoda gerek kalmaz.</p>
           <ol class="mt-4 space-y-5">
             ${step(1, "Bir kez: telefon adresini oluşturun", `
               <ol class="mt-1 list-disc pl-5 space-y-0.5 ${text}">
@@ -6233,7 +6602,8 @@ if (HOST) {
           <ol class="mt-4 list-decimal pl-5 space-y-1.5 ${line}"><li>Bilgisayarda <b>Ayarlar → Mobil</b> sayfasını açın.</li><li><b>Telefona aktar</b>'a basın.</li><li>Aşağıdaki düğmeyle ekrandaki karekodu okutun.</li></ol>
           <div class="mt-4 grid">${paneBtn("data-mob-scan", "Karekodu okut", isInstalled() || !isIos)}</div>
           <p class="mt-3 text-xs text-gray-600">Anahtarlar bu telefonda şifreli saklanır.</p>
-        </div>`;
+        </div>
+        <div class="mt-4">${accountHtml()}</div>`;
 
       const sw = (attr, on, title, sub) => `
         <button type="button" role="switch" aria-checked="${on}" ${attr} class="w-full min-h-[56px] py-2.5 flex items-center justify-between gap-4 text-left ${on ? "is-on" : ""}">
@@ -6248,6 +6618,7 @@ if (HOST) {
           <div class="mt-2 grid">${paneBtn("data-mob-scan", "Karekodu yeniden okut", false)}</div>
           ${installSteps}
         </div>
+        <div class="mt-4">${accountHtml()}</div>
         <div class="mt-4 ${paneCard} !py-2 divide-y divide-gray-100">
           ${sw('data-mob-sw="sound"', onlineOrderConfig.sound !== false, "Yeni sipariş sesi", isIos ? "FeroPos açıkken çalar. iPhone sessizdeyse duyulmayabilir." : "FeroPos ekranda açıkken çalar.")}
           ${sw('data-mob-sw="answer"', answersHere(), "Onay ve hazır", "Kapalıyken bu telefondan onay ve hazır gönderilmez.")}
@@ -6358,11 +6729,13 @@ if (HOST) {
     function lsSet(key, value) {
       try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
     }
-    async function persistKey(key, value) {
+    async function persistKey(key, value, restored = false) {
+      if (cloud.restoring && !restored) return;     // Yedek yüklenirken eski ayar üstüne yazılmasın
       if (!MOBIL) lsSet("feropos_" + key, value);   // Telefonda anahtarlar açık yazıyla durmasın
       if (window.electronAPI && typeof window.electronAPI.storageSet === "function") {
         try { await window.electronAPI.storageSet(key, value); } catch {}
       }
+      backupSoon(key);
     }
     function esc(v) {
       return String(v ?? "").replace(/[&<>"']/g, c => ({
@@ -9754,6 +10127,7 @@ if (HOST) {
         }
         phoneChanged();
       },
+      googleLogin: () => googleFromFrame("jet"),
       nextNo: () => (MOBIL ? 0 : lastDayNumber() + 1),   // Telefonda FeroJet, buluttaki ortak sayacı kullanır
       print(blocks, title, cssFor, kind = "receipt") {
         if (MOBIL) { toast("Telefondan fiş basılmaz, gerekirse bilgisayardan yazdırın.", "warn"); return Promise.resolve(false); }
@@ -9777,12 +10151,12 @@ if (HOST) {
        FEROFINANS: kasa, borç, alacak ve gider takibi
        Aşağıdaki gömülü sayfada, kendi Firebase hesabıyla çalışır. Ana ekrana yalnızca özetini verir.
        ========================================================= */
-    const financeApp = { state: "loading", sum: null, connected: false, retry: null };   // loading | ready | signedout | error
+    const financeApp = { state: "loading", sum: null, connected: false, app: null, retry: null };   // loading | ready | signedout | error
     let financeShown = false;            // Ana ekrandaki tutarlar; tezgâhtaki ekranda görünmesin diye kapalı başlar
 
     function mountFinanceApp() {
       clearTimeout(financeApp.retry);
-      Object.assign(financeApp, { state: "loading", sum: null, connected: false });
+      Object.assign(financeApp, { state: "loading", sum: null, connected: false, app: null });
       const frame = document.createElement("iframe");
       frame.id = "financeFrame";
       frame.title = "FeroFinans";
@@ -9800,17 +10174,19 @@ if (HOST) {
     }
     window.FeroFinansHost = {
       mobile: MOBIL,
-      connect() { financeApp.connected = true; guardPage(document.getElementById("financeFrame").contentDocument); },
+      connect(app) { Object.assign(financeApp, { connected: true, app }); guardPage(document.getElementById("financeFrame").contentDocument); },
       feed({ state, ...sum }) {
         Object.assign(financeApp, { state, sum: state === "ready" ? sum : null });
         financeChanged();
-      }
+      },
+      googleLogin: () => googleFromFrame("finance"), clearForRelink: () => clearForRelink(), relinked: () => relinkAccount()
     };
     function financeChanged() {
       const failed = financeApp.state === "error" && !financeApp.connected;   // Bağlandıysa hatayı kendi ekranında gösterir
       document.getElementById("financeError").classList.toggle("hidden", !failed);
       document.getElementById("financeFrameWrap").classList.toggle("hidden", failed);
       renderFinanceSummary();
+      renderAccount();
     }
     function renderFinanceSummary() {
       const { state, sum } = financeApp;
@@ -9839,6 +10215,7 @@ if (HOST) {
       document.getElementById("courierFrameWrap").classList.toggle("hidden", phone.state === "error");
       renderHomeDashboard();
       refreshOrderScreens();
+      renderAccount();
     }
 
     function phoneStatusOf(o) {
@@ -12050,7 +12427,7 @@ if (HOST) {
     }
 
     /* ---------- Yapay zekâyla cevap ----------
-       Google Gemini, kullanıcının kendi ücretsiz anahtarıyla. Anahtar yalnızca bu cihazda durur; telefondan istek doğrudan Google'a gider.
+       Google Gemini, kullanıcının kendi ücretsiz anahtarıyla. Anahtar bu cihazda ve kullanıcının kendi yedeğinde durur; telefondan istek doğrudan Google'a gider.
        Yalnızca yorum metni, puanlar, ürün adları ve restoran adı gönderilir. Cevabı kullanıcı görüp kendisi gönderir. */
     const AI_BASE = "https://generativelanguage.googleapis.com/v1beta/";
     const AI_KEY_PAGE = "https://aistudio.google.com/apikey";
@@ -12165,7 +12542,7 @@ Kurallar:
           ${step(1, `Google hesabınızla giriş yapıp <b>Create API key</b> düğmesine basın.<button type="button" data-ai-open class="${light} mt-2 w-full">Google'ın anahtar sayfasını aç</button>`)}
           ${step(2, `<label for="aiKeyInput">Çıkan anahtarı kopyalayıp buraya yapıştırın.</label><input id="aiKeyInput" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(v.typed || "")}" ${v.busy ? "disabled" : ""} class="mt-2 w-full h-12 px-4 rounded-xl border border-gray-300 text-[16px] text-[#1f3247]">`)}
         </ol>${error}
-        <p class="rp-note mt-4">Anahtar bu cihazda saklanır, kimseyle paylaşmayın. Telefonu karekodla bağlarsanız ona da geçer. Google'a yorum metni, puanlar, ürün adları ve restoran adı gider; ücretsiz kullanımda Google bunları ürünlerini geliştirmek için kullanabilir. Müşteri adı ve sipariş numarası gönderilmez.</p>
+        <p class="rp-note mt-4">Anahtar bu cihazda saklanır, kimseyle paylaşmayın. ${account ? "Google hesabınıza da yedeklenir. " : ""}Telefonu karekodla bağlarsanız ona da geçer. Google'a yorum metni, puanlar, ürün adları ve restoran adı gider; ücretsiz kullanımda Google bunları ürünlerini geliştirmek için kullanabilir. Müşteri adı ve sipariş numarası gönderilmez.</p>
         <div class="mt-4 flex flex-wrap gap-2"><button type="submit" ${v.busy ? "disabled" : ""} class="${main} grow">${v.busy ? "Deneniyor..." : "Kaydet ve dene"}</button><button type="button" data-ai-back class="${light}">Vazgeç</button>${aiConfig.key ? `<button type="button" data-ai-remove class="min-h-[48px] px-4 rounded-xl text-sm font-bold bg-white border border-red-300 hover:bg-red-50 text-red-700">Kapat ve anahtarı sil</button>` : ""}</div></form>`;
     }
 
@@ -12689,6 +13066,8 @@ Kurallar:
       fiscalNextAt = 0;
       renderUiPreview();
       renderMobilePane();
+      renderAccount();
+      if (account && !cloud.devices && !cloud.listError && (MOBIL || activeSettingsTab === "account")) loadDevices();
     }
 
     function updateSettingsIndicatorDots() {
@@ -13592,6 +13971,7 @@ Kurallar:
       if (!document.getElementById("confirmModal").classList.contains("hidden")) return;
       if (!document.getElementById("cancelOrderModal").classList.contains("hidden")) return closeCancelModal();
       if (!document.getElementById("replyModal").classList.contains("hidden")) return closeReply();
+      if (!document.getElementById("loginModal").classList.contains("hidden")) return cancelLogin();
       if (!document.getElementById("callModal").classList.contains("hidden")) return closeCallModal();
       if (!document.getElementById("courierPickModal").classList.contains("hidden")) return closeCourierPick();
       if (currentView === "order") navigateTo("orders");   // Diğer sayfalarda Esc sayfadan çıkarmaz
@@ -13607,6 +13987,7 @@ Kurallar:
     bindFiscalSettings();
     bindReport();
     bindWatch();
+    bindAccount();
 
     document.getElementById("duplicatePageBtn").addEventListener("click", async () => {
       const cur = getActivePage();
@@ -13935,6 +14316,517 @@ Kurallar:
     updateClock();
 
     /* =========================================================
+       GOOGLE HESABI VE YEDEK
+       Giriş, bilgisayarın tarayıcısındaki giriş sayfasında yapılır (Google, program pencerelerinde girişe izin vermez).
+       Sonuç uçtan uca şifreli gelir. Aynı Google hesabı FeroFinans ve FeroJet'e de bağlanır; eski hesapların
+       kaydı yerinde kalır, yalnızca Google ile de açılabilir hale gelir.
+       Yedek, kullanıcının kendi kimliğiyle Firestore'a yazılır: her bilgisayar kendi yedeğini tutar, birbirinin üstüne yazmaz.
+       ========================================================= */
+    const CLOUD = {
+      project: "finanshayal", key: "AIzaSyC_hO0JmWpHQnaGl-Zio1y5_HkBw6cWMuY", rtdb: "https://finanshayal-default-rtdb.europe-west1.firebasedatabase.app",
+      page: "https://hayalpide.github.io/hayalpide2/giris.html"
+    };
+    const CLOUD_ROOT = `projects/${CLOUD.project}/databases/(default)/documents`, CLOUD_DOCS = `https://firestore.googleapis.com/v1/${CLOUD_ROOT}`;
+    const LOGIN_MS = 10 * 60 * 1000, PART_BYTES = 700 * 1024, SEEN_MS = 10 * 60 * 1000;
+    const BACKUP_SKIP = ["googleAccount", "deviceInfo", "lastPollAt", "lastPage", "keepAwake", "phoneSignedInOnce"];   // Bu cihaza özel
+    const BACKUP_RECORDS = ["history", "customerLedger", "historyScopes", "printedIds", "orderReceiptPrintedIds", "kitchenPrintedIds", "fiscalRecords", "orderNumbers", "phoneReadyIds"];   // Sık değişen kayıtlar
+    const BACKUP_LOCAL = ["hp_printOnCreate", "hp_sound", "hp_vibrate", "hp_orderType"];   // FeroJet'in bu bilgisayardaki ayarları
+    let account = null;      // { uid, email, name, refresh }
+    let deviceInfo = null;   // { id, name }
+    const cloud = {
+      token: "", until: 0, login: null, proof: null, frames: { finance: null, jet: null }, devices: null, listError: "", busy: "", restoring: false, lost: false,
+      saves: { ayar: { at: 0, hash: "", error: "", timer: null }, kayit: { at: 0, hash: "", error: "", timer: null } }
+    };
+    const canBackup = () => !MOBIL && typeof window.electronAPI?.storageGetAll === "function";
+
+    async function webCall(url, { method = "GET", headers = {}, body, timeoutMs = 25000 } = {}) {
+      const text = body === undefined || typeof body === "string" ? body : JSON.stringify(body);
+      const head = { ...(text !== undefined && typeof body !== "string" ? { "Content-Type": "application/json" } : {}), ...headers };
+      if (!MOBIL && window.electronAPI?.httpRequest) {
+        const res = (await window.electronAPI.httpRequest({ url, method, headers: head, body: text, timeoutMs })) || {};
+        return { status: Number(res.status) || 0, json: res.json || null };
+      }
+      const stop = new AbortController(), timer = setTimeout(() => stop.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { method, headers: head, body: text, signal: stop.signal, credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store" });
+        return { status: res.status, json: await res.json().catch(() => null) };
+      } catch { return { status: 0, json: null }; }
+      finally { clearTimeout(timer); }
+    }
+    const NO_DATABASE = /database \S+ does not exist|has not been used|it is disabled/i;
+    function cloudError(res, what) {
+      const why = String((Array.isArray(res.json) ? res.json[0] : res.json)?.error?.message || res.json?.error || "");
+      const text = res.status === 0 ? "İnternet bağlantısı yok."
+        : /OPERATION_NOT_ALLOWED|CONFIGURATION_NOT_FOUND/.test(why) ? "Firebase'de Google ile giriş kapalı."
+        : /TOKEN_EXPIRED|USER_NOT_FOUND|INVALID_REFRESH_TOKEN|USER_DISABLED/.test(why) ? "Google oturumu sona ermiş, yeniden giriş yapın."
+        : what === "docs" && NO_DATABASE.test(why) ? "Firestore veritabanı henüz oluşturulmamış."
+        : what === "docs" && res.status === 404 ? "Yedek bulunamadı."
+        : what === "docs" && res.status === 403 ? "Firestore kuralları izin vermiyor. Kurulumdaki kuralları yapıştırıp yayınlayın."
+        : res.status === 429 ? "Google'ın günlük ücretsiz sınırı doldu, yarın yenilenir."
+        : `Google cevap vermedi (${res.status}). ${why.slice(0, 120)}`.trim();
+      return Object.assign(new Error(text), { status: res.status, why });
+    }
+
+    /* ---------- Kimlik ---------- */
+    async function authCall(name, body) {
+      const res = await webCall(`https://identitytoolkit.googleapis.com/v1/accounts:${name}?key=${CLOUD.key}`, { method: "POST", body });
+      if (res.status !== 200) throw cloudError(res, "auth");
+      return res.json;
+    }
+    const signInWithGoogle = google => authCall("signInWithIdp", { postBody: `id_token=${encodeURIComponent(google)}&providerId=google.com`, requestUri: "http://localhost", returnSecureToken: true, returnIdpCredential: false });
+    function setSession(r) { Object.assign(cloud, { token: r.idToken, until: Date.now() + (Number(r.expiresIn) || 3600) * 1000, lost: false }); }
+    async function cloudToken() {
+      if (!account) throw new Error("Google hesabı bağlı değil.");
+      if (cloud.token && cloud.until - Date.now() > 60000) return cloud.token;
+      const uid = account.uid;
+      const res = await webCall(`https://securetoken.googleapis.com/v1/token?key=${CLOUD.key}`, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(account.refresh)}` });
+      if (res.status !== 200) {
+        if (res.status === 400 && account?.uid === uid) { cloud.lost = true; renderAccount(); }
+        throw cloudError(res, "auth");
+      }
+      if (account?.uid !== uid) throw new Error("Google hesabı değişti.");
+      setSession({ idToken: res.json.id_token, expiresIn: res.json.expires_in });
+      if (res.json.refresh_token && res.json.refresh_token !== account.refresh) saveAccount({ ...account, refresh: res.json.refresh_token });
+      return cloud.token;
+    }
+    function saveAccount(next) { account = next; return persistKey("googleAccount", account); }
+
+    /* ---------- Belgeler ---------- */
+    const toFields = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === "number" ? { integerValue: String(Math.round(v)) } : v instanceof Uint8Array ? { bytesValue: toBase64(v) } : { stringValue: String(v) }]));
+    const fromFields = f => Object.fromEntries(Object.entries(f || {}).map(([k, v]) => [k, "integerValue" in v ? Number(v.integerValue) : v.bytesValue ?? v.stringValue ?? v.timestampValue ?? ""]));
+    function toBase64(u8) { let s = ""; for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode(...u8.subarray(i, i + 32768)); return btoa(s); }
+    const fromBase64 = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+    async function docsCall(path, opts = {}) {
+      const res = await webCall(`${CLOUD_DOCS}${path}`, { ...opts, headers: { Authorization: `Bearer ${await cloudToken()}` }, timeoutMs: 60000 });
+      if (res.status !== 200) throw cloudError(res, "docs");
+      return res.json;
+    }
+    const devicePath = id => `yedekler/${account.uid}/cihazlar/${id}`;
+    const writeDoc = (path, data, only) => ({ update: { name: `${CLOUD_ROOT}/${path}`, fields: toFields(data) }, ...(only ? { updateMask: { fieldPaths: Object.keys(data) } } : {}) });
+
+    /* ---------- Yedekleme ---------- */
+    async function zip(obj) {
+      const stream = new Blob([JSON.stringify(obj)]).stream().pipeThrough(new CompressionStream("gzip"));
+      return new Uint8Array(await new Response(stream).arrayBuffer());
+    }
+    async function unzip(u8) { return JSON.parse(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream("gzip"))).text()); }
+    async function hashOf(obj) { return [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(obj))))].slice(0, 12).map(b => b.toString(16).padStart(2, "0")).join(""); }
+
+    async function collectBackup(kind) {
+      const all = (await window.electronAPI.storageGetAll()) || {}, kv = {};
+      for (const key of Object.keys(all).sort()) if (!BACKUP_SKIP.includes(key) && BACKUP_RECORDS.includes(key) === (kind === "kayit")) kv[key] = all[key];
+      const out = { surum: 1, kv };
+      if (kind === "ayar") out.yerel = Object.fromEntries(BACKUP_LOCAL.map(k => [k, localStorage.getItem(k)]).filter(([, v]) => v !== null));
+      else {
+        for (const k of ["printedIds", "orderReceiptPrintedIds", "kitchenPrintedIds"]) if (Array.isArray(kv[k])) kv[k] = kv[k].slice(-400);
+        out.cevaplar = (await watchDb.get("snap", "replies")) || {};
+        out.hareketler = (await watchDb.read(Date.now() - WATCH_KEEP_DAYS * DAY_MS, Date.now())) || [];
+      }
+      return out;
+    }
+    // Kurulum yapılmamış bir programın boş ayarları yedek sayılmaz
+    const isSetUp = () => pages.some(hasApiCreds);
+    async function saveBackup(kind, force = false) {
+      const s = cloud.saves[kind];
+      clearTimeout(s.timer);
+      s.timer = null;
+      if (!account || !canBackup() || cloud.restoring || cloud.lost || !isSetUp()) return false;
+      const uid = account.uid;
+      try {
+        const data = await collectBackup(kind), hash = await hashOf(data);
+        if (!force && s.hash === hash) return true;
+        const box = await zip(data), now = Date.now(), parts = Math.max(1, Math.ceil(box.length / PART_BYTES));
+        if (parts > 12) throw new Error("Yedek çok büyük, kaydedilemedi.");
+        const part = i => box.subarray(i * PART_BYTES, (i + 1) * PART_BYTES), path = devicePath(deviceInfo.id);
+        const slots = [kind], meta = { ad: deviceInfo.name, goruldu: now, [`${kind}At`]: now, [`${kind}N`]: parts };
+        if (kind === "ayar") {
+          const day = `gun${new Date(now).getDay()}`;   // Son yedi günün ayarları da durur
+          Object.assign(meta, { restoranlar: pages.filter(hasApiCreds).map(p => toTurkishUpper(p.brandName || "RESTORAN")).join(", ").slice(0, 300), [`${day}At`]: now, [`${day}N`]: parts });
+          slots.push(day);
+        }
+        const send = writes => docsCall(":commit", { method: "POST", body: { writes } });
+        // Parçalar önce, künye en son yazılır; yarıda kalan yedek görünmez
+        for (const slot of slots) for (let i = 0; i < parts; i++) await send([writeDoc(`${path}/parca/${slot}-${i}`, { v: part(i) })]);
+        if (account?.uid !== uid) return false;
+        await send([writeDoc(path, meta, true)]);
+        Object.assign(s, { at: now, hash, error: "" });
+        renderAccount();
+        return true;
+      } catch (err) {
+        s.error = err.message;
+        if (!s.timer) s.timer = setTimeout(() => saveBackup(kind), 5 * 60 * 1000);
+        renderAccount();
+        return false;
+      }
+    }
+    function backupSoon(key) {
+      if (!account || !canBackup() || cloud.restoring || BACKUP_SKIP.includes(key)) return;
+      const kind = BACKUP_RECORDS.includes(key) ? "kayit" : "ayar", s = cloud.saves[kind];
+      if (kind === "ayar") { clearTimeout(s.timer); s.timer = setTimeout(() => saveBackup("ayar"), 45 * 1000); }
+      else s.timer ||= setTimeout(() => saveBackup("kayit"), 30 * 60 * 1000);
+    }
+    async function markSeen() {
+      if (!account || !canBackup() || cloud.lost || !cloud.saves.ayar.at) return;
+      await docsCall(":commit", { method: "POST", body: { writes: [writeDoc(devicePath(deviceInfo.id), { goruldu: Date.now() }, true)] } }).catch(() => {});
+    }
+
+    async function loadDevices() {
+      if (!account) return [];
+      try {
+        const json = await docsCall(`/yedekler/${account.uid}/cihazlar?pageSize=50`);
+        cloud.devices = (json?.documents || []).map(d => ({ id: d.name.split("/").pop(), ...fromFields(d.fields) })).filter(d => d.ayarAt).sort((a, b) => b.ayarAt - a.ayarAt);
+        cloud.listError = "";
+      } catch (err) { cloud.listError = err.message; }
+      renderAccount();
+      return cloud.devices || [];
+    }
+    async function readBackup(dev, slot) {
+      const parts = [];
+      for (let i = 0; i < dev[`${slot}N`]; i++) parts.push(fromBase64(fromFields((await docsCall(`/${devicePath(dev.id)}/parca/${slot}-${i}`)).fields).v || ""));
+      return unzip(new Uint8Array(await new Blob(parts).arrayBuffer()));
+    }
+    const whenText = at => `${new Date(at).toLocaleDateString("tr-TR", { day: "numeric", month: "long" })} ${fmtHm(at)}`;
+    const otherIsOn = dev => dev.id !== deviceInfo?.id && Date.now() - (dev.goruldu || 0) < 25 * 60 * 1000;
+
+    async function restoreBackup(dev, slot = "ayar") {
+      if (cloud.busy) return;
+      const twin = otherIsOn(dev);
+      const ok = await openConfirmModal({
+        title: "Yedek geri yüklensin mi?", okText: "Geri yükle",
+        message: `${dev.ad || "Bilgisayar"} yedeği, ${whenText(dev[`${slot}At`])}. ${dev.restoranlar || ""}. ${isSetUp() ? "Bu bilgisayardaki ayarların yerine geçer; şimdiki ayarlar önce ayrıca yedeklenir. " : ""}${twin ? "O bilgisayar şu an açık görünüyor. Fişler ve yazarkasa iki kez çalışmasın diye bu bilgisayarda otomatik onay, otomatik fiş ve yazarkasa kapalı gelir." : ""}`
+      });
+      if (!ok) return;
+      cloud.busy = "restore";
+      renderAccount();
+      try {
+        if (isSetUp() && !(await saveBackup("ayar", true))) throw new Error(cloud.saves.ayar.error || "Şimdiki ayarlar yedeklenemedi.");
+        const main = await readBackup(dev, slot), kv = { ...main.kv };
+        if (!Array.isArray(kv.pages) || !kv.pages.length) throw new Error("Yedekte restoran bulunamadı.");
+        let records = null;
+        if (dev.kayitN) records = await readBackup(dev, "kayit").catch(() => null);
+        if (twin) {
+          kv.onlineOrderConfig = { ...kv.onlineOrderConfig, autoAccept: false, autoPrintOrderReceipt: false, autoPrintCouponReceipt: false, autoPrintKitchen: false };
+          if (kv.fiscalConfig) kv.fiscalConfig = { ...kv.fiscalConfig, enabled: false };
+        }
+        pages.forEach(p => stopPagePolling(p.id, false));
+        cloud.restoring = true;   // Buradan sonra program kendi eski ayarını yazamaz
+        for (const [key, value] of Object.entries({ ...(records?.kv || {}), ...kv })) if (!BACKUP_SKIP.includes(key)) await persistKey(key, value, true);
+        for (const key of BACKUP_LOCAL) if (typeof main.yerel?.[key] === "string") localStorage.setItem(key, main.yerel[key]);
+        if (records?.cevaplar) await watchDb.put("snap", "replies", records.cevaplar);
+        for (const row of records?.hareketler || []) await watchDb.run("log", "readwrite", st => st.put(row));
+        await wait(400);          // Tarayıcı kaydı diske yazsın
+        location.reload();
+      } catch (err) {
+        Object.assign(cloud, { busy: "", restoring: false });
+        renderAccount();
+        toast(err.message, "err");
+      }
+    }
+    // Telefona yalnızca restoranlar, yapay zekâ anahtarı ve hazır cevaplar gelir
+    async function restoreToPhone(dev) {
+      cloud.busy = "restore";
+      renderAccount();
+      try {
+        const { kv } = await readBackup(dev, "ayar");
+        const list = (kv.pages || []).filter(hasApiCreds).map(p => Object.fromEntries(TRANSFER_FIELDS.map(f => [f, String(p[f] ?? "").trim()])));
+        if (!list.length) throw new Error("Yedekte restoran bulunamadı.");
+        if (Array.isArray(kv.replyTemplates)) { loadReplyTemplates(kv.replyTemplates); await persistKey("replyTemplates", replyTemplates); }
+        await importTransfer({ prep: Number(kv.onlineOrderConfig?.prepMinutes) || 20, list, aiKey: cleanAiKey(kv.aiConfig?.key) });
+      } catch (err) { toast(err.message, "err"); }
+      cloud.busy = "";
+      renderAccount();
+    }
+
+    /* ---------- Giriş ---------- */
+    const hexOf = u8 => [...u8].map(b => b.toString(16).padStart(2, "0")).join("");
+    async function startGoogleLogin() {
+      cancelLogin();
+      const login = cloud.login = { state: "wait", until: Date.now() + LOGIN_MS, code: "", url: "", error: "" };
+      document.getElementById("loginModal").classList.remove("hidden");
+      renderLogin();
+      try {
+        const sid = hexOf(crypto.getRandomValues(new Uint8Array(16)));
+        const pair = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, false, ["deriveKey"]);
+        const pub = toBase64(new Uint8Array(await crypto.subtle.exportKey("raw", pair.publicKey))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+        const mark = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(sid + pub)));
+        const no = String(((mark[0] << 16) | (mark[1] << 8) | mark[2]) % 10000).padStart(4, "0");
+        const hint = account?.email || (await frameWho("finance"))?.email || "";
+        Object.assign(login, { sid, key: pair.privateKey, code: `${no.slice(0, 2)} ${no.slice(2)}`, url: `${CLOUD.page}#s=${sid}&k=${pub}${hint ? `&e=${encodeURIComponent(hint)}` : ""}` });
+      } catch { login.error = "Bu cihazda güvenli giriş başlatılamadı."; }
+      if (cloud.login !== login) return;
+      renderLogin();
+      if (login.error) return;
+      if (!MOBIL) window.electronAPI?.openExternalUrl?.(login.url);   // Telefonda kullanıcı bağlantıya kendisi dokunur
+      while (cloud.login === login && login.state === "wait") {
+        if (Date.now() > login.until) { login.error = "Süre doldu. Yeniden deneyin."; login.state = "error"; break; }
+        const res = await webCall(`${CLOUD_DOCS}/girisler/${login.sid}?key=${CLOUD.key}`, { timeoutMs: 10000 });
+        if (cloud.login !== login) return;
+        if (res.status === 200) {
+          webCall(`${CLOUD_DOCS}/girisler/${login.sid}?key=${CLOUD.key}`, { method: "DELETE" });
+          try {
+            const f = fromFields(res.json.fields);
+            const theirs = await crypto.subtle.importKey("raw", fromBase64(f.k), { name: "ECDH", namedCurve: "P-256" }, false, []);
+            const key = await crypto.subtle.deriveKey({ name: "ECDH", public: theirs }, login.key, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+            const data = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromBase64(f.iv) }, key, fromBase64(f.d))));
+            const card = JSON.parse(new TextDecoder().decode(fromBase64(data.google.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))));
+            await askLinks(login, { google: data.google, email: card.email || data.email || "", name: card.name || data.name || "" });   // Eski hesabın değil, Google'ın adresi görünür
+          } catch (err) { Object.assign(login, { state: "error", error: err.status !== undefined ? err.message : "Giriş bilgisi okunamadı. Yeniden deneyin." }); }
+          break;
+        }
+        if (res.status === 403 || (res.status === 404 && NO_DATABASE.test(String(res.json?.error?.message || "")))) { Object.assign(login, { state: "error", error: cloudError(res, "docs").message }); break; }
+        await wait(2000);
+      }
+      if (cloud.login === login) renderLogin();
+    }
+    function cancelLogin() {
+      cloud.login = null;
+      document.getElementById("loginModal").classList.add("hidden");
+      document.getElementById("loginBody").innerHTML = "";
+    }
+
+    /* ---------- FeroFinans ve FeroJet ---------- */
+    const frameApp = name => (name === "finance" ? financeApp.app : phone.app);
+    async function frameWho(name) { try { return (await frameApp(name)?.who?.()) || null; } catch { return null; } }
+    async function waitFrame(name) {
+      if (name === "finance" && !financeApp.app && !document.getElementById("financeFrame")) mountFinanceApp();
+      for (let i = 0; i < 40 && !frameApp(name); i++) await wait(500);
+      return frameApp(name);
+    }
+    // Açık bir eski hesap varsa Google hesabı ona bağlanmadan önce sorulur
+    async function askLinks(login, data) {
+      const who = { finance: await frameWho("finance"), jet: await frameWho("jet") };
+      Object.assign(login, { data, who });
+      const fresh = x => x && !x.google;
+      if (fresh(who.finance) || fresh(who.jet)) { login.state = "confirm"; return; }
+      await finishLogin(login);
+    }
+    async function finishLogin(login) {
+      login.state = "busy";
+      renderLogin();
+      try {
+        const google = login.data.google;
+        cloud.proof = { token: google, until: Date.now() + 50 * 60 * 1000 };
+        const old = login.who.finance;
+        let r = await signInWithGoogle(google);
+        if (old && old.uid !== r.localId && !old.google && await isEmptyAccount(r)) {
+          // Giriş sayfası yeni ve boş bir hesap açtı; eski FeroFinans hesabı Google'a bağlansın diye kaldırılır
+          await authCall("delete", { idToken: r.idToken });
+          cloud.frames.finance = await frameSignIn("finance");
+          r = await signInWithGoogle(google);
+        }
+        setSession(r);
+        Object.assign(cloud, { devices: null, listError: "" });
+        for (const s of Object.values(cloud.saves)) { clearTimeout(s.timer); Object.assign(s, { at: 0, hash: "", error: "", timer: null }); }
+        await saveAccount({ uid: r.localId, email: login.data.email || r.email, name: login.data.name || r.displayName || "", refresh: r.refreshToken });
+        if (cloud.login === login) cancelLogin();
+        renderAccount();
+        toast(`${account.email} ile giriş yapıldı.`, "ok");
+        await Promise.all(["finance", "jet"].map(async name => { if (!cloud.frames[name]?.linked) cloud.frames[name] = await frameSignIn(name); renderAccount(); }));
+        await afterLogin();
+      } catch (err) { Object.assign(login, { state: "error", error: err.message }); if (cloud.login === login) renderLogin(); }
+    }
+    async function isEmptyAccount(r) {
+      const user = (await authCall("lookup", { idToken: r.idToken })).users?.[0];
+      if (!user || (user.providerUserInfo || []).some(p => p.providerId !== "google.com")) return false;
+      const isNew = Date.now() - Number(user.createdAt) < 30 * 60 * 1000;
+      const res = await webCall(`${CLOUD.rtdb}/users/${r.localId}.json?shallow=true&auth=${encodeURIComponent(r.idToken)}`);
+      if (res.status !== 200) return isNew && [401, 403].includes(res.status);   // Az önce açılan hesapta kayıt olamaz
+      if (res.json || isNew) return !res.json;
+      const list = await webCall(`${CLOUD_DOCS}/yedekler/${r.localId}/cihazlar?pageSize=1`, { headers: { Authorization: `Bearer ${r.idToken}` } });
+      return list.status === 200 && !list.json?.documents?.length;                 // İçinde yedek olan hesap kaldırılmaz
+    }
+    async function frameSignIn(name, force = false) {
+      if (!cloud.proof || cloud.proof.until < Date.now()) return { state: "error", message: "Yeniden Google ile giriş yapın." };
+      const app = await waitFrame(name);
+      if (!app?.google) return { state: "error", message: "Açılamadı, internet bağlantınızı kontrol edin." };
+      try { return await app.google(cloud.proof.token, force); } catch (err) { return { state: "error", message: String(err?.message || err) }; }
+    }
+    // Gömülü programların giriş ekranındaki "Google ile giriş yap" düğmesi
+    async function googleFromFrame(name) {
+      if (!account || !cloud.proof || cloud.proof.until < Date.now()) return startGoogleLogin();
+      cloud.frames[name] = await frameSignIn(name);
+      renderAccount();
+      if (cloud.frames[name].state === "error") toast(cloud.frames[name].message, "err");
+    }
+    async function afterLogin() {
+      const list = await loadDevices();
+      if (MOBIL) {
+        if (list.length && !isSetUp()) await restoreToPhone(list[0]);
+        else if (list.length && !aiConfig.key) {
+          const kv = (await readBackup(list[0], "ayar").catch(() => null))?.kv;
+          if (cleanAiKey(kv?.aiConfig?.key)) setAiConfig({ key: cleanAiKey(kv.aiConfig.key) });
+        }
+        return renderAccount();
+      }
+      if (!canBackup()) return;
+      if (!deviceInfo) await setDevice(list.length + 1);
+      if (isSetUp()) {
+        const ok = await saveBackup("ayar", true);
+        toast(ok ? "Ayarlarınız Google hesabınıza yedeklendi." : cloud.saves.ayar.error || "Yedeklenemedi.", ok ? "ok" : "err");
+        await saveBackup("kayit", true);
+        await loadDevices();
+      } else if (list.length) restoreBackup(list[0]);
+      else toast("Bu Google hesabında yedek yok. Restoranınızı ekleyince yedekleme başlar.", "ok");
+    }
+    async function setDevice(n) { deviceInfo = { id: hexOf(crypto.getRandomValues(new Uint8Array(8))), name: `Bilgisayar ${n}` }; await persistKey("deviceInfo", deviceInfo); }
+    // FeroFinans, eski hesabı bağlarken yeni açılan boş hesabı siler; program da eski hesabın kimliğine geçer
+    async function relinkAccount() {
+      if (!cloud.proof || cloud.proof.until < Date.now()) return false;
+      const r = await signInWithGoogle(cloud.proof.token);
+      setSession(r);
+      for (const s of Object.values(cloud.saves)) Object.assign(s, { at: 0, hash: "" });
+      await saveAccount({ ...account, uid: r.localId, refresh: r.refreshToken });
+      if (canBackup() && isSetUp()) { await saveBackup("ayar", true); await saveBackup("kayit", true); }
+      await loadDevices();
+      return true;
+    }
+    // Boş hesap silinmeden önce içindeki yedek temizlenir; başka bilgisayarın yedeği varsa silinmesine izin verilmez
+    async function clearForRelink() {
+      if (!account) return true;
+      const list = await loadDevices();
+      if (cloud.listError) return true;
+      if (list.some(d => d.id !== deviceInfo?.id)) return false;
+      for (const d of list) {
+        const names = Object.keys(d).filter(k => /N$/.test(k)).flatMap(k => Array.from({ length: d[k] }, (_, i) => `${devicePath(d.id)}/parca/${k.slice(0, -1)}-${i}`));
+        await docsCall(":commit", { method: "POST", body: { writes: [...names, devicePath(d.id)].map(n => ({ delete: `${CLOUD_ROOT}/${n}` })) } }).catch(() => {});
+      }
+      return true;
+    }
+    async function signOutGoogle() {
+      if (!(await openConfirmModal({ title: "Google hesabından çıkılsın mı?", message: "Yedekleme durur. Buluttaki yedekler silinmez, yeniden girince devam eder. FeroFinans ve FeroJet açık kalır.", okText: "Çıkış yap" }))) return;
+      Object.values(cloud.saves).forEach(s => { clearTimeout(s.timer); Object.assign(s, { at: 0, hash: "", error: "", timer: null }); });
+      Object.assign(cloud, { token: "", until: 0, proof: null, devices: null, lost: false, frames: { finance: null, jet: null } });
+      await saveAccount(null);
+      renderAccount();
+    }
+
+    /* ---------- Görünüm ---------- */
+    function renderLogin() {
+      const v = cloud.login;
+      if (!v) return;
+      const main = "w-full min-h-[50px] px-4 rounded-xl text-base font-bold bg-[#2a8f6d] hover:bg-[#237a5d] text-white", light = "w-full min-h-[46px] px-4 rounded-xl text-sm font-bold bg-white border border-gray-300 hover:bg-gray-50 text-slate-800";
+      const row = (name, who) => `<li class="py-2.5 flex items-start justify-between gap-3"><span class="font-bold text-[#1f3247]">${name}</span><span class="min-w-0 text-right text-sm text-slate-700 break-words">${who ? esc(who.email || "Açık hesap") : "Henüz giriş yapılmamış"}</span></li>`;
+      document.getElementById("loginBody").innerHTML = v.state === "error" || v.error ? `
+          <p role="alert" class="px-4 py-3 rounded-xl bg-red-50 border border-red-200 text-[15px] font-semibold text-red-800">${esc(v.error)}</p>
+          <button type="button" data-acc="login" class="mt-4 ${main}">Yeniden dene</button>`
+        : v.state === "confirm" ? `
+          <p class="text-[15px] text-[#334155]"><b class="text-[#1f3247]">${esc(v.data.email)}</b> hesabı şu hesaplarınıza bağlanacak. Kayıtlarınızın hiçbiri silinmez.</p>
+          <ul class="mt-3 border-y border-gray-200 divide-y divide-gray-200">${row("FeroFinans", v.who.finance)}${row("FeroJet", v.who.jet)}</ul>
+          <p class="mt-3 text-sm text-slate-600">Bundan sonra bu Google hesabıyla giren kişi FeroFinans ve FeroJet'i de açabilir.</p>
+          <button type="button" data-acc="link" class="mt-4 ${main}">Bağla ve devam et</button><button type="button" data-acc="cancel" class="mt-2 ${light}">Vazgeç</button>`
+        : v.state === "busy" ? `<p role="status" class="py-6 text-center text-base font-semibold text-[#1f3247]">Hesabınız bağlanıyor.</p>`
+        : `
+          <p class="text-[15px] text-[#334155]">${MOBIL ? "Google sayfasını açın, hesabınızı seçin, sonra buraya dönün." : "Tarayıcınızda bir sayfa açıldı. Orada Google hesabınızı seçin."} Sayfada da bu sayı yazmalı:</p>
+          <p class="mt-3 py-3 rounded-xl bg-[#f1f4f8] text-center text-[32px] font-extrabold tracking-[.12em] tabular-nums text-[#1f3247]">${v.code || "&nbsp;"}</p>
+          ${v.url ? (MOBIL ? `<a href="${esc(v.url)}" target="_blank" rel="noopener" class="mt-4 flex items-center justify-center ${main}">Google sayfasını aç</a>` : `<button type="button" data-acc="open" class="mt-4 ${light}">Sayfa açılmadı, yeniden aç</button>`) : ""}
+          <p role="status" class="mt-3 text-center text-sm text-slate-600">Girişiniz bekleniyor.</p>`;
+    }
+
+    const accountOk = () => Boolean(account) && !cloud.lost && !cloud.saves.ayar.error;
+    function renderAccountButton() {
+      const btn = document.getElementById("accountBtn");
+      btn.classList.toggle("is-in", Boolean(account));
+      btn.title = account ? `${account.email}${cloud.saves.ayar.at ? `, son yedek ${whenText(cloud.saves.ayar.at)}` : ""}` : "Google ile giriş yapın, ayarlarınız yedeklensin";
+      setHtml(btn, account ? `<span class="acc-face">${esc((account.name || account.email || "?").trim()[0].toLocaleUpperCase("tr-TR"))}</span><i class="acc-dot ${accountOk() ? "" : "is-bad"}"></i><span class="sr-only">Google hesabı</span>` : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span class="hidden xl:inline">Google ile giriş yap</span>`);
+      document.getElementById("homeRestore").classList.toggle("hidden", Boolean(account) || isSetUp());
+    }
+    function renderAccount() {
+      renderAccountButton();
+      const box = document.getElementById("accountPane");
+      if (currentView !== "settings" || (activeSettingsTab !== "account" && !MOBIL)) return;
+      if (MOBIL) return renderMobilePane();
+      setHtml(box, accountHtml());
+    }
+    function frameState(name) {
+      const f = cloud.frames[name], signedIn = name === "finance" ? financeApp.state === "ready" : phone.state === "ready" || phone.state === "courier";
+      if (f?.state === "other") return ["Başka hesap açık", "warn", `Şu an ${f.email || "başka bir hesap"} ile açık ve öyle kalıyor. Bu Google hesabının ayrı bir kaydı var.`, "force"];
+      if (f?.state === "error") return ["Bağlanamadı", "bad", f.message || "Bilinmeyen hata", "again"];
+      if (f?.state === "new" && !signedIn) return ["Bir adım kaldı", "warn", "Bu Google hesabıyla ilk giriş. Ekranını açıp devam edin.", "open"];
+      return signedIn ? ["Açık", "ok", "", ""] : ["Giriş yapılmamış", "", "", "open"];
+    }
+    function accountHtml() {
+      const card = "bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 shadow-sm", text = "text-sm text-gray-700 leading-relaxed";
+      if (!account) return `<div class="${card}">
+          <h2 class="text-lg font-extrabold text-gray-900">Google hesabınızla giriş yapın</h2>
+          <ul class="mt-2 list-disc pl-5 space-y-1 text-[15px] text-gray-700 leading-relaxed">
+            <li>${MOBIL ? "Restoranlarınız bu telefona kendiliğinden gelir." : "Bütün ayarlarınız yedeklenir. Bilgisayar bozulursa yenisinde giriş yapmanız yeter."}</li>
+            <li>FeroFinans ve FeroJet aynı hesapla açılır. Eski kayıtlarınız olduğu gibi kalır.</li>
+            <li>Yapay zekâ anahtarı da birlikte gelir.</li>
+          </ul>
+          <button type="button" data-acc="login" class="mt-4 w-full sm:w-auto min-h-[50px] px-6 rounded-xl text-base font-bold bg-[#2a8f6d] hover:bg-[#237a5d] text-white">Google ile giriş yap</button>
+          <p class="mt-3 text-[13px] text-gray-600 leading-relaxed">Yedekte Trendyol API anahtarlarınız da bulunur, bu yüzden hesabınızda iki adımlı doğrulama açık olsun. FeroFinans veya FeroJet'e aynı e-posta adresiyle şifreli girdiyseniz şifreniz kapanabilir; Google ile girersiniz ya da “Şifremi unuttum” ile yenisini belirlersiniz.</p>
+        </div>`;
+      const s = cloud.saves.ayar, busy = cloud.busy === "restore";
+      const line = (name, [label, kind, note, act]) => `<li class="py-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2"><span class="min-w-0 flex-1 basis-[200px]"><span class="flex flex-wrap items-center gap-2"><b class="text-[15px] text-gray-900">${name}</b>${wtPill(label, kind)}</span>${note ? `<span class="block mt-0.5 text-[13px] text-gray-600">${esc(note)}</span>` : ""}</span>${act}</li>`;
+      const small = (acc, label) => `<button type="button" data-acc="${acc}" class="wt-btn">${label}</button>`;
+      const frame = (name, title, view) => { const [label, kind, note, act] = frameState(name); return line(title, [label, kind, note, act === "force" ? small(`force:${name}`, "Google hesabına geç") : act === "again" ? small("login", "Yeniden dene") : act === "open" ? small(`open:${view}`, "Aç") : ""]); };
+      const save = cloud.lost ? ["Oturum kapandı", "bad", "Yedekleme durdu, yeniden giriş yapın.", small("login", "Giriş yap")]
+        : s.error ? ["Yedeklenemedi", "bad", s.error, small("save", "Yeniden dene")]
+        : !isSetUp() ? ["Bekliyor", "", "Restoran ekleyince yedekleme başlar.", ""]
+        : [s.at ? "Yedekte" : "Hazırlanıyor", s.at ? "ok" : "", s.at ? `Son yedek ${whenText(s.at)}. Her değişiklikten sonra kendiliğinden yenilenir.` : "", small("save", "Şimdi yedekle")];
+      const list = cloud.devices || [];
+      const days = d => [0, 1, 2, 3, 4, 5, 6].map(n => `gun${n}`).filter(k => d[`${k}At`] && new Date(d[`${k}At`]).toDateString() !== new Date(d.ayarAt).toDateString()).sort((a, b) => d[`${b}At`] - d[`${a}At`]);
+      return `<div class="${card}">
+          <div class="flex flex-wrap items-center justify-between gap-3"><div class="min-w-0"><h2 class="text-lg font-extrabold text-gray-900 truncate">${esc(account.name || account.email)}</h2><p class="text-sm text-gray-600 break-words">${esc(account.email)}</p></div><button type="button" data-acc="logout" class="wt-btn">Çıkış yap</button></div>
+          <ul class="mt-2 divide-y divide-gray-200">
+            ${MOBIL ? "" : line("Ayarlar ve kayıtlar", save)}
+            ${frame("finance", "FeroFinans", "finance")}${frame("jet", "FeroJet", "courier")}
+            ${line("Yapay zekâ anahtarı", aiConfig.key ? [MOBIL ? "Hazır" : "Yedekte", "ok", MOBIL ? "" : "Bu hesapla girdiğiniz her cihaza kendiliğinden gelir.", ""] : ["Girilmedi", "", MOBIL ? "Bilgisayarda bir kez girin, sonraki girişte buraya da gelir." : "Google anahtarı kendisi vermiyor. Bir kez girin, sonra her cihaza kendiliğinden gelir.", small("ai", "Gir")])}
+          </ul></div>
+        <div class="mt-4 ${card}"><div class="flex items-center justify-between gap-3"><h2 class="text-base font-extrabold text-gray-900">Yedekler</h2>${small("list", "Yenile")}</div>
+          ${busy ? `<p role="status" class="mt-2 ${text} font-semibold">Yedek geri yükleniyor.</p>` : ""}
+          ${cloud.listError ? `<p class="mt-2 text-sm font-semibold text-red-700">${esc(cloud.listError)}</p>` : ""}
+          ${list.length ? `<ul class="mt-1 divide-y divide-gray-200">${list.map(d => `<li class="py-3"><div class="flex flex-wrap items-center justify-between gap-3"><span class="min-w-0"><b class="block text-[15px] text-gray-900">${esc(d.ad || "Bilgisayar")}${d.id === deviceInfo?.id ? " (bu bilgisayar)" : ""}</b><span class="block text-[13px] text-gray-600">${whenText(d.ayarAt)}${d.restoranlar ? ` · ${esc(d.restoranlar)}` : ""}</span></span>
+              ${d.id === deviceInfo?.id ? "" : small(`restore:${d.id}:ayar`, MOBIL ? "Bu telefona al" : "Geri yükle")}</div>
+              ${!MOBIL && days(d).length ? `<div class="mt-2 flex flex-wrap items-center gap-1.5"><span class="text-[13px] text-gray-600">Önceki günler:</span>${days(d).map(k => small(`restore:${d.id}:${k}`, new Date(d[`${k}At`]).toLocaleDateString("tr-TR", { day: "numeric", month: "short" }))).join("")}</div>` : ""}</li>`).join("")}</ul>` : cloud.listError ? "" : `<p class="mt-2 ${text}">${cloud.devices ? "Henüz yedek yok." : "Okunuyor."}</p>`}
+        </div>`;
+    }
+
+    async function accountAction(act) {
+      const [name, a, b] = act.split(":");
+      if (name === "login") return startGoogleLogin();
+      if (name === "cancel") return cancelLogin();
+      if (name === "open" && !a) return cloud.login?.url && window.electronAPI?.openExternalUrl?.(cloud.login.url);
+      if (name === "open") return navigateTo(a);
+      if (name === "link") return finishLogin(cloud.login);
+      if (name === "logout") return signOutGoogle();
+      if (name === "list") return loadDevices();
+      if (name === "save") { cloud.saves.ayar.error = ""; const ok = await saveBackup("ayar", true); if (ok) { toast("Yedeklendi.", "ok"); saveBackup("kayit"); loadDevices(); } return; }
+      if (name === "ai") { document.getElementById("replyModal").classList.remove("hidden"); replyView = { mode: "ai", back: { mode: "manage", error: "" }, error: "" }; return renderReply(); }
+      if (name === "restore") { const d = (cloud.devices || []).find(x => x.id === a); return d && (MOBIL ? restoreToPhone(d) : restoreBackup(d, b)); }
+      if (name === "force") {
+        if (!cloud.proof || cloud.proof.until < Date.now()) return startGoogleLogin();
+        const title = a === "finance" ? "FeroFinans" : "FeroJet";
+        if (!(await openConfirmModal({ title: `${title} hesabı değişsin mi?`, message: `${title}'ta şu an ${cloud.frames[a]?.email || "başka bir hesap"} açık. Google hesabınızın kendi kaydına geçilir. Eski hesabın kayıtları silinmez, e-posta ve şifresiyle yine açılır.`, okText: "Geç" }))) return;
+        cloud.frames[a] = await frameSignIn(a, true);
+        renderAccount();
+      }
+    }
+    function bindAccount() {
+      document.addEventListener("click", e => { const btn = e.target.closest("[data-acc]"); if (btn) accountAction(btn.dataset.acc); });
+      document.getElementById("loginModal").addEventListener("click", e => { if (e.target.id === "loginModal") cancelLogin(); });
+      document.getElementById("accountBtn").addEventListener("click", () => navigateTo("settings", { tab: MOBIL ? "mobile" : "account" }));
+    }
+    async function startAccount(loadedStore) {
+      const saved = loadedStore.googleAccount, dev = loadedStore.deviceInfo;
+      if (dev?.id) deviceInfo = dev;
+      if (saved?.uid && saved.refresh) account = saved;
+      renderAccountButton();
+      if (!account) return;
+      if (canBackup() && !deviceInfo) await setDevice(1);
+      setTimeout(async () => {
+        if (!account) return;
+        await loadDevices();
+        const mine = cloud.devices?.find(d => d.id === deviceInfo?.id);
+        if (mine) { cloud.saves.ayar.at = mine.ayarAt; cloud.saves.kayit.at = mine.kayitAt || 0; }
+        if (!canBackup()) return;
+        await saveBackup("ayar", !mine);
+        if (Date.now() - cloud.saves.kayit.at > 6 * 60 * 60 * 1000) await saveBackup("kayit");
+      }, 20 * 1000);
+      if (canBackup()) setInterval(markSeen, SEEN_MS);
+    }
+
+    /* =========================================================
        BAŞLATMA (AÇILIR AÇILMAZ ENTEGRASYONLAR OTOMATİK AÇILIR)
        ========================================================= */
     async function bootApp() {
@@ -14214,6 +15106,7 @@ Kurallar:
         setTimeout(() => watchDb.prune(), 60 * 1000);
         if (isDesktop) window.electronAPI.signalReady();
       }
+      startAccount({ googleAccount: loadedStore.googleAccount || lsGet("feropos_googleAccount", null), deviceInfo: loadedStore.deviceInfo || lsGet("feropos_deviceInfo", null) });
       mountCourierApp();
       if (!MOBIL) setTimeout(mountFinanceApp, 1500);   // Telefonda pil ve internet için yalnızca açılınca yüklenir
     }
