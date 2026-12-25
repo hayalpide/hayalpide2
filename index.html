@@ -523,7 +523,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span class="font-black text-base sm:text-lg leading-tight tracking-tight text-gray-900">FeroPos</span>
-            <span id="headerVersionTag" class="hidden sm:inline text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">v1.26.0</span>
+            <span id="headerVersionTag" class="hidden sm:inline text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">v1.27.0</span>
           </div>
         </div>
       </button>
@@ -1817,13 +1817,14 @@
   </div>
 
   <div id="transferModal" class="hidden fixed inset-0 z-[70] bg-black/70 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="transferTitle">
-    <div class="bg-white rounded-2xl p-4 shadow-2xl" style="width:min(94vw, calc(100dvh - 190px), 680px)">
+    <div class="bg-white rounded-2xl p-4 shadow-2xl" style="width:min(94vw, calc(100dvh - 215px), 680px)">
       <div class="flex items-center justify-between gap-3">
         <h2 id="transferTitle" class="text-base font-extrabold text-gray-900">Telefondaki FeroPos'ta “Karekodu okut” ile okutun</h2>
         <button type="button" id="transferCloseBtn" class="min-h-[40px] px-4 rounded-xl text-sm font-bold bg-gray-900 hover:bg-black text-white shrink-0">Kapat</button>
       </div>
       <div id="transferQr"></div>
-      <p class="text-sm font-semibold text-red-700">Bu karekodda API anahtarlarınız var. Fotoğrafını çekmeyin, kimseye göndermeyin.</p>
+      <p id="transferWhat" class="text-sm font-semibold text-gray-800 break-words"></p>
+      <p class="mt-1 text-sm font-semibold text-red-700">Bu karekodu okutan kişi hesaplarınıza girer. Fotoğrafını çekmeyin, kimseye göndermeyin.</p>
       <p class="mt-1 text-sm text-gray-600">Kendiliğinden kapanır: <b id="transferLeft" class="tabular-nums"></b></p>
     </div>
   </div>
@@ -2011,8 +2012,8 @@ body[aria-busy=true] .busy-bar{display:block}
 <div id="app" class="app-shell hidden"><header class="topbar"><div class="brand" onclick="openPage('dashboard')" onkeydown="if(event.key==='Enter')openPage('dashboard')" role="button" tabindex="0"><div class="brand-mark">₺</div><div><div class="brand-name">FeroFinans</div><div class="brand-caption">Finans ve rapor merkezi</div></div></div><div class="top-actions"><span id="connPill" class="pill conn-pill">Bağlanıyor…</span><div class="user-chip"><div id="userAvatar" class="user-avatar">H</div><div><div id="topUserName" class="user-name">Kullanıcı</div><div class="user-role">İşletme hesabı</div></div></div><span id="liveClock" class="pill">--:--</span><button class="icon-btn" onclick="logoutPrompt()" title="Oturumu kapat" aria-label="Oturumu kapat">↪</button></div></header><div class="app-layout"><aside class="sidebar"><div class="side-label">Çalışma alanı</div><div id="sideNav"></div><div class="side-foot"><strong style="display:block;color:#35424e;margin-bottom:4px">Bilgi</strong>Kayıtlarınız Firebase hesabınızda saklanır. Değişiklikler giriş yaptığınız hesaba kaydedilir.</div></aside><main class="main"><div id="pageContent" class="page stack"></div></main></div><nav class="mobile-nav no-print" aria-label="Mobil gezinme"><button data-page="dashboard" class="active" onclick="openPage('dashboard')"><span class="mobile-icon">▦</span><span>Özet</span></button><button data-page="income" onclick="openPage('income')"><span class="mobile-icon">↗</span><span>Gelir</span></button><button class="mobile-add" onclick="quickActionModal()"><span class="mobile-icon">＋</span><span>Hızlı kayıt</span></button><button data-page="expense" onclick="openPage('expense')"><span class="mobile-icon">↙</span><span>Gider</span></button><button data-more="1" onclick="openMobileMenu()"><span class="mobile-icon">☰</span><span>Diğer</span></button></nav></div>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
-import { getAuth, initializeAuth, inMemoryPersistence, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail, GoogleAuthProvider, signInWithPopup, signInWithCredential, linkWithCredential, deleteUser, reload } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
+import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
+import { getAuth, initializeAuth, inMemoryPersistence, browserLocalPersistence, updateCurrentUser, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail, GoogleAuthProvider, signInWithPopup, signInWithCredential, linkWithCredential, deleteUser, reload } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
 import { getDatabase, ref, set, get, push, update, onValue, increment, runTransaction } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-database.js";
 
 const firebaseConfig={apiKey:"AIzaSyC_hO0JmWpHQnaGl-Zio1y5_HkBw6cWMuY",authDomain:"finanshayal.firebaseapp.com",databaseURL:"https://finanshayal-default-rtdb.europe-west1.firebasedatabase.app",projectId:"finanshayal",storageBucket:"finanshayal.firebasestorage.app",messagingSenderId:"580304791747",appId:"1:580304791747:web:efbe1c238fe319efcd9a76"};
@@ -2132,6 +2133,27 @@ async function googleIn(token,force=false){
     if(['auth/credential-already-in-use','auth/email-already-in-use','auth/provider-already-linked'].includes(e?.code))return{state:'other',email:u?.email||''};
     return{state:'error',message:googleError(e)};
   }
+}
+/* Karekodla giriş: bilgisayardaki oturum telefona geçer. Firebase, oturumu kendi kayıt biçiminden okuyup doğrular,
+   sonra asıl oturum yerine konur; geçici kayıt hemen silinir. */
+async function sessionOut() { await auth.authStateReady(); const u = auth.currentUser; return u ? { uid: u.uid, email: u.email || "", refresh: u.refreshToken } : null; }
+async function sessionIn(s) {
+  await auth.authStateReady();
+  if (auth.currentUser?.uid === s.uid) return { state: "ok" };
+  const name = `aktar-${Date.now()}`, key = `firebase:authUser:${firebaseConfig.apiKey}:${name}`;
+  let side = null;
+  try {
+    localStorage.setItem(key, JSON.stringify({ uid: s.uid, emailVerified: false, isAnonymous: false, providerData: [], stsTokenManager: { refreshToken: s.refresh } }));
+    side = initializeApp(firebaseConfig, name);
+    const sideAuth = initializeAuth(side, { persistence: browserLocalPersistence });
+    await sideAuth.authStateReady();
+    const user = sideAuth.currentUser;
+    if (!user || user.uid !== s.uid) return { state: "error" };
+    if (auth.currentUser) await signOut(auth);
+    await updateCurrentUser(auth, user);
+    return { state: "ok" };
+  } catch (e) { console.error(e); return { state: "error" }; }
+  finally { if (side) await deleteApp(side).catch(() => {}); try { localStorage.removeItem(key); } catch {} }
 }
 async function googleWho(){await auth.authStateReady();const u=auth.currentUser;return u?{uid:u.uid,email:u.email||'',google:Boolean(googleOf(u))}:null}
 window.googleButton=async()=>{const err=$('loginError');err.classList.add('hidden');if(HOST?.googleLogin)return HOST.googleLogin();try{const r=await signInWithPopup(auth,new GoogleAuthProvider());googleToken=GoogleAuthProvider.credentialFromResult(r)?.idToken||''}catch(e){err.textContent=googleError(e);err.classList.remove('hidden')}};
@@ -2373,7 +2395,7 @@ function doQuick(data,force){runAction(async()=>{if(data.amount<=0)return showTo
 let lastDay=today();
 function tick(){$('liveClock').textContent=new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});const d=today();if(d!==lastDay){lastDay=d;invalidateAll();if(dataLoaded){ensureAutoRent().then(()=>{if($('modalOverlay').classList.contains('hidden'))renderPage(currentPage);tellHost()})}}}
 tick();setInterval(tick,15000);
-HOST?.connect({open:openPage,google:googleIn,who:googleWho});
+HOST?.connect({open:openPage,google:googleIn,who:googleWho,session:sessionOut,enter:sessionIn});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')tick()});
 <\/script>
 </body>
@@ -3241,8 +3263,8 @@ body.role-courier .toasts{top:calc(var(--hh) + 10px);bottom:auto}
 <div id="print-area" aria-hidden="true"></div>
 
 <script type="module" data-cfasync="false">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
-import { getAuth, initializeAuth, inMemoryPersistence, signInWithEmailAndPassword, onAuthStateChanged, signOut, createUserWithEmailAndPassword, sendPasswordResetEmail, GoogleAuthProvider, signInWithPopup, signInWithCredential, linkWithCredential, deleteUser, reload } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js";
+import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
+import { getAuth, initializeAuth, inMemoryPersistence, browserLocalPersistence, updateCurrentUser, signInWithEmailAndPassword, onAuthStateChanged, signOut, createUserWithEmailAndPassword, sendPasswordResetEmail, GoogleAuthProvider, signInWithPopup, signInWithCredential, linkWithCredential, deleteUser, reload } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js";
 import { getDatabase, ref, set, update, remove, onValue, get, push, runTransaction, serverTimestamp, onDisconnect } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-database.js";
 
 /* =========================================================
@@ -4118,6 +4140,27 @@ async function googleIn(token, force = false) {
     if (["auth/credential-already-in-use", "auth/email-already-in-use", "auth/provider-already-linked"].includes(e?.code)) return { state: "other", email: u?.email || "" };
     return { state: "error", message: googleErr(e) };
   }
+}
+/* Karekodla giriş: bilgisayardaki oturum telefona geçer. Firebase, oturumu kendi kayıt biçiminden okuyup doğrular,
+   sonra asıl oturum yerine konur; geçici kayıt hemen silinir. */
+async function sessionOut() { await auth.authStateReady(); const u = auth.currentUser; return u ? { uid: u.uid, email: u.email || "", refresh: u.refreshToken } : null; }
+async function sessionIn(s) {
+  await auth.authStateReady();
+  if (auth.currentUser?.uid === s.uid) return { state: "ok" };
+  const name = `aktar-${Date.now()}`, key = `firebase:authUser:${firebaseConfig.apiKey}:${name}`;
+  let side = null;
+  try {
+    localStorage.setItem(key, JSON.stringify({ uid: s.uid, emailVerified: false, isAnonymous: false, providerData: [], stsTokenManager: { refreshToken: s.refresh } }));
+    side = initializeApp(firebaseConfig, name);
+    const sideAuth = initializeAuth(side, { persistence: browserLocalPersistence });
+    await sideAuth.authStateReady();
+    const user = sideAuth.currentUser;
+    if (!user || user.uid !== s.uid) return { state: "error" };
+    if (auth.currentUser) await signOut(auth);
+    await updateCurrentUser(auth, user);
+    return { state: "ok" };
+  } catch (e) { console.error(e); return { state: "error" }; }
+  finally { if (side) await deleteApp(side).catch(() => {}); try { localStorage.removeItem(key); } catch {} }
 }
 async function googleWho() { await auth.authStateReady(); const u = auth.currentUser; return u ? { uid: u.uid, email: u.email || "", google: Boolean(googleOf(u)) } : null; }
 async function googleButton() {
@@ -6070,7 +6113,7 @@ if (HOST) {
   });
   HOST.connect({
     google: (token, force) => googleIn(token, force),
-    who: () => googleWho(),
+    who: () => googleWho(), session: () => sessionOut(), enter: s => sessionIn(s),
     showPage: p => { if (currentUser) showPage(p); },
     setStatus: (id, status) => adminSetStatus(id, status),
     assign: (id, uid) => adminAssign(id, uid),
@@ -6107,7 +6150,7 @@ if (HOST) {
 </html></script>
 
   <script>
-    const UI_VERSION = "1.26.0";
+    const UI_VERSION = "1.27.0";
 
     /* =========================================================
        FEROPOS MOBİL
@@ -6377,20 +6420,20 @@ if (HOST) {
 
     /* ---------- Aktarma bilgisi ---------- */
     const TRANSFER_FIELDS = ["brandName", "icon", "supplierId", "storeId", "apiKey", "apiSecret", "agentName", "executorEmail"];
-    function buildTransferText() {
+    function buildTransferText(login = null) {
       const list = pages.filter(hasApiCreds).map(p => TRANSFER_FIELDS.map(f => String(p[f] ?? "").trim()));
-      return TRANSFER_TAG + JSON.stringify([onlineOrderConfig.prepMinutes || 20, list, ...(aiConfig.key ? [aiConfig.key] : [])]).replace(/[^\x20-\x7e]/g, c => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
+      return TRANSFER_TAG + JSON.stringify([onlineOrderConfig.prepMinutes || 20, list, ...(aiConfig.key || login ? [aiConfig.key || ""] : []), ...(login ? [login] : [])]).replace(/[^\x20-\x7e]/g, c => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
     }
     function readTransferText(text) {
       if (!text.startsWith(TRANSFER_TAG)) return null;
       try {
-        const [prep, list, aiKey] = JSON.parse(text.slice(TRANSFER_TAG.length));
+        const [prep, list, aiKey, login] = JSON.parse(text.slice(TRANSFER_TAG.length));
         const out = list.slice(0, 50).map(row => Object.fromEntries(TRANSFER_FIELDS.map((f, i) => [f, String(row[i] ?? "").slice(0, 300)])));
-        return out.length && out.every(hasApiCreds) ? { prep: Number(prep) || 20, list: out, aiKey: cleanAiKey(aiKey) } : null;
+        return out.length && out.every(hasApiCreds) ? { prep: Number(prep) || 20, list: out, aiKey: cleanAiKey(aiKey), login: Array.isArray(login) || /^[0-9a-f]{32}\.[A-Za-z0-9+/]{43}=$/.test(login) ? login : null } : null;
       } catch { return null; }
     }
 
-    async function importTransfer({ prep, list, aiKey }) {
+    async function importTransfer({ prep, list, aiKey, login }) {
       const sameStore = (p, r) => p.supplierId === r.supplierId && String(p.storeId || "") === r.storeId;
       pages.forEach(p => stopPagePolling(p.id, false));
       pollers.clear();
@@ -6405,6 +6448,76 @@ if (HOST) {
       startAllConfigured();
       navigateTo("orders");
       toast(`✓ ${pages.length} restoran bu telefona eklendi.`, "ok");
+      takeLogins(login);
+    }
+
+    /* ---------- Girişlerin aktarılması ----------
+       Bilgisayarda açık olan FeroFinans ve FeroJet hesapları telefona da geçer. Girişler şifrelenip Firestore'a bırakılır,
+       karekodda yalnızca yeri ve anahtarı durur; karekod kapanınca silinir. Google hesabı bağlı değilse veya
+       Firestore'a yazılamazsa girişler karekodun içine yazılır. */
+    const LOGIN_APPS = [["finance", "FeroFinans"], ["jet", "FeroJet"]];
+    const appTitle = name => LOGIN_APPS.find(([n]) => n === name)[1];
+    let transferSkip = {};           // Kullanıcının aktarmak istemediği girişler
+    let transferWho = {}, transferWhoAt = 0;
+    let transferSid = "", transferTurn = null;
+    async function readTransferWho() {
+      transferWhoAt = Date.now();
+      const who = {};
+      for (const [name] of LOGIN_APPS) who[name] = await frameWho(name);
+      if (document.activeElement?.id === "mobileUrlInput") return;   // Yazılan adres silinmesin
+      transferWho = who;
+      renderMobilePane();
+    }
+    async function collectLogins() {
+      const list = [];
+      for (const [name] of LOGIN_APPS) {
+        const s = transferSkip[name] ? null : await Promise.resolve(frameApp(name)?.session?.()).catch(() => null);
+        if (s?.uid && s.refresh) list.push({ name, ...s });
+      }
+      return list;
+    }
+    const loginKey = (raw, use) => crypto.subtle.importKey("raw", raw, "AES-GCM", false, [use]);
+    const loginDoc = sid => `${CLOUD_DOCS}/girisler/${sid}?key=${CLOUD.key}`;
+    async function packLogins(logins) {
+      const list = logins.map(s => [s.name, s.uid, s.refresh]);
+      if (!list.length) return null;
+      if (!account || cloud.lost) return list;
+      try {
+        const sid = hexOf(crypto.getRandomValues(new Uint8Array(16))), raw = crypto.getRandomValues(new Uint8Array(32)), iv = crypto.getRandomValues(new Uint8Array(12));
+        const box = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await loginKey(raw, "encrypt"), new TextEncoder().encode(JSON.stringify(list)));
+        const fields = { ...toFields({ iv: toBase64(iv), d: toBase64(new Uint8Array(box)) }), at: { timestampValue: new Date().toISOString() } };
+        const put = docsCall(":commit", { method: "POST", body: { writes: [{ update: { name: `${CLOUD_ROOT}/girisler/${sid}`, fields }, currentDocument: { exists: false } }] } });
+        put.catch(() => {});
+        transferSid = sid;
+        await Promise.race([put, wait(8000).then(() => { throw new Error("süre doldu"); })]);
+        return `${sid}.${toBase64(raw)}`;
+      } catch { return list; }
+    }
+    async function unpackLogins(login) {
+      let list = login;
+      if (typeof login === "string") {
+        const [sid, raw] = login.split(".");
+        const res = await webCall(loginDoc(sid));
+        if (res.status === 404) throw new Error("Karekodun süresi dolmuş, bilgisayarda yeniden “Telefona aktar”a basın.");
+        if (res.status !== 200) throw cloudError(res, "docs");
+        const f = fromFields(res.json.fields);
+        list = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromBase64(f.iv) }, await loginKey(fromBase64(raw), "decrypt"), fromBase64(f.d))));
+      }
+      return list.filter(r => Array.isArray(r) && LOGIN_APPS.some(([n]) => n === r[0]) && r.length === 3 && r.every(x => typeof x === "string")).map(([name, uid, refresh]) => ({ name, uid, refresh }));
+    }
+    async function takeLogins(login) {
+      if (!login) return;
+      try {
+        const done = [], bad = [];
+        await Promise.all((await unpackLogins(login)).map(async s => {
+          const app = await waitFrame(s.name);
+          const res = await Promise.resolve(app?.enter?.({ uid: s.uid, refresh: s.refresh })).catch(() => null);
+          (res?.state === "ok" ? done : bad).push(appTitle(s.name));
+        }));
+        if (done.length) toast(`${done.sort().join(" ve ")} açıldı.`, "ok");
+        if (bad.length) toast(`${bad.sort().join(" ve ")} açılamadı. İnternet bağlantınızı kontrol edip karekodu yeniden okutun.`, "err");
+      } catch (err) { toast(`FeroFinans ve FeroJet açılamadı. ${err.message || "Karekodu yeniden okutun."}`, "err"); }
+      renderAccount();
     }
 
     /* ---------- Karekod okuyucu ---------- */
@@ -6661,15 +6774,31 @@ if (HOST) {
     }
 
     // Aktarma karekodu ayrı pencerede, her şeyin üstünde ve kısa süre durur
-    function showTransfer() {
-      try { document.getElementById("transferQr").innerHTML = qrSvg(buildTransferText(), "Restoranları aktarma karekodu"); }
-      catch (err) { return toast(err.message, "err"); }
+    async function showTransfer() {
+      const turn = transferTurn = {}, box = document.getElementById("transferQr"), what = document.getElementById("transferWhat");
+      box.innerHTML = `<p role="status" class="py-24 text-center text-base font-bold text-gray-700">Karekod hazırlanıyor</p>`;
+      what.textContent = "";
       transferUntil = Date.now() + TRANSFER_SHOW_MS;
       document.getElementById("transferModal").classList.remove("hidden");
       tickTransfer();
+      const logins = await collectLogins(), pack = await packLogins(logins);
+      if (transferTurn !== turn) return dropTransfer(typeof pack === "string" ? pack.split(".")[0] : "");
+      try {
+        box.innerHTML = qrSvg(buildTransferText(pack), "Telefona aktarma karekodu");
+        const svg = box.firstElementChild, n = svg.viewBox.baseVal.width, dpr = devicePixelRatio || 1;   // Kareler eşit boyda olsun, kamera kolay okusun
+        svg.style.cssText = `width:${Math.max(1, Math.floor(box.clientWidth * dpr / n)) / dpr * n}px;margin:0 auto`;
+      } catch (err) { hideTransfer(); return toast(err.message, "err"); }
+      what.textContent = ["Restoranlar", ...logins.map(s => `${appTitle(s.name)} girişi${s.email ? ` (${s.email})` : ""}`)].join(", ") + " aktarılır.";
+      transferUntil = Date.now() + TRANSFER_SHOW_MS;
+      tickTransfer();
     }
+    // Bırakılan giriş, karekod kapanınca silinir; bundan sonra karekodun fotoğrafıyla FeroFinans'a girilemez
+    function dropTransfer(sid) { if (sid) webCall(loginDoc(sid), { method: "DELETE" }); }
     function hideTransfer() {
       transferUntil = 0;
+      transferTurn = null;
+      dropTransfer(transferSid);
+      transferSid = "";
       document.getElementById("transferQr").innerHTML = "";
       document.getElementById("transferModal").classList.add("hidden");
     }
@@ -6715,8 +6844,12 @@ if (HOST) {
                   <li>Sonra FeroPos'u <b>ana ekrandaki simgesinden</b> açın.</li>
                 </ul>
               </div>`) : ""}
-            ${mobileUrl ? step(4, "Restoranları telefona aktarın", !ready.length ? `<p class="${text}">Önce Entegrasyonlar sayfasından API bilgilerini girin.</p>` : `
-              <p class="${text}">Telefonda FeroPos'u açıp <b>Karekodu okut</b>'a basın, sonra bu düğmeye basıp çıkan karekodu okutun. Aktarılacak: ${ready.map(p => esc(toTurkishUpper(p.brandName))).join(", ")}.</p>
+            ${mobileUrl ? step(4, "Restoranları ve girişleri telefona aktarın", !ready.length ? `<p class="${text}">Önce Entegrasyonlar sayfasından API bilgilerini girin.</p>` : `
+              <p class="${text}">Telefonda FeroPos'u açıp <b>Karekodu okut</b>'a basın, sonra bu düğmeye basıp çıkan karekodu okutun. Telefonda bir daha giriş yapmanız gerekmez.</p>
+              <ul class="mt-2 border-y border-gray-200 divide-y divide-gray-200 text-sm text-gray-800">
+                <li class="py-2.5"><b>Restoranlar</b><span class="block text-gray-600">${ready.map(p => esc(toTurkishUpper(p.brandName))).join(", ")}</span></li>
+                ${LOGIN_APPS.map(([name, title]) => { const who = transferWho[name]; return `<li><label class="py-2.5 min-h-[44px] flex items-center justify-between gap-3 ${who ? "cursor-pointer" : ""}"><span class="min-w-0"><b>${title} girişi</b><span class="block text-gray-600 break-words">${who ? esc(who.email || "Açık hesap") : "Bu bilgisayarda giriş yapılmamış, aktarılmaz."}</span></span>${who ? `<input type="checkbox" data-mob-take="${name}" ${transferSkip[name] ? "" : "checked"} class="w-5 h-5 shrink-0 accent-emerald-600">` : ""}</label></li>`; }).join("")}
+              </ul>
               <div class="mt-2.5">${paneBtn("data-mob-show", "Telefona aktar")}</div>`) : ""}
           </ol>
         </div>
@@ -6726,7 +6859,7 @@ if (HOST) {
             <li>Telefon, siparişi yalnızca FeroPos ekranda açıkken görür ve ses çıkarır. Kapalıyken bildirim gelmez.</li>
             <li>Fiş, kupon ve yazarkasa bilgisayardan çalışır. Telefondan kabul ettiğiniz siparişin fişini, bilgisayar açıksa ve “Sipariş fişi” düğmesi açıksa bilgisayar basar.</li>
             <li>API anahtarını değiştirirseniz karekodu yeniden okutun.</li>
-            <li>Telefon kaybolursa Trendyol panelinden API anahtarını yenileyin, eski anahtar geçersiz olur.</li>
+            <li>Telefon kaybolursa Trendyol panelinden API anahtarını yenileyin, FeroJet ve FeroFinans şifrenizi değiştirin.</li>
           </ul>
         </div>`;
     }
@@ -6748,7 +6881,7 @@ if (HOST) {
         <div class="${paneCard}">
           <h2 class="text-xl font-extrabold text-gray-900">FeroPos'u bu telefona bağlayın</h2>
           ${installSteps}
-          <ol class="mt-4 list-decimal pl-5 space-y-1.5 ${line}"><li>Bilgisayarda <b>Ayarlar → Mobil</b> sayfasını açın.</li><li><b>Telefona aktar</b>'a basın.</li><li>Aşağıdaki düğmeyle ekrandaki karekodu okutun.</li></ol>
+          <ol class="mt-4 list-decimal pl-5 space-y-1.5 ${line}"><li>Bilgisayarda <b>Ayarlar → Mobil</b> sayfasını açın.</li><li><b>Telefona aktar</b>'a basın.</li><li>Aşağıdaki düğmeyle ekrandaki karekodu okutun. Restoranlar, FeroJet ve FeroFinans birlikte gelir.</li></ol>
           <div class="mt-4 grid">${paneBtn("data-mob-scan", "Karekodu okut", isInstalled() || !isIos)}</div>
           <p class="mt-3 text-xs text-gray-600">Anahtarlar bu telefonda şifreli saklanır.</p>
         </div>
@@ -6775,7 +6908,7 @@ if (HOST) {
           ${sw('data-mob-sw="awake"', keepAwake || isAutoAcceptOn(), "Ekran açık kalsın", isAutoAcceptOn() ? "Otomatik onay açıkken hep açık kalır." : "FeroPos açıkken telefon kendiliğinden kapanmaz.")}
         </div>
         <div class="mt-4 ${paneCard}">
-          <p class="${line}">Fiş, kupon ve yazarkasa bilgisayardan çalışır. Telefon kaybolursa Trendyol panelinden API anahtarını yenileyin.</p>
+          <p class="${line}">Fiş, kupon ve yazarkasa bilgisayardan çalışır. Telefon kaybolursa Trendyol panelinden API anahtarını yenileyin, FeroJet ve FeroFinans şifrenizi değiştirin.</p>
           <div class="mt-3 grid"><button type="button" data-mob-wipe class="min-h-[44px] px-4 rounded-xl text-sm font-bold bg-white border border-red-300 text-red-700 active:scale-95 transition">Bu telefondan sil</button></div>
           <p class="mt-3 text-xs text-gray-600 text-center">FeroPos ${UI_VERSION}</p>
         </div>`;
@@ -6814,6 +6947,10 @@ if (HOST) {
     }
 
     function bindMobile() {
+      document.getElementById("mobilePane").addEventListener("change", e => {
+        const name = e.target.dataset.mobTake;
+        if (name) { transferSkip = { ...transferSkip, [name]: !e.target.checked }; persistKey("transferSkip", transferSkip); }
+      });
       if (MOBIL) document.getElementById("view-orders").prepend(document.getElementById("ordersTop"));   // Telefonda sayfayla birlikte durur
       document.getElementById("mobilePane").addEventListener("click", onMobilePaneClick);
       document.getElementById("transferCloseBtn").addEventListener("click", hideTransfer);
@@ -6828,6 +6965,7 @@ if (HOST) {
       setInterval(() => {
         tickTransfer();
         renderMobilePane();
+        if (!MOBIL && currentView === "settings" && activeSettingsTab === "mobile" && Date.now() - transferWhoAt > 3000) readTransferWho();
       }, 1000);
     }
 
@@ -15537,6 +15675,7 @@ Kurallar:
       updateNameUI();
       navigateTo("home");
 
+      transferSkip = loadedStore.transferSkip || lsGet("feropos_transferSkip", null) || {};
       mobileUrl = loadedStore.mobileUrl || lsGet("feropos_mobileUrl", "") || "";
       loadCallConfig(loadedStore.callConfig || lsGet("feropos_callConfig", null));
       loadReplyTemplates(loadedStore.replyTemplates || lsGet("feropos_replyTemplates", null));
