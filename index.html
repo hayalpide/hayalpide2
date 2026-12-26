@@ -554,7 +554,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span class="font-black text-base sm:text-lg leading-tight tracking-tight text-gray-900">FeroPos</span>
-            <span id="headerVersionTag" class="hidden sm:inline text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">v1.28.0</span>
+            <span id="headerVersionTag" class="hidden sm:inline text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">v1.28.1</span>
           </div>
         </div>
       </button>
@@ -6195,7 +6195,7 @@ if (HOST) {
 </html></script>
 
   <script>
-    const UI_VERSION = "1.28.0";
+    const UI_VERSION = "1.28.1";
 
     /* =========================================================
        FEROPOS MOBİL
@@ -6763,7 +6763,9 @@ if (HOST) {
     }
 
     /* ---------- Ayarlar → Mobil (bilgisayar) ve Ayarlar (telefon) ---------- */
-    let mobileUrl = "";
+    const MOBILE_HOME = "https://feropos.hayalpide1.workers.dev";   // Hazır telefon adresi. Başka adres kaydedilmediyse bu kullanılır
+    let mobileUrl = MOBILE_HOME;
+    let mobileEdit = false;            // Adres değiştirme adımları açık mı
     let mobileCheck = null;            // { state: "busy" | "ok" | "err", text }
     let transferUntil = 0;
     const TRANSFER_SHOW_MS = 2 * 60 * 1000;
@@ -6790,7 +6792,7 @@ if (HOST) {
 
     // Aracıyı bilgisayardan dener: önce kurulu mu, sonra Trendyol'a gerçekten ulaşıyor mu
     async function checkMobileUrl() {
-      const say = (state, text) => { mobileCheck = { state, text }; renderMobilePane(); };
+      const say = (state, text) => { mobileCheck = { state, text }; if (document.activeElement?.id !== "mobileUrlInput") renderMobilePane(); };
       if (!mobileUrl || typeof window.electronAPI?.httpRequest !== "function") return;
       const url = mobileUrl;
       say("busy", "Bağlantı deneniyor...");
@@ -6816,6 +6818,7 @@ if (HOST) {
     function renderMobilePane() {
       if (currentView !== "settings" || activeSettingsTab !== "mobile") return;
       setHtml(document.getElementById("mobilePane"), MOBIL ? phonePaneHtml() : desktopPaneHtml());
+      if (!MOBIL && !mobileCheck) checkMobileUrl();   // Sayfa ilk açıldığında adres bir kez denenir
     }
 
     // Aktarma karekodu ayrı pencerede, her şeyin üstünde ve kısa süre durur
@@ -6866,20 +6869,24 @@ if (HOST) {
         <div class="${paneCard}">
           <h2 class="text-base font-extrabold text-gray-900">FeroPos'u telefonda kullanın</h2>
           <p class="mt-1 ${text}">Bilgisayar kapalıyken bile telefondan sipariş kabul eder, geçmişe bakar, restoranı açıp kapatırsınız. API anahtarları telefonda şifreli durur. Google hesabınızla giriş yaptıysanız telefonda da aynı hesapla girin, karekoda gerek kalmaz.</p>
-          <ol class="mt-4 space-y-5">
-            ${step(1, "Bir kez: telefon adresini oluşturun", `
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3">
+            <div class="min-w-0"><span class="block text-sm text-gray-600">Telefon adresi</span><b class="block text-[15px] text-gray-900 break-all">${esc(mobileUrl.replace("https://", ""))}</b>${mobileCheck ? `<p role="status" class="mt-0.5 text-sm font-semibold ${checkCls}">${mobileCheck.state === "ok" ? "✓ " : ""}${esc(mobileCheck.text)}</p>` : ""}</div>
+            <div class="flex flex-wrap gap-2">${mobileCheck?.state === "err" ? paneBtn("data-mob-check", "Tekrar dene", false) : ""}${paneBtn(`data-mob-edit aria-expanded="${mobileEdit}"`, mobileEdit ? "Vazgeç" : "Değiştir", false)}</div>
+          </div>
+          <ol class="mt-5 space-y-5">
+            ${!mobileEdit ? "" : step(1, "Kendi telefon adresinizi oluşturun", `
               <ol class="mt-1 list-disc pl-5 space-y-0.5 ${text}">
                 <li>dash.cloudflare.com → <b>Workers & Pages</b> → <b>Create application</b> → <b>Create Worker</b> (Hello World), adını <b>feropos</b> yazıp <b>Deploy</b>'a basın.</li>
                 <li><b>Edit code</b>'a basın, içindeki her şeyi silip kurulum kodunu yapıştırın, <b>Deploy</b>'a basın.</li>
               </ol>
               <div class="mt-2.5">${paneBtn("data-mob-copy", "Kurulum kodunu kopyala")}</div>`)}
-            ${step(2, "Çıkan adresi buraya yazın", `
+            ${!mobileEdit ? "" : step(2, "Çıkan adresi buraya yazın", `
               <div class="mt-1.5 flex flex-wrap gap-2">
                 <input id="mobileUrlInput" type="text" inputmode="url" autocomplete="off" spellcheck="false" aria-label="Telefon adresi" placeholder="feropos.adiniz.workers.dev" value="${esc(mobileUrl.replace("https://", ""))}" class="ob-field !h-11 flex-1 min-w-[220px]">
                 ${paneBtn("data-mob-save", "Kaydet ve dene")}
-              </div>
-              ${mobileCheck ? `<p role="status" class="mt-2 text-sm font-semibold ${checkCls}">${mobileCheck.state === "ok" ? "✓ " : ""}${esc(mobileCheck.text)}</p>` : ""}`)}
-            ${mobileUrl ? step(3, "Telefonda sayfayı açıp ana ekrana ekleyin", `
+                ${mobileUrl !== MOBILE_HOME ? paneBtn("data-mob-home", "Hazır adrese dön", false) : ""}
+              </div>`)}
+            ${!mobileEdit ? step(1, "Telefonda sayfayı açıp ana ekrana ekleyin", `
               <div class="mt-1 flex flex-wrap gap-4 items-start">
                 <div class="w-40 shrink-0 border border-gray-200 rounded-lg overflow-hidden">${qrSvg(mobileUrl, "Telefon adresi karekodu")}</div>
                 <ul class="flex-1 min-w-[220px] space-y-1.5 ${text}">
@@ -6889,7 +6896,7 @@ if (HOST) {
                   <li>Sonra FeroPos'u <b>ana ekrandaki simgesinden</b> açın.</li>
                 </ul>
               </div>`) : ""}
-            ${mobileUrl ? step(4, "Restoranları ve girişleri telefona aktarın", !ready.length ? `<p class="${text}">Önce Entegrasyonlar sayfasından API bilgilerini girin.</p>` : `
+            ${!mobileEdit ? step(2, "Restoranları ve girişleri telefona aktarın", !ready.length ? `<p class="${text}">Önce Entegrasyonlar sayfasından API bilgilerini girin.</p>` : `
               <p class="${text}">Telefonda FeroPos'u açıp <b>Karekodu okut</b>'a basın, sonra bu düğmeye basıp çıkan karekodu okutun. Telefonda bir daha giriş yapmanız gerekmez.</p>
               <ul class="mt-2 border-y border-gray-200 divide-y divide-gray-200 text-sm text-gray-800">
                 <li class="py-2.5"><b>Restoranlar</b><span class="block text-gray-600">${ready.map(p => esc(toTurkishUpper(p.brandName))).join(", ")}</span></li>
@@ -6959,18 +6966,27 @@ if (HOST) {
         </div>`;
     }
 
+    async function setMobileUrl(url) {
+      document.activeElement?.blur?.();
+      mobileUrl = url;
+      mobileEdit = false;
+      mobileCheck = { state: "busy", text: "Bağlantı deneniyor..." };
+      renderMobilePane();
+      await persistKey("mobileUrl", url === MOBILE_HOME ? "" : url);   // Hazır adres kaydedilmez, ileride değişirse kendiliğinden yenilenir
+      return checkMobileUrl();
+    }
+
     async function onMobilePaneClick(e) {
       const has = name => e.target.closest(`[data-mob-${name}]`);
       if (has("copy")) return toast(await copyText(workerSource()) ? "Kurulum kodu kopyalandı." : "Kopyalanamadı.", "ok");
       if (has("save")) {
         const url = cleanMobileUrl(document.getElementById("mobileUrlInput").value);
         if (!url) return toast("Adresi kontrol edin. Örnek: feropos.adiniz.workers.dev", "warn");
-        mobileUrl = url;
-        mobileCheck = null;
-        await persistKey("mobileUrl", url);
-        renderMobilePane();
-        return checkMobileUrl();
+        return setMobileUrl(url);
       }
+      if (has("home")) return setMobileUrl(MOBILE_HOME);
+      if (has("check")) return checkMobileUrl();
+      if (has("edit")) { mobileEdit = !mobileEdit; return renderMobilePane(); }
       if (has("show")) return showTransfer();
       if (has("scan")) return openScanner();
       if (has("install")) { const p = installPrompt; installPrompt = null; await p?.prompt(); return renderMobilePane(); }
@@ -16523,7 +16539,7 @@ Kurallar:
       navigateTo("home");
 
       transferSkip = loadedStore.transferSkip || lsGet("feropos_transferSkip", null) || {};
-      mobileUrl = loadedStore.mobileUrl || lsGet("feropos_mobileUrl", "") || "";
+      mobileUrl = cleanMobileUrl(String(loadedStore.mobileUrl || lsGet("feropos_mobileUrl", "") || "")) || MOBILE_HOME;
       loadCallConfig(loadedStore.callConfig || lsGet("feropos_callConfig", null));
       loadReplyTemplates(loadedStore.replyTemplates || lsGet("feropos_replyTemplates", null));
       loadAiConfig(loadedStore.aiConfig || lsGet("feropos_aiConfig", null));
