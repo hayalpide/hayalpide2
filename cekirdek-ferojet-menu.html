@@ -1,0 +1,92 @@
+<!-- PARÇA ferojet-menu: FeroJet: menü yönetimi. -->
+<!-- BÖLÜM kod -->
+/* =========================================================
+   MENÜ YÖNETİMİ
+   ========================================================= */
+function serializeCatalog() { const out = {}; for (const [k, items] of Object.entries(catalog)) out[k] = items.map(([n, p, so]) => so ? [n, round2(p), true] : [n, round2(p)]); return out; }
+async function saveMenu() {
+  try { await commit(set(dref("menu"), serializeCatalog())); return true; }
+  catch (e) { console.error(e); toast("Menü kaydedilemedi.", "err"); return false; }
+}
+async function saveCatOrder(order) {
+  settings.catOrder = order;
+  try { await commit(set(dref("settings/catOrder"), order)); } catch (e) { console.error(e); toast("Sıralama kaydedilemedi.", "err"); }
+}
+function renderMenu() {
+  const cats = orderedCats();
+  if (!catalog[selectedMenuCat]) selectedMenuCat = cats[0] || "";
+  $("menuCats").innerHTML = cats.length ? cats.map((c, i) => `<div class="mcat ${c === selectedMenuCat ? "on" : ""}" data-act="cat-select" data-cat="${esc(c)}"><span class="mcat-name">${esc(c)} <small>(${(catalog[c] || []).length})</small></span>
+      <button type="button" class="icon-btn" data-act="cat-move" data-dir="-1" data-cat="${esc(c)}" ${i === 0 ? "disabled" : ""} aria-label="Yukarı taşı">↑</button><button type="button" class="icon-btn" data-act="cat-move" data-dir="1" data-cat="${esc(c)}" ${i === cats.length - 1 ? "disabled" : ""} aria-label="Aşağı taşı">↓</button><button type="button" class="icon-btn" data-act="cat-edit" data-cat="${esc(c)}" aria-label="Yeniden adlandır">✎</button><button type="button" class="icon-btn" data-act="cat-del" data-cat="${esc(c)}" aria-label="Sil" style="color:var(--red)">×</button></div>`).join("")
+    : `<div class="empty">Henüz kategori yok.</div>`;
+  $("menuCatTitle").textContent = selectedMenuCat ? selectedMenuCat : "Ürünler";
+  const q = fold($("menuSearch").value);
+  const prods = (catalog[selectedMenuCat] || []).map(([n, p, so], i) => ({ n, p, so, i })).filter(x => !q || fold(x.n).includes(q));
+  $("menuProds").innerHTML = prods.length ? prods.map(x => `<tr><td><b>${esc(x.n)}</b></td><td class="num"><b>${esc(money(x.p))}</b></td><td><button type="button" class="so-toggle ${x.so ? "off" : ""}" data-act="prod-soldout" data-i="${x.i}">${x.so ? "Tükendi" : "Satışta"}</button></td><td class="num"><button type="button" class="icon-btn" data-act="prod-edit" data-i="${x.i}" aria-label="Düzenle">✎</button> <button type="button" class="icon-btn" data-act="prod-del" data-i="${x.i}" aria-label="Sil" style="color:var(--red)">×</button></td></tr>`).join("")
+    : `<tr><td colspan="4" class="muted" style="text-align:center;padding:24px">${selectedMenuCat ? "Bu kategoride ürün yok." : "Önce kategori ekleyin."}</td></tr>`;
+}
+function openCatModal(old) {
+  openModal({ title: old ? "Kategoriyi yeniden adlandır" : "Yeni kategori", body: `<div class="field mb0"><label for="catName">Kategori adı</label><input id="catName" class="control" maxlength="60" value="${esc(old || "")}" placeholder="Örn. Tatlılar"></div>`,
+    onSave: async () => {
+      const name = $("catName").value.trim().replace(/[.#$\[\]\/]/g, "");
+      if (!name) { toast("Kategori adı boş olamaz.", "err"); return false; }
+      if (name !== old && Object.keys(catalog).some(k => k !== old && fold(k) === fold(name))) { toast("Bu kategori zaten var.", "err"); return false; }
+      const backup = clone(catalog); const order = orderedCats();
+      if (old) { catalog[name] = catalog[old] || []; if (name !== old) delete catalog[old]; const i = order.indexOf(old); if (i > -1) order[i] = name; }
+      else { catalog[name] = []; order.push(name); }
+      const oldOrder = settings.catOrder; settings.catOrder = order;
+      selectedMenuCat = name;
+      if (!(await saveMenu())) { catalog = backup; settings.catOrder = oldOrder; return false; }
+      await saveCatOrder(order); renderMenu(); toast(old ? "Kategori yeniden adlandırıldı." : "Kategori eklendi.", "ok"); return true;
+    } });
+}
+async function deleteCat(cat) {
+  if (!(await confirmBox(`“${cat}” kategorisi ve içindeki ${(catalog[cat] || []).length} ürün silinsin mi?`, { title: "Kategoriyi sil", okText: "Sil", danger: true }))) return;
+  const backup = clone(catalog), oldOrder = settings.catOrder, order = orderedCats().filter(c => c !== cat);
+  delete catalog[cat]; settings.catOrder = order;
+  if (selectedCat === cat) selectedCat = "Tümü";
+  if (await saveMenu()) await saveCatOrder(order);
+  else { catalog = backup; settings.catOrder = oldOrder; }
+  renderMenu();
+}
+async function moveCat(cat, dir) {
+  const order = orderedCats(); const i = order.indexOf(cat), j = i + dir;
+  if (i < 0 || j < 0 || j >= order.length) return;
+  [order[i], order[j]] = [order[j], order[i]];
+  await saveCatOrder(order); renderMenu();
+}
+function openProdModal(idx) {
+  if (!selectedMenuCat) return toast("Önce bir kategori seçin veya ekleyin.", "warn");
+  const p = idx === null ? null : catalog[selectedMenuCat]?.[idx];
+  openModal({ title: p ? "Ürünü düzenle" : `${selectedMenuCat}: yeni ürün`,
+    body: `<div class="field"><label for="pName">Ürün adı</label><input id="pName" class="control" maxlength="120" value="${esc(p?.[0] || "")}" placeholder="Örn. Kaşarlı Pide"></div>
+      <div class="field mb0"><label for="pPrice">Fiyat (₺)</label><input id="pPrice" class="control" type="number" min="0" step="0.5" inputmode="decimal" value="${p ? num(p[1]) : ""}" placeholder="Örn. 300"></div>
+      ${p ? `<label class="check"><input type="checkbox" id="pSold" ${p[2] ? "checked" : ""}> Tükendi (kasada seçilemez)</label>` : ""}`,
+    onSave: async () => {
+      const name = $("pName").value.trim(), raw = $("pPrice").value.trim(), price = num(raw);
+      if (!name || raw === "" || price < 0) { toast("Ürün adı ve geçerli bir fiyat girin.", "err"); return false; }
+      const list = catalog[selectedMenuCat];
+      if (list.some((x, i) => i !== idx && fold(x[0]) === fold(name))) { toast("Bu kategoride aynı isimli ürün var.", "err"); return false; }
+      const backup = clone(catalog);
+      const so = p ? $("pSold").checked : false;
+      const rec = so ? [name, round2(price), true] : [name, round2(price)];
+      if (p) list[idx] = rec; else list.push(rec);
+      if (!(await saveMenu())) { catalog = backup; return false; }
+      renderMenu(); toast(p ? "Ürün güncellendi." : "Ürün eklendi.", "ok"); return true;
+    } });
+}
+async function deleteProd(idx) {
+  const p = catalog[selectedMenuCat]?.[idx]; if (!p) return;
+  if (!(await confirmBox(`“${p[0]}” silinsin mi?`, { title: "Ürünü sil", okText: "Sil", danger: true }))) return;
+  const backup = clone(catalog); catalog[selectedMenuCat].splice(idx, 1);
+  if (!(await saveMenu())) catalog = backup;
+  renderMenu();
+}
+async function toggleSoldOut(idx) {
+  const list = catalog[selectedMenuCat]; const p = list?.[idx]; if (!p) return;
+  const backup = clone(catalog);
+  list[idx] = p[2] ? [p[0], p[1]] : [p[0], p[1], true];
+  renderMenu();
+  if (!(await saveMenu())) { catalog = backup; renderMenu(); }
+  else toast(`${p[0]}: ${p[2] ? "tekrar satışta" : "tükendi olarak işaretlendi"}`);
+}
+

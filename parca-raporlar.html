@@ -1,0 +1,405 @@
+<!-- PARÇA raporlar: Raporlar ekranı. -->
+<!-- BÖLÜM ekran -->
+    <!-- ===== RAPORLAR ===== -->
+    <section id="ordersReportPanel" class="ob-panel hidden">
+      <div id="reportTools" class="shrink-0 border-b border-gray-300">
+        <div class="fm-only wt-switch" role="group" aria-label="Rapor sayfaları"><button type="button" data-orders-panel="reports">Raporlar</button><button type="button" data-orders-panel="watch">Trendyol Takibi<span data-watch-badge class="wt-badge hidden">0</span></button></div>
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-2 pt-3 pb-1">
+          <div id="rpPresets" class="flex gap-1.5 overflow-x-auto no-scrollbar max-w-full" role="group" aria-label="Rapor tarihi">
+            <button type="button" data-rp-preset="today" class="ob-chip">Bugün</button>
+            <button type="button" data-rp-preset="yesterday" class="ob-chip">Dün</button>
+            <button type="button" data-rp-preset="week" class="ob-chip">Son 7 gün</button>
+            <button type="button" data-rp-preset="month" class="ob-chip">Bu ay</button>
+            <button type="button" data-rp-preset="lastMonth" class="ob-chip">Geçen ay</button>
+            <button type="button" data-rp-preset="custom" class="ob-chip">Tarih seç</button>
+          </div>
+          <div id="rpDates" class="hidden flex items-center gap-2"><input type="date" id="rpFrom" aria-label="Başlangıç" class="ob-field"><span aria-hidden="true">–</span><input type="date" id="rpTo" aria-label="Bitiş" class="ob-field"></div>
+          <select id="rpStore" aria-label="Restoran" class="ob-field"></select>
+        </div>
+        <div id="rpTabs" class="flex gap-x-5 overflow-x-auto no-scrollbar" role="tablist" aria-label="Rapor türleri">
+          <button type="button" role="tab" data-rp-tab="summary" class="rp-tab">Genel özet</button>
+          <button type="button" role="tab" data-rp-tab="stores" class="rp-tab">Restoranlar</button>
+          <button type="button" role="tab" data-rp-tab="products" class="rp-tab">Ürünler</button>
+          <button type="button" role="tab" data-rp-tab="couriers" class="rp-tab">Kuryeler</button>
+          <button type="button" role="tab" data-rp-tab="hours" class="rp-tab">Yoğun saatler</button>
+          <button type="button" role="tab" data-rp-tab="map" class="rp-tab">Isı haritası</button>
+        </div>
+      </div>
+      <div id="rpScroll" class="ob-scroll pt-3 pb-4">
+        <div id="rpInfo"></div>
+        <div id="rpBody"></div>
+      </div>
+    </section>
+
+<!-- BÖLÜM kod -->
+
+    /* =========================================================
+       RAPORLAR
+       Geçmiş Siparişler ile aynı kayıtları kullanır. Seçilen dönem her zaman bir önceki dönemle karşılaştırılır.
+       Gün sürerken karşılaştırma aynı saate kadardır (bugün 17:00 ise dün de 17:00'ye kadar).
+       ========================================================= */
+    const rep = { preset: "today", from: 0, to: 0, cmpFrom: 0, cmpEnd: 0, cmpDayEnd: 0, shownDay: 0, store: "all", tab: "summary", metric: "count", q: "", sort: "qty", token: null, done: 0, total: 0, renderedAt: 0, dates: false };
+    const repEnd = () => shiftDay(rep.to, 1);
+
+    function setReportPreset(preset, from = 0, to = 0) {
+      const today = businessDayStart();
+      const d = new Date(today);
+      const first = n => new Date(d.getFullYear(), d.getMonth() + n, 1, DAY_START_HOUR).getTime();
+      const span = (a, b) => Math.round((b - a) / DAY_MS) + 1;
+      const ranges = { today: [today, today], yesterday: [shiftDay(today, -1), shiftDay(today, -1)], week: [shiftDay(today, -6), today], month: [first(0), today], lastMonth: [first(-1), shiftDay(first(0), -1)] };
+      if (preset === "custom") {
+        from = Math.min(from || rep.from || today, today);
+        to = Math.min(to || rep.to || today, today);
+        if (from > to) [from, to] = [to, from];
+        if (span(from, to) > 62) { from = shiftDay(to, -61); toast("Raporda bir seferde en çok 62 gün seçilir.", "warn"); }
+        ranges.custom = [from, to];
+      }
+      rep.preset = preset;
+      rep.dates = preset === "custom";
+      rep.shownDay = today;
+      [rep.from, rep.to] = ranges[preset] || ranges.today;
+      const months = preset === "month" ? -1 : preset === "lastMonth" ? -2 : 0;
+      rep.cmpFrom = months ? first(months) : shiftDay(rep.from, -span(rep.from, rep.to));
+      rep.cmpDayEnd = months ? Math.min(first(months + 1), shiftDay(rep.cmpFrom, preset === "month" ? span(rep.from, rep.to) : 31)) : rep.from;
+      document.getElementById("rpScroll").scrollTop = 0;
+      repMap.fitted = false;
+      loadReport();
+      renderReport();
+    }
+    const loadReport = () => readHistoryDays(rep, rep.cmpFrom, rep.to, refreshReport);
+    function refreshReport() {
+      if (currentView === "orders" && ordersPanel === "reports") renderReport();
+    }
+
+    const cmpName = () => ({ today: "düne", yesterday: "önceki güne", week: "önceki 7 güne", month: "geçen aya", lastMonth: "önceki aya" }[rep.preset] || (rep.from === rep.to ? "önceki güne" : "önceki döneme"));
+    const cmpLabel = () => ({ today: "Dün", yesterday: "Önceki gün", week: "Önceki 7 gün", month: "Geçen ay", lastMonth: "Önceki ay" }[rep.preset] || (rep.from === rep.to ? "Önceki gün" : "Önceki dönem"));
+
+    const nowLabel = () => ({ today: "Bugün", yesterday: "Dün", week: "Son 7 gün", month: "Bu ay", lastMonth: "Geçen ay" }[rep.preset] || "Seçilen dönem");
+
+<!-- BÖLÜM kod-parcalar -->
+    /* ---------- Parçalar ---------- */
+    function deltaHtml(now, before, fmt, { inverse = false, always = false } = {}) {
+      const diff = round2(now - before);
+      if (!before && !now) return `<span class="rp-delta">–</span>`;
+      if (!diff) return `<span class="rp-delta">aynı</span>`;
+      const pct = before ? ` (%${Math.round(Math.abs(diff) / before * 100)})` : "";
+      return `<span class="rp-delta ${(diff > 0) !== inverse ? "good" : "bad"}"><span aria-hidden="true">${diff > 0 ? "▲" : "▼"}</span><span class="sr-only">${diff > 0 ? "arttı" : "azaldı"}</span>${fmt(Math.abs(diff))}${always || before ? pct : ""}</span>`;
+    }
+<!-- BÖLÜM kod-sayfalar -->
+    // Bu dönem ile önceki dönemi yan yana gösteren tablo
+    function compareTable(now, before, { head = "", order = null, byCount = false } = {}) {
+      const keys = order ? order.filter(k => now.has(k) || before.has(k)) : [...new Set([...now.keys(), ...before.keys()])].sort((a, b) => (now.get(b)?.sum || 0) - (now.get(a)?.sum || 0));
+      if (!keys.length) return `<p class="rp-note">Kayıt yok.</p>`;
+      const zero = { n: 0, sum: 0 };
+      return `<table class="rp-table"><thead><tr><th>${head}</th><th>Adet</th><th>Tutar</th><th>${cmpName()} göre</th></tr></thead><tbody>${keys.map(k => {
+        const a = now.get(k) || zero, b = before.get(k) || zero;
+        return `<tr><td>${esc(k)}</td><td>${fmtN(a.n)}</td><td>${fmtShort(a.sum)}</td><td>${byCount ? deltaHtml(a.n, b.n, fmtN) : deltaHtml(a.sum, b.sum, fmtShort)}</td></tr>`;
+      }).join("")}</tbody></table>`;
+    }
+
+    // Sütunlar bu dönem, gri çizgi önceki dönem
+    function columnChart(points, { money = false, label = "" } = {}) {
+      const W = Math.max(300, Math.min(1100, (document.getElementById("rpBody").clientWidth || 700) - 40)), H = 210, L = money ? 52 : 30, B = 24, T = 10;
+      const max = Math.max(1, ...points.flatMap(p => [p.now, p.before ?? 0]));
+      const step = (() => { const raw = max / 4, mag = 10 ** Math.floor(Math.log10(raw)); return Math.max(money ? 1 : 1, [1, 2, 2.5, 5, 10].map(m => m * mag).find(m => m >= raw && (money || Number.isInteger(m))) || Math.ceil(raw)); })();
+      const top = Math.ceil(max / step) * step;
+      const y = v => T + (H - T - B) * (1 - v / top);
+      const band = (W - L) / points.length;
+      const w = Math.min(26, band * 0.62);
+      const every = Math.ceil(points.length / Math.max(1, Math.floor((W - L) / (points[0]?.name.length > 3 ? 46 : 30))));
+      const ticks = []; for (let v = 0; v <= top + 1e-9; v += step) ticks.push(v);
+      const short = v => (money ? (v >= 1000 ? `${(v / 1000).toLocaleString("tr-TR", { maximumFractionDigits: 1 })} B` : fmtN(v)) : fmtN(v));
+      const line = points.map((p, i) => (p.before === null || p.before === undefined ? "" : `${i && points[i - 1].before !== null && points[i - 1].before !== undefined ? "L" : "M"}${(L + band * (i + .5)).toFixed(1)} ${y(p.before).toFixed(1)}`)).join("");
+      return `<div class="rp-chart" data-rp-chart data-band="${band / W}" data-left="${L / W}">
+        <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">
+          ${ticks.map(v => `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="${v ? "#e6eaee" : "#b4bcc6"}"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="#5b6978">${short(v)}</text>`).join("")}
+          ${points.map((p, i) => { const h = H - B - y(p.now), x = L + band * (i + .5) - w / 2, r = Math.min(4, h, w / 2); return (h > 0 ? `<path d="M${x} ${H - B}V${(H - B - h + r).toFixed(1)}q0 ${-r} ${r} ${-r}H${x + w - r}q${r} 0 ${r} ${r}V${H - B}z" fill="#237a5d"/>` : "") + (i % every ? "" : `<text x="${L + band * (i + .5)}" y="${H - 6}" text-anchor="middle" font-size="12" fill="#5b6978">${esc(p.name)}</text>`); }).join("")}
+          <clipPath id="rpClip"><rect x="0" y="0" width="${W}" height="${H - B - 4}"/></clipPath><path d="${line}" clip-path="url(#rpClip)" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="${line}" fill="none" stroke="#8b97a4" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+        </svg><div class="rp-tip hidden"></div></div>
+        <div class="mt-1 flex flex-wrap gap-x-4 gap-y-1"><span class="rp-key"><svg width="12" height="12" aria-hidden="true"><rect width="12" height="12" rx="3" fill="#237a5d"/></svg>${nowLabel()}</span><span class="rp-key"><svg width="18" height="4" aria-hidden="true"><rect width="18" height="2" y="1" rx="1" fill="#8b97a4"/></svg>${cmpLabel()}</span></div>`;
+    }
+    let chartPoints = [];   // İpucu için son çizilen noktalar: { title, now, before, money }
+
+    const hourOrder = Array.from({ length: 24 }, (_, i) => (i + DAY_START_HOUR) % 24);
+    function hourPoints(now, before, money, days, cmpDays) {
+      const add = list => { const m = new Map(); for (const o of list) { const h = new Date(o.createdAt).getHours(); m.set(h, (m.get(h) || 0) + (money ? Number(o.totalPrice) || 0 : 1)); } return m; };
+      const a = add(now), b = add(before);
+      const used = hourOrder.map((h, i) => (a.has(h) || b.has(h) ? i : -1)).filter(i => i >= 0);
+      if (!used.length) return [];
+      return hourOrder.slice(used[0], used[used.length - 1] + 1).map(h => ({ name: pad2(h), title: `${pad2(h)}:00–${pad2((h + 1) % 24)}:00`, now: round2((a.get(h) || 0) / days), before: round2((b.get(h) || 0) / cmpDays) }));
+    }
+    function dayPoints(now, before, money) {
+      const add = list => { const m = new Map(); for (const o of list) { const d = businessDayStart(o.createdAt); m.set(d, (m.get(d) || 0) + (money ? Number(o.totalPrice) || 0 : 1)); } return m; };
+      const a = add(now), b = add(before), out = [];
+      for (let d = rep.from, c = rep.cmpFrom; d <= rep.to; d = shiftDay(d, 1), c = shiftDay(c, 1)) {
+        const day = new Date(d);
+        out.push({ name: `${day.getDate()}.${pad2(day.getMonth() + 1)}`, title: day.toLocaleDateString("tr-TR", { day: "numeric", month: "long", weekday: "long" }), now: round2(a.get(d) || 0), before: c < rep.cmpDayEnd ? round2(b.get(c) || 0) : null });
+      }
+      return out;
+    }
+
+    /* ---------- Sayfalar ---------- */
+    function reportSummary(x) {
+      const { a, b, names } = x;
+      const live = rep.to === businessDayStart();
+      const sub = v => `<span class="block text-[13px] text-[#5b6978]">${cmpLabel()}${rep.preset === "today" ? " bu saatte" : ""}: ${v}</span>`;
+      const tile = (label, value, delta, before) => `<div class="rp-card !py-3"><div class="text-[13px] font-medium text-[#5b6978]">${label}</div><div style="font-size:min(22px, 5.2vw)" class="font-extrabold text-[#1f3247] tabular-nums leading-tight mt-0.5">${value}</div><div class="mt-1">${delta}</div>${sub(before)}</div>`;
+      const money = rep.metric === "money";
+      chartPoints = rep.from === rep.to ? hourPoints(a.valid, x.cmpFull.valid, money, 1, 1) : dayPoints(a.valid, x.cmpFull.valid, money);
+      chartPoints.money = money;
+      const chip = (id, text) => `<button type="button" data-rp-metric="${id}" aria-pressed="${rep.metric === id}" class="ob-chip ${rep.metric === id ? "is-active" : ""}">${text}</button>`;
+      return `
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          ${tile("Sipariş", fmtN(a.n), deltaHtml(a.n, b.n, fmtN), fmtN(b.n))}
+          ${tile("Ciro", fmtMoney(a.sum), deltaHtml(a.sum, b.sum, fmtShort), fmtMoney(b.sum))}
+          ${tile("Sepet ortalaması", fmtMoney(a.avg), deltaHtml(a.avg, b.avg, fmtShort), fmtMoney(b.avg))}
+          ${tile("İptal", `${fmtN(a.offN)}${a.offN ? ` <span class="text-[15px] font-semibold">· ${fmtShort(a.offSum)}</span>` : ""}`, deltaHtml(a.offN, b.offN, fmtN, { inverse: true }), fmtN(b.offN))}
+        </div>
+        ${live && rep.cmpEnd < rep.cmpDayEnd ? `<p class="rp-note mt-2">Gün sürdüğü için karşılaştırma ${rep.preset === "today" ? "dünün" : "önceki dönemin"} aynı saatine kadardır. ${cmpLabel()} toplam: <b>${fmtN(x.cmpFull.n)}</b> sipariş, <b>${fmtMoney(x.cmpFull.sum)}</b>.</p>` : ""}
+        <section class="rp-card mt-3">
+          <div class="flex flex-wrap items-center justify-between gap-2"><h3>${rep.from === rep.to ? "Saat saat" : "Gün gün"}</h3><div class="flex gap-1.5">${chip("count", "Sipariş")}${chip("money", "Ciro")}</div></div>
+          <div class="mt-3">${chartPoints.length ? columnChart(chartPoints, { money, label: `${rep.from === rep.to ? "Saatlere" : "Günlere"} göre ${money ? "ciro" : "sipariş sayısı"}` }) : `<p class="rp-note">Bu tarihte sipariş yok.</p>`}</div>
+        </section>
+        <div class="mt-3 grid grid-cols-1 lg:grid-cols-2 gap-3 items-start">
+          ${card("Satış kanalları", compareTable(groupBy(a.valid, o => channelOf(o, names)), groupBy(b.valid, o => channelOf(o, names))))}
+          ${card("Ödemeler", compareTable(groupBy(a.valid, payGroup), groupBy(b.valid, payGroup), { order: PAY_GROUPS }))}
+        </div>
+        <p class="rp-note mt-3">Ciro, müşterinin ödediği indirimli tutardır. Bu dönemde uygulanan indirim: ${fmtMoney(a.discount)}. İptaller ciroya girmez, Trendyol kesintileri düşülmemiştir.</p>`;
+    }
+
+    function reportStores(x) {
+      const { a, b, all, names } = x;
+      const list = pages.filter(p => rep.store === "all" || rep.store === p.id).map(p => {
+        const now = totals(all.filter(o => o.pageId === p.id)), before = totals(x.cmp.filter(o => o.pageId === p.id));
+        const cell = (label, value, delta) => `<div class="min-w-0"><div class="text-[13px] text-[#5b6978]">${label}</div><div class="text-[17px] font-bold text-[#1f3247] tabular-nums">${value}</div>${delta}</div>`;
+        const kinds = [...groupBy(now.valid, deliveryOf)].sort((m, n) => n[1].n - m[1].n).map(([k, g]) => `${k}: ${fmtN(g.n)}`).join(" · ");
+        return `<section class="rp-card"><h3>${esc(p.icon || "🍽️")} ${esc(names.get(p.id))}</h3>
+          <div class="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-3">${cell("Sipariş", fmtN(now.n), deltaHtml(now.n, before.n, fmtN))}${cell("Ciro", fmtMoney(now.sum), deltaHtml(now.sum, before.sum, fmtShort))}${cell("Sepet ortalaması", fmtMoney(now.avg), deltaHtml(now.avg, before.avg, fmtShort))}${cell("İptal", fmtN(now.offN), deltaHtml(now.offN, before.offN, fmtN, { inverse: true }))}</div>
+          ${kinds ? `<p class="rp-note mt-2">${kinds}</p>` : ""}</section>`;
+      });
+      const app = o => (o.isPhone ? null : o.sourceName || sourceAppOf(hist.packages.get(o.id)?.pkg));
+      return `<div class="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start">${list.join("")}</div>
+        <div class="mt-3">${card("Siparişin geldiği uygulama", compareTable(groupBy(a.valid, app), groupBy(b.valid, app)))}</div>`;
+    }
+
+<!-- BÖLÜM kod-sayfalar-2 -->
+    function reportProducts(x) {
+      const now = productMap(x.a.valid), before = productMap(x.b.valid);
+      const words = foldTr(rep.q).split(/\s+/).filter(Boolean);
+      const pick = { qty: (p, q) => q[1].n - p[1].n, sum: (p, q) => q[1].sum - p[1].sum, least: (p, q) => p[1].n - q[1].n }[rep.sort];
+      const seen = new Map(now);
+      for (const k of before.keys()) if (!seen.has(k)) seen.set(k, { n: 0, sum: 0 });   // Önceki dönemde satılıp bu dönem satılmayan
+      const rows = [...seen].filter(([k]) => words.every(w => foldTr(k).includes(w))).sort(pick);
+      const totalQty = [...now.values()].reduce((s, g) => s + g.n, 0);
+      const chip = (id, text) => `<button type="button" data-rp-sort="${id}" aria-pressed="${rep.sort === id}" class="ob-chip ${rep.sort === id ? "is-active" : ""}">${text}</button>`;
+      return `<section class="rp-card">
+        <div class="flex flex-wrap items-center gap-2"><div class="flex flex-wrap gap-1.5">${chip("qty", "Çok satan")}${chip("sum", "Çok kazandıran")}${chip("least", "Az satan")}</div>
+          <input type="search" id="rpSearch" value="${esc(rep.q)}" placeholder="Ürün ara" aria-label="Ürün ara" autocomplete="off" class="ob-field grow basis-40 max-w-xs"></div>
+        <div id="rpProductRows" class="mt-2">${rows.length ? `<table class="rp-table"><thead><tr><th>${fmtN(now.size)} çeşit, ${fmtN(totalQty)} ürün</th><th>Adet</th><th>Tutar</th><th>${cmpName()} göre</th></tr></thead><tbody>${rows.slice(0, 150).map(([k, g]) => `<tr><td>${esc(k)}</td><td>${fmtN(g.n)}</td><td>${fmtShort(g.sum)}</td><td>${deltaHtml(g.n, before.get(k)?.n || 0, fmtN)}</td></tr>`).join("")}</tbody></table>${rows.length > 150 ? `<p class="rp-note mt-2">İlk 150 ürün gösteriliyor.</p>` : ""}` : `<p class="rp-note">Ürün bulunamadı.</p>`}</div>
+        <p class="rp-note mt-3">Ürün tutarları indirimden önceki tutarlardır. “Az satan” listesinde, önceki dönemde satılıp bu dönem hiç satılmayanlar da görünür.</p></section>`;
+    }
+
+    function reportCouriers(x) {
+      const { a, b } = x;
+      const riders = new Map();
+      for (const o of a.valid) {
+        if (!o.isPhone || o.raw.masa || !o.raw.courierId) continue;
+        const r = riders.get(o.raw.courierId) || { name: o.raw.courierName || "Kurye", n: 0, sum: 0, cash: 0, mins: [] };
+        r.n++; r.sum += o.totalPrice;
+        if (payGroup(o) === "Nakit") r.cash += o.totalPrice;
+        const min = (o.raw.deliveredAt - o.createdAt) / 60000;
+        if (o.raw.deliveredAt && min > 0 && min < 300) r.mins.push(min);
+        riders.set(o.raw.courierId, r);
+      }
+      const rows = [...riders.values()].sort((m, n) => n.n - m.n);
+      const phoneOn = phone.state === "ready";
+      return `${card("Teslimat türü", compareTable(groupBy(a.valid, deliveryOf), groupBy(b.valid, deliveryOf)))}
+        <div class="mt-3">${card("FeroJet kuryeleri", rows.length ? `<table class="rp-table"><thead><tr><th>Kurye</th><th>Paket</th><th>Tutar</th><th>Nakit</th><th>Ort. süre</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(r.name)}</td><td>${fmtN(r.n)}</td><td>${fmtShort(r.sum)}</td><td>${fmtShort(r.cash)}</td><td>${r.mins.length ? `${Math.round(r.mins.reduce((s, v) => s + v, 0) / r.mins.length)} dk` : "–"}</td></tr>`).join("")}</tbody></table>`
+          : `<p class="rp-note">${phoneOn ? "Bu dönemde kuryeye verilmiş telefon siparişi yok." : "Kurye raporu için FeroJet'e giriş yapın."}</p>`, "Süre, siparişin alınmasından teslim edildi denmesine kadar geçen zamandır.")}</div>
+        <p class="rp-note mt-3">Kendi kuryenizle giden Trendyol siparişlerinde hangi kuryenin götürdüğü kayıtlı değildir, bu yüzden kurye tablosunda yer almaz.</p>`;
+    }
+
+    function reportHours(x) {
+      const { a, days, cmpDays } = x;
+      const money = rep.metric === "money";
+      chartPoints = hourPoints(a.valid, x.cmpFull.valid, money, days, cmpDays);
+      chartPoints.money = money;
+      const chip = (id, text) => `<button type="button" data-rp-metric="${id}" aria-pressed="${rep.metric === id}" class="ob-chip ${rep.metric === id ? "is-active" : ""}">${text}</button>`;
+      let grid = `<p class="rp-note">Haftanın günlerini karşılaştırmak için en az 7 günlük bir dönem seçin.</p>`;
+      if (days >= 7 && chartPoints.length) {
+        const count = Array(7).fill(0), cells = new Map();
+        for (let d = rep.from; d <= rep.to; d = shiftDay(d, 1)) count[new Date(d).getDay()]++;
+        for (const o of a.valid) { const k = `${new Date(businessDayStart(o.createdAt)).getDay()}|${new Date(o.createdAt).getHours()}`; cells.set(k, (cells.get(k) || 0) + 1); }
+        const hours = chartPoints.map(p => Number(p.name));
+        const value = (d, h) => (count[d] ? (cells.get(`${d}|${h}`) || 0) / count[d] : 0);
+        const max = Math.max(0.01, ...[0, 1, 2, 3, 4, 5, 6].flatMap(d => hours.map(h => value(d, h))));
+        
+        grid = `<div class="overflow-x-auto"><table class="rp-grid" style="min-width:${34 + hours.length * 24}px"><thead><tr><th></th>${hours.map(h => `<th>${pad2(h)}</th>`).join("")}</tr></thead><tbody>${[[1, "Pzt"], [2, "Sal"], [3, "Çar"], [4, "Per"], [5, "Cum"], [6, "Cmt"], [0, "Paz"]].map(([d, name]) => `<tr><th>${name}</th>${hours.map(h => { const v = value(d, h), i = v ? 1 + Math.min(5, Math.floor(v / max * 5.999)) : 0; return `<td style="background:var(--h${i});color:var(--h${i > 3 ? "hi" : "lo"})" title="${name} ${pad2(h)}:00 – ortalama ${v.toLocaleString("tr-TR", { maximumFractionDigits: 1 })} sipariş">${v ? v.toLocaleString("tr-TR", { maximumFractionDigits: v < 10 ? 1 : 0 }) : ""}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div>`;
+      }
+      return `<section class="rp-card"><div class="flex flex-wrap items-center justify-between gap-2"><h3>Saatlere göre${days > 1 ? ", günlük ortalama" : ""}</h3><div class="flex gap-1.5">${chip("count", "Sipariş")}${chip("money", "Ciro")}</div></div><div class="mt-3">${chartPoints.length ? columnChart(chartPoints, { money, label: "Saatlere göre" }) : `<p class="rp-note">Bu tarihte sipariş yok.</p>`}</div></section>
+        <div class="mt-3">${card("Haftanın yoğun saatleri", grid, days >= 7 ? "Rengi güçlü kutu, daha yoğun saat. Sayılar o gün ve saatteki ortalama sipariştir." : "")}</div>`;
+    }
+<!-- BÖLÜM kod-harita -->
+
+    function reportMap(x) {
+      const { a, b } = x;
+      const placed = a.valid.map(o => ({ o, p: pointOf(o) })).filter(v => v.p);
+      const hidden = a.valid.filter(o => deliveryOf(o) === "Trendyol kuryesi").length;
+      const phoneN = a.valid.filter(o => o.isPhone && !o.raw.masa).length;
+      const rings = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 6], [6, Infinity]];
+      const dist = new Map();
+      for (const { o, p } of placed) {
+        const shop = shopPoint(o.pageId);
+        if (!shop) continue;
+        const km = distanceKm(shop, p), [lo, hi] = rings.find(([, h]) => km < h);
+        const k = hi === Infinity ? "6 km üstü" : `${lo}–${hi} km`, g = dist.get(k) || { n: 0, sum: 0 };
+        g.n++; g.sum += o.totalPrice; dist.set(k, g);
+      }
+      const table = (m, head, order) => { const keys = order ? order.filter(k => m.has(k)) : [...m.keys()].sort((p, q) => m.get(q).n - m.get(p).n); return `<table class="rp-table"><thead><tr><th>${head}</th><th>Sipariş</th><th>Tutar</th><th>Sepet ort.</th></tr></thead><tbody>${keys.slice(0, 40).map(k => { const g = m.get(k); return `<tr><td>${esc(k)}</td><td>${fmtN(g.n)}</td><td>${fmtShort(g.sum)}</td><td>${fmtShort(g.sum / g.n)}</td></tr>`; }).join("")}</tbody></table>`; };
+      const areas = groupBy(a.valid.filter(o => !(o.isPhone && o.raw.masa)), areaOf);
+      const notes = [hidden ? `Trendyol kuryesiyle giden ${fmtN(hidden)} siparişte Trendyol adresi gizliyor, haritada yoklar.` : "", phoneN ? `${fmtN(phoneN)} telefon siparişinin harita konumu yok, mahalle listesine eklendi.` : ""].filter(Boolean).join(" ");
+      repMap.points = placed.map(v => v.p);
+      repMap.shop = placed.length ? shopPoint(placed[0].o.pageId) : shopPoint(rep.store);
+      return `${placed.length ? `<section class="rp-card"><h3>Siparişler nereden geliyor?</h3><p class="rp-note mt-0.5">${fmtN(placed.length)} sipariş. Koyu bölge, daha çok sipariş.${repMap.shop ? " Daireler dükkâna kuş uçuşu 1, 2 ve 3 km." : ""}</p>
+          <div id="rpMap" class="rp-map mt-2" role="img" aria-label="Sipariş yoğunluğu haritası"><div data-map-tiles></div><canvas></canvas><div class="rp-zoom"><button type="button" data-map-zoom="1" aria-label="Yakınlaştır">+</button><button type="button" data-map-zoom="-1" aria-label="Uzaklaştır">−</button></div><span class="rp-attr">© OpenStreetMap katkıda bulunanlar</span></div></section>`
+        : `<div class="rp-card"><p class="rp-note">Bu dönemde haritada gösterilecek sipariş yok. Harita, kendi kuryenizle giden Trendyol siparişlerinden oluşur.</p></div>`}
+        ${notes ? `<p class="rp-note mt-2">${notes}</p>` : ""}
+        <div class="mt-3 grid grid-cols-1 lg:grid-cols-2 gap-3 items-start">
+          ${dist.size ? card("Dükkâna uzaklık", table(dist, "Kuş uçuşu", rings.map(([lo, hi]) => (hi === Infinity ? "6 km üstü" : `${lo}–${hi} km`)))) : ""}
+          ${areas.size ? card("Mahalleler", table(areas, "Mahalle")) : ""}
+        </div>`;
+    }
+<!-- BÖLÜM kod-harita-2 -->
+    function fitMap(el) {
+      const pts = repMap.points.slice().sort((p, q) => p.lat - q.lat), byLng = repMap.points.slice().sort((p, q) => p.lng - q.lng), cut = Math.floor(pts.length * .04);
+      const box = [pts[cut].lat, byLng[cut].lng, pts[pts.length - 1 - cut].lat, byLng[pts.length - 1 - cut].lng];
+      if (repMap.shop) { box[0] = Math.min(box[0], repMap.shop.lat); box[1] = Math.min(box[1], repMap.shop.lng); box[2] = Math.max(box[2], repMap.shop.lat); box[3] = Math.max(box[3], repMap.shop.lng); }
+      fitTo(repMap, el, box);
+    }
+<!-- BÖLÜM kod-harita-3 -->
+
+    function drawMap() {
+      const el = document.getElementById("rpMap");
+      if (!el || !repMap.points.length || el.clientWidth < 40 || el.clientHeight < 40) return;
+      if (!repMap.fitted) fitMap(el);
+      const { g, W, H, z, ox, oy, mpp } = drawTiles(el, repMap);
+      // Yoğunluk: dörtte bir boyutta toplanır, tek renk tonuyla boyanır
+      const q = 4, w = Math.ceil(W / q), h = Math.ceil(H / q), sum = new Float32Array(w * h);
+      const R = Math.max(9, Math.min(40, 260 / mpp)) / q * 1.6;
+      for (const p of repMap.points) {
+        const [px, py] = mapXY(p, z), x = (px - ox) / q, y = (py - oy) / q;
+        if (x < -R || y < -R || x > w + R || y > h + R) continue;
+        for (let j = Math.max(0, Math.floor(y - R)); j <= Math.min(h - 1, y + R); j++) for (let i = Math.max(0, Math.floor(x - R)); i <= Math.min(w - 1, x + R); i++) {
+          const d = ((i - x) ** 2 + (j - y) ** 2) / (R * R);
+          if (d < 1) sum[j * w + i] += (1 - d) ** 2;
+        }
+      }
+      let top = 0;
+      for (const v of sum) if (v > top) top = v;
+      const stops = [[253, 208, 162], [253, 141, 60], [230, 85, 13], [140, 45, 4]];
+      const img = new ImageData(w, h);
+      for (let i = 0; i < sum.length; i++) {
+        const v = top ? Math.sqrt(sum[i] / top) : 0;
+        if (v < .06) continue;
+        const t = Math.min(2.999, v * 3), k = Math.floor(t), f = t - k;
+        for (let c = 0; c < 3; c++) img.data[i * 4 + c] = stops[k][c] + (stops[k + 1][c] - stops[k][c]) * f;
+        img.data[i * 4 + 3] = Math.min(205, 60 + v * 190);
+      }
+      const small = document.createElement("canvas");
+      small.width = w; small.height = h;
+      small.getContext("2d").putImageData(img, 0, 0);
+      g.imageSmoothingEnabled = true;
+      g.drawImage(small, 0, 0, w * q, h * q);
+      if (repMap.shop) drawShop(g, repMap.shop, z, ox, oy, mpp);
+    }
+<!-- BÖLÜM kod-cizim -->
+
+    /* ---------- Çizim ---------- */
+    function renderReport() {
+      const today = businessDayStart();
+      if (!rep.from || (rep.preset !== "custom" && rep.shownDay !== today)) return setReportPreset(rep.preset || "today");
+      rep.renderedAt = Date.now();
+      document.querySelectorAll("[data-rp-preset]").forEach(b => { const on = b.dataset.rpPreset === rep.preset; b.classList.toggle("is-active", on); b.setAttribute("aria-pressed", String(on)); });
+      document.querySelectorAll("[data-rp-tab]").forEach(b => { const on = b.dataset.rpTab === rep.tab; b.classList.toggle("is-active", on); b.setAttribute("aria-selected", String(on)); });
+      document.getElementById("rpDates").classList.toggle("hidden", !rep.dates);
+      for (const [id, day] of [["rpFrom", rep.from], ["rpTo", rep.to]]) { const el = document.getElementById(id); el.max = dayInput(today); if (document.activeElement !== el) el.value = dayInput(day); }
+      const names = new Map(pages.map(p => [p.id, toTurkishUpper(p.brandName || "RESTORAN")]));
+      const storeSel = document.getElementById("rpStore");
+      const phoneOn = phone.state === "ready";
+      if (rep.store !== "all" && !names.has(rep.store) && !(phoneOn && rep.store === PHONE_PAGE)) rep.store = "all";
+      setHtml(storeSel, `<option value="all">Tüm restoranlar</option>${pages.map(p => `<option value="${esc(p.id)}">${esc(names.get(p.id))}</option>`).join("")}${phoneOn ? `<option value="${PHONE_PAGE}">Telefon ve masa</option>` : ""}`);
+      storeSel.value = rep.store;
+
+      const mine = o => rep.store === "all" || o.pageId === rep.store;
+      const all = historyOrders(rep.from, repEnd()).filter(mine);
+      const full = historyOrders(rep.cmpFrom, rep.cmpDayEnd).filter(mine);
+      rep.cmpEnd = rep.to === today ? Math.min(rep.cmpDayEnd, rep.cmpFrom + (Date.now() - rep.from)) : rep.cmpDayEnd;
+      const cmp = full.filter(o => o.createdAt < rep.cmpEnd);
+      const count = (from, end) => Math.max(1, Math.round((end - from) / DAY_MS));
+      const x = { all, cmp, a: totals(all), b: totals(cmp), cmpFull: totals(full), names, days: count(rep.from, repEnd()), cmpDays: count(rep.cmpFrom, rep.cmpDayEnd) };
+
+      const loading = rep.done < rep.total;
+      const failed = [...hist.failed].filter(([key]) => { const day = Number(key.split("|").pop()); return day >= rep.cmpFrom && day <= rep.to; });
+      const notes = [];
+      const note = (cls, html) => notes.push(`<div class="mb-3 px-4 py-2.5 rounded-lg border text-sm font-semibold flex flex-wrap items-center justify-between gap-3 ${cls}">${html}</div>`);
+      if (loading) note("bg-sky-50 border-sky-200 text-sky-900", `<span>Trendyol'dan okunuyor: ${rep.done} / ${rep.total} gün. Bitene kadar sayılar eksiktir.</span>`);
+      else if (failed.length) note("bg-red-50 border-red-200 text-red-800", `<span>${new Set(failed.map(([k]) => k.split("|").pop())).size} günün siparişleri okunamadı, sayılar eksik. ${esc([...new Set(failed.map(([, e]) => (e.status === 400 ? "Trendyol bu kadar eski siparişleri vermiyor olabilir." : e.message)))].join(" "))}</span><button type="button" data-rp-retry class="h-9 px-3 rounded-lg text-xs font-bold bg-gray-900 text-white">Tekrar dene</button>`);
+      if (phoneSignedInOnce && !phoneOn && phone.state !== "loading") note("bg-amber-50 border-amber-200 text-amber-900", `<span>Telefon ve masa siparişleri dahil değil, FeroJet bağlı değil.</span><button type="button" data-go-view="courier" class="h-9 px-3 rounded-lg text-xs font-bold bg-gray-900 text-white">FeroJet'i aç</button>`);
+      setHtml(document.getElementById("rpInfo"), notes.join(""));
+
+      const body = document.getElementById("rpBody");
+      const search = document.activeElement?.id === "rpSearch" ? document.activeElement.selectionStart : null;
+      const before = body._html;
+      setHtml(body, { summary: reportSummary, stores: reportStores, products: reportProducts, couriers: reportCouriers, hours: reportHours, map: reportMap }[rep.tab](x));
+      if (search !== null && body._html !== before) { const el = document.getElementById("rpSearch"); el?.focus(); el?.setSelectionRange(search, search); }
+      if (rep.tab === "map" && (body._html !== before || !repMap.fitted)) drawMap();
+    }
+
+    function bindReport() {
+      document.getElementById("rpPresets").addEventListener("click", e => { const b = e.target.closest("[data-rp-preset]"); if (b) setReportPreset(b.dataset.rpPreset); });
+      document.getElementById("rpTabs").addEventListener("click", e => {
+        const b = e.target.closest("[data-rp-tab]");
+        if (!b) return;
+        rep.tab = b.dataset.rpTab;
+        document.getElementById("rpScroll").scrollTop = 0;
+        renderReport();
+        b.scrollIntoView({ block: "nearest", inline: "center" });
+      });
+      document.getElementById("rpStore").addEventListener("change", e => { rep.store = e.target.value; repMap.fitted = false; renderReport(); });
+      document.getElementById("rpFrom").addEventListener("change", e => { const d = inputDay(e.target.value); if (d) setReportPreset("custom", d, 0); });
+      document.getElementById("rpTo").addEventListener("change", e => { const d = inputDay(e.target.value); if (d) setReportPreset("custom", 0, d); });
+      document.getElementById("rpInfo").addEventListener("click", e => { if (e.target.closest("[data-rp-retry]")) { loadReport(); renderReport(); } });
+      const body = document.getElementById("rpBody");
+      body.addEventListener("input", e => { if (e.target.id === "rpSearch") { rep.q = e.target.value; renderReport(); } });
+      body.addEventListener("click", e => {
+        const d = e.target.closest("[data-rp-metric], [data-rp-sort], [data-map-zoom]")?.dataset;
+        if (!d) return;
+        if (d.mapZoom) return zoomMap(Number(d.mapZoom));
+        if (d.rpMetric) rep.metric = d.rpMetric;
+        if (d.rpSort) rep.sort = d.rpSort;
+        renderReport();
+      });
+      // Grafik ipucu
+      const hideTips = () => body.querySelectorAll(".rp-tip").forEach(t => t.classList.add("hidden"));
+      const showTip = e => {
+        const chart = e.target.closest?.("[data-rp-chart]");
+        if (!chart) return hideTips();
+        const box = chart.getBoundingClientRect(), fx = (e.clientX - box.left) / box.width;
+        const i = Math.floor((fx - Number(chart.dataset.left)) / Number(chart.dataset.band)), p = chartPoints[i], tip = chart.querySelector(".rp-tip");
+        if (!p) return hideTips();
+        const fmt = v => (chartPoints.money ? fmtMoney(v) : v.toLocaleString("tr-TR", { maximumFractionDigits: 1 }));
+        tip.replaceChildren(p.title, document.createElement("br"));
+        const big = document.createElement("b");
+        big.textContent = fmt(p.now);
+        tip.append(big);
+        if (p.before !== null) tip.append(document.createElement("br"), `${cmpLabel()}: ${fmt(p.before)}`);
+        tip.classList.remove("hidden");
+        tip.style.left = `${Math.max(0, Math.min(box.width - tip.offsetWidth, (Number(chart.dataset.left) + (i + .5) * Number(chart.dataset.band)) * box.width - tip.offsetWidth / 2))}px`;
+      };
+      body.addEventListener("pointermove", showTip);
+      body.addEventListener("pointerdown", showTip);
+      body.addEventListener("pointerleave", hideTips);
+      bindMap(body);
+      window.addEventListener("resize", () => { if (currentView === "orders" && ordersPanel === "reports") { renderReport(); drawMap(); } });
+    }
+

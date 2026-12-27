@@ -1,0 +1,38 @@
+<!-- PARÇA odemeler: Trendyol ödemeleri: ne kadar, ne zaman. -->
+<!-- BÖLÜM kod -->
+    function watchPayouts() {
+      const list = moneyPages(), reading = payout.read.done < payout.read.total;
+      const errorBox = (text, name) => `<div class="mb-3 px-4 py-2.5 rounded-lg border bg-red-50 border-red-200 text-sm font-semibold text-red-800 flex flex-wrap items-center justify-between gap-3"><span>${esc(name)}${esc(text)}</span><button type="button" data-pay-retry class="wt-btn">Tekrar oku</button></div>`;
+      return list.map(pg => {
+        const key = supplierOf(pg), st = payout.state.get(key), plan = payPlan(key), names = [...new Set(watchStores().filter(s => supplierOf(s.page) === key).map(s => s.name))].filter(Boolean);
+        const day = money.days.get(`${key}|${businessDayStart()}`), bad = !st?.busy && (day?.error || (st?.error && !serviceOff(st.error) ? st.error : null));
+        const [first, ...rest] = plan.next, paid = plan.paid.filter(p => Date.now() - p.at < PAY_FIRST * DAY_MS), month = new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime(), monthSum = plan.paid.filter(p => p.at >= month).reduce((a, p) => a + p.amount, 0);
+        const busy = !st || st.busy || reading;
+        const hero = first ? `<section class="rp-card"><div class="flex flex-wrap items-center gap-2"><h3>Sıradaki ödeme</h3>${first.ordered ? wtPill("Ödeme emri verildi", "ok") : wtPill("Tahmini", "warn")}</div>
+            <div class="mt-1 flex flex-wrap items-end justify-between gap-x-6 gap-y-1"><p class="text-[30px] leading-tight font-extrabold text-[#237a5d] tabular-nums">${fmtMoney(first.amount)}</p><p class="sm:text-right"><span class="block text-[17px] font-bold text-[#1f3247]">${fmtWeekday(first.day)}</span><span class="block text-[14px] text-[#5b6978]">${inDays(first.day)}</span></p></div>
+            <p class="rp-note mt-1">${daySpan(first)}${first.open ? ". Yeni siparişler geldikçe bu tutar artar." : "."}</p>${paySumsHtml(first)}</section>`
+          : `<section class="rp-card"><h3>Sıradaki ödeme</h3><p class="rp-note mt-1">${busy ? "Trendyol'dan okunuyor." : bad ? "Hesap kayıtları okunamadı." : "Bekleyen ödeme görünmüyor. Yeni siparişler geldikçe burada birikir."}</p></section>`;
+        const row = p => {
+          const open = payout.open.has(p.id), g = p.detail;
+          return `<li class="py-1"><button type="button" ${g ? `data-pay-open="${esc(p.id)}" aria-expanded="${open}"` : "disabled"} class="w-full min-h-[46px] flex items-center justify-between gap-3 text-left"><span class="min-w-0"><span class="block text-[15px] font-semibold text-[#1f3247]">${fmtWeekday(p.at)}</span>${g ? `<span class="block text-[13px] text-[#5b6978]">${fmtN(g.orders)} sipariş, ${daySpan(g)}</span>` : ""}</span>
+              <span class="flex items-center gap-2 shrink-0"><b class="text-[16px] text-[#1f3247] tabular-nums">${fmtMoney(p.amount)}</b>${g ? `<svg class="w-5 h-5 text-[#5b6978] transition-transform ${open ? "rotate-180" : ""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>` : ""}</span></button>
+            ${open && g ? `${paySumsHtml(g)}${Math.abs(p.amount - g.sum) > 1 ? `<p class="rp-note">Hesap ile yatan arasında ${fmtMoney(Math.abs(p.amount - g.sum))} fark var. Siparişe yazılmayan bir kesinti veya ek ödeme olabilir.</p>` : ""}` : ""}</li>`;
+        };
+        const days = plan.days.map(d => new Date(2026, 1, 1 + d).toLocaleDateString("tr-TR", { weekday: "long" }).toLocaleLowerCase("tr-TR"));   // 1 Şubat 2026 pazardır
+        return `${list.length > 1 ? `<h2 class="text-[16px] font-bold text-[#1f3247] mt-4 mb-2">${esc(names.join(", ") || pg.brandName || "Restoran")}</h2>` : ""}
+          ${busy ? `<p class="rp-note mb-3">Trendyol'dan ödemeler okunuyor${reading ? `: ${payout.read.done} / ${payout.read.total} gün` : ""}.</p>` : ""}${bad ? errorBox(moneyErrorText(bad), "") : ""}
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start"><div class="space-y-3">${hero}
+            ${rest.length ? `<section class="rp-card"><h3>Sonraki ödemeler</h3><ul class="mt-1">${rest.map(x => `<li class="flex items-center justify-between gap-3 py-2"><span class="min-w-0"><span class="block text-[15px] font-semibold text-[#1f3247]">${fmtWeekday(x.day)}</span><span class="block text-[13px] text-[#5b6978]">${inDays(x.day)}, ${daySpan(x)}${x.open ? ", artıyor" : ""}</span></span><b class="text-[16px] text-[#1f3247] tabular-nums shrink-0">${fmtMoney(x.amount)}</b></li>`).join("")}</ul></section>` : ""}</div>
+            <section class="rp-card"><div class="flex flex-wrap items-baseline justify-between gap-2"><h3>Yatan ödemeler</h3>${monthSum ? `<span class="rp-note">Bu ay ${fmtMoney(monthSum)}</span>` : ""}</div>${paid.length ? `<ul class="mt-1">${paid.map(row).join("")}</ul>` : `<p class="rp-note mt-1">${st?.error ? serviceOff(st.error) ? `Trendyol bu restoran için yatan ödemelerin listesini vermiyor (${st.error.status}).` : "Yatan ödemeler okunamadı." : busy ? "Okunuyor." : `Son ${PAY_FIRST} günde ödeme kaydı yok.`}</p>`}</section></div>
+          <p class="rp-note mt-3">${plan.learned ? `Ödemeleriniz ${days.join(" ve ")} günleri yatıyor.` : `Henüz geçmiş ödeme görülmedi, ödeme günü ${days.join(" ve ")} sayıldı.`}${plan.check ? ` Aynı hesap son ${plan.check.n} ödeme${plan.check.off < 0.1 ? "yi tam tuttu" : `de gerçek tutardan ortalama %${plan.check.off.toLocaleString("tr-TR")} saptı`}.` : ""} Kapıda nakit, kart ve yemek kartıyla ödenen siparişlerin parası Trendyol'dan yatmaz. Resmî tatilde ödeme günü kayabilir.${plan.blind ? ` ${plan.blind} siparişin komisyonu henüz bilinmediği için tutara katılmadı.` : ""}</p>`;
+      }).join("");
+    }
+    function bindPayouts() {
+      document.getElementById("wtBody").addEventListener("click", e => {
+        const d = e.target.closest("[data-pay-open], [data-pay-retry]")?.dataset;
+        if (!d) return;
+        if ("payRetry" in d) return loadPayTab(true);
+        if (!payout.open.delete(d.payOpen)) payout.open.add(d.payOpen);
+        renderWatch();
+      });
+    }

@@ -1,0 +1,154 @@
+<!-- PARÇA gecmis: Geçmiş Siparişler ekranı. -->
+<!-- BÖLÜM ekran -->
+    <!-- ===== GEÇMİŞ SİPARİŞLER ===== -->
+    <section id="ordersHistoryPanel" class="ob-panel hidden">
+      <div class="flex flex-wrap items-end gap-x-3 gap-y-2.5 py-3 border-b border-gray-300 shrink-0">
+        <div id="histPresets" class="flex flex-wrap gap-1.5" role="group" aria-label="Hazır tarih aralıkları">
+          <button type="button" data-hist-preset="today" class="ob-chip">Bugün</button>
+          <button type="button" data-hist-preset="yesterday" class="ob-chip">Dün</button>
+          <button type="button" data-hist-preset="week" class="ob-chip">Son 7 gün</button>
+          <button type="button" data-hist-preset="month" class="ob-chip">Bu ay</button>
+          <button type="button" data-hist-preset="lastMonth" class="ob-chip">Geçen ay</button>
+        </div>
+        <label class="qs !w-auto"><span class="qs-label">Başlangıç</span><input type="date" id="histFrom" class="ob-field"></label>
+        <label class="qs !w-auto"><span class="qs-label">Bitiş</span><input type="date" id="histTo" class="ob-field"></label>
+        <label class="qs !w-auto"><span class="qs-label">Restoran</span><select id="histStore" class="ob-field"></select></label>
+        <label class="qs !w-auto"><span class="qs-label">Durum</span>
+          <select id="histStatus" class="ob-field"><option value="all">Tümü</option><option value="delivered">Teslim edilen</option><option value="cancelled">İptal</option><option value="open">Devam eden</option></select></label>
+        <label class="qs !w-auto"><span class="qs-label">Ödeme</span><select id="histPay" class="ob-field max-w-[220px]"></select></label>
+        <label class="qs !w-auto grow basis-52 max-w-sm"><span class="qs-label">Ara</span><input type="search" id="histSearch" placeholder="Müşteri, ürün, sipariş no" autocomplete="off" class="ob-field w-full"></label>
+      </div>
+      <div id="histScroll" class="ob-scroll pt-3">
+        <div id="histInfo"></div>
+        <div id="histSummary"></div>
+        <div id="histTable" class="mt-3"></div>
+      </div>
+    </section>
+
+<!-- BÖLÜM kod -->
+    function setHistoryPreset(preset) {
+      const today = businessDayStart();
+      const d = new Date(today);
+      const first = n => new Date(d.getFullYear(), d.getMonth() + n, 1, DAY_START_HOUR).getTime();
+      const range = { today: [today, today], yesterday: [shiftDay(today, -1), shiftDay(today, -1)], week: [shiftDay(today, -6), today], month: [first(0), today], lastMonth: [first(-1), shiftDay(first(0), -1)] }[preset];
+      hist.preset = preset;
+      [hist.from, hist.to] = range;
+      hist.shownDay = today;
+      openHistoryRange();
+    }
+    function setHistoryDates(from, to) {
+      const today = businessDayStart();
+      hist.preset = "";
+      from = Math.min(from || hist.from, today);
+      to = Math.min(to || hist.to, today);
+      if (from > to) [from, to] = [to, from];
+      if (shiftDay(from, HIST_MAX_DAYS - 1) < to) {
+        from = shiftDay(to, 1 - HIST_MAX_DAYS);
+        toast(`Bir seferde en çok ${HIST_MAX_DAYS} gün gösterilir. Başlangıç ${fmtDay(from)} yapıldı.`, "warn");
+      }
+      [hist.from, hist.to] = [from, to];
+      openHistoryRange();
+    }
+    function openHistoryRange() {
+      hist.limit = HIST_PAGE;
+      document.getElementById("histScroll").scrollTop = 0;
+      loadHistoryRange();
+      renderHistoryPanel();
+    }
+<!-- BÖLÜM kod-yukle -->
+    const loadHistoryRange = () => readHistoryDays(hist, hist.from, hist.to, refreshHistoryPanel);
+<!-- BÖLÜM kod-cizim -->
+    function refreshHistoryPanel() {
+      if (currentView === "orders" && ordersPanel === "history") renderHistoryPanel();
+    }
+
+    function renderHistoryPanel() {
+      if (!hist.from || (hist.preset && hist.shownDay !== businessDayStart())) return setHistoryPreset(hist.preset || "today");   // Saat 06:00'yı geçince "Bugün" yenilenir
+      document.querySelectorAll("[data-hist-preset]").forEach(b => { b.classList.toggle("is-active", b.dataset.histPreset === hist.preset); b.setAttribute("aria-pressed", String(b.dataset.histPreset === hist.preset)); });
+      const setValue = (id, value) => { const el = document.getElementById(id); if (document.activeElement !== el) el.value = value; };
+      const todayInput = dayInput(businessDayStart());
+      for (const [id, day] of [["histFrom", hist.from], ["histTo", hist.to]]) { document.getElementById(id).max = todayInput; setValue(id, dayInput(day)); }
+
+      const all = historyOrders();
+      const opt = (value, label, current) => `<option value="${esc(value)}" ${value === current ? "selected" : ""}>${esc(label)}</option>`;
+      const names = new Map(pages.filter(hasApiCreds).map(p => [p.id, toTurkishUpper(p.brandName || "RESTORAN")]));
+      if (phone.state === "ready") names.set(PHONE_PAGE, "Telefon ve masa");
+      if (hist.store !== "all" && !names.has(hist.store)) hist.store = "all";
+      setHtml(document.getElementById("histStore"), opt("all", "Tümü", hist.store) + [...names].map(([id, n]) => opt(id, n, hist.store)).join(""));
+      const pays = [...new Set(all.map(o => o.paymentTypeLabel || "Belirtilmedi"))].sort((a, b) => a.localeCompare(b, "tr"));
+      if (hist.pay !== "all" && !pays.includes(hist.pay)) pays.push(hist.pay);
+      setHtml(document.getElementById("histPay"), opt("all", "Tümü", hist.pay) + pays.map(p => opt(p, p, hist.pay)).join(""));
+      document.getElementById("histStore").value = hist.store;
+      document.getElementById("histPay").value = hist.pay;
+
+      const statusOf = o => (isCancelledStatus(o.status) ? "cancelled" : String(o.status).toLowerCase() === "delivered" ? "delivered" : "open");
+      const words = foldTr(hist.q).split(/\s+/).filter(Boolean);
+      const list = all.filter(o => {
+        if (hist.store !== "all" && o.pageId !== hist.store) return false;
+        if (hist.status !== "all" && statusOf(o) !== hist.status) return false;
+        if (hist.pay !== "all" && (o.paymentTypeLabel || "Belirtilmedi") !== hist.pay) return false;
+        if (!words.length) return true;
+        const text = foldTr([o.fullName || o.receiptCustomerName, o.receiptCustomerName, o.orderNumber, o.orderCode, o.receiptNo, o.isPhone ? o.phone : "", ...(o.detailedItems || []).map(i => i.name)].join(" "));
+        return words.every(w => text.includes(w));
+      });
+
+      // Bilgi çubuğu
+      const loading = hist.done < hist.total;
+      const inRangeKeys = [...hist.failed].filter(([key]) => { const day = Number(key.split("|").pop()); return day >= hist.from && day <= shiftDay(hist.to, 1); });
+      const notes = [];
+      if (loading) notes.push(["bg-sky-50 border-sky-200 text-sky-900", `<span>Trendyol'dan okunuyor: ${hist.done} / ${hist.total} gün. Bitene kadar toplamlar eksiktir.</span>`]);
+      else if (inRangeKeys.length) {
+        const days = new Set(inRangeKeys.map(([key]) => key.split("|").pop())).size;
+        const why = [...new Set(inRangeKeys.map(([, err]) => (err.status === 400 ? "Trendyol bu kadar eski siparişleri vermiyor olabilir." : err.message)))];
+        notes.push(["bg-red-50 border-red-200 text-red-800", `<span>${days} günün siparişleri okunamadı, toplamlar eksik. ${why.map(esc).join(" ")}</span><button type="button" data-hist-retry class="h-9 px-3 rounded-lg text-xs font-bold bg-gray-900 text-white">Tekrar dene</button>`]);
+      }
+      if (phoneSignedInOnce && phone.state !== "ready" && phone.state !== "loading") notes.push(["bg-amber-50 border-amber-200 text-amber-900", `<span>Telefon ve masa siparişleri dahil değil, FeroJet bağlı değil.</span><button type="button" data-go-view="courier" class="h-9 px-3 rounded-lg text-xs font-bold bg-gray-900 text-white">FeroJet'i aç</button>`]);
+      setHtml(document.getElementById("histInfo"), notes.map(([cls, html]) => `<div class="mb-3 px-4 py-2.5 rounded-lg border text-sm font-semibold flex flex-wrap items-center justify-between gap-3 ${cls}">${html}</div>`).join(""));
+
+      // Özet
+      const valid = list.filter(o => statusOf(o) !== "cancelled");
+      const sum = arr => arr.reduce((a, o) => a + (Number(o.totalPrice) || 0), 0);
+      const cancelled = list.length - valid.length;
+      const group = keyOf => {
+        const m = new Map();
+        for (const o of valid) { const k = keyOf(o); const g = m.get(k) || [0, 0]; g[0]++; g[1] += Number(o.totalPrice) || 0; m.set(k, g); }
+        return [...m].sort((a, b) => b[1][1] - a[1][1]);
+      };
+      const stat = (label, value) => `<div class="min-w-0"><dt class="text-xs font-medium text-[#64748b]">${label}</dt><dd class="text-xl font-extrabold text-[#1f3247] tabular-nums whitespace-nowrap">${value}</dd></div>`;
+      const breakdown = (title, rows) => rows.length < 2 ? "" : `<div class="min-w-0"><div class="text-xs font-medium text-[#64748b] mb-1">${title}</div><ul class="space-y-0.5 text-sm text-[#334155]">${rows.map(([k, [n, t]]) => `<li class="flex justify-between gap-4"><span class="truncate">${esc(k)} <span class="text-[#64748b]">(${n})</span></span><b class="tabular-nums whitespace-nowrap">${fmtMoney(t)}</b></li>`).join("")}</ul></div>`;
+      const byStore = breakdown("Restorana göre", group(o => names.get(o.pageId) || o.storeName));
+      const byPay = breakdown("Ödemeye göre", group(o => o.paymentTypeLabel || "Belirtilmedi"));
+      const total = sum(valid);
+      setHtml(document.getElementById("histSummary"), !list.length ? "" : `
+        <div class="bg-white border border-[#d5dae0] rounded-lg p-4">
+          <dl class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            ${stat("Sipariş", valid.length)}${stat("Toplam tutar", fmtMoney(total))}${stat("Ortalama sepet", fmtMoney(valid.length ? total / valid.length : 0))}${stat("İptal", cancelled)}
+          </dl>
+          ${byStore || byPay ? `<div class="mt-4 pt-3 border-t border-gray-200 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">${byStore}${byPay}</div>` : ""}
+          <p class="mt-3 text-xs text-[#64748b]">Tutarlar indirim sonrası sipariş tutarıdır. İptaller sayılmaz, Trendyol kesintileri düşülmemiştir.</p>
+        </div>`);
+
+      // Liste
+      const multiDay = hist.from !== hist.to;
+      const rowHtml = o => {
+        const st = statusBadgeTurkish(o.status);
+        return `<tr data-ord-open="${esc(o.id)}">
+          <td class="whitespace-nowrap tabular-nums">${multiDay ? `${fmtReceiptDate(o.createdAt).replaceAll("-", ".")}<br>` : ""}<span class="font-semibold text-[#1f3247]">${fmtHour(o.createdAt)}</span></td>
+          <td class="ob-mid tabular-nums">${esc(orderTag(o))}</td>
+          <td class="ob-mid"><span class="font-semibold">${esc(o.pageIcon || "")} ${esc(names.get(o.pageId) || o.storeName)}</span><span class="block text-xs text-[#64748b]">${esc(o.sourceName || sourceAppOf(packageOf(o)))}</span></td>
+          <td><button type="button" class="text-left font-bold text-[#1f3247]">${esc(o.receiptCustomerName)}</button>${o.isPhone ? "" : `<span class="block text-xs text-[#64748b]">${esc(o.orderCode)}</span>`}</td>
+          <td class="ob-wide"><span class="line-clamp-2">${esc((o.detailedItems || []).map(i => `${i.qty} × ${i.name}`).join(", "))}</span></td>
+          <td class="ob-wide">${esc(o.paymentTypeLabel)}</td>
+          <td class="text-right font-bold text-[#1f3247] tabular-nums whitespace-nowrap">${fmtMoney(o.totalPrice)}</td>
+          <td><span class="inline-block text-xs font-bold px-2 py-1 rounded-md whitespace-nowrap ${st.cls}">${esc(st.text)}</span></td>
+        </tr>`;
+      };
+      setHtml(document.getElementById("histTable"), list.length ? `
+        <table class="ob-table">
+          <thead><tr><th>${multiDay ? "Tarih" : "Saat"}</th><th class="ob-mid">${MOBIL ? "Kod" : "Fiş no"}</th><th class="ob-mid">Platform</th><th>Müşteri</th><th class="ob-wide">Ürünler</th><th class="ob-wide">Ödeme</th><th class="!text-right">Tutar</th><th>Durum</th></tr></thead>
+          <tbody>${list.slice(0, hist.limit).map(rowHtml).join("")}</tbody>
+        </table>
+        ${list.length > hist.limit ? `<div class="py-4 text-center"><button type="button" data-hist-more class="px-5 rounded-lg text-sm font-bold bg-white border border-gray-300 hover:bg-gray-50 text-slate-800">Daha fazla göster (${list.length - hist.limit})</button></div>` : ""}`
+        : loading ? "" : `<div class="ob-body !border-t !rounded-lg ob-empty !py-10">${all.length ? "Süzgece uyan sipariş yok." : window.electronAPI ? "Bu tarihlerde sipariş yok." : "Geçmiş siparişler masaüstü uygulamasında görünür."}</div>`);
+    }
+

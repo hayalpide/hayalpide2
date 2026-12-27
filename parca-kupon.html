@@ -1,0 +1,412 @@
+<!-- PARÇA kupon: Hızlı kupon, ikram ayarı, basılan kuponlar. -->
+<!-- BÖLÜM ekran -->
+  <!-- =========================================================
+       SAYFA 2: HIZLI KUPON YAZDIR
+       ========================================================= -->
+  <div id="view-coupon" class="app-view hidden flex-1 flex flex-col">
+
+    <!-- Sayfa Başlığı + Restoran Sekmeleri -->
+    <div class="bg-white border-b border-gray-200 px-3 sm:px-6 py-3">
+      <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5" id="pageTabs" role="tablist" aria-label="Restoranlar"></div>
+        </div>
+        <button type="button" id="addPageBtn" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gray-100 hover:bg-gray-200 text-gray-800 border border-gray-200 active:scale-95 transition shrink-0">
+          ＋ Yeni restoran
+        </button>
+      </div>
+    </div>
+
+    <main class="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-6">
+      <div data-no-store class="hidden"></div>
+      <div data-needs-store class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <section class="lg:col-span-7 flex flex-col gap-4">
+          <div class="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <div class="flex items-center gap-2 min-w-0 flex-wrap">
+                <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-gray-900 truncate">Hızlı Kupon Yazdır</h1>
+                <span id="activePagePill" class="text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-brand-light text-brand-dark border border-brand-mid truncate">🍽️ RESTORAN</span>
+              </div>
+              <span class="hidden sm:inline-flex items-center gap-1 text-xs font-semibold text-gray-500 shrink-0">
+                <kbd class="px-1.5 py-0.5 bg-gray-100 border border-gray-300 rounded text-[11px]">Enter</kbd> İkramsız
+                <span class="mx-1">·</span>
+                <kbd class="px-1.5 py-0.5 bg-gray-100 border border-gray-300 rounded text-[11px]">Shift+Enter</kbd> İkramlı
+              </span>
+            </div>
+
+            <div class="mb-4">
+              <label for="customerName" class="block text-sm font-bold text-gray-700 mb-2">
+                Müşteri Adı <span class="text-xs font-medium text-gray-400">(otomatik BÜYÜK HARFE çevrilir)</span>
+              </label>
+              <div class="relative">
+                <input
+                  id="customerName"
+                  type="text"
+                  maxlength="40"
+                  autocomplete="off"
+                  placeholder="Örn: Ahmet, Ayşe Hanım..."
+                  class="w-full text-lg sm:text-xl font-bold px-4 py-3.5 pr-12 rounded-xl border-2 border-gray-300 bg-white focus:border-brand focus:ring-4 focus:ring-brand/15 outline-none transition uppercase placeholder:normal-case placeholder:font-normal placeholder:text-gray-400"
+                >
+                <button
+                  type="button"
+                  id="clearNameBtn"
+                  title="İsmi temizle"
+                  aria-label="İsmi temizle"
+                  class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold text-lg grid place-items-center transition"
+                >×</button>
+              </div>
+              <p class="mt-2 text-xs text-gray-500">
+                İsim boş bırakılırsa fişte <b>“MERHABA!”</b>, yazılırsa <b>“MERHABA <span id="inlineNamePreview">AHMET</span>!”</b> yazar.
+              </p>
+            </div>
+
+            <div class="mb-5">
+              <button
+                type="button"
+                id="toggleNoteReplyBtn"
+                role="switch"
+                aria-checked="false"
+                class="w-full flex items-center justify-between gap-3 p-3.5 rounded-xl border-2 border-gray-200 bg-gray-50 hover:bg-gray-100/80 text-left transition active:scale-[0.99]"
+              >
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="text-sm font-extrabold text-gray-900">Müşteri Notuna Cevap Ekle</span>
+                    <span id="noteReplyBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-gray-200 text-gray-600">Kapalı</span>
+                  </div>
+                  <p class="text-xs text-gray-500 mt-1 leading-snug">
+                    “Notta belirttiğiniz isteğinizi yerine getirdik. Afiyet olsun <span id="noteReplyNamePreview">AHMET</span>!” <span class="text-gray-400">(yazdırınca otomatik kapanır)</span>
+                  </p>
+                </div>
+                <span id="noteReplySwitchTrack" class="relative inline-flex h-7 w-12 shrink-0 items-center rounded-full bg-gray-300 transition-colors">
+                  <span id="noteReplySwitchKnob" class="inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform translate-x-1"></span>
+                </span>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button
+                type="button"
+                id="btnPrintStandard"
+                class="group flex flex-col items-center justify-center gap-1.5 p-5 rounded-2xl bg-gray-900 hover:bg-black text-white shadow-md hover:shadow-lg active:scale-[0.98] transition text-center"
+              >
+                <span class="text-base sm:text-lg font-extrabold tracking-tight">İkramsız Sipariş Yazdır</span>
+                <span id="btnStandardSub" class="text-xs font-medium text-gray-300">Standart 200 TL kupon fişi</span>
+              </button>
+
+              <button
+                type="button"
+                id="btnPrintGift"
+                class="group flex flex-col items-center justify-center gap-1.5 p-5 rounded-2xl bg-brand hover:bg-brand-dark text-white shadow-md hover:shadow-lg active:scale-[0.98] transition text-center"
+              >
+                <span class="text-base sm:text-lg font-extrabold tracking-tight">İkramlı Sipariş Yazdır</span>
+                <span class="text-xs font-medium text-orange-100">“Bu ürün ikramımızdır” şeritli</span>
+              </button>
+            </div>
+
+            <div class="mt-4 pt-4 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500">
+              <span id="copiesBadge" class="font-bold">1 adet kopya · 80 mm</span>
+              <button type="button" data-go-settings="gift" class="font-bold text-brand-dark hover:underline">
+                <span id="quickGiftStatusText">İkram ayarı: Açık</span> →
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <h2 class="text-sm font-extrabold text-gray-800">Son Yazdırılanlar</h2>
+              <button type="button" data-go-view="reports" class="text-xs font-bold text-brand-dark hover:underline">Tümünü Gör →</button>
+            </div>
+            <div id="couponHistoryList" class="space-y-2 text-sm text-gray-500">
+              <p class="text-xs text-gray-400 py-2 text-center">Henüz kupon yazdırılmadı.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="lg:col-span-5 flex flex-col items-center">
+          <div class="w-full bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col items-center">
+            <div class="w-full flex items-center justify-between gap-2 mb-4">
+              <span class="text-sm font-extrabold text-gray-800">Canlı Fiş Önizleme</span>
+              <div class="inline-flex bg-gray-100 p-1 rounded-xl text-xs font-bold">
+                <button type="button" data-preview="standard" class="preview-tab px-3 py-1.5 rounded-lg transition">İkramsız</button>
+                <button type="button" data-preview="gift" class="preview-tab px-3 py-1.5 rounded-lg transition">İkramlı</button>
+              </div>
+            </div>
+
+            <div class="w-full flex justify-center py-3 px-2 bg-gray-100/80 rounded-xl overflow-x-auto">
+              <div id="livePreviewPaper" class="thermal-paper rounded-sm my-2">
+                <div id="livePreviewContent"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+<!-- BÖLÜM ekran-basilan -->
+  <!-- =========================================================
+       SAYFA 4: RAPORLAR & YAZDIRMA GEÇMİŞİ
+       ========================================================= -->
+  <div id="view-reports" class="app-view hidden flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-6">
+    <button type="button" data-go-view="coupon" class="mb-1 -ml-1 min-h-[36px] px-1 text-sm font-bold text-gray-700 hover:text-black">← Hızlı Kupon</button>
+    <div class="mb-4 min-h-[42px] flex flex-wrap items-center justify-between gap-3">
+      <h1 class="text-xl font-extrabold text-gray-900">Yazdırma Geçmişi</h1>
+      <button type="button" id="clearHistoryBtn" class="hidden px-3.5 py-2 rounded-xl text-xs font-bold bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 active:scale-95 transition">
+        Geçmişi temizle
+      </button>
+    </div>
+
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+      <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+        <div class="text-xs font-bold text-gray-500">Toplam Fiş</div>
+        <div id="repTotal" class="text-3xl font-black text-gray-900 mt-1 tabular-nums">0</div>
+      </div>
+      <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+        <div class="text-xs font-bold text-gray-500">İkramlı Fiş</div>
+        <div id="repGift" class="text-3xl font-black text-brand mt-1 tabular-nums">0</div>
+      </div>
+      <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+        <div class="text-xs font-bold text-gray-500">İkramsız Fiş</div>
+        <div id="repStd" class="text-3xl font-black text-slate-800 mt-1 tabular-nums">0</div>
+      </div>
+      <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+        <div class="text-xs font-bold text-gray-500">Otomatik basılan</div>
+        <div id="repAuto" class="text-3xl font-black text-emerald-700 mt-1 tabular-nums">0</div>
+      </div>
+    </div>
+
+    <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm">
+      <h2 class="text-sm font-extrabold text-gray-800 mb-3">Yazdırma Kayıtları</h2>
+      <div id="historyList" class="space-y-2 text-sm text-gray-500">
+        <p class="text-xs text-gray-400 py-4 text-center">Henüz kupon yazdırılmadı.</p>
+      </div>
+    </div>
+  </div>
+
+<!-- BÖLÜM ekran-ikram -->
+        <!-- SEKME 2: İKRAM AYARI -->
+        <section id="stab-gift" class="stab-pane hidden">
+          <div class="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+            <div class="mb-5">
+              <h2 class="text-base font-extrabold text-gray-900">İkram Ayarı: <span id="giftActivePageName" class="text-brand-dark">RESTORAN</span></h2>
+              <p class="text-xs text-gray-500 mt-0.5">Bu restorana gelen siparişlerde kupon fişinin ikramlı mı ikramsız mı çıkacağını seçin.</p>
+            </div>
+
+            <button
+              type="button"
+              id="toggleGiftSettingBtn"
+              role="switch"
+              aria-checked="true"
+              class="w-full flex items-center justify-between gap-4 p-4 rounded-2xl border-2 text-left transition active:scale-[0.99] mb-5"
+            >
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-base font-extrabold text-gray-900">Otomatik İkram Fişi</span>
+                  <span id="giftToggleBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-lg">Açık</span>
+                </div>
+                <p id="giftToggleDesc" class="text-xs text-gray-600 mt-1.5 leading-relaxed">
+                  Açıkken aşağıdaki kurala göre ikramlı fiş çıkar. Kapalıyken bütün fişler ikramsız basılır.
+                </p>
+              </div>
+              <span id="giftSwitchTrack" class="relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition-colors">
+                <span id="giftSwitchKnob" class="inline-block h-6 w-6 transform rounded-full bg-white shadow transition-transform"></span>
+              </span>
+            </button>
+
+            <div id="giftDisabledInfo" class="hidden rounded-2xl bg-gray-50 border border-gray-200 p-4 text-xs text-gray-700 leading-relaxed mb-4">
+              <div class="font-extrabold text-gray-900 mb-1">İkram kapalı</div>
+              <p>Siparişte içecek olup olmadığına bakılmaz, müşteri adıyla ikramsız kupon fişi basılır.</p>
+            </div>
+
+            <div id="giftEnabledOptions" class="space-y-4">
+              <div>
+                <span class="block text-xs font-bold text-gray-700 mb-2">İkram Fişi Nasıl Belirlensin?</span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <button type="button" data-gift-mode="smart" class="gift-mode-btn p-3.5 rounded-xl border-2 text-left transition active:scale-[0.99]">
+                    <div class="text-sm font-extrabold text-gray-900">İçecek / Menü Yoksa İkramlı</div>
+                    <p class="text-xs text-gray-500 mt-1 leading-snug">Sipariş içeriğini okur; içecek veya içecekli menü <b>yoksa İkramlı</b>, varsa İkramsız fiş çıkarır.</p>
+                  </button>
+                  <button type="button" data-gift-mode="always" class="gift-mode-btn p-3.5 rounded-xl border-2 text-left transition active:scale-[0.99]">
+                    <div class="text-sm font-extrabold text-gray-900">Tüm Siparişlere İkramlı</div>
+                    <p class="text-xs text-gray-500 mt-1 leading-snug">Sipariş içeriğine bakmadan otomatik gelen her siparişe <b>İkramlı + Müşteri İsimli</b> fiş çıkarır.</p>
+                  </button>
+                </div>
+              </div>
+
+              <div id="giftKeywordsWrap" class="pt-2">
+                <label for="giftKeywordsInput" class="block text-xs font-bold text-gray-700 mb-1.5">
+                  İkramsız Sayılacak İçecek & Özel Menü Kelimeleri <span class="text-gray-400 font-normal">(virgülle ayırın)</span>
+                </label>
+                <textarea id="giftKeywordsInput" rows="3" class="w-full px-3.5 py-2.5 text-xs font-medium rounded-xl border border-gray-300 focus:border-brand outline-none"></textarea>
+                <p class="text-[11px] text-gray-500 mt-1">
+                  Siparişte (veya ürün opsiyonlarında) bu kelimelerden herhangi biri geçiyorsa fiş <b>İkramsız</b>, hiçbiri yoksa <b>İkramlı</b> basılır.
+                </p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 pt-4 mt-4 border-t border-gray-100">
+              <button type="button" id="saveGiftSettingsBtn" class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-gray-900 hover:bg-black text-white active:scale-95 transition">Kaydet</button>
+            </div>
+          </div>
+        </section>
+
+<!-- BÖLÜM kod-otomatik -->
+    function autoPrintCouponIfNeeded(order, pageCfg) {
+      if (MOBIL || wasHandled(printedIds, order.pageId, order.id)) return false;
+      if (!onlineOrderConfig.autoPrintCouponReceipt) {
+        if (order.bucket !== "new") markHandled(printedIds, order.pageId, order.id);
+        return false;
+      }
+      if (!couponDue(order, pageCfg)) return false;
+      markHandled(printedIds, order.pageId, order.id);
+      triggerPrint(order.isGift, order.customerName, order.autoNoteReply, {
+        pageObj: pageCfg, fromTrendyol: true, orderNumber: order.orderNumber
+      });
+      return true;
+    }
+<!-- BÖLÜM kod-basilan -->
+    function renderReportsView() {
+      const total = printHistory.length;
+      const gift = printHistory.filter(h => h.isGift).length;
+      const std = total - gift;
+      const auto = printHistory.filter(h => h.fromTrendyol).length;
+      document.getElementById("repTotal").textContent = String(total);
+      document.getElementById("repGift").textContent = String(gift);
+      document.getElementById("repStd").textContent = String(std);
+      document.getElementById("repAuto").textContent = String(auto);
+      renderHistory();
+    }
+
+<!-- BÖLÜM kod -->
+    function fillGiftSettingsForm() {
+      const pg = getActivePage();
+      const enabled = pg.giftEnabled !== false;
+      const mode = pg.giftMode === "always" ? "always" : "smart";
+
+      document.getElementById("giftActivePageName").textContent = toTurkishUpper(pg.brandName || "RESTORAN");
+
+      const btn = document.getElementById("toggleGiftSettingBtn");
+      const badge = document.getElementById("giftToggleBadge");
+      const track = document.getElementById("giftSwitchTrack");
+      const knob = document.getElementById("giftSwitchKnob");
+
+      btn.setAttribute("aria-checked", String(enabled));
+      btn.classList.toggle("border-emerald-500", enabled);
+      btn.classList.toggle("bg-emerald-50/70", enabled);
+      btn.classList.toggle("border-gray-200", !enabled);
+      btn.classList.toggle("bg-gray-50", !enabled);
+
+      badge.textContent = enabled ? "Açık" : "Kapalı";
+      badge.className = `text-xs font-extrabold px-2.5 py-0.5 rounded-lg ${
+        enabled ? "bg-emerald-600 text-white" : "bg-gray-200 text-gray-700"
+      }`;
+
+      track.classList.toggle("bg-emerald-600", enabled);
+      track.classList.toggle("bg-gray-300", !enabled);
+      knob.classList.toggle("translate-x-7", enabled);
+      knob.classList.toggle("translate-x-1", !enabled);
+
+      document.getElementById("giftDisabledInfo").classList.toggle("hidden", enabled);
+      document.getElementById("giftEnabledOptions").classList.toggle("hidden", !enabled);
+      document.getElementById("giftKeywordsWrap").classList.toggle("hidden", !enabled || mode !== "smart");
+      document.getElementById("giftKeywordsInput").value = pg.keywords || DEFAULT_KEYWORDS_STR;
+
+      document.querySelectorAll(".gift-mode-btn").forEach(b => {
+        const active = b.dataset.giftMode === mode;
+        b.classList.toggle("border-brand", active);
+        b.classList.toggle("bg-brand-light/70", active);
+        b.classList.toggle("border-gray-200", !active);
+        b.classList.toggle("bg-white", !active);
+      });
+
+      const stabBadge = document.getElementById("stabGiftBadge");
+      stabBadge.textContent = enabled ? "Açık" : "Kapalı";
+      stabBadge.className = `text-[10px] font-extrabold px-1.5 py-0.5 rounded ${
+        enabled ? "bg-emerald-100 text-emerald-800" : "bg-gray-200 text-gray-600"
+      }`;
+
+      const ruleText = !enabled
+        ? "Kapalı (Tüm siparişler doğrudan İkramsız)"
+        : mode === "always"
+          ? "Açık (Tüm siparişler İkramlı)"
+          : "Açık (İçecek/menü yoksa İkramlı)";
+
+      document.getElementById("quickGiftStatusText").textContent = `İkram ayarı: ${enabled ? "Açık" : "Kapalı"}`;
+      document.getElementById("tyGiftRuleSummary").textContent = `İkram kuralı: ${ruleText}`;
+    }
+
+<!-- BÖLÜM kod-not -->
+    function renderNoteReplyToggle() {
+      const btn = document.getElementById("toggleNoteReplyBtn");
+      const badge = document.getElementById("noteReplyBadge");
+      const track = document.getElementById("noteReplySwitchTrack");
+      const knob = document.getElementById("noteReplySwitchKnob");
+
+      btn.setAttribute("aria-checked", String(noteReplyOn));
+      btn.classList.toggle("border-emerald-500", noteReplyOn);
+      btn.classList.toggle("bg-emerald-50", noteReplyOn);
+      btn.classList.toggle("border-gray-200", !noteReplyOn);
+      btn.classList.toggle("bg-gray-50", !noteReplyOn);
+
+      badge.textContent = noteReplyOn ? "Açık" : "Kapalı";
+      badge.classList.toggle("bg-emerald-600", noteReplyOn);
+      badge.classList.toggle("text-white", noteReplyOn);
+      badge.classList.toggle("bg-gray-200", !noteReplyOn);
+      badge.classList.toggle("text-gray-600", !noteReplyOn);
+
+      track.classList.toggle("bg-emerald-600", noteReplyOn);
+      track.classList.toggle("bg-gray-300", !noteReplyOn);
+      knob.classList.toggle("translate-x-6", noteReplyOn);
+      knob.classList.toggle("translate-x-1", !noteReplyOn);
+    }
+
+<!-- BÖLÜM kod-isim -->
+    function updateNameUI() {
+      const val = document.getElementById("customerName").value;
+      const upper = toTurkishUpper(val);
+      document.getElementById("clearNameBtn").classList.toggle("hidden", !val.length);
+      document.getElementById("inlineNamePreview").textContent = upper || "AHMET";
+      document.getElementById("noteReplyNamePreview").textContent = upper || "AHMET";
+      renderPreview();
+    }
+
+<!-- BÖLÜM kod-gecmis -->
+
+    function buildHistoryRowsHtml(items) {
+      return items.map(({ item, idx }) => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-gray-50 border border-gray-100">
+          <div class="min-w-0 flex items-center gap-1.5 flex-wrap">
+            ${pages.length > 1 && item.pageName ? `<span class="text-[11px] font-extrabold px-1.5 py-0.5 rounded bg-white border border-gray-200 text-gray-700 shrink-0">${esc(item.pageIcon || "🍽️")} ${esc(item.pageName)}</span>` : ""}
+            <span class="text-xs font-bold px-2 py-0.5 rounded-md shrink-0 ${item.isGift ? "bg-brand-light text-brand-dark border border-brand-mid" : "bg-gray-200 text-gray-800"}">
+              ${item.isGift ? "İkramlı" : "İkramsız"}
+            </span>
+            ${item.fromTrendyol ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 shrink-0">Otomatik</span>` : ""}
+            ${item.noteReply ? `<span class="text-[11px] font-bold px-1.5 py-0.5 rounded-md shrink-0 bg-emerald-100 text-emerald-800">Notlu</span>` : ""}
+            <span class="font-bold text-gray-900 truncate">${esc(item.name || "İsimsiz")}</span>
+            <span class="text-xs text-gray-400 shrink-0">${esc(item.time)}</span>
+          </div>
+          <button type="button" data-reprint="${idx}" class="shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white border border-gray-300 text-gray-700 hover:bg-gray-100 active:scale-95 transition">Tekrar</button>
+        </div>
+      `).join("");
+    }
+
+    function renderHistory() {
+      const fullBox = document.getElementById("historyList");
+      const miniBox = document.getElementById("couponHistoryList");
+      const clearBtn = document.getElementById("clearHistoryBtn");
+      clearBtn.classList.toggle("hidden", printHistory.length === 0);
+
+      if (!printHistory.length) {
+        const empty = `<p class="text-xs text-gray-400 py-3 text-center">Henüz kupon yazdırılmadı.</p>`;
+        fullBox.innerHTML = empty;
+        miniBox.innerHTML = empty;
+        return;
+      }
+
+      const indexed = printHistory.map((item, idx) => ({ item, idx }));
+      fullBox.innerHTML = buildHistoryRowsHtml(indexed.slice(0, 100));
+      miniBox.innerHTML = buildHistoryRowsHtml(indexed.slice(0, 6));
+    }
+

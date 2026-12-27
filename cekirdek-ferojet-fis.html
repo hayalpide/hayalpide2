@@ -1,0 +1,143 @@
+<!-- PARÇA ferojet-fis: FeroJet: fişler ve yazdırma. -->
+<!-- BÖLÜM kod -->
+/* =========================================================
+   80 MM / 58 MM FİŞ YAZDIRMA
+   Sorunun nedeni: "@page{size:80mm auto}" geçersiz bir değerdir. Tarayıcı bunu yok sayıp
+   yazıcının varsayılan uzun kağıt boyunu (ör. 3276 mm) kullanıyordu; yazıcı da sayfanın
+   boş kalan kısmını sonuna kadar besliyordu. Artık fişin gerçek yüksekliği ölçülüp
+   @page boyutu milimetre olarak tam veriliyor.
+   ========================================================= */
+function printCss(w, big) {
+  const inner = w === 58 ? 48 : 72;
+  return `*{box-sizing:border-box;color:#000!important}
+    html,body{margin:0!important;padding:0!important;background:#fff;width:${w}mm;height:auto!important;min-height:0!important}
+    body{font-family:"Courier New",Courier,monospace;font-size:${big ? 13.5 : 12}px;line-height:1.3;font-weight:600;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .slip{width:${inner}mm;margin:0 auto;padding:2mm 0 3mm;overflow:hidden;break-after:page;page-break-after:always}
+    .slip:last-child{break-after:auto;page-break-after:auto}
+    .c{text-align:center}.b{font-weight:800}.s{font-size:.88em}.m{font-size:1.1em}.l{font-size:1.28em}.xl{font-size:1.5em}.xxl{font-size:2.4em;line-height:1.05}
+    .mt{margin-top:4px}hr{border:0;border-top:1px dashed #000;margin:5px 0}
+    .kv{display:flex;justify-content:space-between;gap:6px}.kv>span:last-child{text-align:right}
+    table{width:100%;border-collapse:collapse}td{vertical-align:top;padding:2px 0}
+    td.a{text-align:right;white-space:nowrap;padding-left:6px}
+    .note{font-size:.9em;padding-left:10px}
+    .box{border:1.5px solid #000;padding:4px 5px;margin-top:5px;word-break:break-word}
+    .tot{display:flex;justify-content:space-between;font-size:1.45em;font-weight:900;margin-top:3px}
+    .k-row{display:flex;gap:6px;padding:3px 0;border-bottom:1px dotted #000}.k-row:last-child{border-bottom:0}
+    .k-q{min-width:9mm;font-weight:900}`;
+}
+function customerReceipt(o) {
+  const s = settings.shop; const items = normalizeItems(o.items); const p = payInfo(o.payment);
+  const sub = num(o.subtotal) || items.reduce((a, i) => a + i.price * i.qty, 0);
+  const courier = o.courierName || (o.courierId ? courierNameOf(o.courierId) : "");
+  const masa = isMasa(o);   // masa fişinde boş müşteri, telefon ve adres satırları basılmaz
+  return `<div class="c b xl">${esc(s.name || RESTAURANT.name)}</div>
+    ${s.address ? `<div class="c s">${esc(s.address)}</div>` : ""}${s.phone ? `<div class="c s">Tel: ${esc(s.phone)}</div>` : ""}
+    <div class="c b l mt">${masa ? "MASA SİPARİŞİ" : "PAKET SERVİS"} ${esc(orderNoText(o))}</div>
+    <hr>
+    <div class="kv"><span>Tarih</span><span>${esc(fmtDateTime(o.createdAt || Date.now()))}</span></div>
+    ${masa && !o.customerName ? "" : `<div><b>Müşteri:</b> ${esc(o.customerName || "-")}</div>`}
+    ${masa && !o.phone ? "" : `<div><b>Tel:</b> ${esc(o.phone || "-")}</div>`}
+    ${receiptAddrHTML(o, masa)}
+    ${o.addressNote ? `<div style="word-break:break-word"><b>Tarif:</b> ${esc(o.addressNote)}</div>` : ""}
+    <hr>
+    <table>${items.map(i => `<tr><td><b>${i.qty} x</b> ${esc(i.name)}${i.qty > 1 ? `<div class="note">(${esc(money(i.price))})</div>` : ""}${i.note ? `<div class="note">* ${esc(i.note)}</div>` : ""}</td><td class="a">${esc(money(i.price * i.qty))}</td></tr>`).join("")}</table>
+    <hr>
+    ${num(o.discount) ? `<div class="kv"><span>Ara toplam</span><span>${esc(money(sub))}</span></div><div class="kv"><span>İndirim</span><span>-${esc(money(o.discount))}</span></div>` : ""}
+    <div class="tot"><span>TOPLAM</span><span>${esc(money(o.total))}</span></div>
+    <div class="box c b m">ÖDEME: ${esc(p.id.toLocaleUpperCase("tr-TR"))}</div>
+    ${o.payment === "Nakit" && num(o.cashGiven) > num(o.total) ? `<div class="kv mt"><span>Müşteri verecek</span><span>${esc(money(o.cashGiven))}</span></div><div class="kv b"><span>PARA ÜSTÜ</span><span>${esc(money(num(o.cashGiven) - num(o.total)))}</span></div>` : ""}
+    <div class="kv mt"><span>Kurye</span><span>${esc(courier || "Havuz")}</span></div>
+    ${o.note ? `<div class="box"><b>NOT:</b> ${esc(o.note)}</div>` : ""}
+    <hr>
+    ${s.footer ? `<div class="c b">${esc(s.footer)}</div>` : ""}
+    <div class="c s mt">${esc(orderNoText(o))} · ${esc(String(o.id || "").slice(-6).toUpperCase())}</div>`;
+}
+function kitchenReceipt(o) {
+  const items = normalizeItems(o.items);
+  const masa = isMasa(o);
+  return `<div class="c b l">MUTFAK</div><div class="c b xxl">${esc(orderNoText(o))}</div><div class="c${masa ? " b m" : ""}">${esc(fmtTime(o.createdAt || Date.now()))} · ${masa ? "MASA" : "PAKET"}</div><hr>
+    ${items.map(i => `<div class="k-row l"><span class="k-q">${i.qty} x</span><span class="b">${esc(i.name)}${i.note ? `<div class="m">* ${esc(i.note)}</div>` : ""}</span></div>`).join("")}
+    ${o.note ? `<div class="box l"><b>NOT:</b> ${esc(o.note)}</div>` : ""}
+    <hr><div class="c s">${esc(masa ? (o.customerName || recAddrText(o) || "MASA SİPARİŞİ") : (o.customerName || ""))}</div>`;
+}
+function reportReceipt(s, title, dateStr) {
+  const shop = settings.shop;
+  const payRows = PAYMENTS.map(p => s.pay[safeKey(p.id)]).filter(Boolean).concat(Object.values(s.pay).filter(v => !PAYMENTS.some(p => p.id === v.name)));
+  const prods = Object.values(s.prod).sort((a, b) => b.qty - a.qty);
+  const tt = s.types || typeTotals(s.delivered);
+  return `<div class="c b xl">${esc(shop.name || RESTAURANT.name)}</div><div class="c b m">${esc(title)}</div><div class="c s">${esc(dateStr)}</div><hr>
+    <div class="kv"><span>Teslim edilen</span><span>${s.deliveredCount}</span></div>
+    <div class="kv"><span>İptal</span><span>${s.cancelledCount} (${esc(money(s.cancelledAmount))})</span></div>
+    ${s.act.length ? `<div class="kv"><span>Açık sipariş</span><span>${s.act.length} (${esc(money(s.activeAmount))})</span></div>` : ""}
+    <div class="kv"><span>Ortalama sepet</span><span>${esc(money(Math.round(s.avgBasket)))}</span></div>
+    <div class="tot"><span>CİRO</span><span>${esc(money(s.revenue))}</span></div><hr>
+    <div class="b">SİPARİŞ TÜRLERİ</div>
+    <div class="kv"><span>Paket servis (${tt.paket.count})</span><span>${esc(money(tt.paket.amount))}</span></div>
+    <div class="kv"><span>Masa (${tt.masa.count})</span><span>${esc(money(tt.masa.amount))}</span></div><hr>
+    <div class="b">ÖDEME TÜRLERİ</div>
+    ${payRows.length ? payRows.map(r => `<div class="kv"><span>${esc(r.name)} (${r.count})</span><span>${esc(money(r.amount))}</span></div>`).join("") : "<div>-</div>"}
+    <div class="kv b mt"><span>Nakit</span><span>${esc(money(s.groups.cash))}</span></div>
+    <div class="kv b"><span>Kredi kartı</span><span>${esc(money(s.groups.card))}</span></div>
+    <div class="kv b"><span>Yemek kartları</span><span>${esc(money(s.groups.meal))}</span></div><hr>
+    <div class="b">KURYELER</div>
+    ${Object.values(s.cour).length ? Object.values(s.cour).map(c => `<div class="kv"><span>${esc(c.name)} (${c.count})</span><span>${esc(money(c.amount))}</span></div><div class="kv s"><span>&nbsp; nakit</span><span>${esc(money(c.cash))}</span></div>`).join("") : "<div>-</div>"}
+    <hr><div class="b">ÜRÜNLER</div>
+    ${prods.length ? prods.map(p => `<div class="kv"><span>${p.qty} x ${esc(p.name)}</span><span>${esc(money(p.amount))}</span></div>`).join("") : "<div>-</div>"}
+    <hr><div class="c s">Yazdırma: ${esc(fmtDateTime(Date.now()))}</div>`;
+}
+function printOrder(o) {
+  const r = settings.receipt; const blocks = [];
+  if (r.kitchen && HOST) printSlips([kitchenReceipt(o)], `Mutfak fişi ${orderNoText(o)}`, "kitchen");   // FeroPos'ta seçilen mutfak yazıcısından çıkar
+  else if (r.kitchen) blocks.push(kitchenReceipt(o));
+  const copies = Math.min(3, Math.max(1, num(r.copies) || 1));
+  for (let i = 0; i < copies; i++) blocks.push(customerReceipt(o));
+  printSlips(blocks, `Fiş ${orderNoText(o)}`);
+}
+function sampleOrder() {
+  const addr = { ilce: shopArea().ilce || "Bahçelievler", mahalle: "Örnek", sokak: "Deneme", binaNo: "1", kat: "2", daire: "3", apt: "Test Apt.", il: shopArea().il };
+  return { id: "TESTFIS", no: 1, customerName: "Test Müşteri", phone: "0532 000 00 00", addr, address: addrLine(addr), addressNote: "Eczanenin üstü, zil bozuk",
+    items: [{ name: "Kıymalı Yumurtalı Pide", price: 285, qty: 2, note: "acılı" }, { name: "Lahmacun", price: 100, qty: 3 }, { name: "Tombul Ayran", price: 65, qty: 2 }],
+    subtotal: 1000, discount: 0, total: 1000, payment: "Nakit", cashGiven: 1200, note: "Bu bir test fişidir", courierName: "Kurye 1", createdAt: Date.now() };
+}
+let lastPrintMm = 0;
+function printSlips(blocks, title = "Fiş", kind = "receipt") {
+  const w = num(settings.receipt.width) === 58 ? 58 : 80, big = !!settings.receipt.big;
+  if (HOST) return HOST.print(blocks, title, pw => printCss(pw, big), kind);
+  const css = printCss(w, big);
+  const bodyHtml = blocks.map(b => `<div class="slip">${b}</div>`).join("");
+  // Ctrl+P yedeği için ana sayfadaki alanı da güncelle
+  $("print-area").innerHTML = `<style>@media print{${css}}</style>${bodyHtml}`;
+  document.getElementById("posPrintFrame")?.remove();
+  const frame = document.createElement("iframe");
+  frame.id = "posPrintFrame"; frame.title = "Fiş yazdırma"; frame.setAttribute("aria-hidden", "true"); frame.tabIndex = -1;
+  frame.style.cssText = `position:fixed;left:-10000px;top:0;width:${w}mm;height:400px;border:0;opacity:0;pointer-events:none`;
+  document.body.appendChild(frame);
+  const doc = frame.contentDocument || frame.contentWindow.document;
+  doc.open();
+  doc.write(`<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><title>${esc(title)}</title><style id="pageSize">@page{size:${w}mm 200mm;margin:0}</style><style>${css}</style></head><body>${bodyHtml}</body></html>`);
+  doc.close();
+  const go = () => {
+    try {
+      const slips = [...doc.querySelectorAll(".slip")];
+      const maxPx = Math.max(60, ...slips.map(s => s.getBoundingClientRect().height));
+      const mm = Math.ceil(maxPx * 25.4 / 96) + 4;   // +4 mm pay: taşma olup ikinci sayfa açılmasın
+      lastPrintMm = mm;
+      doc.getElementById("pageSize").textContent = `@page{size:${w}mm ${mm}mm;margin:0}`;
+      setMainPrintSize(w, mm);
+      const win = frame.contentWindow;
+      win.addEventListener("afterprint", () => setTimeout(() => frame.remove(), 500), { once: true });
+      setTimeout(() => {
+        try { win.focus(); win.print(); }
+        catch (err) { console.warn("Çerçeveden yazdırılamadı, ana sayfadan deneniyor", err); window.print(); }
+      }, 80);
+      setTimeout(() => frame.isConnected && frame.remove(), 120000);
+    } catch (err) { console.error("Fiş hazırlanamadı", err); toast("Fiş hazırlanamadı.", "err"); }
+  };
+  setTimeout(() => requestAnimationFrame(go), 60);
+}
+function setMainPrintSize(w, mm) {
+  let st = document.getElementById("mainPageSize");
+  if (!st) { st = document.createElement("style"); st.id = "mainPageSize"; document.head.appendChild(st); }
+  st.textContent = `@media print{@page{size:${w}mm ${mm}mm;margin:0}html,body{width:${w}mm!important}}`;
+}
+

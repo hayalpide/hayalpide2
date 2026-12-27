@@ -1,0 +1,290 @@
+<!-- PARÇA siparis-detay: Tek siparişin detayı ve müşterinin geçmişi. -->
+<!-- BÖLÜM stil -->
+    /* Detay */
+    #view-order.fx > div:first-child { border: 0; }
+    .fx .od-no { min-width: 54px; padding: 8px 14px; border-radius: 99px; background: var(--chipon); color: var(--chipont); font-size: 20px; font-weight: 600; text-align: center; }
+
+<!-- BÖLÜM ekran -->
+  <!-- =========================================================
+       SAYFA 3B: SİPARİŞ DETAYI & MÜŞTERİ GEÇMİŞİ
+       ========================================================= -->
+  <div id="view-order" class="app-view fx hidden flex-1 w-full max-w-5xl mx-auto px-3 sm:px-6 pb-10">
+    <div class="relative flex items-center justify-between h-16 mb-3 border-b border-gray-200">
+      <button type="button" data-go-view="orders" aria-label="Sipariş listesine dön" class="w-11 h-11 rounded-xl grid place-items-center text-[#8b97a4] hover:bg-gray-200/60 active:scale-95 transition">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5"/><path d="M11 5l-7 7 7 7"/></svg>
+      </button>
+      <h1 class="absolute left-1/2 -translate-x-1/2 text-lg font-semibold text-[#6b7785] pointer-events-none whitespace-nowrap">Sipariş Detayı</h1>
+      <span class="w-11"></span>
+    </div>
+    <div id="orderDetailTop"></div>
+    <div id="orderDetailMoney"></div>
+    <div id="orderDetailCustomer" class="mt-4"></div>
+  </div>
+
+<!-- BÖLÜM kod -->
+    /* =========================================================
+       SİPARİŞ DETAYI & MÜŞTERİ GEÇMİŞİ EKRANI
+       ========================================================= */
+    let detail = null;   // { order, pkg, past: [{ no, at, data, review, state }], reviewsOff, open:Set, token }
+
+    function openOrderDetail(o) {
+      const pageCfg = pages.find(p => p.id === o.pageId);
+      const pkg = packageOf(o);
+      if (o.isPhone) {
+        detail = { order: o, pkg: null, past: [], reviewsOff: true, open: new Set(), customerId: o.raw.customerKey, isPhone: true };
+        detail.past = phone.app.history(o.raw.id, o.raw.customerKey).map(r => ({
+          no: r.id, label: `Fiş no ${r.no || "-"}`, at: r.createdAt, review: null,
+          data: { total: r.total, pay: r.payment, note: r.note, code: "", items: r.items.map(i => ({ qty: i.qty, name: i.name, total: round2(i.price * i.qty), detail: i.note })) }
+        }));
+        return navigateTo("order");
+      }
+      if (!pageCfg) return;
+      detail = { order: o, pkg, past: [], reviewsOff: false, open: new Set(), token: Symbol("detay"), customerId: pkg ? customerIdOf(pkg) : "" };
+      navigateTo("order");
+      loadOrderMoney(o);
+      loadCustomerDetail(pageCfg, detail);
+    }
+
+    async function loadCustomerDetail(pageCfg, d) {
+      if (!d.pkg || !d.customerId) return renderOrderDetailCustomer();
+      const keyBase = ledgerKey(pageCfg, d.pkg);
+      const storeId = String(d.pkg.storeId ?? pageCfg.storeId ?? "").trim();
+      const self = orderNumberOf(d.pkg);
+      d.past = [...(customerLedger.get(keyBase)?.get(d.customerId) || [])]
+        .filter(([no]) => no !== self)
+        .map(([no, at]) => ({ no, at, data: undefined, review: undefined }))
+        .sort((a, b) => b.at - a.at);
+      if (reviewsOffScopes.has(keyBase) || !storeId) d.reviewsOff = true;
+      renderOrderDetailCustomer();
+
+      const alive = () => detail === d && currentView === "order";
+      let renderTimer = null;
+      const renderSoon = () => {
+        if (!renderTimer) renderTimer = setTimeout(() => { renderTimer = null; if (alive()) renderOrderDetailCustomer(); }, 150);
+      };
+      const queue = [...d.past];
+      const worker = async () => {
+        while (queue.length && alive()) {
+          const row = queue.shift();
+          const [data, review] = await Promise.all([
+            loadPastOrder(pageCfg, keyBase, row.no, row.at).catch(() => null),
+            d.reviewsOff ? null : loadReview(pageCfg, keyBase, storeId, row.no, row.at).catch(err => {
+              if (err.status === 403 || err.status === 404) { d.reviewsOff = true; reviewsOffScopes.add(keyBase); }
+              else d.reviewsFailed = true;
+              return null;
+            })
+          ]);
+          row.data = data;
+          row.review = review;
+          renderSoon();
+        }
+      };
+      await Promise.all([worker(), worker(), worker()]);
+      if (alive()) renderOrderDetailCustomer();
+    }
+
+    const starsHtml = (score, size = "text-base") => {
+      const n = Math.max(0, Math.min(5, Math.round(score)));
+      return `<span class="${size} tracking-wide whitespace-nowrap" role="img" aria-label="5 üzerinden ${esc(String(score).replace(".", ","))}"><span class="text-amber-500">${"★".repeat(n)}</span><span class="text-gray-300">${"★".repeat(5 - n)}</span></span>`;
+    };
+
+    function renderOrderDetailTop() {
+      if (!detail) return navigateTo("orders");
+      const live = getAllCollectedOrders().find(x => x.id === detail.order.id);
+      if (live) { detail.order = live; detail.pkg = packageOf(live) || detail.pkg; }
+      const o = detail.order;
+      const pkg = detail.pkg;
+      const st = statusBadgeTurkish(o.status);
+      const actions = mainOrderActions(o, true);
+      const light = "bg-white border border-gray-300 hover:bg-gray-50 text-slate-800";
+      renderOrderMoney();
+      const phone = String(pkg?.callCenterPhone || "").trim();
+      const callCode = String(pkg?.address?.pinCode || "").trim() || o.orderNumber;
+      const fact = (label, value) => value ? `<div class="min-w-0"><dt class="text-xs text-[#64748b]">${label}</dt><dd class="text-sm font-semibold text-[#1f3247] break-words">${value}</dd></div>` : "";
+
+      const items = (o.detailedItems || []).map(it => `
+        <li class="py-3 first:pt-0 flex items-start justify-between gap-4">
+          <div class="min-w-0">
+            <div class="text-base font-bold text-[#1f3247]"><span class="inline-block min-w-[2.2em] text-[#237a5d] tabular-nums">${it.qty} ×</span>${esc(it.name)}</div>
+            <div class="pl-[2.2em] mt-1 space-y-0.5 text-sm text-[#475569]">
+              ${(it.modifierGroups || []).map(g => `<div>${g.groupName ? `<span class="text-[#64748b]">${esc(g.groupName)}:</span> ` : ""}${g.options.map(op => `${esc(op.name)}${op.price > 0 ? ` (${fmtMoney(op.price)})` : ""}`).join(", ")}</div>`).join("")}
+              ${(it.extraIngredients || []).map(e => `<div class="font-semibold">+ ${esc(e.name)}${e.price > 0 ? ` (${fmtMoney(e.price)})` : ""}</div>`).join("")}
+              ${(it.removedIngredients || []).map(r => `<div class="font-bold text-red-700">Çıkar: ${esc(r)}</div>`).join("")}
+              ${it.note ? `<div class="font-semibold">Not: ${esc(it.note)}</div>` : ""}
+            </div>
+          </div>
+          <div class="text-base font-bold text-[#1f3247] tabular-nums shrink-0">${fmtMoney(it.lineTotal)}</div>
+        </li>`).join("");
+
+      setHtml(document.getElementById("orderDetailTop"), `
+        <section class="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-2xl font-extrabold text-[#1f3247]">${esc(o.receiptCustomerName)}</h2>
+                <span class="text-xs font-bold px-2 py-1 rounded-lg ${st.cls}">${esc(st.text)}</span>
+              </div>
+              <div class="text-sm text-[#5b6978] mt-1">${esc(o.pageIcon || "")} ${esc(o.storeName)} · ${esc(o.sourceName || sourceAppOf(pkg))}</div>
+            </div>
+            <div class="flex items-center gap-2.5">
+              ${canCallCustomer(o) ? orderAction(o, "call", `<svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.600 10.800a15.500 15.500 0 0 0 6.600 6.600l2.200-2.200a1 1 0 0 1 1-.250 11.500 11.500 0 0 0 3.600.570 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.500a1 1 0 0 1 1 1c0 1.250.200 2.450.570 3.570a1 1 0 0 1-.250 1.020z"/></svg>Müşteriyi ara`, `${light} inline-flex items-center gap-2`) : ""}
+              <div class="od-no tabular-nums" title="${orderTagTitle(o)}">${esc(orderTag(o))}</div>
+            </div>
+          </div>
+
+          ${o.customerNote ? `<div class="mt-4 px-4 py-3 rounded-xl bg-amber-50 border border-amber-200 text-base font-semibold text-amber-950">Müşteri notu: ${esc(o.customerNote)}</div>` : ""}
+
+          <h3 class="mt-5 mb-3 text-base font-bold text-[#1f3247]">Sipariş içeriği</h3>
+          <ul class="divide-y divide-gray-100">${items || `<li class="text-sm text-slate-500">Ürün detayı yok</li>`}</ul>
+          <div class="border-t border-gray-200 pt-3 space-y-1.5">
+            ${(o.discounts || []).map(d => `<div class="flex justify-between gap-4 text-sm text-[#475569]"><span>${esc(d.name)}</span><span class="tabular-nums shrink-0">-${fmtMoney(d.amount)}</span></div>`).join("")}
+            <div class="flex justify-between gap-4 items-baseline"><span class="text-base font-bold text-[#1f3247]">Toplam</span><span class="text-2xl font-extrabold text-[#1f3247] tabular-nums">${fmtMoney(o.totalPrice)}</span></div>
+          </div>
+
+          <dl class="mt-5 pt-4 border-t border-gray-200 grid grid-cols-2 sm:grid-cols-4 gap-x-5 gap-y-3">
+            ${o.isPhone ? "" : fact("Onay kodu", esc(o.orderCode))}
+            ${fact("Sipariş saati", `${fmtHour(o.createdAt)}, ${esc(fmtDay(o.createdAt))}`)}
+            ${fact("Ödeme", esc(o.paymentTypeLabel))}
+            ${fact("Teslimat", esc(courierTextOf(o, pkg)))}
+            ${o.isPhone ? fact("Telefon", o.phone && callLink(o.phone, esc(o.phone))) : fact("Sipariş numarası", esc(o.orderNumber))}
+            ${phone ? fact("Müşteriyi arama", `${callLink(phone, esc(phone))}<span class="block text-xs font-medium text-[#64748b]">Kod: ${esc(callCode)}</span>`) : ""}
+            ${fact("Yazarkasa fişi", esc(fiscalText(o)))}
+            ${o.deliveryType === "STORE" ? fact("Adres", esc(o.addressLine)) : ""}
+            ${o.isPhone ? fact("Adres tarifi", esc(o.raw.addressNote)) + fact("Para üstü", o.raw.cashGiven > o.totalPrice ? `${fmtMoney(o.raw.cashGiven - o.totalPrice)}<span class="block text-xs font-medium text-[#64748b]">${fmtMoney(o.raw.cashGiven)} verecek</span>` : "") + fact("Müşteri hakkında", esc(o.raw.customer?.note)) + fact("İptal nedeni", esc(o.raw.cancelReason)) : ""}
+          </dl>
+
+          ${orderErrorsHtml(o)}
+          ${actions ? `<div class="mt-5 flex gap-2.5">${actions}</div>` : ""}
+          <div class="mt-3 flex flex-wrap gap-2.5">
+            ${MOBIL ? "" : orderAction(o, "receipt", "Fiş yazdır", "bg-gray-900 hover:bg-black text-white") + (!o.isPhone && isAutoKitchenOn() ? orderAction(o, "kitchen", "Mutfak fişi", light) : "") + orderAction(o, "preview", "Fişi gör", light) + fiscalButton(o, light)}
+            ${o.isPhone ? (o.bucket === "done" ? "" : orderAction(o, "courier", "Kurye seç", light) + (orderTabOf(o) === "preparing" ? "" : orderAction(o, "cancel", "Siparişi iptal et", "bg-white border border-red-300 hover:bg-red-50 text-red-700"))) + (o.raw.mapUrl ? orderAction(o, "map", "Haritada gör", light) : "") : MOBIL ? "" : orderAction(o, "coupon", `${o.isGift ? "İkramlı" : "İkramsız"} kupon yazdır`, light)}
+          </div>
+        </section>`);
+    }
+
+    function renderOrderDetailCustomer() {
+      const box = document.getElementById("orderDetailCustomer");
+      const d = detail;
+      if (!d) { box.innerHTML = ""; return; }
+      const pageCfg = pages.find(p => p.id === d.order.pageId);
+      const card = "bg-white border border-gray-200 rounded-2xl p-4 sm:p-5";
+      if (MOBIL && !d.isPhone) { box.innerHTML = ""; return; }   // Trendyol müşteri geçmişi yalnızca bilgisayarda
+      if (!d.customerId && d.isPhone) {
+        box.innerHTML = `<section class="${card} text-sm text-[#475569]">${d.order.raw.masa ? "Masa siparişinde müşteri bilgisi alınmaz." : "Bu müşteri rehberde kayıtlı değil."}</section>`;
+        return;
+      }
+      if (!d.customerId) {
+        box.innerHTML = `<section class="${card} text-sm text-[#475569]">Trendyol bu siparişte müşteri numarası göndermedi, geçmiş siparişler gösterilemiyor.</section>`;
+        return;
+      }
+
+      const loaded = d.past.filter(r => r.data !== undefined);
+      const found = loaded.filter(r => r.data);
+      const missing = loaded.length - found.length;
+      const loading = loaded.length < d.past.length;
+      const scanning = pageCfg && historyRunning.has(scopeKey(pageCfg)) && !scopeState(pageCfg).done;
+      const reviews = d.past.filter(r => r.review);
+      const counted = !isCancelledStatus(d.order.status);
+      const book = d.isPhone && d.order.raw.customer;   // telefon müşterisinin toplamı rehberden gelir
+      const spent = book ? book.spent : found.reduce((a, r) => a + r.data.total, counted ? d.order.totalPrice : 0);
+      const spentCount = book ? book.count : found.length + (counted ? 1 : 0);
+      const first = d.past.length ? d.past[d.past.length - 1].at : d.order.createdAt;
+      const avgRating = reviews.length ? reviews.reduce((a, r) => a + r.review.average, 0) / reviews.length : 0;
+
+      const products = new Map();
+      const addProduct = (name, qty) => products.set(name, (products.get(name) || 0) + qty);
+      (d.order.detailedItems || []).forEach(it => addProduct(it.name, it.qty));
+      found.forEach(r => r.data.items.forEach(it => addProduct(it.name, it.qty)));
+      const favs = [...products].sort((a, b) => b[1] - a[1]).slice(0, 5);
+
+      const stat = (label, value, sub = "") => `<div class="min-w-0"><div class="text-xs text-[#64748b]">${label}</div><div class="text-lg font-bold text-[#1f3247] tabular-nums">${value}</div>${sub ? `<div class="text-xs text-[#64748b]">${sub}</div>` : ""}</div>`;
+      const waitText = `<span class="text-sm font-medium text-[#64748b]">yükleniyor</span>`;
+
+      const reviewCard = r => `
+        <li class="py-4 first:pt-0 last:pb-0">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="flex items-center gap-2">${starsHtml(r.review.average, "text-lg")}<span class="text-sm font-bold text-[#1f3247]">${esc(String(Math.round(r.review.average * 10) / 10).replace(".", ","))}</span></span>
+            <span class="text-xs text-[#64748b]">${esc(fmtDay(r.review.at || r.at))}</span>
+          </div>
+          <div class="mt-1 text-xs font-medium text-[#475569]">Lezzet ${r.review.flavor || "-"} · Servis ${r.review.service || "-"} · Teslimat ${r.review.delivery || "-"}</div>
+          ${r.review.text ? `<p class="mt-2 text-sm text-[#1f3247] leading-relaxed">“${esc(r.review.text)}”</p>` : `<p class="mt-2 text-sm text-[#64748b]">Yorum yazmamış, yalnızca puan vermiş.</p>`}
+          ${r.review.answer ? `<p class="mt-2 px-3 py-2 rounded-lg bg-gray-100 text-sm text-[#334155]"><b>Cevabınız${r.review.answerStatus === "REJECTED" ? " (Trendyol reddetti)" : r.review.answerStatus === "WAITING_FOR_APPROVE" ? " (onay bekliyor)" : ""}:</b> ${esc(r.review.answer)}</p>` : ""}
+          ${r.data?.items?.length ? `<p class="mt-2 text-xs text-[#64748b]">${esc(r.data.items.map(i => `${i.qty} × ${i.name}`).join(", "))}</p>` : ""}
+        </li>`;
+
+      const pastRow = r => {
+        if (r.data === undefined) return `<li class="py-3 text-sm text-[#64748b]">${esc(fmtDay(r.at))} · yükleniyor...</li>`;
+        if (!r.data) return `<li class="py-3 text-sm text-[#64748b]">${esc(fmtDay(r.at))}, ${fmtHour(r.at)} · içeriği Trendyol'dan alınamadı</li>`;
+        return `
+          <li><details data-past="${esc(r.no)}" ${d.open.has(r.no) ? "open" : ""} class="group">
+            <summary class="list-none cursor-pointer py-3 flex items-start justify-between gap-3">
+              <span class="min-w-0">
+                <span class="block text-sm font-bold text-[#1f3247]">${esc(fmtDay(r.at))}, ${fmtHour(r.at)}</span>
+                <span class="block text-sm text-[#5b6978] truncate group-open:hidden">${esc(r.data.items.map(i => `${i.qty} × ${i.name}`).join(", "))}</span>
+                ${r.review ? starsHtml(r.review.average, "text-sm") : ""}
+              </span>
+              <span class="flex items-center gap-2 shrink-0"><span class="text-sm font-bold text-[#1f3247] tabular-nums">${fmtMoney(r.data.total)}</span>
+                <svg class="w-4 h-4 text-[#8b97a4] group-open:rotate-180 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
+            </summary>
+            <div class="pb-4 space-y-2">
+              ${r.data.items.map(i => `<div class="flex justify-between gap-3 text-sm"><span class="min-w-0"><span class="font-semibold text-[#1f3247]">${i.qty} × ${esc(i.name)}</span>${i.detail ? `<span class="block text-xs text-[#5b6978]">${esc(i.detail)}</span>` : ""}</span><span class="tabular-nums text-[#475569] shrink-0">${fmtMoney(i.total)}</span></div>`).join("")}
+              ${r.data.note ? `<div class="text-sm font-semibold text-amber-900">Not: ${esc(r.data.note)}</div>` : ""}
+              <div class="text-xs text-[#64748b]">${esc(r.data.pay)}${r.data.code ? ` · Onay kodu ${esc(r.data.code)}` : ""} · ${esc(r.label || `Sipariş no ${r.no}`)}</div>
+            </div>
+          </details></li>`;
+      };
+
+      let reviewBody;
+      if (reviews.length) reviewBody = `<ul class="divide-y divide-gray-100">${reviews.map(reviewCard).join("")}</ul>`;
+      else if (d.reviewsOff) reviewBody = `<p class="text-sm text-[#475569]">Trendyol bu restoran için değerlendirme bilgisini vermiyor.</p>`;
+      else if (loading) reviewBody = `<p class="text-sm text-[#64748b]">Değerlendirmeler yükleniyor...</p>`;
+      else reviewBody = `<p class="text-sm text-[#475569]">${d.past.length ? "Bu müşteri henüz değerlendirme yapmamış." : "Daha önce siparişi olmadığı için değerlendirmesi yok."}</p>`;
+      if (d.reviewsFailed && !d.reviewsOff) reviewBody += `<p class="mt-3 text-xs text-red-700">Bazı değerlendirmeler okunamadı. Siparişi kapatıp yeniden açarak tekrar deneyin.</p>`;
+
+      box.innerHTML = `
+        <section class="${card}">
+          <h3 class="text-base font-bold text-[#1f3247] mb-3">Müşteri özeti</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            ${stat("Toplam sipariş", book ? book.count : d.past.length + (counted ? 1 : 0), d.past.length ? `İlk sipariş: ${esc(fmtDay(first))}` : "İlk siparişi")}
+            ${stat("Toplam harcama", loading ? waitText : fmtMoney(spent))}
+            ${stat("Ortalama sepet", loading ? waitText : fmtMoney(spentCount ? spent / spentCount : 0))}
+            ${d.isPhone ? stat("Son sipariş", d.past.length ? esc(fmtDay(d.past[0].at)) : "-") : stat("Verdiği puan", reviews.length ? `${esc(String(Math.round(avgRating * 10) / 10).replace(".", ","))} / 5` : loading && !d.reviewsOff ? waitText : "-", reviews.length ? `${reviews.length} değerlendirme` : "")}
+          </div>
+          ${d.past.length && favs.length ? `<div class="mt-4 pt-4 border-t border-gray-100"><div class="text-xs text-[#64748b] mb-1.5">En çok aldıkları</div><div class="text-sm font-semibold text-[#1f3247] leading-relaxed">${favs.map(([n, q]) => `${esc(n)} <span class="text-[#64748b] font-medium">(${q})</span>`).join(", ")}</div></div>` : ""}
+          ${loading ? `<p class="mt-3 text-xs text-[#64748b]">Geçmiş siparişler okunuyor: ${loaded.length} / ${d.past.length}</p>` : ""}
+          ${scanning ? `<p class="mt-3 text-xs text-amber-800">Trendyol geçmişi hâlâ taranıyor, daha eski siparişler sonradan eklenebilir.</p>` : ""}
+          ${!loading && missing ? `<p class="mt-3 text-xs text-amber-800">${missing} siparişin içeriği alınamadı, harcama toplamına dahil değil.</p>` : ""}
+        </section>
+        <div class="mt-4 grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+          <section class="${card}">
+            <h3 class="text-base font-bold text-[#1f3247] mb-2">Önceki siparişleri${d.past.length ? ` (${d.past.length})` : ""}</h3>
+            ${d.past.length ? `<ul class="divide-y divide-gray-100">${d.past.map(pastRow).join("")}</ul>` : `<p class="text-sm text-[#475569]">Bu, müşterinin sizden ilk siparişi.</p>`}
+          </section>
+          ${d.isPhone ? "" : `<section class="${card}">
+            <h3 class="text-base font-bold text-[#1f3247] mb-3">Değerlendirmeleri${reviews.length ? ` (${reviews.length})` : ""}</h3>
+            ${reviewBody}
+          </section>`}
+        </div>`;
+    }
+
+    function renderOrdersView() {
+      document.getElementById("ordersWebNotice").classList.toggle("hidden", Boolean(window.electronAPI));
+      const live = ordersPanel === "live";
+      document.getElementById("ordersLivePanel").classList.toggle("hidden", !live);
+      document.getElementById("ordersHistoryPanel").classList.toggle("hidden", ordersPanel !== "history");
+      document.getElementById("ordersReportPanel").classList.toggle("hidden", ordersPanel !== "reports");
+      document.getElementById("ordersWatchPanel").classList.toggle("hidden", ordersPanel !== "watch");
+      document.querySelectorAll("[data-orders-panel]").forEach(btn => {
+        const active = btn.dataset.ordersPanel === ordersPanel;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-selected", String(active));
+      });
+      renderOnlineOrderControlsUI();
+      if (live) renderOrdersBoard();
+      else if (ordersPanel === "history") renderHistoryPanel();
+      else if (ordersPanel === "watch") renderWatch();
+      else renderReport();
+      renderWatchBadge();
+      renderMobileNav();
+    }
+

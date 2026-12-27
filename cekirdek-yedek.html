@@ -1,0 +1,241 @@
+<!-- PARÇA yedek: Silinen özelliğin yerine geçen küçük kodlar ve gizlenecek düğmeler. -->
+<!-- BÖLÜM raporlar -->
+<style>[data-orders-panel="reports"],[data-go-reports],.wt-switch,[data-yok~="raporlar"][data-yok~="trendyol-takibi"] ~ * [data-fm-nav="reports"]{display:none!important}
+@media (min-width:860px){.hm-side{grid-template-rows:repeat(2,minmax(0,1fr))}}</style>
+<!-- BÖLÜM raporlar-ekran -->
+    <section id="ordersReportPanel" class="hidden"></section>
+<!-- BÖLÜM raporlar-kod -->
+    /* Raporlar kaldırıldı */
+    document.querySelectorAll('[data-orders-panel="reports"]').forEach(x => x.classList.add("yok"));
+    const rep = { from: 0, to: 0, cmpFrom: 0, renderedAt: 0, store: "all" };
+    async function loadReport() {} function bindReport() {} function drawMap() {}
+    function renderReport() {   // Telefonda alt menüdeki yeri Trendyol Takibi'nindir
+      if (ordersPanel !== "reports") return;
+      ordersPanel = MOBIL ? "watch" : "live";
+      renderOrdersView();
+    }
+    if (MOBIL) document.querySelector('[data-fm-nav="reports"] span').textContent = "Takip";
+<!-- BÖLÜM gecmis -->
+<style>[data-orders-panel="history"],[data-fm-nav="history"]{display:none!important}</style>
+<input type="hidden" id="histStore"><input type="hidden" id="histStatus"><input type="hidden" id="histPay">
+<!-- BÖLÜM gecmis-ekran -->
+    <section id="ordersHistoryPanel" class="hidden"></section>
+<!-- BÖLÜM gecmis-kod -->
+    /* Geçmiş Siparişler kaldırıldı */
+    document.querySelectorAll('[data-orders-panel="history"]').forEach(x => x.classList.add("yok"));
+    function setHistoryPreset() {} function setHistoryDates() {} async function loadHistoryRange() {}
+    function renderHistoryPanel() { if (ordersPanel === "history") { ordersPanel = "live"; renderOrdersView(); } }
+<!-- BÖLÜM hakedis -->
+<style>[data-wt-tab="money"]{display:none!important}</style>
+<!-- BÖLÜM hakedis-kod -->
+    /* Hakediş kaldırıldı */
+    function bindMoney() {} async function loadMoneyRange() {} async function loadOrderMoney() {} function renderOrderMoney() {}
+    function watchMoney() { return ""; }
+<!-- BÖLÜM odemeler -->
+<style>[data-wt-tab="pay"]{display:none!important}</style>
+<!-- BÖLÜM odemeler-kod -->
+    /* Ödemeler kaldırıldı */
+    function bindPayouts() {} function watchPayouts() { return ""; }
+<!-- BÖLÜM yorumlar -->
+<style>[data-reply],[data-reply-open]{display:none!important}</style>
+<!-- BÖLÜM yorumlar-ekran -->
+  <!-- Yorumlara cevap kaldırıldı; yapay zekâ anahtarı penceresi durur -->
+  <div id="replyModal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="aiKeyTitle">
+    <form id="aiForm" novalidate class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-5 border border-gray-200">
+      <h3 id="aiKeyTitle" class="text-lg font-extrabold text-gray-900">Yapay zekâ anahtarı</h3>
+      <p class="mt-2 text-sm text-gray-700 leading-relaxed">Google'ın yapay zekâsı Gemini kullanılır. Anahtar sayfasında <b>Create API key</b> düğmesine basın, çıkan anahtarı buraya yapıştırın. Kart bilgisi istenmez. Anahtarı kimseyle paylaşmayın.</p>
+      <button type="button" id="aiKeyPageBtn" class="mt-3 w-full min-h-[46px] px-4 rounded-xl text-sm font-bold bg-white border border-gray-300 hover:bg-gray-50 text-gray-800">Google'ın anahtar sayfasını aç</button>
+      <label for="aiKeyInput" class="mt-4 block text-sm font-bold text-gray-800">Anahtar</label>
+      <input id="aiKeyInput" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" class="mt-1 w-full h-12 px-4 rounded-xl border border-gray-300 text-[16px]">
+      <p id="aiKeyError" role="alert" class="hidden mt-3 px-4 py-3 rounded-xl bg-red-50 border border-red-200 text-sm font-semibold text-red-800"></p>
+      <div class="mt-4 flex flex-wrap gap-2">
+        <button type="submit" id="aiKeySaveBtn" class="grow min-h-[46px] px-4 rounded-xl text-sm font-bold bg-gray-900 hover:bg-black text-white disabled:opacity-60">Kaydet ve dene</button>
+        <button type="button" id="aiKeyCloseBtn" class="min-h-[46px] px-4 rounded-xl text-sm font-bold bg-white border border-gray-300 hover:bg-gray-50 text-gray-800">Vazgeç</button>
+        <button type="button" id="aiKeyDropBtn" class="hidden min-h-[46px] px-4 rounded-xl text-sm font-bold bg-white border border-red-300 hover:bg-red-50 text-red-700">Anahtarı sil</button>
+      </div>
+    </form>
+  </div>
+
+<!-- BÖLÜM yorumlar-kod -->
+    /* Yorumlara cevap kaldırıldı. Yapay zekâ anahtarı penceresi kısa hâliyle durur, hazır cevaplar kayıtlı kalır */
+    let replyView = null, replyTemplates = [], replySent = null;
+    function loadReplyTemplates(saved) { if (Array.isArray(saved)) replyTemplates = saved; }
+    function canReply() { return false; } function openReply() {} async function withSentReplies(list) { return list; }
+    async function composeReply() { throw new Error("Yorumlara cevap özelliği kaldırılmış."); }
+    function renderReply() {
+      const error = document.getElementById("aiKeyError"), busy = Boolean(replyView?.busy);
+      document.getElementById("replyModal").classList.toggle("hidden", !replyView);
+      error.textContent = replyView?.error || "";
+      error.classList.toggle("hidden", !replyView?.error);
+      document.getElementById("aiKeyDropBtn").classList.toggle("hidden", !aiConfig.key);
+      const save = document.getElementById("aiKeySaveBtn");
+      save.disabled = busy;
+      save.textContent = busy ? "Deneniyor..." : "Kaydet ve dene";
+    }
+    function closeReply() { replyView = null; document.getElementById("aiKeyInput").value = ""; renderReply(); }
+    function bindReply() {
+      const modal = document.getElementById("replyModal"), done = () => { closeReply(); if (askOpen()) renderAsk(); };
+      modal.addEventListener("click", e => { if (e.target === modal && !replyView?.busy) closeReply(); });
+      document.getElementById("aiKeyCloseBtn").addEventListener("click", closeReply);
+      document.getElementById("aiKeyPageBtn").addEventListener("click", () => (MOBIL ? window.open(AI_KEY_PAGE, "_blank", "noopener") : window.electronAPI?.openExternalUrl?.(AI_KEY_PAGE)));
+      document.getElementById("aiKeyDropBtn").addEventListener("click", () => { setAiConfig({ key: "", model: "" }); toast("Yapay zekâ kapatıldı, anahtar silindi.", "ok"); done(); });
+      document.getElementById("aiForm").addEventListener("submit", async e => {
+        e.preventDefault();
+        const v = replyView, key = cleanAiKey(document.getElementById("aiKeyInput").value);
+        if (!v || v.busy) return;
+        if (!key) { v.error = "Anahtarın tamamını yapıştırın."; return renderReply(); }
+        Object.assign(v, { busy: true, error: "" });
+        renderReply();
+        try {
+          await aiWrite("Yalnızca Tamam yaz.", "Deneme", key);
+          await setAiConfig({ key });
+          toast("Yapay zekâ hazır.", "ok");
+          if (replyView === v) done();
+        } catch (err) {
+          Object.assign(v, { busy: false, error: err.message });
+          if (replyView === v) renderReply();
+        }
+      });
+    }
+<!-- BÖLÜM trendyol-takibi -->
+<style>[data-orders-panel="watch"],.wt-switch{display:none!important}</style>
+<!-- BÖLÜM trendyol-takibi-kod -->
+    /* Trendyol Takibi kaldırıldı */
+    document.querySelectorAll('[data-orders-panel="watch"]').forEach(x => x.classList.add("yok"));
+    function watchConnection() {} function watchActionError() {} function refreshWatch() {} function renderWatchBadge() {} function bindWatch() {}
+    async function loadWatchSnaps() {} async function runWatch() {} async function loadWatch() {}
+    function watchAlerts() { return []; } function claimWaiting() { return false; } function zoneShare() { return 1; }
+    function renderWatch() { if (ordersPanel === "watch") { ordersPanel = "live"; renderOrdersView(); } }
+<!-- BÖLÜM yapay-zeka -->
+<style>[data-ask-open],.ak-bar,.snd-row:has(#askVoicePick){display:none!important}</style>
+<!-- BÖLÜM yapay-zeka-kod -->
+    /* Yapay zekâya sor kaldırıldı */
+    document.querySelectorAll('[data-ask-open]').forEach(x => x.classList.add("yok"));
+    const ask = { rec: null, list: [], notice: "" }, askConfig = { speak: false, voice: "device" }, askSample = null;
+    let naturalOffUntil = 0;
+    function loadAskConfig() {} function saveAskConfig() {} function bindAsk() {} function askOpen() { return false; } function closeAsk() {}
+    function cancelListening() {}
+    function renderAsk() {} function stopTalk() {} function talk() {} function wakeAudio() {}
+    function openAskKey() {   // Özellik dosyaları anahtarı buradan girdirir
+      replyView = { mode: "ai", back: null, forAsk: true, error: "" };
+      document.getElementById("replyModal").classList.remove("hidden");
+      renderReply();
+    }
+<!-- BÖLÜM yazarkasa -->
+<style>[data-settings-tab="fiscal"],[data-go-settings="fiscal"],[data-ord-action^="fiscal"]{display:none!important}</style>
+<!-- BÖLÜM yazarkasa-ekran -->
+        <section id="stab-fiscal" class="stab-pane hidden"><p class="bg-white border border-gray-200 rounded-2xl p-5 text-sm text-gray-700">Yazarkasa kaldırılmış. <b>parca-yazarkasa.html</b> dosyası GitHub'a yüklenince geri gelir.</p></section>
+
+<!-- BÖLÜM yazarkasa-kod -->
+    /* Yazarkasa kaldırıldı. Kayıtlı ayar ve kesilen fişler durur, okunmaz */
+    let fiscalNextAt = 0;
+    const fiscalLink = { checkedAt: 0, ready: false, device: "", bridge: false };
+    for (const [k, v] of [["fiscalConfig", { enabled: false }], ["fiscalRecords", {}]]) Object.defineProperty(window, k, { get: () => v, set() {}, configurable: true });
+    function fiscalOpen() { return []; } function fiscalText() { return ""; } function fiscalButton() { return ""; }
+    function fiscalLinkWanted() { return false; }
+    async function callFiscalModule() { return null; } function runFiscal() {} function runFiscalAction() {} function renderFiscalSettings() {}
+    function bindFiscalSettings() {}
+<!-- BÖLÜM sesler -->
+<style>[data-settings-tab="sounds"],#orderSoundBtn,#orderSoundOffLine{display:none!important}</style>
+<!-- BÖLÜM sesler-ekran -->
+        <section id="stab-sounds" class="stab-pane hidden"><p class="bg-white border border-gray-200 rounded-2xl p-5 text-sm text-gray-700">Sesler kaldırılmış. <b>parca-sesler.html</b> dosyası GitHub'a yüklenince geri gelir.</p></section>
+
+<!-- BÖLÜM sesler-kod -->
+    /* Sesler kaldırıldı */
+    document.querySelectorAll('#orderSoundBtn').forEach(x => x.classList.add("yok"));
+    let soundCtx = null, soundFreeAt = 0, orderRingAt = 0;
+    const orderSeen = new Map();
+    function loadSoundConfig() {} function soundOn() { return false; } function soundOf() { return ""; } function playSound() {}
+    function playOrderSound() {} function playQueued() { return false; } function tryoutSound() {}
+    function notify() {} function notifyWatch() {} function trackOrders() {} function checkLateOrders() {} async function checkNewReviews() {}
+    function renderSounds() {} async function setSoundEvent() {} function bindSounds() {}
+<!-- BÖLÜM kupon -->
+<style>[data-go-view="coupon"],[data-go-settings="gift"],[data-settings-tab="gift"],[data-ord-action="coupon"],[data-design-kind="coupon"],#toggleAutoCouponReceiptBtn,#modalPrintCouponBtn,
+#view-home dl > div:has(#homeStatTotal),#view-home dl > div:has(#homeStatGift),div:has(> #tyStatuses),label:has(> #tyAutoNoteReply),p:has(> #tyJumpToGiftBtn){display:none!important}
+#view-home dl:has(#homeStatTotal){grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:860px){.hm-4:not(#homeFeatures){display:flex}.hm-4:not(#homeFeatures)>*{flex:1 1 0}}</style>
+<!-- BÖLÜM kupon-ekran-ikram -->
+        <section id="stab-gift" class="stab-pane hidden"><p class="bg-white border border-gray-200 rounded-2xl p-5 text-sm text-gray-700">Kupon ve ikram kaldırılmış. <b>parca-kupon.html</b> dosyası GitHub'a yüklenince geri gelir.</p></section>
+
+<!-- BÖLÜM kupon-kod -->
+    /* Kupon ve ikram kaldırıldı */
+    { const go = navigateTo; navigateTo = (view, opts) => go(["coupon", "reports"].includes(view) ? "home" : view, opts); }
+    document.querySelectorAll('#toggleAutoCouponReceiptBtn').forEach(x => x.classList.add("yok"));
+    function autoPrintCouponIfNeeded(order) {   // Basılmaz, ama basılmış sayılır: özellik geri gelince eski siparişlerin kuponu toplu çıkmasın
+      if (!MOBIL && order.bucket !== "new") markHandled(printedIds, order.pageId, order.id);
+      return false;
+    }
+    function fillGiftSettingsForm() {} function renderHistory() {} function renderReportsView() {} function renderNoteReplyToggle() {}
+    function updateNameUI() {}
+    document.querySelector('[data-go-settings="receipt"] .hm-sub').textContent = "Mutfak ve sipariş";
+    setTimeout(() => { designKind = "receipt"; });   // Fiş ayarları sipariş fişiyle açılır
+<!-- BÖLÜM ferofinans -->
+<style>[data-go-view="finance"],[data-fm-nav="finance"],div:has(> #homeFinanceSums),li:has([data-acc="open:finance"]){display:none!important}
+@media (min-width:560px){.hm-3{display:flex}.hm-3>*{flex:1 1 0}}</style>
+<!-- BÖLÜM ferofinans-kod -->
+    /* FeroFinans kaldırıldı */
+    { const go = navigateTo; navigateTo = (view, opts) => go(view === "finance" ? "home" : view, opts); }
+    const financeApp = { state: "signedout", sum: null, connected: false, retry: null, app: { who: async () => null, session: async () => null, google: async () => null } };
+    let financeShown = false;
+    function mountFinanceApp() {} function renderFinanceSummary() {}
+<!-- BÖLÜM ferojet -->
+<style>[data-go-view="courier"],[data-fm-nav="courier"],#newPhoneOrderBtn,li:has([data-acc="open:courier"]){display:none!important}
+@media (min-width:560px){.hm-3{display:flex}.hm-3>*{flex:1 1 0}}</style>
+<!-- BÖLÜM ferojet-kod -->
+    /* FeroJet kaldırıldı */
+    { const go = navigateTo; navigateTo = (view, opts) => go(view === "courier" ? "home" : view, opts); }
+    document.querySelectorAll('#newPhoneOrderBtn').forEach(x => x.classList.add("yok"));
+    const PHONE_PAGE = "paket";
+    const phone = { state: "signedout", shop: "", orders: [], retry: null, app: { who: async () => null, session: async () => null, google: async () => null, print: () => false, showPage() {}, couriers: () => [], range: () => [], history: () => [], cancelReasons: [] } };
+    for (const [k, v] of [["phoneReadyIds", new Set()], ["phoneSignedInOnce", false]]) Object.defineProperty(window, k, { get: () => v, set() {}, configurable: true });
+    let courierPickTarget = null;
+    function mountCourierApp() {} function phoneChanged() {} function toPhoneOrder(o) { return o; } function phoneStatusOf() { return ""; }
+    function phoneActions() { return ""; } function phoneCourierText() { return ""; } async function runPhoneAction() {} function closeCourierPick() {}
+    window.FeroHost = { connect() {}, feed() {}, googleLogin() {}, nextNo: () => 0, print: async () => false, toast: () => false, openUrl: () => false };
+<!-- BÖLÜM ferojet-rapor-kod -->
+/* Günlük rapor ve gün sonu kaldırıldı */
+function dropNav(id) {
+  const i = ADMIN_NAV.findIndex(n => n.id === id); if (i < 0) return;
+  const next = ADMIN_NAV[i + 1];
+  if (ADMIN_NAV[i].group && next && !next.group) next.group = ADMIN_NAV[i].group;
+  ADMIN_NAV.splice(i, 1);
+}
+dropNav("reports"); dropNav("eod");
+function renderReports() {} function renderEOD() {} function closeDay() {} function openEodDetail() {} function printEod() {} function printX() {} function deleteEod() {} function openDataClean() {}
+<!-- BÖLÜM ferojet-musteriler-kod -->
+/* Müşteri rehberi kaldırıldı. Müşteriler yeni siparişte yine tanınır ve kaydedilir */
+{
+  const i = ADMIN_NAV.findIndex(n => n.id === "customers"), next = ADMIN_NAV[i + 1];
+  if (ADMIN_NAV[i].group && next && !next.group) next.group = ADMIN_NAV[i].group;
+  ADMIN_NAV.splice(i, 1);
+}
+function renderCustomers() {} function openCustomerModal() {} function deleteCustomer() {} function customerToOrder() {}
+<!-- BÖLÜM google-hesabi -->
+<style>#accountBtn,#homeRestore,[data-settings-tab="account"]{display:none!important}</style>
+<!-- BÖLÜM google-hesabi-ekran -->
+        <section id="stab-account" class="stab-pane hidden"><p class="bg-white border border-gray-200 rounded-2xl p-5 text-sm text-gray-700">Google hesabı kaldırılmış, yedek alınmıyor. <b>parca-google-hesabi.html</b> dosyası GitHub'a yüklenince geri gelir.</p></section>
+
+<!-- BÖLÜM google-hesabi-kod -->
+    /* Google hesabı ve yedek kaldırıldı. Buluttaki yedekler silinmez */
+    document.querySelectorAll('#accountBtn').forEach(x => x.classList.add("yok"));
+    const account = null, cloud = { restoring: false, lost: false, devices: null, listError: "", frames: { finance: null, jet: null }, login: null, proof: null };
+    function accountHtml() { return ""; } function backupSoon() {} function bindAccount() {} function cancelLogin() {} function renderAccount() {}
+    async function startAccount() {} async function loadDevices() { return []; }
+    async function docsCall() { throw new Error("Google hesabı özelliği kaldırılmış."); } async function relinkAccount() { return false; }
+    async function clearForRelink() { return false; }
+    function googleFromFrame() { return toast("Google ile giriş kaldırılmış. E-posta ve şifrenizle girin.", "warn"); }
+<!-- BÖLÜM telefon -->
+<style>[data-settings-tab="mobile"],[data-go-settings="mobile"]{display:none!important}</style>
+<!-- BÖLÜM telefon-ekran-ayar -->
+        <section id="stab-mobile" class="stab-pane hidden"><p class="bg-white border border-gray-200 rounded-2xl p-5 text-sm text-gray-700">Telefon uygulaması kaldırılmış. <b>parca-telefon.html</b> dosyası GitHub'a yüklenince geri gelir.</p></section>
+
+<!-- BÖLÜM telefon-kod -->
+    /* Telefon uygulaması kaldırıldı. Telefondaki kayıtlara dokunulmaz, program orada hiç başlamaz */
+    if (MOBIL) {
+      document.body.innerHTML = '<div style="max-width:420px;margin:0 auto;padding:22vh 24px 0;text-align:center;font:500 16px/1.5 system-ui,sans-serif;color:#1f3247"><h1 style="margin:0 0 8px;font-size:22px;font-weight:800">Telefon uygulaması kaldırılmış</h1><p style="margin:0 0 20px">parca-telefon.html dosyası GitHub\'a yüklenince geri gelir. Bu telefondaki bilgileriniz silinmedi.</p><button type="button" onclick="location.reload()" style="min-height:48px;padding:0 24px;border:0;border-radius:12px;background:#1f3247;color:#fff;font:700 16px system-ui,sans-serif">Yeniden dene</button></div>';
+      throw new Error("Telefon uygulaması kaldırılmış");
+    }
+    const LAST_PAGE_MS = 0, MOBILE_HOME = "", TRANSFER_FIELDS = [];
+    for (const [k, v] of [["mobileUrl", ""], ["keepAwake", false], ["transferSkip", {}]]) Object.defineProperty(window, k, { get: () => v, set() {}, configurable: true });
+    function cleanMobileUrl() { return ""; } function bindMobile() {} async function importTransfer() {} function renderMobileNav() {}
+    function renderMobilePane() {} function syncBackButton() {} function syncWakeLock() {}

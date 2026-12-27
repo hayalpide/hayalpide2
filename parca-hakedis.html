@@ -1,0 +1,131 @@
+<!-- PARÇA hakedis: Siparişe özel hakediş. -->
+<!-- BÖLÜM stil -->
+    .hk-bar { display: flex; gap: 2px; height: 8px; margin-top: 8px; border-radius: 99px; overflow: hidden; background: var(--b-eef1f4); }
+    .hk-bar i { display: block; height: 100%; } .hk-net { background: var(--b-2a8f6d); } .hk-cut { background: var(--b-d9660d); } .hk-off { background: var(--b-9aa7b5); }
+    .hk-dot { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; }
+    .hk-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 10px; }
+    .hk-item { border: 1px solid var(--l-dfe4ea); border-radius: 12px; padding: 12px 14px; background: var(--b-fbfcfd); min-width: 0; }
+    .hk-table { width: 100%; margin-top: 8px; font-size: 14px; color: var(--t-334155); font-variant-numeric: tabular-nums; }
+    .hk-table th, .hk-table td { padding: 4px 0 4px 10px; text-align: right; font-weight: 500; white-space: nowrap; }
+    .hk-table th[scope=row] { padding-left: 0; text-align: left; white-space: normal; }
+    .hk-table thead th { font-size: 12px; font-weight: 600; color: var(--t-5b6978); }
+    .hk-table .k-cut td { color: var(--t-a34507); font-weight: 700; }
+    .hk-table .k-net th, .hk-table .k-net td { border-top: 1px solid var(--l-dfe4ea); padding-top: 7px; font-size: 15px; font-weight: 800; color: var(--t-1c6b50); }
+<!-- BÖLÜM stil-2 -->
+    .hk-total { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 6px 0; padding: 10px 14px; border-radius: 12px; background: var(--b-e3f5ec); color: var(--t-14543f); font-size: 15px; font-weight: 700; }
+    .hk-total dd { font-size: 22px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .hk-list { display: grid; gap: 8px; }
+    .hk-order { background: var(--b-ffffff); border: 1px solid var(--l-d5dae0); border-radius: 12px; padding: 12px 16px; min-width: 0; }
+    .hk-head { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; }
+<!-- BÖLÜM kod -->
+
+    /* ---------- Görünüm ---------- */
+<!-- BÖLÜM kod-gorunum -->
+    const moneyPill = m => ({ final: wtPill("Kesinleşti", "ok"), estimate: wtPill("Tahmini", "warn"), waiting: wtPill("Bekliyor"), cancelled: wtPill("İptal", "bad") }[m.state]);
+    function moneyBar(m) {
+      const pct = v => `${Math.max(0, Math.min(100, m.gross > 0 ? v / m.gross * 100 : 0)).toFixed(2)}%`;
+      return `<span class="hk-bar" aria-hidden="true"><i class="hk-net" style="width:${pct(m.net)}"></i><i class="hk-cut" style="width:${pct(m.cut)}"></i><i class="hk-off" style="width:${pct(m.discount + m.refund)}"></i></span>`;
+    }
+    const rateText = m => (m.rates?.length ? ` (%${[...new Set(m.rates)].map(r => Number(r).toLocaleString("tr-TR", { maximumFractionDigits: 1 })).join(", %")})` : "");
+    function moneyDetailHtml(m) {
+      const line = l => {
+        const many = l.qty > 1, per = v => round2(v / l.qty);
+        const row = (label, v, cls, f = minus) => `<tr class="${cls}"><th scope="row">${label}</th>${many ? `<td>${f(per(v))}</td>` : ""}<td>${f(v)}</td></tr>`;
+        return `<li class="hk-item"><div class="flex items-baseline justify-between gap-3"><p class="min-w-0 text-[15px] font-bold text-[#1f3247]"><span class="text-[#237a5d]">${l.qty} ×</span> ${esc(l.name)}</p></div>${moneyBar(l)}
+          <table class="hk-table"><thead><tr><th scope="col"><span class="sr-only">Kalem</span></th>${many ? `<th scope="col">Tanesi</th><th scope="col">${l.qty} adet</th>` : `<th scope="col">Tutar</th>`}</tr></thead><tbody>
+            ${row("Satış fiyatı", l.gross, "", fmtMoney)}${m.discount ? row("Sizin indiriminiz", l.discount, "k-off") : ""}${m.refund ? row("İade", l.refund, "k-off") : ""}${row("Trendyol kesintisi", l.cut, "k-cut")}${row("Size kalan", l.net, "k-net", fmtMoney)}
+          </tbody></table></li>`;
+      };
+      const sum = (label, v, cls = "") => `<div class="flex items-baseline justify-between gap-4 py-1 ${cls}"><dt>${label}</dt><dd class="tabular-nums font-semibold whitespace-nowrap">${v}</dd></div>`;
+      return `<ul class="hk-items">${m.lines.map(line).join("")}</ul>
+        <dl class="hk-sum">${sum("Ürünlerin toplamı", fmtMoney(m.gross))}${m.discount ? sum("Sizin karşıladığınız indirim", minus(m.discount)) : ""}${m.refund ? sum("Müşteriye iade", minus(m.refund)) : ""}${sum(`Trendyol komisyonu${rateText(m)}`, minus(m.commission))}${m.extras.map(([k, v]) => sum(esc(k), minus(v))).join("")}
+          <div class="hk-total"><dt>${m.state === "estimate" ? "Size kalacak (tahmini)" : "Size kalan"}</dt><dd>${fmtMoney(m.net)}</dd></div>
+          ${m.payAt ? sum("Ödeme tarihi", fmtDay(m.payAt)) : ""}</dl>
+        <p class="rp-note mt-2">${m.state === "estimate" ? "Trendyol kesin tutarı sipariş teslim edildikten sonra yazar. Bu hesap son teslimlerinizdeki komisyon oranıyla yapıldı, indirimin tamamı sizden sayıldı." : "Trendyol'un hesap kaydı. Reklam ve hizmet faturaları siparişe yazılmıyorsa burada görünmez."}${m.approx ? " Kesinti ürünlere fiyatlarına göre paylaştırıldı." : ""}</p>`;
+    }
+<!-- BÖLÜM kod-detay -->
+
+    // Sipariş detayındaki tek satırlık kart; dokununca ürün ürün açılır
+    function renderOrderMoney() {
+      const box = document.getElementById("orderDetailMoney"), o = detail?.order;
+      if (!o || o.isPhone || !o.orderNumber) return setHtml(box, "");
+      const m = moneyOf(o), day = moneyDayOf(o), open = money.detailOpen, full = m.lines;
+      const status = day?.busy && m.state !== "final" ? "Trendyol'dan okunuyor" : m.state === "cancelled" ? "Bu sipariş iptal, hakediş yok" : m.state === "waiting" ? "Teslim edilince Trendyol'dan okunur" : `Trendyol kesintisi ${fmtMoney(m.cut)}`;
+      setHtml(box, `<section class="mt-4 bg-white border border-gray-200 rounded-2xl overflow-hidden">
+        <button type="button" data-money-detail aria-expanded="${open}" class="w-full px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-gray-50">
+          <span class="min-w-0"><span class="flex flex-wrap items-center gap-2"><span class="text-base font-bold text-[#1f3247]">Hakediş</span>${moneyPill(m)}</span><span class="block mt-0.5 text-sm text-[#5b6978]">${status}</span></span>
+          <span class="flex items-center gap-3 shrink-0">${full ? `<span class="text-right"><span class="block text-xs text-[#64748b]">${m.state === "estimate" ? "Size kalacak" : "Size kalan"}</span><span class="block text-xl font-extrabold text-[#237a5d] tabular-nums">${fmtMoney(m.net)}</span></span>` : ""}
+          <svg class="w-5 h-5 text-[#5b6978] transition-transform ${open ? "rotate-180" : ""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
+        </button>
+        ${open ? `<div class="px-4 sm:px-6 pb-5">${day?.error && m.state !== "final" ? `<div class="mb-3 px-4 py-2.5 rounded-lg border bg-red-50 border-red-200 text-sm font-semibold text-red-800 flex flex-wrap items-center justify-between gap-3"><span>${esc(moneyErrorText(day.error))}</span><button type="button" data-money-retry class="wt-btn">Tekrar oku</button></div>` : ""}${full ? moneyDetailHtml(m) : `<p class="rp-note">${m.state === "cancelled" ? "İptal edilen siparişte ödeme olmaz." : "Ürün başına kesinti, sipariş teslim edilip Trendyol hesabı yazınca burada görünür."}</p>`}</div>` : ""}
+      </section>`);
+    }
+    function loadOrderMoney(o, force = false) {
+      const pg = pages.find(p => p.id === o.pageId);
+      if (o.isPhone || !pg || !hasApiCreds(pg) || !window.electronAPI) return;
+      const day = businessDayStart(o.createdAt);
+      if (String(o.status).toLowerCase() === "delivered") loadMoney(pg, day, shiftDay(day, 1), force).then(() => learnMoneyRates([o])).then(() => loadMoneyRate(o));
+      else loadMoneyRate(o);
+    }
+
+    // Trendyol Takibi → Hakediş
+<!-- BÖLÜM kod-sayfa -->
+    async function loadMoneyRange(force = false) {
+      const from = watch.from, end = watchEnd();
+      for (const s of shownStores()) { const k = `rate:${s.page.id}|${s.name}`; if (!money.rates.has(k)) { const saved = await watchDb.get("snap", k); if (saved?.rate >= 0) money.rates.set(k, saved.rate); } }
+      await Promise.all(moneyPages().map(async pg => {
+        await loadMoney(pg, from, end, force);
+        learnMoneyRates(moneyOrders());
+        const today = businessDayStart();
+        const o = moneyOrders().find(x => x.pageId === pg.id && moneyOf(x).state === "waiting");
+        if (o) await loadMoney(pg, shiftDay(today, -3), today, false, true);
+      }));
+      refreshMoney();
+    }
+    const moneyOrders = () => historyOrders(watch.from, watchEnd()).filter(o => !o.isPhone && inWatch(o));
+    function watchMoney() {
+      const orders = moneyOrders(), all = orders.map(o => ({ o, m: moneyOf(o) })).filter(x => x.m.state !== "cancelled");
+      const tests = { all: () => true, final: x => x.m.state === "final", open: x => x.m.state !== "final" };
+      const chip = (id, text) => `<button type="button" data-money-kind="${id}" aria-pressed="${money.kind === id}" class="ob-chip ${money.kind === id ? "is-active" : ""}">${text} <b class="tabular-nums">${all.filter(tests[id]).length}</b></button>`;
+      const known = all.filter(x => x.m.lines), rows = all.filter(tests[money.kind]), total = f => round2(known.reduce((a, x) => a + f(x.m), 0));
+      const finals = all.filter(tests.final).length, blind = all.length - known.length, dayMs = watch.from !== watch.to;
+      const states = moneyPages().flatMap(pg => { const out = []; for (let d = watch.from; d < watchEnd(); d = shiftDay(d, 1)) { const s = money.days.get(`${supplierOf(pg)}|${d}`); if (s) out.push({ pg, ...s }); } return out; });
+      const busy = states.some(s => s.busy), bad = [...new Map(states.filter(s => s.error && !s.busy).map(s => [supplierOf(s.pg), s])).values()];
+      const loose = new Map();
+      for (const pg of moneyPages()) for (const r of money.loose.get(supplierOf(pg))?.values() || []) if (r.at >= watch.from && r.at < watchEnd()) loose.set(r.name, round2((loose.get(r.name) || 0) - r.sign * r.amount));
+      const sums = { gross: total(m => m.gross), discount: total(m => m.discount + m.refund), refund: 0, cut: total(m => m.cut), net: total(m => m.net) };
+      const item = ({ o, m }) => {
+        const open = money.open.has(o.id), what = few((o.detailedItems || []).map(i => `${i.qty} ${i.name}`), 3);
+        return `<li class="hk-order"><button type="button" data-money-open="${esc(o.id)}" aria-expanded="${open}" class="hk-head">
+            <span class="min-w-0 flex-1"><span class="flex flex-wrap items-center gap-x-2 gap-y-1"><span class="text-[15px] font-bold text-[#1f3247]">${esc(o.receiptCustomerName)}</span>${moneyPill(m)}</span>
+              <span class="block mt-0.5 text-[13px] text-[#5b6978] truncate">${dayMs ? `${new Date(o.createdAt).toLocaleDateString("tr-TR", { day: "numeric", month: "short" })} ` : ""}${fmtHm(o.createdAt)} · ${esc(what || o.orderCode)}${shownStores().length > 1 ? ` · ${esc(o.storeName)}` : ""}</span></span>
+            <span class="text-right shrink-0">${m.lines ? `<span class="block text-[17px] font-extrabold text-[#237a5d] tabular-nums">${fmtMoney(m.net)}</span><span class="block text-[12px] text-[#5b6978] tabular-nums">kesinti ${fmtMoney(m.cut)}</span>` : `<span class="block text-[14px] font-semibold text-[#5b6978]">${fmtMoney(o.totalPrice)}</span>`}</span>
+            <svg class="w-5 h-5 text-[#5b6978] shrink-0 transition-transform ${open ? "rotate-180" : ""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+          ${m.lines ? moneyBar(m) : ""}
+          ${open ? `<div class="pt-3">${m.lines ? moneyDetailHtml(m) : `<p class="rp-note">Ürün başına kesinti, sipariş teslim edilip Trendyol hesabı yazınca burada görünür.</p>`}<button type="button" data-ord-open="${esc(o.id)}" class="wt-btn mt-3">Siparişi aç</button></div>` : ""}</li>`;
+      };
+      return `${historyLoading()}${busy ? `<p class="rp-note mb-3">Trendyol'dan hesap kayıtları okunuyor.</p>` : ""}${bad.map(s => `<div class="mb-3 px-4 py-2.5 rounded-lg border bg-red-50 border-red-200 text-sm font-semibold text-red-800 flex flex-wrap items-center justify-between gap-3"><span>${esc(toTurkishUpper(s.pg.brandName || "RESTORAN"))}: ${esc(moneyErrorText(s.error))}</span><button type="button" data-money-retry class="wt-btn">Tekrar oku</button></div>`).join("")}
+        <section class="rp-card"><div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-2"><div><p class="text-[13px] text-[#5b6978]">Size kalan</p><p class="text-[30px] leading-tight font-extrabold text-[#237a5d] tabular-nums">${fmtMoney(sums.net)}</p></div>
+            <p class="rp-note">${fmtN(finals)} sipariş kesinleşti${known.length - finals ? `, ${fmtN(known.length - finals)} sipariş tahmini` : ""}${blind ? `, ${fmtN(blind)} siparişin tutarı henüz bilinmiyor` : ""}</p></div>${moneyBar(sums)}
+          <dl class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-3">${[["", "Satış fiyatları", fmtMoney(sums.gross)], ["hk-off", "Sizin indiriminiz ve iadeler", minus(sums.discount)], ["hk-cut", "Trendyol kesintisi", minus(sums.cut)]].map(([dot, k, v]) => `<div class="flex sm:block items-baseline justify-between gap-3"><dt class="text-[13px] text-[#5b6978]">${dot ? `<i class="hk-dot ${dot}"></i>` : ""}${k}</dt><dd class="text-[16px] font-bold text-[#1f3247] tabular-nums">${v}</dd></div>`).join("")}</dl></section>
+        ${loose.size ? `<section class="rp-card mt-3"><h3>Siparişe yazılmayan kesintiler</h3><dl class="mt-1">${[...loose].map(([k, v]) => `<div class="flex items-baseline justify-between gap-4 py-1.5 text-[14px] text-[#334155]"><dt>${esc(k)}</dt><dd class="font-bold tabular-nums whitespace-nowrap">${minus(v)}</dd></div>`).join("")}</dl><p class="rp-note mt-1">Trendyol'un hizmetleri için kestiği faturalar. Yukarıdaki toplama katılmaz.</p></section>` : ""}
+        <div class="flex flex-wrap gap-1.5 my-3">${chip("all", "Tümü")}${chip("final", "Kesinleşen")}${chip("open", "Bekleyen")}</div>
+        ${rows.length ? `<ul class="hk-list">${rows.slice(0, watch.rows).map(item).join("")}</ul>${rows.length > watch.rows ? `<button type="button" data-wt-more class="wt-btn mt-3">Daha fazla göster</button>` : ""}` : `<div class="rp-card"><p class="rp-note">${watch.done < watch.total ? "Okunuyor." : "Bu tarihte sipariş yok."}</p></div>`}`;
+    }
+
+    function bindMoney() {
+      document.getElementById("orderDetailMoney").addEventListener("click", e => {
+        if (e.target.closest("[data-money-retry]")) return loadOrderMoney(detail.order, true);
+        if (!e.target.closest("[data-money-detail]")) return;
+        money.detailOpen = !money.detailOpen;
+        renderOrderMoney();
+      });
+      document.getElementById("wtBody").addEventListener("click", e => {
+        const d = e.target.closest("[data-money-open], [data-money-kind], [data-money-retry]")?.dataset;
+        if (!d) return;
+        if ("moneyRetry" in d) return loadMoneyRange(true);
+        if (d.moneyKind) money.kind = d.moneyKind;
+        if (d.moneyOpen && !money.open.delete(d.moneyOpen)) money.open.add(d.moneyOpen);
+        renderWatch();
+      });
+    }

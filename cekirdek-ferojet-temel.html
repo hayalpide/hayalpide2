@@ -1,0 +1,1261 @@
+<!-- PARÇA ferojet-temel: FeroJet: kurulum, adres, sesler, veri dinleme, gezinme, düğmeler, FeroPos köprüsü. -->
+<!-- BÖLÜM kod -->
+import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
+import { getAuth, initializeAuth, inMemoryPersistence, browserLocalPersistence, updateCurrentUser, signInWithEmailAndPassword, onAuthStateChanged, signOut, createUserWithEmailAndPassword, sendPasswordResetEmail, GoogleAuthProvider, signInWithPopup, signInWithCredential, linkWithCredential, deleteUser, reload } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js";
+import { getDatabase, ref, set, update, remove, onValue, get, push, runTransaction, serverTimestamp, onDisconnect } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-database.js";
+
+/* =========================================================
+   KURULUM: FeroJet başka bir restorana kurulurken yalnızca bu bölüm değişir.
+   Her restoranın kendi Firebase projesi olmalıdır; yoksa siparişler birbirine karışır.
+   ========================================================= */
+const firebaseConfig = {
+  apiKey: "AIzaSyBaAUdtandBzmWyNLkdnhsfXVpNDnOlS24",
+  authDomain: "hayal-pide-paket-servis.firebaseapp.com",
+  databaseURL: "https://hayal-pide-paket-servis-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "hayal-pide-paket-servis",
+  storageBucket: "hayal-pide-paket-servis.firebasestorage.app",
+  messagingSenderId: "551700082149",
+  appId: "1:551700082149:web:6d7f5aea7f8c51ff55930c"
+};
+// Yönetici hesabının Firebase kullanıcı kimliği (UID)
+const ADMIN = "Rmf7DZGAsLRuQ00JAJOwERvPIGC3";
+// İlk kurulumda eklenecek kurye; istemiyorsanız "" yapın
+const DEFAULT_COURIER = "EkrRQkpLKXby9vDwlmap6EA6ZkD3";
+// Ayarlar ekranında kayıt yoksa fişte kullanılacak bilgiler
+const RESTAURANT = { name: "HAYAL PİDE", city: "İstanbul", district: "Bahçelievler" };
+const HOME_RESTAURANT = { ...RESTAURANT };   // Yalnızca ilk işletme için; yeni işletmeler kendi adıyla açılır
+
+/* FeroPos masaüstü programının içinde açıldıysa oradaki köprü; tarayıcıda veya telefonda açıldıysa null */
+const HOST = (() => { try { return window.parent !== window && window.parent.FeroHost ? window.parent.FeroHost : null; } catch { return null; } })();
+
+if (HOST) document.documentElement.classList.add("in-host");
+
+const fbApp = initializeApp(firebaseConfig);
+const auth = getAuth(fbApp);
+const db = getDatabase(fbApp);
+let BASE = "";   // Açık işletmenin veri kökü; ilk işletmede boştur
+const dref = path => (path === undefined ? (BASE ? ref(db, BASE) : ref(db)) : ref(db, BASE && !path.startsWith(".info") ? `${BASE}/${path}` : path));
+
+/* =========================================================
+   SABİTLER
+   ========================================================= */
+const PAYMENTS = [
+  { id: "Nakit", icon: "💵", group: "cash", tone: "#15803d" },
+  { id: "Kredi Kartı", icon: "💳", group: "card", tone: "#1d4ed8" },
+  { id: "Multinet", icon: "", group: "meal", tone: "#0f766e" },
+  { id: "Pluxxe", icon: "", group: "meal", tone: "#7e22ce" },
+  { id: "Edenred", icon: "", group: "meal", tone: "#be123c" },
+  { id: "Setcard", icon: "", group: "meal", tone: "#a16207" },
+  { id: "Metropol", icon: "", group: "meal", tone: "#4338ca" }
+];
+const GROUP_LABEL = { cash: "Nakit", card: "Kredi kartı", meal: "Yemek kartları", other: "Diğer" };
+const STATE = {
+  pool: { label: "Havuzda", icon: "🧺" },
+  assigned: { label: "Kuryede", icon: "👤" },
+  road: { label: "Yolda", icon: "🛵" },
+  done: { label: "Teslim edildi", icon: "✅" },
+  cancel: { label: "İptal", icon: "✖" }
+};
+const NOTE_TAGS = ["Acılı", "Acısız", "Soğansız", "Bol limon", "Zili çalmayın", "Kapıya bırakın", "Gelmeden arayın", "Bozuk para getirin", "Islak mendil"];
+const CANCEL_REASONS = ["Müşteri vazgeçti", "Adres bulunamadı", "Müşteriye ulaşılamadı", "Yanlış sipariş", "Mükerrer kayıt"];
+// Sipariş türleri. Eski siparişlerde "type" alanı yoktur, onlar paket servis sayılır.
+const ORDER_TYPES = {
+  paket: { label: "Paket servis", icon: "🛵" },
+  masa: { label: "Masa siparişi", icon: "🍽️" }
+};
+const DEFAULT_SETTINGS = {
+  shop: { name: RESTAURANT.name, phone: "", address: "", city: RESTAURANT.city, district: RESTAURANT.district, footer: "Afiyet olsun! Bizi tercih ettiğiniz için teşekkürler." },
+  receipt: { width: 80, copies: 1, kitchen: false, big: false },
+  catOrder: []
+};
+const defaultCatalog = {
+  "Trabzon Yağlıları": [["Trabzon Yağlısı Kavurmalı", 400], ["Trabzon Yağlısı Kavurmalı Yumurtalı", 420], ["Trabzon Yağlısı Kaşarlı", 350], ["Trabzon Yağlısı Kuşbaşılı", 400]],
+  "Sivas Usulü Pide": [["Sivas Pidesi Kıymalı", 420], ["Sivas Pidesi Kuşbaşılı", 520]],
+  "Kıymalı Pideler": [["Kıymalı Sade Pide", 260], ["Kıymalı Yumurtalı Pide", 285]],
+  "Lahmacunlar": [["Lahmacun", 100], ["Kaşarlı Lahmacun", 120]],
+  "İçecekler": [["Pepsi (33 cl)", 100], ["Tombul Ayran", 65], ["Su (50 cl)", 30]]
+};
+const ADMIN_NAV = [
+  { id: "new", icon: "➕", label: "Yeni sipariş", short: "Yeni", group: "Satış", primary: true },
+  { id: "live", icon: "🛵", label: "Canlı siparişler", short: "Canlı", badge: "live", primary: true },
+  { id: "history", icon: "🧾", label: "Sipariş geçmişi", short: "Geçmiş", primary: true },
+  { id: "customers", icon: "👥", label: "Müşteriler", group: "Yönetim" },
+  { id: "couriers", icon: "🏍️", label: "Kuryeler", badge: "online" },
+  { id: "reports", icon: "📊", label: "Günlük rapor", short: "Rapor", primary: true },
+  { id: "eod", icon: "📅", label: "Gün sonu arşivi" },
+  { id: "menu", icon: "🍽️", label: "Menü ve fiyatlar" },
+  { id: "settings", icon: "⚙️", label: "Ayarlar" }
+];
+const COURIER_NAV = [
+  { id: "pool", icon: "🧺", label: "Havuz", badge: "pool" },
+  { id: "mine", icon: "🛵", label: "Üzerimde", badge: "mine" },
+  { id: "cdone", icon: "📋", label: "Özetim" }
+];
+/* Ses dosyaları: index.html'in yanındaki "sesler" klasörüne bu adlarla mp3 konur.
+   Dosyası olmayan olay sessiz kalır; yerleşik bip sesi yoktur. */
+const SOUND_DIR = "sesler/";
+const MAX_SFX_BYTES = 1.5 * 1024 * 1024;
+const SOUNDS = [
+  { file: "kasa-sepete-eklendi", role: "kasa", label: "Ürüne dokunup sepete eklediğinizde" },
+  { file: "kasa-havuza-gonderildi", role: "kasa", label: "Sipariş havuza gönderildiğinde (yeni sipariş veya paketi havuza geri aldığınızda)" },
+  { file: "kasa-kuryeye-verildi", role: "kasa", label: "Siparişi kendiniz bir kuryeye verdiğinizde" },
+  { file: "kasa-kurye-aldi", role: "kasa", label: "Kurye paketi havuzdan üstüne aldığında" },
+  { file: "kasa-havuza-birakildi", role: "kasa", label: "Kurye paketi havuza geri bıraktığında" },
+  { file: "kasa-yola-cikti", role: "kasa", label: "Paket yola çıktığında" },
+  { file: "kasa-teslim-edildi", role: "kasa", label: "Paket teslim edildiğinde" },
+  { file: "kasa-odeme-degisti", role: "kasa", label: "Kurye teslimde ödeme yöntemini değiştirdiğinde" },
+  { file: "kasa-iptal", role: "kasa", label: "Sipariş iptal edildiğinde" },
+  { file: "kasa-geciken-siparis", role: "kasa", label: "Bir sipariş 40 dakikayı geçip hâlâ teslim edilmediğinde" },
+  { file: "kasa-gun-sonu", role: "kasa", label: "Gün sonu kapatıldığında" },
+  { file: "kasa-hata", role: "kasa", label: "İşlem başarısız olduğunda veya eksik bilgi uyarısında" },
+  { file: "kurye-yeni-paket", role: "kurye", label: "Havuza yeni paket düştüğünde" },
+  { file: "kurye-paket-atandi", role: "kurye", label: "Yönetici paketi doğrudan size verdiğinde" },
+  { file: "kurye-ustume-aldim", role: "kurye", label: "“Üstüme al” ile paketi aldığınızda" },
+  { file: "kurye-yola-ciktim", role: "kurye", label: "“Yola çıktım”a bastığınızda" },
+  { file: "kurye-teslim-ettim", role: "kurye", label: "Teslimi onayladığınızda" },
+  { file: "kurye-havuza-biraktim", role: "kurye", label: "Paketi havuza geri bıraktığınızda" },
+  { file: "kurye-paket-alindi", role: "kurye", label: "Üzerinizdeki paket sizden alındığında (başka kuryeye verildi veya havuza çekildi)" },
+  { file: "kurye-iptal", role: "kurye", label: "Üzerinizdeki paket iptal edildiğinde" },
+  { file: "kurye-hata", role: "kurye", label: "Paketi başka kurye sizden önce aldığında veya işlem başarısız olduğunda" }
+];
+// Aynı anda birden fazla olay olursa yalnızca en önemlisinin (dosyası olan) sesi çalar
+const KASA_PRIORITY = ["kasa-iptal", "kasa-havuza-birakildi", "kasa-odeme-degisti", "kasa-teslim-edildi", "kasa-yola-cikti", "kasa-kurye-aldi", "kasa-kuryeye-verildi", "kasa-havuza-gonderildi"];
+const KURYE_PRIORITY = ["kurye-iptal", "kurye-paket-atandi", "kurye-paket-alindi", "kurye-yeni-paket"];
+
+/* =========================================================
+   DURUM
+   ========================================================= */
+let currentUser = null, isAdmin = false, page = "";
+let catalog = clone(defaultCatalog), settings = clone(DEFAULT_SETTINGS);
+let orders = {}, customers = {}, couriers = {}, eods = {};
+let firstOrders = true, ordersError = null, couriersLoaded = false;
+let cart = [], payment = "Nakit", selectedCat = "Tümü", selectedMenuCat = "";
+let liveFilter = "all", historyFilter = "all";
+let connected = true, everConnected = false, presenceDone = false;
+let listeners = [], courierSeeded = false, menuSeeded = false, migrated = false, settingsDirty = false;
+let soundOn = lsGet("hp_sound", true), vibrateOn = lsGet("hp_vibrate", true), modalPay = "Nakit", pendingCourier = "";
+let suggestIdx = -1;
+let orderCounter = null, settingsKey = "", eodsLoaded = false;
+let posType = lsGet("hp_orderType", "paket") === "masa" ? "masa" : "paket";   // kasada seçili sipariş türü
+const selfOps = new Set();
+let wakeLock = null, wantWake = lsGet("hp_wake", false);
+const lateAlerted = new Set(); let lateSeeded = false;
+
+/* =========================================================
+   YARDIMCILAR
+   ========================================================= */
+function $(id) { return document.getElementById(id); }
+function clone(v) { return JSON.parse(JSON.stringify(v)); }
+function esc(v) { return String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function num(v) { const n = Number(String(v ?? "").replace(",", ".")); return Number.isFinite(n) ? n : 0; }
+function round2(n) { return Math.round(num(n) * 100) / 100; }
+function money(n) { return "₺" + num(n).toLocaleString("tr-TR", { maximumFractionDigits: 2 }); }
+function digits(v) { return String(v ?? "").replace(/\D/g, ""); }
+const FOLD_MAP = { ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u", â: "a", î: "i", û: "u" };
+function foldKeep(s) { return String(s ?? "").toLocaleLowerCase("tr-TR").replace(/[çğıöşüâîû]/g, c => FOLD_MAP[c]); }   // harf sayısı değişmez
+function fold(s) { return foldKeep(s).trim(); }
+function lsGet(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* gizli sekme */ } }
+function asArray(v) {
+  if (Array.isArray(v)) return v;
+  if (!v || typeof v !== "object") return [];
+  return Object.keys(v).sort((a, b) => { const na = Number(a), nb = Number(b); return Number.isFinite(na) && Number.isFinite(nb) ? na - nb : a.localeCompare(b, "tr"); }).map(k => v[k]);
+}
+function clean(v) {
+  if (Array.isArray(v)) return v.map(clean);
+  if (v && typeof v === "object") { const o = {}; for (const [k, x] of Object.entries(v)) { if (x === undefined || x === null || (typeof x === "number" && !Number.isFinite(x))) continue; o[k] = clean(x); } return o; }
+  return v;
+}
+function safeKey(s) { return String(s || "_").replace(/[.#$\[\]\/]/g, "_") || "_"; }
+function fmtTime(ts) { return ts ? new Date(Number(ts)).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) : "–"; }
+function fmtDateTime(ts) { return ts ? new Date(Number(ts)).toLocaleString("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "–"; }
+// İş günü sabah 06:00'da başlar; sipariş numarası o saatte 1'e döner
+function dayStartOf(ts = Date.now()) { const d = new Date(Number(ts)); if (d.getHours() < 6) d.setDate(d.getDate() - 1); d.setHours(6, 0, 0, 0); return d.getTime(); }
+function minsSince(ts) { return ts ? Math.max(0, Math.floor((Date.now() - Number(ts)) / 60000)) : 0; }
+function durText(m) { m = Math.max(0, Math.round(m)); return m < 60 ? `${m} dk` : `${Math.floor(m / 60)} sa ${m % 60} dk`; }
+function sinceCls(m) { return m >= 40 ? "late" : m >= 25 ? "warn" : ""; }
+function agoText(ts) { if (!ts) return "hiç görülmedi"; const m = minsSince(ts); if (m < 1) return "az önce"; if (m < 60) return `${m} dk önce`; const h = Math.floor(m / 60); if (h < 24) return `${h} sa önce`; return `${Math.floor(h / 24)} gün önce`; }
+function orderNoText(o) { return o?.no ? "#" + String(o.no).padStart(3, "0") : "#" + String(o?.id || "-----").slice(-5).toUpperCase(); }
+function nationalPhone(p) { let d = digits(p); if (d.startsWith("0090")) d = d.slice(4); else if (d.startsWith("90") && d.length === 12) d = d.slice(2); if (d.startsWith("0")) d = d.slice(1); return d; }
+function waPhone(p) { const n = nationalPhone(p); return n.length >= 10 ? "90" + n : ""; }
+function payInfo(id) { return PAYMENTS.find(p => p.id === id) || { id: id || "Belirtilmedi", icon: "", group: "other", tone: "#64748b" }; }
+function isActive(o) { return !!o && (o.status === "kurye_bekliyor" || o.status === "yolda"); }
+function isPool(o) { return !!o && o.status === "kurye_bekliyor" && !o.courierId; }
+function stateOf(o) { if (!o) return "cancel"; if (o.status === "teslim_edildi") return "done"; if (o.status === "iptal") return "cancel"; if (o.status === "yolda") return "road"; return o.courierId ? "assigned" : "pool"; }
+function isMasa(o) { return o?.type === "masa"; }
+function kindOf(o) { return isMasa(o) ? "masa" : "paket"; }
+function custLabel(o) { return o?.customerName || (isMasa(o) ? "Masa siparişi" : "Müşteri"); }
+function placeText(o) { return recAddrText(o) || (isMasa(o) ? "Masa siparişi, adres yok" : "Adres yok"); }
+function noTag(o) { return orderNoText(o) + (isMasa(o) ? " (masa)" : ""); }
+function isPerm(e) { return /permission|denied/i.test(String(e?.code || "") + " " + String(e?.message || "")); }
+function courierNameOf(uid) { return uid ? (couriers[uid]?.name || "") : ""; }
+function myUid() { return currentUser?.uid || ""; }
+function myName() { return couriers[myUid()]?.name || (currentUser?.email || "Kurye").split("@")[0]; }
+function isDesktop() { return window.matchMedia("(pointer:fine) and (min-width:861px)").matches; }
+
+/* =========================================================
+   ADRES: ayrı alanlar (ilçe, mahalle, cadde, sokak, bina no, kat, daire, apartman)
+   Siparişe hem ayrı alanlar (addr) hem okunur tek satır (address) yazılır.
+   Google Haritalar'a yalnızca yeri bulduran parçalar gider: mahalle, sokak/cadde + bina no, ilçe, il.
+   Kat, daire, apartman ve tarif aramayı şaşırttığı için haritaya gönderilmez.
+   Hiçbir alan zorunlu değildir; eski tek satırlık adresler de aynen çalışır.
+   ========================================================= */
+const ADDR_KEYS = ["ilce", "mahalle", "cadde", "sokak", "binaNo", "kat", "daire", "apt"];
+const ADDR_FIELDS = [
+  { k: "ilce", id: "Ilce", label: "İlçe", ph: "Örn. Bahçelievler", list: "dlIlce", max: 40 },
+  { k: "mahalle", id: "Mahalle", label: "Mahalle", ph: "Örn. Siyavuşpaşa", list: "dlMahalle", max: 60 },
+  { k: "cadde", id: "Cadde", label: "Cadde", ph: "Örn. Adnan Kahveci", list: "dlCadde", max: 60 },
+  { k: "sokak", id: "Sokak", label: "Sokak", ph: "Örn. Ihlamur", list: "dlSokak", max: 60 },
+  { k: "binaNo", id: "No", label: "Bina no", ph: "8/A", max: 12, trio: true },
+  { k: "kat", id: "Kat", label: "Kat", ph: "2", max: 12, trio: true },
+  { k: "daire", id: "Daire", label: "Daire", ph: "5", max: 12, trio: true },
+  { k: "apt", id: "Apt", label: "Apartman / site / blok", ph: "Örn. Gül Apt., B Blok", max: 60, full: true }
+];
+const ISTANBUL_ILCELER = ["Adalar", "Arnavutköy", "Ataşehir", "Avcılar", "Bağcılar", "Bahçelievler", "Bakırköy", "Başakşehir", "Bayrampaşa", "Beşiktaş", "Beykoz", "Beylikdüzü", "Beyoğlu", "Büyükçekmece", "Çatalca", "Çekmeköy", "Esenler", "Esenyurt", "Eyüpsultan", "Fatih", "Gaziosmanpaşa", "Güngören", "Kadıköy", "Kağıthane", "Kartal", "Küçükçekmece", "Maltepe", "Pendik", "Sancaktepe", "Sarıyer", "Silivri", "Sultanbeyli", "Sultangazi", "Şile", "Şişli", "Tuzla", "Ümraniye", "Üsküdar", "Zeytinburnu"];
+const BAHCELIEVLER_MAHALLELERI = ["Bahçelievler", "Cumhuriyet", "Çobançeşme", "Fevzi Çakmak", "Hürriyet", "Kocasinan Merkez", "Siyavuşpaşa", "Soğanlı", "Şirinevler", "Yenibosna Merkez", "Zafer"];
+const RE_MAH = /(^|[^a-z0-9])(mah|mahalle|mahallesi|mh)([^a-z0-9]|$)/;
+const RE_CAD = /(^|[^a-z0-9])(cad|cd|cadde|caddesi|bulvar|bulvari|blv|bulv|yolu|meydani)([^a-z0-9]|$)/;
+const RE_SOK = /(^|[^a-z0-9])(sok|sk|sokak|sokagi|cikmaz|cikmazi|yolu)([^a-z0-9]|$)/;
+const KAT_WORDS = { zemin: "Zemin", bodrum: "Bodrum", giris: "Giriş", "yuksek giris": "Yüksek giriş", cati: "Çatı", bahce: "Bahçe" };
+
+function tidy(v, max = 80) { return String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max); }
+function normAddr(a) {
+  if (!a || typeof a !== "object") return null;
+  const o = {};
+  for (const k of [...ADDR_KEYS, "il"]) { const v = tidy(a[k]); if (v) o[k] = v; }
+  return Object.keys(o).length ? o : null;
+}
+function hasStreet(a) { return !!(a && (a.mahalle || a.cadde || a.sokak || a.apt)); }
+function withSuffix(v, re, suf) { return v && !re.test(fold(v)) ? `${v} ${suf}` : v; }
+function noTxt(a) { return tidy(String(a?.binaNo ?? "").replace(/^\s*(no|numara|nr)(?=[\s:.\d]|$)\s*[:.]?\s*/i, ""), 20); }
+function katTxt(a) { return tidy(String(a?.kat ?? "").replace(/^\s*(kat|k)(?=[\s:.\d-]|$)\s*[:.]?\s*/i, "").replace(/(^|[\s.]+)kat[ıi]?\s*$/i, ""), 20); }
+function daireTxt(a) { return tidy(String(a?.daire ?? "").replace(/^\s*(daire|d)(?=[\s:.\d]|$)\s*[:.]?\s*/i, ""), 20); }
+function katLabel(k) { return /^-?\d+$/.test(k) ? `Kat ${k}` : /(^|[^a-z])kati?([^a-z]|$)/.test(fold(k)) ? k : `${k} kat`; }
+function daireLabel(d) { return /\d/.test(d) ? `Daire ${d}` : d; }
+// "Siyavuşpaşa Mah., Adnan Kahveci Cad., Ihlamur Sk. No:5"
+function streetText(a) {
+  if (!a) return "";
+  const p = [];
+  if (a.mahalle) p.push(withSuffix(a.mahalle, RE_MAH, "Mah."));
+  if (a.cadde) p.push(withSuffix(a.cadde, RE_CAD, "Cad."));
+  if (a.sokak) p.push(withSuffix(a.sokak, RE_SOK, "Sk."));
+  const no = noTxt(a);
+  if (no) { if (a.cadde || a.sokak) p[p.length - 1] += " No:" + no; else p.push("No:" + no); }
+  return p.join(", ");
+}
+// ["Gül Apt.", "Kat 2", "Daire 5"]
+function doorParts(a) {
+  if (!a) return [];
+  const p = [], k = katTxt(a), d = daireTxt(a);
+  if (a.apt) p.push(a.apt);
+  if (k) p.push(katLabel(k));
+  if (d) p.push(daireLabel(d));
+  return p;
+}
+function doorText(a) { return doorParts(a).join(", "); }
+function addrLine(a) { a = normAddr(a); return a ? [streetText(a), doorText(a), a.ilce].filter(Boolean).join(", ") : ""; }
+function addrOf(o) { return normAddr(o?.addr); }
+// Sipariş veya müşteri kaydının okunur adresi (yeni biçim ya da eski tek satır)
+function recAddrText(r) { const a = normAddr(r?.addr); return a ? addrLine(a) : tidy(r?.address, 400); }
+function shopArea() { return { il: tidy(settings?.shop?.city, 40), ilce: tidy(settings?.shop?.district, 40) }; }
+// Kaydedilecek adres: hiç bilgi yoksa null; yer bilgisi varsa boş ilçe yerine varsayılan ilçe ve il eklenir
+function finalizeAddr(a) {
+  a = normAddr(a);
+  if (!a) return null;
+  if (hasStreet(a)) { const s = shopArea(); if (!a.ilce && s.ilce) a.ilce = s.ilce; if (s.il) a.il = s.il; }
+  return normAddr(a);
+}
+// Eski tek satırlık adreste kat / daire Google'ı şaşırtır; haritaya giderken çıkarılır
+function legacyMapText(t) {
+  return String(t || "")
+    .replace(/(^|[\s,;\/])(kat|k)\s*[:.]\s*-?\d+\b/gi, "$1")
+    .replace(/(^|[\s,;\/])kat\s+-?\d+\b/gi, "$1")
+    .replace(/(^|[\s,;\/])-?\d+\s*\.?\s*kat\b/gi, "$1")
+    .replace(/(^|[\s,;\/])(daire|d)\s*[:.]\s*\d+[a-z]?\b/gi, "$1")
+    .replace(/(^|[\s,;\/])daire\s+\d+[a-z]?\b/gi, "$1")
+    .replace(/\s+,/g, ",").replace(/,(\s*,)+/g, ",").replace(/\s+/g, " ").replace(/^[\s,;]+|[\s,;]+$/g, "");
+}
+// Kuryenin Google Haritalar araması. Yer bulduracak bilgi yoksa boş döner (yol tarifi düğmesi çıkmaz).
+function mapQuery(o) {
+  const a = addrOf(o);
+  if (a) {
+    if (!hasStreet(a)) return "";
+    const s = shopArea(), il = a.il || s.il, ilce = a.ilce || s.ilce, no = noTxt(a);
+    const p = [];
+    if (a.mahalle) p.push(withSuffix(a.mahalle, RE_MAH, "Mah."));
+    if (a.sokak) {
+      if (a.cadde && !a.mahalle) p.push(withSuffix(a.cadde, RE_CAD, "Cad."));
+      p.push(withSuffix(a.sokak, RE_SOK, "Sk.") + (no ? " No:" + no : ""));
+    } else if (a.cadde) p.push(withSuffix(a.cadde, RE_CAD, "Cad.") + (no ? " No:" + no : ""));
+    else if (a.apt) p.push(a.apt);
+    if (ilce) p.push(ilce);
+    if (il && fold(il) !== fold(ilce)) p.push(il);
+    p.push("Türkiye");
+    return p.join(", ");
+  }
+  const t = legacyMapText(tidy(o?.address, 300));
+  if (!t) return "";
+  const f = fold(t), { il } = shopArea(), extra = [];
+  if (il && !f.includes(fold(il))) extra.push(il);
+  if (!/turkiye|turkey/.test(f)) extra.push("Türkiye");
+  return [t, ...extra].join(", ");
+}
+function navUrl(q) { return "https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=" + encodeURIComponent(q); }
+function mapUrl(q) { return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q); }
+
+// Hepsi küçük ya da hepsi büyük yazılmışsa baş harfleri büyütür ("ıhlamur" → "Ihlamur")
+function titleIfFlat(s) {
+  s = tidy(s, 80);
+  const lo = s.toLocaleLowerCase("tr-TR");
+  if (s !== lo && s !== s.toLocaleUpperCase("tr-TR")) return s;
+  return lo.replace(/(^|[\s.\-\/(])(\S)/g, (m, a, b) => a + b.toLocaleUpperCase("tr-TR"));
+}
+// Eski tek satırlık adresi alanlara ayırır (en iyi tahmin). Ayrılamayan kısım "rest" olarak döner, bilgi kaybolmaz.
+function parseAddressText(raw) {
+  const text = tidy(raw, 400);
+  if (!text) return { addr: null, rest: "" };
+  const f = foldKeep(text);
+  if (f.length !== text.length) return { addr: null, rest: text };
+  const B = "(^|[^a-z0-9])", E = "(?=[^a-z0-9]|$)";
+  const NUM = "(\\d+(?:\\s?[a-z](?![a-z0-9:.]))?(?:\\s*\\/\\s*[a-z](?![a-z0-9:.]))?)";
+  const toks = [];
+  const scan = (src, fn) => {
+    const re = new RegExp(src, "g"); let m;
+    while ((m = re.exec(f))) {
+      const s = m.index + m[1].length, t = fn(m, s);
+      if (t) toks.push({ s, e: m.index + m[0].length, ...t });
+      if (re.lastIndex <= m.index) re.lastIndex = m.index + 1;
+    }
+  };
+  const named = (words, key, keep) => scan(`${B}(${words})\\.?${E}`, () => ({ key, keep, named: true }));
+  named("mahallesi|mahalle|mah|mh", "mahalle", false);
+  named("caddesi|cadde|cad|cd", "cadde", false);
+  named("bulvari|bulvar|bulv|blv", "cadde", true);
+  named("sokagi|sokak|sok|sk", "sokak", false);
+  named("cikmazi|cikmaz", "sokak", true);
+  named("apartmani|apartman|apt|ap|sitesi|site|blok|blk|plaza|rezidans|residence|konutlari|evleri|is merkezi|ishani|carsisi", "apt", true);
+  scan(`${B}(no|numara|nr)\\s*[:.]?\\s*${NUM}(?:\\s*[\\/-]\\s*(\\d+)(?![a-z0-9]))?${E}`, m => ({ key: "binaNo", val: m[3], daire: m[4] }));
+  scan(`${B}kat\\s*[:.]?\\s*(-?\\d+|zemin|bodrum|giris|cati|bahce)${E}`, m => ({ key: "kat", val: m[2] }));
+  scan(`${B}k\\s*[:.]\\s*(-?\\d+)${E}`, m => ({ key: "kat", val: m[2] }));
+  scan(`${B}k(\\d{1,2})${E}`, m => ({ key: "kat", val: m[2] }));
+  scan(`${B}(-?\\d+)\\s*\\.?\\s*(?:kat|kati|katta)${E}`, m => ({ key: "kat", val: m[2] }));
+  scan(`${B}(zemin|bodrum|giris|yuksek giris|cati|bahce)\\s*(?:kat|kati|katta)${E}`, m => ({ key: "kat", val: m[2] }));
+  scan(`${B}(?:daire|dr|d)\\s*[:.]\\s*(\\d+[a-z]?)${E}`, m => ({ key: "daire", val: m[2] }));
+  scan(`${B}daire\\s+(\\d+[a-z]?)${E}`, m => ({ key: "daire", val: m[2] }));
+  scan(`${B}d(\\d{1,3})${E}`, m => ({ key: "daire", val: m[2] }));
+  scan(`${B}(\\d+)\\s*\\.?\\s*daire${E}`, m => ({ key: "daire", val: m[2] }));
+  scan(`${B}(\\d+[a-z]?)\\s*\\/\\s*(\\d+)${E}`, m => ({ key: "binaNo", val: m[2], daire: m[3] }));
+  scan(`${B}([a-z]+)\\s*\\/\\s*(?:istanbul|ist)${E}`, (m, s) => ({ key: "ilce", val: text.slice(s, s + m[2].length) }));
+  scan(`${B}(?:istanbul|turkiye|turkey)${E}`, () => ({ key: "drop" }));
+  toks.sort((a, b) => a.s - b.s || (b.e - b.s) - (a.e - a.s));
+  const used = []; let end = 0;
+  for (const t of toks) if (t.s >= end) { used.push(t); end = t.e; }
+
+  const addr = {}, rest = [];
+  const upper = v => String(v || "").toLocaleUpperCase("tr-TR").replace(/\s+/g, "");
+  const put = (k, v) => {
+    v = tidy(v, 60); if (!v) return false;
+    if (addr[k]) { if (k === "apt") { addr.apt += " " + v; return true; } return false; }
+    addr[k] = v; return true;
+  };
+  const putVal = t => {
+    if (t.key === "drop") return true;
+    if (t.key === "kat") return put("kat", KAT_WORDS[t.val] || t.val);
+    if (t.key === "daire") return put("daire", upper(t.val));
+    if (t.key === "ilce") return put("ilce", titleIfFlat(t.val));
+    if (t.key === "binaNo") {
+      if (addr.binaNo) return false;
+      put("binaNo", upper(t.val));
+      if (t.daire && !addr.daire) put("daire", upper(t.daire));
+      return true;
+    }
+    return false;
+  };
+  const shopIlce = fold(shopArea().ilce);
+  const PEEK = new RegExp(`^\\s*[,:]?\\s*${NUM}(?:\\s*[\\/-]\\s*(\\d+)(?![a-z0-9]))?${E}`);
+  let cur = 0, prevKey = "";
+  for (let i = 0; i < used.length; i++) {
+    const t = used[i], gap = text.slice(cur, t.s), kw = text.slice(t.s, t.e);
+    cur = t.e;
+    if (!t.named) { rest.push(gap); if (!putVal(t)) rest.push(kw); prevKey = ""; continue; }
+    const segs = gap.split(/[,;\/]/), last = segs.pop();
+    let name = last.replace(/^[\s\-–.:]+|[\s\-–:]+$/g, "");
+    // "Bahçelievler Siyavuşpaşa Mah." → ilçe + mahalle
+    if (t.key === "mahalle" && shopIlce && !addr.ilce) {
+      const w = name.split(" ");
+      if (w.length > 1 && fold(w[0]) === shopIlce) { addr.ilce = titleIfFlat(w[0]); name = w.slice(1).join(" "); }
+    }
+    const val = t.keep ? `${name} ${tidy(kw)}`.trim() : name;
+    if (!name && addr[t.key] && prevKey === t.key && !/[a-z0-9]/.test(foldKeep(gap))) { addr[t.key] += " " + tidy(kw); prevKey = t.key; continue; }
+    if (!name || !put(t.key, titleIfFlat(val))) { rest.push(gap, kw); prevKey = ""; continue; }
+    prevKey = t.key;
+    if (segs.length) rest.push(segs.join(", "));
+    // sokak / caddeden hemen sonra gelen yalın numara bina numarasıdır: "Ihlamur Sk. 12/3"
+    if ((t.key === "sokak" || t.key === "cadde") && !addr.binaNo) {
+      const m = PEEK.exec(f.slice(t.e));
+      const next = used[i + 1];
+      if (m && (!next || next.s >= t.e + m[0].length)) {
+        put("binaNo", upper(m[1]));
+        if (m[2] && !addr.daire) put("daire", upper(m[2]));
+        cur = t.e + m[0].length;
+      }
+    }
+  }
+  rest.push(text.slice(cur));
+  let restText = rest.join(" ").replace(/\s+/g, " ").replace(/\s+([,;.])/g, "$1").replace(/([,;])(\s*[,;])+/g, "$1")
+    .replace(/^[\s,;\/\-–.:]+|[\s,;\/\-–:]+$/g, "").trim();
+  // kalan metnin sonundaki ilçe adı → ilçe
+  if (!addr.ilce && restText) {
+    const words = restText.split(" "), lastW = words[words.length - 1].replace(/[^\p{L}]/gu, "");
+    const hit = ISTANBUL_ILCELER.find(d => fold(d) === fold(lastW));
+    if (hit) { addr.ilce = hit; words.pop(); restText = words.join(" ").replace(/[\s,;\/\-–:]+$/g, "").trim(); }
+  }
+  // varsayılan ilçe Bahçelievler ise bilinen mahalle adını yakala
+  if (!addr.mahalle && restText && shopIlce === "bahcelievler") {
+    const fr = " " + foldKeep(restText).replace(/[^a-z0-9]+/g, " ") + " ";
+    const hit = BAHCELIEVLER_MAHALLELERI.find(m => fr.includes(" " + fold(m) + " "));
+    if (hit) {
+      addr.mahalle = hit;
+      const re = new RegExp("(^|[^a-z0-9])" + fold(hit).replace(/ /g, "\\s+") + "(?=[^a-z0-9]|$)");
+      const fm = foldKeep(restText), m = re.exec(fm);
+      if (m) { const s = m.index + m[1].length, e = m.index + m[0].length; restText = (restText.slice(0, s) + " " + restText.slice(e)).replace(/\s+/g, " ").replace(/^[\s,;\/\-–.:]+|[\s,;\/\-–:]+$/g, "").trim(); }
+    }
+  }
+  if (!/[a-z0-9]/.test(foldKeep(restText))) restText = "";
+  return { addr: normAddr(addr), rest: restText };
+}
+// Müşteri kaydındaki adres: yeni biçim varsa o, yoksa eski tek satır alanlara ayrılır (kalan kısım tarife eklenir)
+function recordAddr(rec) {
+  const a = normAddr(rec?.addr), note = tidy(rec?.addressNote, 160);
+  if (a) return { addr: a, tarif: note, legacy: "" };
+  const old = tidy(rec?.address, 300);
+  if (!old) return { addr: null, tarif: note, legacy: "" };
+  const p = parseAddressText(old);
+  return { addr: p.addr, tarif: [note, p.rest].filter(Boolean).join(" · ").slice(0, 160), legacy: old };
+}
+
+/* ---------- Adres: form, görünüm, öneri listeleri ---------- */
+function ilcePlaceholder() { return shopArea().ilce || "Örn. Bahçelievler"; }
+function addrFieldsHTML(prefix, a = null, tarif = "") {
+  const inp = f => `<div class="field${f.full ? " full" : ""}"><label for="${prefix}${f.id}">${esc(f.label)}</label><input id="${prefix}${f.id}" data-addr="${f.k}"${f.list ? ` list="${f.list}"` : ""} maxlength="${f.max}" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="${esc(f.k === "ilce" ? ilcePlaceholder() : f.ph)}" value="${esc(a?.[f.k] || "")}"></div>`;
+  const main = ADDR_FIELDS.filter(f => !f.trio), trio = ADDR_FIELDS.filter(f => f.trio);
+  return main.slice(0, 4).map(inp).join("")
+    + `<div class="addr-trio">${trio.map(inp).join("")}</div>`
+    + main.slice(4).map(inp).join("")
+    + `<div class="field full"><label for="${prefix}Tarif">Adres tarifi <span class="opt">(haritaya gitmez)</span></label><input id="${prefix}Tarif" maxlength="160" autocomplete="off" placeholder="Örn. eczanenin üstü, zil bozuk" value="${esc(tarif || "")}"></div>`;
+}
+function readAddrForm(prefix) {
+  const a = {};
+  for (const f of ADDR_FIELDS) { const el = $(prefix + f.id); if (el) a[f.k] = el.value; }
+  return normAddr(a);
+}
+function writeAddrForm(prefix, a, tarif = "") {
+  for (const f of ADDR_FIELDS) { const el = $(prefix + f.id); if (el) el.value = a?.[f.k] || ""; }
+  const t = $(prefix + "Tarif"); if (t) t.value = tarif || "";
+}
+// Adisyon kartı ve detay için adres: sokak satırı, ilçe, kat/daire etiketleri, tarif
+function addrBlockHTML(o) {
+  const a = addrOf(o), note = o?.addressNote ? `<small>📝 ${esc(o.addressNote)}</small>` : "";
+  if (a) {
+    const street = streetText(a), door = doorParts(a);
+    const ilce = a.ilce ? `<span class="t-ilce">${street ? ", " : ""}${esc(a.ilce)}</span>` : "";
+    return `<div class="t-addr">📍 ${street ? esc(street) : a.ilce ? "" : '<span class="muted">Sokak yazılmadı</span>'}${ilce}${door.length ? `<div class="t-door">${door.map(d => `<span>${esc(d)}</span>`).join("")}</div>` : ""}${note}</div>`;
+  }
+  if (o?.address) return `<div class="t-addr">📍 ${esc(o.address)}${note}</div>`;
+  return `<div class="t-addr muted">${isMasa(o) ? "🍽️" : "📍"} Adres yazılmadı${note}</div>`;
+}
+function receiptAddrHTML(o, masa) {
+  const a = addrOf(o);
+  if (a) {
+    const top = [streetText(a), a.ilce].filter(Boolean).join(", "), door = doorParts(a);
+    return (top ? `<div style="word-break:break-word"><b>Adres:</b> ${esc(top)}</div>` : "")
+      + (door.length ? `<div class="b m" style="word-break:break-word">${esc(door.join(" · "))}</div>` : "");
+  }
+  if (masa && !o.address) return "";
+  return `<div style="word-break:break-word"><b>Adres:</b> ${esc(o.address || "-")}</div>`;
+}
+// Sipariş ekranında: Google'da ne aranacağını gösterir, haritada kontrol bağlantısı verir
+function updateAddrPreview() {
+  const box = $("addrPreview"); if (!box) return;
+  const a = finalizeAddr(readAddrForm("a"));
+  if (!a) { box.classList.add("hidden"); box.innerHTML = ""; return; }
+  const q = mapQuery({ addr: a });
+  box.innerHTML = q
+    ? `<span>🧭 Haritada aranacak: <b>${esc(q.replace(/, Türkiye$/, ""))}</b></span><a class="lnk" href="${esc(mapUrl(q))}" target="_blank" rel="noopener noreferrer">🗺 Haritada kontrol et</a>`
+    : `<span class="muted">Kuryenin yol tarifi için mahalle, cadde veya sokak yazın.</span>`;
+  box.classList.remove("hidden");
+}
+// İlçe, mahalle, cadde ve sokak önerileri: kayıtlı müşterilerden + İstanbul ilçeleri + Bahçelievler mahalleleri
+function renderAddrLists() {
+  const keys = ["ilce", "mahalle", "cadde", "sokak"], maps = {};
+  keys.forEach(k => { maps[k] = new Map(); });
+  const add = (k, v, w) => { v = tidy(v, 60); if (!v) return; const key = fold(v), cur = maps[k].get(key); if (cur) cur.n += w; else maps[k].set(key, { v, n: w }); };
+  for (const c of Object.values(customers || {})) { const a = c && normAddr(c.addr); if (a) keys.forEach(k => add(k, a[k], 1)); }
+  const { il, ilce } = shopArea();
+  if (ilce) add("ilce", ilce, 0.5);
+  if (fold(il) === "istanbul") ISTANBUL_ILCELER.forEach(d => add("ilce", d, 0));
+  if (fold(ilce) === "bahcelievler") BAHCELIEVLER_MAHALLELERI.forEach(m => add("mahalle", m, 0));
+  const ids = { ilce: "dlIlce", mahalle: "dlMahalle", cadde: "dlCadde", sokak: "dlSokak" };
+  for (const k of keys) {
+    const el = $(ids[k]); if (!el) continue;
+    el.innerHTML = [...maps[k].values()].sort((x, y) => y.n - x.n || x.v.localeCompare(y.v, "tr")).slice(0, 300).map(x => `<option value="${esc(x.v)}"></option>`).join("");
+  }
+}
+
+function normalizeCatalog(raw) {
+  const out = {};
+  if (!raw || typeof raw !== "object") return out;
+  for (const [cat, rawItems] of Object.entries(raw)) {
+    out[cat] = asArray(rawItems).map(item => {
+      if (Array.isArray(item)) return [String(item[0] ?? "").trim(), num(item[1]), item[2] === true];
+      if (item && typeof item === "object") {
+        if ("0" in item || "1" in item) return [String(item["0"] ?? item.name ?? "").trim(), num(item["1"] ?? item.price), item["2"] === true];
+        return [String(item.name ?? item.productName ?? "").trim(), num(item.price), item.soldOut === true];
+      }
+      return ["", 0, false];
+    }).filter(([n, p]) => n && p >= 0).map(([n, p, so]) => so ? [n, p, true] : [n, p]);
+  }
+  return out;
+}
+function normalizeItems(items) {
+  return asArray(items).map(it => {
+    if (Array.isArray(it)) return { name: String(it[0] ?? "Ürün"), price: num(it[1]), qty: 1, category: "", note: "" };
+    if (it && typeof it === "object") return { name: String(it.name ?? it.productName ?? "Ürün"), price: num(it.price), qty: Math.max(1, num(it.qty ?? it.quantity ?? 1)), category: String(it.category ?? ""), note: String(it.note ?? "") };
+    return null;
+  }).filter(Boolean);
+}
+function orderedCats() {
+  const keys = Object.keys(catalog);
+  const ord = (settings.catOrder || []).filter(k => keys.includes(k));
+  return [...ord, ...keys.filter(k => !ord.includes(k))];
+}
+
+/* =========================================================
+   ARAYÜZ ARAÇLARI: toast, modal, onay
+   ========================================================= */
+function toast(msg, kind = "", opts = {}) {
+  if (kind === "err" && opts.sfx !== false && currentUser) playSfx(isAdmin ? "kasa-hata" : "kurye-hata");
+  if (HOST?.toast(msg, kind)) return;   // ekran arkadayken uyarılar FeroPos'ta görünür
+  const box = $("toasts"); const el = document.createElement("div");
+  el.className = "toast " + kind; el.textContent = msg; box.appendChild(el);
+  while (box.children.length > 3) box.firstChild.remove();
+  setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 260); }, kind === "err" ? 5200 : 3200);
+}
+let modalState = null;
+function openModal({ title, body, saveText = "Kaydet", saveClass = "btn-primary", cancelText = "Vazgeç", onSave = null, onClose = null, wide = false, footer = true }) {
+  if (!$("modal").classList.contains("hidden")) closeModal();
+  $("modalTitle").textContent = title;
+  $("modalBody").innerHTML = body;
+  $("modalSave").textContent = saveText;
+  $("modalSave").className = "btn " + saveClass;
+  $("modalSave").classList.toggle("hidden", !onSave);
+  $("modalCancel").textContent = onSave ? cancelText : "Kapat";
+  $("modalFoot").classList.toggle("hidden", !footer);
+  $("modalCard").classList.toggle("wide", wide);
+  $("modal").classList.remove("hidden");
+  document.body.classList.add("modal-open");
+  modalState = { onSave, onClose };
+  requestAnimationFrame(() => {
+    if (!isDesktop() || $("modalBody").contains(document.activeElement)) return;   // yazmaya başlandıysa imleç başka kutuya atlamasın
+    const f = $("modalBody").querySelector("[autofocus], input:not([type=checkbox]):not([type=radio]), textarea");
+    if (f) f.focus();
+  });
+}
+function closeModal() {
+  if ($("modal").classList.contains("hidden")) return;
+  const st = modalState; modalState = null;
+  $("modal").classList.add("hidden"); $("modalBody").innerHTML = "";
+  document.body.classList.remove("modal-open");
+  if (st?.onClose) st.onClose();
+}
+async function modalSave() {
+  const st = modalState; if (!st?.onSave) return;
+  const btn = $("modalSave"); if (btn.disabled) return; btn.disabled = true;
+  try {
+    const r = await st.onSave();
+    if (r !== false && modalState === st) { st.onClose = null; closeModal(); }
+  } catch (e) { console.error(e); toast("İşlem tamamlanamadı: " + (e?.message || e), "err"); }
+  finally { btn.disabled = false; }
+}
+function confirmBox(message, { title = "Onay", okText = "Evet", danger = false, html = false } = {}) {
+  return new Promise(resolve => {
+    openModal({ title, body: html ? message : `<p class="confirm-text">${esc(message)}</p>`, saveText: okText, saveClass: danger ? "btn-danger-solid" : "btn-primary",
+      onSave: () => { resolve(true); return true; }, onClose: () => resolve(false) });
+  });
+}
+async function withBusy(el, fn) {
+  if (el?.disabled) return;
+  if (el) el.disabled = true;
+  try { return await fn(); } finally { if (el && el.isConnected) el.disabled = false; }
+}
+async function commit(promise, failMsg = "Değişiklik sunucuya gönderilemedi.") {
+  if (connected) return await promise;
+  promise.catch(e => { console.error(e); toast(failMsg + (isPerm(e) ? " (yetki yok)" : ""), "err"); });
+  toast("Bağlantı yok: değişiklik bağlantı gelince gönderilecek.", "warn");
+}
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); toast("Kopyalandı", "ok"); }
+  catch { openModal({ title: "Kopyalayın", body: `<input class="control" value="${esc(t)}" readonly>` }); }
+}
+
+/* =========================================================
+   SES (sesler/ klasöründeki mp3 dosyaları), TİTREŞİM, BİLDİRİM, EKRAN KİLİDİ
+   Bir olayın mp3 dosyası yoksa o olay sessizdir.
+   ========================================================= */
+let audioCtx = null, audioPrimed = false, sfxPlaying = null;
+const soundBank = {};   // dosya adı -> { st: "yukleniyor" | "var" | "yok" | "bozuk" | "buyuk" | "ag", buf, el, dur }
+function getCtx() {
+  if (audioCtx) return audioCtx;
+  try {
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+    audioCtx = new C();
+    audioCtx.onstatechange = () => updateAudioBar();
+  } catch { audioCtx = null; }
+  return audioCtx;
+}
+// Tarayıcılar ekrana dokunulmadan ses çaldırmaz; her dokunuşta ses motoru uyandırılır.
+function unlockAudio() {
+  const c = getCtx(); if (!c) return;
+  if (c.state !== "running") { try { const p = c.resume(); if (p && p.catch) p.catch(() => {}); } catch { /* yok say */ } }
+  if (!audioPrimed) {
+    audioPrimed = true;
+    try { const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0); } catch { /* yok say */ }
+  }
+}
+["pointerup", "touchend", "mousedown", "keydown"].forEach(t => document.addEventListener(t, unlockAudio, { capture: true, passive: true }));
+function soundRole() { return isAdmin ? "kasa" : "kurye"; }
+function soundUrl(file) { return new URL(SOUND_DIR + file + ".mp3", document.baseURI).href; }
+function decodeAudio(c, data) {
+  return new Promise((resolve, reject) => {
+    try { const p = c.decodeAudioData(data, resolve, reject); if (p && typeof p.then === "function") p.then(resolve, reject); }
+    catch (e) { reject(e); }
+  });
+}
+// Sayfa file:// ile açıldıysa dosyalar <audio> ile denenir
+function probeWithElement(url) {
+  return new Promise(resolve => {
+    const el = new Audio(); let done = false;
+    const fin = r => { if (done) return; done = true; clearTimeout(timer); resolve(r); };
+    const timer = setTimeout(() => fin({ st: "yok" }), 8000);
+    el.preload = "auto";
+    el.addEventListener("loadedmetadata", () => fin({ st: "var", el, dur: el.duration }), { once: true });
+    el.addEventListener("error", () => fin({ st: "yok" }), { once: true });
+    el.src = url;
+    try { el.load(); } catch { /* yok say */ }
+  });
+}
+async function probeSound(file) {
+  const url = soundUrl(file), c = getCtx();
+  if (!c || !/^https?:$/.test(location.protocol)) return probeWithElement(url);
+  let res;
+  try { res = await fetch(url, { cache: "no-cache" }); } catch { return { st: "ag" }; }
+  if (!res.ok) return { st: "yok" };
+  if (/text\/html/i.test(res.headers.get("content-type") || "")) return { st: "yok" };   // sunucu dosya yerine sayfayı döndürdü
+  if (Number(res.headers.get("content-length") || 0) > MAX_SFX_BYTES) { try { res.body?.cancel(); } catch { /* yok say */ } return { st: "buyuk" }; }
+  try {
+    const data = await res.arrayBuffer();
+    if (!data.byteLength) return { st: "yok" };
+    if (data.byteLength > MAX_SFX_BYTES) return { st: "buyuk" };
+    const buf = await decodeAudio(c, data);
+    return { st: "var", buf, dur: buf.duration };
+  } catch { return { st: "bozuk" }; }
+}
+function loadSfx(file, force = false) {
+  const cur = soundBank[file];
+  if (cur && !force && cur.st !== "ag") return cur.p;
+  const entry = { st: "yukleniyor" }; soundBank[file] = entry;
+  entry.p = probeSound(file)
+    .then(r => { if (soundBank[file] === entry) Object.assign(entry, r); })
+    .catch(() => { if (soundBank[file] === entry) entry.st = "yok"; })
+    .finally(() => { if (soundBank[file] === entry) renderSfxLists(); });
+  return entry.p;
+}
+function loadSounds(roles, force = false) {
+  const all = Promise.all(SOUNDS.filter(s => roles.includes(s.role)).map(s => loadSfx(s.file, force)));
+  renderSfxLists();
+  return all;
+}
+function retryNetSounds() { for (const [file, b] of Object.entries(soundBank)) if (b?.st === "ag") loadSfx(file, true); }
+async function rescanSounds() {
+  const roles = isAdmin ? ["kasa", "kurye"] : ["kurye"];
+  await loadSounds(roles, true);
+  const n = SOUNDS.filter(s => roles.includes(s.role) && soundBank[s.file]?.st === "var").length;
+  toast(n ? `Ses dosyaları tarandı: ${n} dosya bulundu.` : "Hiç ses dosyası bulunamadı. Dosyaları “sesler” klasörüne koyup sunucuya yüklediğinizden emin olun.", n ? "ok" : "warn");
+}
+function stopSfx() {
+  const cur = sfxPlaying; sfxPlaying = null; if (!cur) return;
+  try { if (typeof cur.stop === "function") cur.stop(); else cur.pause(); } catch { /* yok say */ }
+}
+// Dosyası yüklüyse sesi çalar ve true döner; dosyası yoksa hiçbir şey yapmaz (sessiz).
+function playSfx(file, { test = false } = {}) {
+  if (!soundOn && !test) return false;
+  const b = soundBank[file]; if (!b || b.st !== "var") return false;
+  stopSfx();
+  if (b.buf) {
+    const c = getCtx(); if (!c) return false;
+    const start = () => {
+      try {
+        const src = c.createBufferSource(); src.buffer = b.buf; src.connect(c.destination);
+        src.onended = () => { if (sfxPlaying === src) sfxPlaying = null; };
+        src.start(0); sfxPlaying = src;
+      } catch (e) { console.warn("Ses çalınamadı", e); }
+    };
+    if (c.state === "running") start();
+    else {
+      try { Promise.race([c.resume(), new Promise(r => setTimeout(r, 600))]).then(() => { if (c.state === "running") start(); }).catch(() => {}); }
+      catch { /* yok say */ }
+    }
+    return true;
+  }
+  if (b.el) {
+    try { b.el.currentTime = 0; const p = b.el.play(); if (p && p.catch) p.catch(() => {}); sfxPlaying = b.el; } catch { /* yok say */ }
+    return true;
+  }
+  return false;
+}
+function playFirstSfx(files) { for (const f of files) if (playSfx(f)) return f; return null; }
+function hasSounds(role) { return SOUNDS.some(s => s.role === role && soundBank[s.file]?.st === "var"); }
+function updateAudioBar() {
+  const bar = $("audioBar"); if (!bar) return;
+  const need = !!currentUser && soundOn && !!audioCtx && audioCtx.state !== "running" && hasSounds(soundRole());
+  bar.classList.toggle("hidden", !need);
+}
+function fmtDur(d) { d = Number(d); if (!Number.isFinite(d) || d <= 0) return "var"; return d < 10 ? d.toFixed(1).replace(".", ",") + " sn" : Math.round(d) + " sn"; }
+function sfxListHTML(roles) {
+  return `<div class="sfx-groups">${roles.map(role => {
+    const list = SOUNDS.filter(s => s.role === role);
+    const n = list.filter(s => soundBank[s.file]?.st === "var").length;
+    const title = role === "kasa" ? "Kasada (yönetici ekranında) çalar" : "Kurye telefonunda çalar";
+    return `<div class="sfx-group"><h4>${title} · ${n}/${list.length} dosya var</h4>${list.map(s => {
+      const b = soundBank[s.file], st = b?.st;
+      const badge = st === "var" ? `<span class="sfx-st ok">✓ ${esc(fmtDur(b.dur))}</span>`
+        : st === "yukleniyor" ? `<span class="sfx-st">…</span>`
+        : st === "bozuk" ? `<span class="sfx-st bad" title="Dosya bulundu ama çalınamadı. Gerçek bir mp3 olduğundan emin olun.">⚠ Açılamadı</span>`
+        : st === "buyuk" ? `<span class="sfx-st bad" title="Dosya 1,5 MB'den büyük. Kısa bir ses kullanın.">⚠ Çok büyük</span>`
+        : st === "ag" ? `<span class="sfx-st wait" title="Bağlantı gelince tekrar denenecek">Bağlantı yok</span>`
+        : `<span class="sfx-st" title="Bu adla dosya yok, olay sessiz">Sessiz</span>`;
+      return `<div class="sfx-row"><div style="min-width:0"><button type="button" class="sfx-file" data-act="copy" data-text="${esc(s.file)}.mp3" title="Dosya adını kopyala">${esc(s.file)}.mp3</button><small>${esc(s.label)}</small></div>${badge}<button type="button" class="icon-btn" data-act="sfx-test" data-file="${esc(s.file)}" ${st === "var" ? "" : "disabled"} aria-label="${esc(s.file)} sesini dinle" title="Dinle">▶</button></div>`;
+    }).join("")}</div>`;
+  }).join("")}</div>`;
+}
+function renderSfxLists() {
+  document.querySelectorAll("[data-sfx-list]").forEach(el => { el.innerHTML = sfxListHTML(el.dataset.sfxList.split(",")); });
+  updateAudioBar();
+}
+function vibrate(p) { if (!vibrateOn) return; try { if (navigator.vibrate) navigator.vibrate(p); } catch { /* desteklenmiyor */ } }
+function notify(title, body) {
+  if (isAdmin || !soundOn || !("Notification" in window) || Notification.permission !== "granted" || document.visibilityState !== "hidden") return;
+  try { new Notification(title, { body, tag: "hp-" + Date.now(), renotify: true }); } catch (e) { console.warn(e); }
+}
+async function askNotif(fromUser = false) {
+  if (!("Notification" in window)) { if (fromUser) toast("Bu tarayıcı bildirimleri desteklemiyor.", "warn"); return; }
+  if (Notification.permission === "granted") { if (fromUser) toast("Bildirimler zaten açık.", "ok"); return; }
+  if (Notification.permission === "denied") { if (fromUser) toast("Bildirim izni engellenmiş. Tarayıcı ayarlarından izin verin.", "warn"); return; }
+  try { const r = await Notification.requestPermission(); if (fromUser) toast(r === "granted" ? "Bildirimler açıldı." : "Bildirim izni verilmedi.", r === "granted" ? "ok" : "warn"); } catch { /* yok say */ }
+  if (page === "cdone") renderCDone();
+}
+function renderSoundBtn() { const b = $("soundBtn"); b.textContent = soundOn ? "🔔" : "🔕"; b.setAttribute("aria-pressed", String(soundOn)); b.title = soundOn ? "Sesler açık" : "Sesler kapalı"; }
+function setToggleBtns(act, on) { document.querySelectorAll(`.so-toggle[data-act="${act}"]`).forEach(b => { b.classList.toggle("off", !on); b.textContent = on ? "Açık" : "Kapalı"; }); }
+function toggleSound() {
+  soundOn = !soundOn; lsSet("hp_sound", soundOn); renderSoundBtn();
+  if (!soundOn) stopSfx();
+  setToggleBtns("sound-toggle", soundOn); updateAudioBar();
+  toast(soundOn ? "Sesler açıldı" : "Sesler kapatıldı");
+}
+function toggleVibrate() {
+  vibrateOn = !vibrateOn; lsSet("hp_vibrate", vibrateOn);
+  setToggleBtns("vibrate-toggle", vibrateOn);
+  if (vibrateOn) vibrate(60);
+  toast(vibrateOn ? "Titreşim açıldı" : "Titreşim kapatıldı");
+}
+async function setWake(on, silent = false) {
+  wantWake = on; lsSet("hp_wake", on);
+  try {
+    if (on) { if (!("wakeLock" in navigator)) throw new Error("desteklenmiyor"); wakeLock = await navigator.wakeLock.request("screen"); }
+    else if (wakeLock) { await wakeLock.release(); wakeLock = null; }
+  } catch (e) { if (!silent) toast("Bu cihaz ekranı açık tutmayı desteklemiyor.", "warn"); if (on) { wantWake = false; lsSet("hp_wake", false); } }
+  if (page === "cdone") renderCDone();
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible") return;
+  if (audioCtx && audioCtx.state !== "running") { try { audioCtx.resume().catch(() => {}); } catch { /* yok say */ } }
+  if (wantWake && currentUser && !isAdmin) setWake(true, true);
+});
+
+<!-- BÖLÜM kod-veri -->
+/* =========================================================
+   VERİ DİNLEYİCİLERİ
+   ========================================================= */
+function stopListeners() { for (const s of listeners) { try { s(); } catch (e) { console.warn(e); } } listeners = []; }
+function safeListen(path, cb, { silent = false, onError = null } = {}) {
+  const stop = onValue(dref(path), snap => { try { cb(snap); } catch (e) { console.error("Ekran güncellenemedi:", path, e); } }, err => {
+    console.warn("Dinleyici hatası:", path, err);
+    if (onError) onError(err);
+    if (!silent) toast(isPerm(err) ? `“${path}” verisine erişim izni yok. Firebase kurallarını güncelleyin.` : "Veri bağlantısı kurulamadı.", "err");
+  });
+  listeners.push(stop);
+}
+function listenData() {
+  safeListen(".info/connected", snap => {
+    connected = snap.val() === true;
+    if (connected) { everConnected = true; retryNetSounds(); } else presenceDone = false;
+    renderConn();
+    trySetPresence();
+  }, { silent: true });
+  safeListen("orders", snap => { ordersError = null; onOrders(snap.val()); feedHost(); }, { onError: err => { ordersError = err; renderOrderViews(); feedHost(); } });
+  safeListen("couriers", snap => { onCouriers(snap.val()); feedHost(); }, { silent: !isAdmin });
+  safeListen("settings", snap => onSettings(snap.val()), { silent: true });
+  if (isAdmin) {
+    safeListen("menu", snap => onMenu(snap.val()));
+    safeListen("customers", snap => { customers = snap.val() || {}; renderAddrLists(); if (page === "customers") renderCustomers(); if (page === "new") updateCustInfo(); feedHost(); });
+    safeListen("endOfDays", snap => { eods = snap.val() || {}; eodsLoaded = true; if (page === "eod") renderEOD(); feedHost(); }, { onError: () => { eodsLoaded = true; feedHost(); } });
+    if (!BASE) migrateLegacy();
+    listeners.push(onValue(ref(db, `basvurular/${shopKey()}`), snap => onRequests(snap.val()), e => console.warn("Başvurular okunamadı", e)));
+  }
+}
+let connTimer = null;
+function renderConn() {
+  const c = $("conn");
+  c.textContent = connected ? "Çevrimiçi" : "Bağlantı yok";
+  c.classList.toggle("off", !connected);
+  clearTimeout(connTimer);
+  if (connected) $("offlineBar").classList.add("hidden");
+  else connTimer = setTimeout(() => { if (!connected && currentUser) $("offlineBar").classList.remove("hidden"); }, everConnected ? 1500 : 6000);
+}
+window.addEventListener("online", () => { renderConn(); retryNetSounds(); });
+window.addEventListener("offline", () => { connected = false; renderConn(); });
+
+function onOrders(data) {
+  const next = {};
+  // kimlik her zaman veritabanı anahtarıdır; kayıttaki "id" farklıysa güncellemeler başka bir yere yazılıyordu
+  for (const [k, o] of Object.entries(data || {})) if (o && typeof o === "object") next[k] = { ...o, id: k };
+  if (!firstOrders) detectChanges(orders, next);
+  orders = next; firstOrders = false;
+  renderOrderViews();
+  checkLate();
+}
+function detectChanges(prev, next) {
+  if (isAdmin) {
+    const fx = new Set();
+    for (const [id, o] of Object.entries(next)) {
+      const p = prev[id], self = selfOps.has(id);
+      if (!p) { if (isActive(o)) fx.add(o.courierId ? "kasa-kuryeye-verildi" : "kasa-havuza-gonderildi"); continue; }
+      const no = noTag(o);
+      if (isActive(p) && p.status !== "yolda" && o.status === "yolda") { fx.add("kasa-yola-cikti"); toast(`🛵 ${no} yola çıktı${o.courierName ? " · " + o.courierName : ""}`); }
+      else if (p.status !== "teslim_edildi" && o.status === "teslim_edildi") { fx.add("kasa-teslim-edildi"); toast(`✅ ${no} teslim edildi (${o.payment || "ödeme ?"})`, "ok"); }
+      else if (p.status !== "iptal" && o.status === "iptal") fx.add("kasa-iptal");
+      else if (isActive(p) && isActive(o) && (p.courierId || "") !== (o.courierId || "")) {
+        if (self) fx.add(o.courierId ? "kasa-kuryeye-verildi" : "kasa-havuza-gonderildi");
+        else if (o.courierId) { fx.add("kasa-kurye-aldi"); toast(`👤 ${no} paketini ${o.courierName || "bir kurye"} aldı`); }
+        else { fx.add("kasa-havuza-birakildi"); toast(`↩ ${no} havuza geri bırakıldı`, "warn"); }
+      }
+      if (p.payment && o.payment && p.payment !== o.payment && !self) { fx.add("kasa-odeme-degisti"); toast(`💳 ${no} ödeme yöntemi değişti: ${o.payment}`, "warn"); }
+    }
+    playFirstSfx(KASA_PRIORITY.filter(f => fx.has(f)));
+    return;
+  }
+  const me = myUid();
+  let poolNew = [], assigned = [], taken = [], cancelled = [];
+  for (const [id, o] of Object.entries(next)) {
+    const p = prev[id];
+    if (isPool(o) && (!p || !isPool(p)) && !selfOps.has(id)) poolNew.push(o);
+    if (o.courierId === me && isActive(o) && (!p || p.courierId !== me) && !selfOps.has(id)) assigned.push(o);
+    if (p && p.courierId === me && isActive(p)) {
+      if (o.status === "iptal") cancelled.push(o);
+      else if (o.courierId !== me && !selfOps.has(id)) taken.push(o);
+    }
+  }
+  const fx = new Set();
+  if (assigned.length) { fx.add("kurye-paket-atandi"); vibrate([160, 70, 160]); toast(`📦 Size ${assigned.length} paket atandı: ${assigned.map(noTag).join(", ")}`, "ok"); notify("Size paket atandı", assigned.map(o => `${noTag(o)} · ${placeText(o)}`).join("\n")); }
+  else if (poolNew.length) { const mN = poolNew.filter(isMasa).length; fx.add("kurye-yeni-paket"); vibrate([220, 90, 220, 90, 320]); toast(`🔔 Havuza ${poolNew.length} yeni paket geldi${mN ? ` (${mN} masa)` : ""}`); notify("Havuzda yeni paket", poolNew.map(o => `${noTag(o)} · ${placeText(o)}`).join("\n")); }
+  if (taken.length) { fx.add("kurye-paket-alindi"); toast(`${taken.map(orderNoText).join(", ")} sizden alındı`, "warn"); }
+  if (cancelled.length) { fx.add("kurye-iptal"); toast(`✖ ${cancelled.map(orderNoText).join(", ")} iptal edildi`, "err", { sfx: false }); }
+  playFirstSfx(KURYE_PRIORITY.filter(f => fx.has(f)));
+}
+function markSelf(id) { selfOps.add(id); setTimeout(() => selfOps.delete(id), 8000); }
+
+function onCouriers(v) {
+  // Varsayılan kurye yalnızca hiç kurye görülmemiş ilk kurulumda eklenir; son kurye silinince geri gelmez
+  if (v) { courierSeeded = true; if (isAdmin && !lsGet("hp_seen_couriers", false)) lsSet("hp_seen_couriers", true); }
+  else if (DEFAULT_COURIER && isAdmin && !BASE && !courierSeeded && !lsGet("hp_seen_couriers", false)) {
+    courierSeeded = true;
+    set(dref(`couriers/${DEFAULT_COURIER}`), { name: "Kurye 1", active: true, createdAt: Date.now() }).catch(e => console.warn("Varsayılan kurye eklenemedi", e));
+  }
+  couriers = v || {}; couriersLoaded = true;
+  trySetPresence();
+  renderCourierSelect();
+  updateBadges();
+  if (["couriers", "live", "reports", "pool", "mine", "cdone"].includes(page)) renderCurrent();
+}
+function trySetPresence() {
+  if (presenceDone || !connected || isAdmin || !currentUser || !couriers[currentUser.uid]) return;
+  presenceDone = true;
+  const base = `couriers/${currentUser.uid}`;
+  onDisconnect(dref(base + "/online")).set(false).catch(() => {});
+  onDisconnect(dref(base + "/lastSeen")).set(serverTimestamp()).catch(() => {});
+  update(dref(base), { online: true, lastSeen: serverTimestamp() }).catch(e => console.warn("Çevrimiçi durumu yazılamadı", e));
+}
+function onSettings(v) {
+  v = v || {};
+  orderCounter = v.orderCounter || null;
+  if (courierCode !== String(v.courierCode || "")) { courierCode = String(v.courierCode || ""); if (isAdmin && page === "couriers") renderCouriers(); }
+  const key = JSON.stringify([v.shop, v.receipt, v.catOrder]);
+  if (key === settingsKey) return;   // yalnızca sipariş sayacı değişti: açık ekran ve yazılanlar bozulmasın
+  settingsKey = key;
+  const shop = { ...DEFAULT_SETTINGS.shop, ...(v.shop || {}) };
+  // Eski sürümdeki tek "İlçe / şehir" alanı ("Bahçelievler, İstanbul") ilçe ve il olarak ayrılır
+  if (!(v.shop && "district" in v.shop) && /[,\/]/.test(String(shop.city || ""))) {
+    const parts = String(shop.city).split(/[,\/]/).map(x => tidy(x, 40)).filter(Boolean);
+    shop.city = parts.pop() || "";
+    if (parts.length) shop.district = parts.join(" ");
+  }
+  if (!tidy(shop.city)) shop.city = DEFAULT_SETTINGS.shop.city;   // şehir boşken adres başka ilde açılabiliyordu
+  settings = { shop, receipt: { ...DEFAULT_SETTINGS.receipt, ...(v.receipt || {}) }, catOrder: asArray(v.catOrder).map(String) };
+  if (menuSeeded) restoreEmptyCats();
+  if (page === "settings" && !settingsDirty) renderSettings();
+  if (page === "new") { renderCategories(); renderCatalog(); }
+  if (page === "menu") renderMenu();
+  const ilceIn = $("aIlce"); if (ilceIn) ilceIn.placeholder = ilcePlaceholder();
+  if (isAdmin) { renderAddrLists(); updateAddrPreview(); }
+}
+// Firebase boş listeyi saklamaz: ürünü olmayan kategoriler sıralama kaydından geri eklenir
+function restoreEmptyCats() { for (const k of settings.catOrder || []) if (k && !catalog[k]) catalog[k] = []; }
+function onMenu(raw) {
+  // Varsayılan menü yalnızca ilk kurulumda yazılır; son kategori silinince eski menü geri gelmez
+  if (raw && typeof raw === "object" && Object.keys(raw).length) { catalog = normalizeCatalog(raw); menuSeeded = true; if (!lsGet("hp_seen_menu", false)) lsSet("hp_seen_menu", true); }
+  else if (!BASE && !menuSeeded && !lsGet("hp_seen_menu", false)) { menuSeeded = true; catalog = clone(defaultCatalog); set(dref("menu"), catalog).catch(e => console.warn("Varsayılan menü kaydedilemedi", e)); }
+  else catalog = {};
+  restoreEmptyCats();
+  if (selectedCat !== "Tümü" && !catalog[selectedCat]) selectedCat = "Tümü";
+  if (!catalog[selectedMenuCat]) selectedMenuCat = orderedCats()[0] || "";
+  if (page === "new") { renderCategories(); renderCatalog(); }
+  if (page === "menu") renderMenu();
+}
+// Eski sürümdeki courierOrders dalını tek seferlik orders dalına taşır
+async function migrateLegacy() {
+  if (migrated) return; migrated = true;
+  try {
+    const snap = await get(dref("courierOrders"));
+    const data = snap.val(); if (!data || typeof data !== "object") return;
+    const cur = (await get(dref("orders"))).val() || {};
+    const rank = { kurye_bekliyor: 1, yolda: 2, teslim_edildi: 3, iptal: 4 };
+    const updates = {};
+    for (const [cid, list] of Object.entries(data)) {
+      for (const [id, co] of Object.entries(list || {})) {
+        if (!co || typeof co !== "object") continue;
+        const ex = cur[id];
+        if (!ex) { updates[`orders/${id}`] = clean({ ...co, id, courierId: co.courierId || cid }); continue; }
+        if ((rank[co.status] || 0) > (rank[ex.status] || 0)) {
+          updates[`orders/${id}/status`] = co.status;
+          if (co.deliveredAt) updates[`orders/${id}/deliveredAt`] = Number(co.deliveredAt);
+          if (co.updatedAt) updates[`orders/${id}/updatedAt`] = Number(co.updatedAt);
+        }
+      }
+    }
+    updates.courierOrders = null;
+    await update(dref(), updates);
+    console.info("Eski kurye sipariş verisi taşındı.");
+  } catch (e) { console.warn("Eski veri taşınamadı (sorun değil):", e); }
+}
+
+/* =========================================================
+   GEZİNME
+   ========================================================= */
+function navItems() { return isAdmin ? ADMIN_NAV : COURIER_NAV; }
+function validPage(p) { return navItems().some(n => n.id === p); }
+function badgeHTML(n) { return n.badge ? `<span class="nav-badge hidden" data-badge="${n.badge}">0</span>` : ""; }
+function buildNav() {
+  let side = "";
+  for (const n of navItems()) {
+    if (n.group) side += `<div class="nav-group">${esc(n.group)}</div>`;
+    side += `<button type="button" class="nav-btn" data-act="nav" data-nav="${n.id}" title="${esc(n.label)}"><span class="nav-ic" aria-hidden="true">${n.icon}</span><span class="nav-label">${esc(n.label)}</span>${badgeHTML(n)}</button>`;
+  }
+  $("sidebar").innerHTML = side + `<div class="side-foot">FeroJet<br>Paket servis ve kurye</div>`;
+  const items = isAdmin ? ADMIN_NAV.filter(n => n.primary) : COURIER_NAV;
+  let bn = items.map(n => `<button type="button" class="bn-btn" data-act="nav" data-nav="${n.id}"><span class="nav-ic" aria-hidden="true">${n.icon}</span><span>${esc(n.short || n.label)}</span>${badgeHTML(n)}</button>`).join("");
+  if (isAdmin) bn += `<button type="button" class="bn-btn" data-act="more" id="moreBtn"><span class="nav-ic" aria-hidden="true">☰</span><span>Diğer</span></button>`;
+  $("bottomNav").innerHTML = bn;
+}
+function openMore() {
+  openModal({ title: "Tüm bölümler", footer: false, body: `<div class="more-grid">${ADMIN_NAV.map(n => `<button type="button" class="nav-btn ${n.id === page ? "active" : ""}" data-act="nav" data-nav="${n.id}"><span class="nav-ic">${n.icon}</span><span class="nav-label">${esc(n.label)}</span></button>`).join("")}</div>` });
+}
+function showPage(pid) {
+  if (!validPage(pid)) pid = isAdmin ? "new" : "pool";
+  page = pid;
+  document.body.classList.toggle("on-new", pid === "new");
+  document.querySelectorAll("main > .page").forEach(s => s.classList.toggle("hidden", s.id !== "page-" + pid));
+  document.querySelectorAll("[data-nav]").forEach(b => b.classList.toggle("active", b.dataset.nav === pid));
+  const more = $("moreBtn"); if (more) more.classList.toggle("active", !ADMIN_NAV.find(n => n.id === pid)?.primary);
+  try { history.replaceState(null, "", "#" + pid); } catch { /* yok say */ }
+  if (pid === "settings") settingsDirty = false;
+  closeSuggest();
+  renderCurrent();
+  window.scrollTo({ top: 0 });
+}
+function renderCurrent() {
+  updateBadges(); updateCartBar();
+  switch (page) {
+    case "new": renderPOS(); break;
+    case "live": renderLive(); break;
+    case "history": renderHistory(); break;
+    case "customers": renderCustomers(); break;
+    case "couriers": renderCouriers(); break;
+    case "reports": renderReports(); break;
+    case "eod": renderEOD(); break;
+    case "menu": renderMenu(); break;
+    case "settings": renderSettings(); break;
+    case "pool": renderPool(); break;
+    case "mine": renderMine(); break;
+    case "cdone": renderCDone(); break;
+  }
+}
+function renderOrderViews() {
+  updateBadges();
+  if (page === "new") { renderCourierSelect(); updateCustInfo(); }
+  else if (["live", "history", "reports", "couriers", "pool", "mine", "cdone"].includes(page)) renderCurrent();
+}
+function setBadge(key, n) {
+  document.querySelectorAll(`[data-badge="${key}"]`).forEach(b => { b.textContent = n > 99 ? "99+" : String(n); b.classList.toggle("hidden", !n); });
+}
+function updateBadges() {
+  const all = Object.values(orders);
+  if (isAdmin) {
+    const live = all.filter(isActive).length;
+    setBadge("live", live);
+    setBadge("online", Object.values(couriers).filter(c => c?.online && c.active !== false).length);
+    document.title = live ? `(${live}) FeroJet` : "FeroJet | Paket Servis & Kurye";
+  } else {
+    const pool = all.filter(isPool).length, mine = all.filter(o => isActive(o) && o.courierId === myUid()).length;
+    setBadge("pool", pool); setBadge("mine", mine);
+    document.title = pool ? `(${pool}) Havuz · FeroJet` : "Kurye · FeroJet";
+  }
+}
+
+<!-- BÖLÜM kod-olaylar -->
+/* =========================================================
+   OLAYLAR
+   ========================================================= */
+const ACTIONS = {
+  nav: el => { closeModal(); showPage(el.dataset.nav); },
+  more: () => openMore(),
+  logout: () => logout(),
+  forgot: () => forgotPassword(),
+  "acc-google": () => googleButton(), "acc-pick": () => { signup = null; showRolePick(); }, "acc-back": () => { signup = null; loginScreen(""); },
+  "acc-seller": () => showSignup("satici"), "acc-courier": () => showSignup("kurye"), "acc-retry": () => { if (auth.currentUser) openAccount(auth.currentUser); }, "acc-leave": () => leaveAccount(), "acc-change": () => changeShop(),
+  "join-yes": el => approveCourier(el.dataset.uid), "join-no": el => rejectCourier(el.dataset.uid), "join-code": () => makeCode(),
+  "sound-toggle": () => toggleSound(),
+  notif: () => askNotif(true),
+  wakelock: () => setWake(!wantWake),
+  copy: el => copyText(el.dataset.text || ""),
+  add: el => { if (el.classList.contains("sold-out")) return toast("Bu ürün tükendi.", "warn"); addToCart(el.dataset.category, el.dataset.product, Number(el.dataset.price)); },
+  dec: el => { const t = el.closest("[data-product]"); if (t) decFromCart(t.dataset.category, t.dataset.product); },
+  cat: el => {
+    selectedCat = el.dataset.cat; $("productSearch").value = "";
+    renderCategories(); renderCatalog();
+    const col = document.querySelector("#page-new .pos-cat");
+    if (getComputedStyle(col).overflowY === "auto") { col.scrollTop = 0; return; }   // geniş ekranda sütun kendi içinde kayar
+    const bar = $("categories"), top = bar.getBoundingClientRect().top;
+    if (top <= parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hh")) + 2) $("productSearch").scrollIntoView({ block: "start" });
+  },
+  "qty-inc": el => changeQty(+el.dataset.i, 1),
+  "qty-dec": el => changeQty(+el.dataset.i, -1),
+  "qty-del": el => changeQty(+el.dataset.i, -Infinity),
+  "item-note": el => editItemNote(+el.dataset.i),
+  "item-note-tag": el => { const i = $("itemNote"); if (!i) return; const v = i.value.trim(); if (!fold(v).includes(fold(el.dataset.tag))) i.value = v ? `${v}, ${el.dataset.tag}` : el.dataset.tag; },
+  pay: el => { payment = el.dataset.pay; renderPayGrid(); renderCart(); },
+  "modal-pay": el => { modalPay = el.dataset.pay; el.parentElement.querySelectorAll(".pay-btn").forEach(b => { b.classList.toggle("on", b === el); b.setAttribute("aria-checked", String(b === el)); }); },
+  "cash-quick": el => { $("cashGiven").value = el.dataset.v; renderCart(); },
+  "note-tag": el => addNoteTag(el.dataset.tag),
+  "order-type": el => setPosType(el.dataset.type),
+  "fill-cust": el => fillCustomer(el.dataset.key),
+  "repeat-last": el => repeatLast(el.dataset.key),
+  "clear-cart": async () => { if (!cart.length) return; if (await confirmBox("Sepetteki tüm ürünler kaldırılsın mı?", { title: "Sepeti boşalt", okText: "Boşalt", danger: true })) { cart = []; renderCart(); renderCatalog(); } },
+  "reset-order": async () => { if (await confirmBox("Müşteri bilgileri ve sepet temizlensin mi?", { title: "Formu sıfırla", okText: "Sıfırla", danger: true })) resetPOS(); },
+  "create-order": () => createOrder(),
+  "goto-pay": () => $("payGrid").scrollIntoView({ behavior: "smooth", block: "center" }),
+  "goto-cart": () => $("cartPanel").scrollIntoView({ behavior: "smooth", block: "start" }),
+  detail: el => openDetail(el.dataset.id),
+  print: el => { const o = findOrder(el.dataset.id); if (o) printOrder(o); },
+  "adm-status": el => withBusy(el, async () => { await adminSetStatus(el.dataset.id, el.dataset.status); if (el.dataset.close) closeModal(); }),
+  "adm-cancel": el => adminCancel(el.dataset.id),
+  "cancel-reason": el => { const i = $("cancelReason"); if (i) i.value = el.dataset.r; },
+  claim: el => withBusy(el, () => claim(el.dataset.id)),
+  release: el => release(el.dataset.id),
+  road: el => withBusy(el, () => courierRoad(el.dataset.id)),
+  deliver: el => courierDeliver(el.dataset.id),
+  "bulk-road": el => withBusy(el, bulkRoad),
+  "live-filter": el => { liveFilter = el.dataset.f; renderLive(); },
+  "hist-filter": el => { historyFilter = el.dataset.f; renderHistory(); },
+  "cust-add": () => openCustomerModal(null),
+  "cust-edit": el => openCustomerModal(el.dataset.key),
+  "cust-del": el => deleteCustomer(el.dataset.key),
+  "cust-order": el => customerToOrder(el.dataset.key),
+  "courier-add": () => openCourierAdd(),
+  "courier-edit": el => openCourierEdit(el.dataset.uid),
+  "courier-del": el => deleteCourier(el.dataset.uid),
+  "courier-toggle": el => withBusy(el, () => toggleCourier(el.dataset.uid)),
+  "cm-mode": el => { el.parentElement.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === el)); $("cmNew").classList.toggle("hidden", el.dataset.m !== "new"); $("cmUid").classList.toggle("hidden", el.dataset.m !== "uid"); },
+  "eod-close": () => closeDay(),
+  "eod-detail": el => openEodDetail(el.dataset.key),
+  "eod-print": el => printEod(el.dataset.key),
+  "x-print": () => printX(),
+  "cat-select": (el, e) => { if (e.target.closest("button")) return; selectedMenuCat = el.dataset.cat; renderMenu(); },
+  "cat-move": el => moveCat(el.dataset.cat, Number(el.dataset.dir)),
+  "cat-edit": el => openCatModal(el.dataset.cat),
+  "cat-del": el => deleteCat(el.dataset.cat),
+  "cat-add": () => openCatModal(null),
+  "prod-add": () => openProdModal(null),
+  "prod-edit": el => openProdModal(+el.dataset.i),
+  "prod-del": el => deleteProd(+el.dataset.i),
+  "prod-soldout": el => withBusy(el, () => toggleSoldOut(+el.dataset.i)),
+  "set-width": el => { el.parentElement.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === el)); settingsDirty = true; },
+  "settings-save": el => withBusy(el, saveSettings),
+  "test-print": () => { if (settingsDirty) toast("Kaydedilmemiş ayarlar var; test fişi kayıtlı ayarlarla basılır.", "warn"); printOrder(sampleOrder()); },
+  // yalnızca düğme güncellenir; ayarlar yeniden çizilmediği için yazılmış ama kaydedilmemiş ayarlar kaybolmaz
+  "print-default": () => { const v = !lsGet("hp_printOnCreate", true); lsSet("hp_printOnCreate", v); $("printOnCreate").checked = v; setToggleBtns("print-default", v); },
+  "vibrate-toggle": () => toggleVibrate(),
+  "sfx-test": el => { unlockAudio(); if (!playSfx(el.dataset.file, { test: true })) toast("Bu sesin dosyası yok.", "warn"); },
+  "sfx-rescan": el => withBusy(el, rescanSounds),
+  "audio-unlock": () => { unlockAudio(); setTimeout(updateAudioBar, 300); },
+  "eod-del": el => deleteEod(el.dataset.key),
+  "data-clean": () => openDataClean()
+};
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]");
+  if (!el || el.disabled) return;
+  if (el.getAttribute("aria-disabled") === "true" && el.dataset.act !== "add") return;
+  const fn = ACTIONS[el.dataset.act]; if (!fn) return;
+  e.preventDefault();
+  Promise.resolve().then(() => fn(el, e)).catch(err => { console.error(err); toast("İşlem tamamlanamadı.", "err"); });
+});
+document.addEventListener("click", e => { if (!e.target.closest("#custPhone") && !e.target.closest("#suggestions")) closeSuggest(); });
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t.matches("[data-assign]")) { adminAssign(t.dataset.assign, t.value).then(() => { if (t.dataset.reopen) setTimeout(() => openDetail(t.dataset.assign), 150); }); }
+  else if (t.matches("[data-paychange]")) adminPayChange(t.dataset.paychange, t.value);
+  else if (t.id === "historyPay" || t.id === "historyType") renderHistory();
+  else if (t.id === "courier") saveDraft();
+  else if (t.id === "printOnCreate") lsSet("hp_printOnCreate", t.checked);
+  else if (t.closest("#page-settings")) settingsDirty = true;
+});
+document.addEventListener("input", e => {
+  const id = e.target.id;
+  if (id === "productSearch") renderCatalog();
+  else if (id === "custPhone") onCustPhoneInput();
+  else if (id === "custName" || id === "orderNote") { e.target.classList.remove("invalid"); saveDraft(); if (id === "custName") updateCustInfo(); }
+  else if (e.target.closest?.("#addrFields")) { updateAddrPreview(); updateCustInfo(); saveDraft(); }
+  else if (id === "discount" || id === "cashGiven") renderCart();
+  else if (id === "historySearch") renderHistory();
+  else if (id === "customerSearch") renderCustomers();
+  else if (id === "menuSearch") renderMenu();
+  else if (e.target.closest("#page-settings")) settingsDirty = true;
+});
+document.addEventListener("keydown", e => {
+  const modalOpen = !$("modal").classList.contains("hidden");
+  if (e.key === "Escape") { if (modalOpen) { closeModal(); return; } closeSuggest(); return; }
+  if (modalOpen && e.key === "Enter" && e.target.tagName === "INPUT" && e.target.type !== "checkbox" && !e.isComposing) { e.preventDefault(); modalSave(); return; }
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches?.('[role="button"][data-act]')) { e.preventDefault(); e.target.click(); return; }
+  if (!isAdmin || !currentUser) return;
+  if (e.target.id === "custPhone" && !$("suggestions").classList.contains("hidden")) {
+    const opts = [...$("suggestions").querySelectorAll(".sug")];
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); suggestIdx = (suggestIdx + (e.key === "ArrowDown" ? 1 : -1) + opts.length) % opts.length; opts.forEach((o, i) => o.classList.toggle("on", i === suggestIdx)); opts[suggestIdx]?.scrollIntoView({ block: "nearest" }); return; }
+    if (e.key === "Enter" && suggestIdx >= 0) { e.preventDefault(); opts[suggestIdx]?.click(); return; }
+  }
+  // Müşteri ve adres alanlarında Enter bir sonraki alana geçer (son alandan ürün aramaya)
+  if (e.key === "Enter" && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && !e.isComposing && !modalOpen && e.target.tagName === "INPUT" && e.target.closest?.("#page-new .pos-cust")) {
+    const fields = [...document.querySelectorAll("#page-new .pos-cust input")].filter(el => el.offsetParent !== null && !el.disabled);
+    const i = fields.indexOf(e.target);
+    if (i > -1) { e.preventDefault(); closeSuggest(); (fields[i + 1] || $("productSearch")).focus(); return; }
+  }
+  if (e.key === "F2") { e.preventDefault(); if (page !== "new") showPage("new"); $("productSearch").focus(); $("productSearch").select(); return; }
+  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); if (modalOpen) modalSave(); else if (page === "new") createOrder(); return; }
+  if (e.key === "Enter" && e.target.id === "productSearch") { const first = document.querySelector('#catalogList .product:not(.sold-out)'); if (first) { e.preventDefault(); first.click(); $("productSearch").select(); } }
+});
+$("modalX").addEventListener("click", closeModal);
+$("modalCancel").addEventListener("click", closeModal);
+$("modalSave").addEventListener("click", modalSave);
+$("modal").addEventListener("click", e => { if (e.target === $("modal")) closeModal(); });
+
+/* ---------- Zamanlayıcı: geçen süreler ve saat ---------- */
+// 40 dakikayı geçip hâlâ teslim edilmeyen sipariş için tek seferlik uyarı (yalnızca kasada)
+function checkLate() {
+  if (!isAdmin || !currentUser || firstOrders) return;
+  const fresh = [];
+  for (const o of Object.values(orders)) {
+    if (!isActive(o) || minsSince(o.createdAt) < 40 || lateAlerted.has(o.id)) continue;
+    lateAlerted.add(o.id);
+    if (lateSeeded) fresh.push(o);
+  }
+  lateSeeded = true;
+  if (fresh.length) { playSfx("kasa-geciken-siparis"); toast(`⏰ ${fresh.map(orderNoText).join(", ")} 40 dakikayı geçti, hâlâ teslim edilmedi.`, "warn"); }
+}
+function tick() {
+  document.querySelectorAll("[data-since]").forEach(el => { const m = minsSince(+el.dataset.since); el.textContent = durText(m); el.classList.remove("warn", "late"); const c = sinceCls(m); if (c) el.classList.add(c); });
+  $("clock").textContent = new Date().toLocaleString("tr-TR", { weekday: "short", hour: "2-digit", minute: "2-digit" });
+  checkLate();
+}
+setInterval(tick, 30000); tick();
+renderSoundBtn();
+
+<!-- BÖLÜM kod-kopru -->
+/* =========================================================
+   FEROPOS KÖPRÜSÜ
+   Yalnızca FeroPos masaüstü programının içinde çalışır; tarayıcıda ve kurye telefonunda devre dışıdır.
+   ========================================================= */
+function hostOrder(o) {
+  const key = !isMasa(o) && o.phone ? findCustomerKey(o.phone) : null, c = key ? customers[key] : null, q = mapQuery(o);
+  return { id: o.id, no: num(o.no), masa: isMasa(o), status: o.status, name: custLabel(o), phone: o.phone || "", address: recAddrText(o), addressNote: o.addressNote || "",
+    items: normalizeItems(o.items), discount: num(o.discount), total: num(o.total), payment: o.payment || "Belirtilmedi", cashGiven: num(o.cashGiven), note: o.note || "",
+    courierId: o.courierId || "", courierName: o.courierName || courierNameOf(o.courierId), createdAt: num(o.createdAt), deliveredAt: num(o.deliveredAt), cancelReason: o.cancelReason || "",
+    customerKey: key || "", mapUrl: q ? mapUrl(q) : "", customer: c ? { count: num(c.orderCount), spent: num(c.totalSpent), note: c.note || "" } : null };
+}
+function feedHost() {
+  if (!HOST) return;
+  let state = "signedout";
+  if (currentUser && member && !$("app").classList.contains("hidden")) state = !isAdmin ? "courier" : ordersError ? "error" : firstOrders || !eodsLoaded ? "loading" : "ready";
+  const list = new Map();
+  if (state === "ready") {
+    for (const o of todaysOrders()) list.set(o.id, o);
+    for (const o of Object.values(orders)) if (isActive(o)) list.set(o.id, o);   // dünden kalan açık siparişler
+  }
+  HOST.feed({ state, shop: settings.shop.name || RESTAURANT.name, orders: [...list.values()].map(hostOrder) });
+}
+if (HOST) {
+  document.addEventListener("click", e => {
+    const a = e.target.closest?.('a[target="_blank"]');
+    if (a && HOST.openUrl(a.href)) e.preventDefault();
+  });
+  HOST.connect({
+    google: (token, force) => googleIn(token, force),
+    who: () => googleWho(), session: () => sessionOut(), enter: s => sessionIn(s),
+    showPage: p => { if (currentUser) showPage(p); },
+    setStatus: (id, status) => adminSetStatus(id, status),
+    assign: (id, uid) => adminAssign(id, uid),
+    cancel: (id, reason) => cancelOrder(id, reason),
+    cancelReasons: CANCEL_REASONS,
+    couriers: () => courierList().map(c => ({ uid: c.uid, name: c.name || "Kurye", online: !!c.online, load: courierLoad(c.uid) })),
+    print: id => { const o = findOrder(id); if (o) printOrder(o); return !!o; },
+    receipt: (id, w) => { const o = findOrder(id); return o ? { html: customerReceipt(o), css: printCss(w, !!settings.receipt.big) } : null; },
+    // Aynı müşterinin önceki siparişleri: açık olanlar + gün sonu arşivi
+    history: (id, key) => {
+      if (!key) return [];
+      const all = new Map();
+      for (const e of Object.values(eods)) for (const [k, o] of Object.entries(e?.archivedOrders || {})) if (o) all.set(k, o);
+      for (const [k, o] of Object.entries(orders)) all.set(k, o);
+      const nat = nationalPhone(customers[key]?.phone || key);
+      return [...all].filter(([k, o]) => k !== id && !isMasa(o) && o.status !== "iptal" && nationalPhone(o.phone) === nat)
+        .map(([k, o]) => hostOrder({ ...o, id: k })).sort((a, b) => b.createdAt - a.createdAt);
+    },
+    // Tarih aralığındaki bütün siparişler: açık olanlar + gün sonu arşivi
+    range: (from, to) => {
+      const all = new Map();
+      for (const e of Object.values(eods)) for (const [k, o] of Object.entries(e?.archivedOrders || {})) if (o) all.set(k, o);
+      for (const [k, o] of Object.entries(orders)) all.set(k, o);
+      return [...all].filter(([, o]) => num(o.createdAt) >= from && num(o.createdAt) < to).map(([k, o]) => hostOrder({ ...o, id: k }));
+    },
+    syncCounter: n => {
+      if (!isAdmin || !connected || (orderCounter && num(orderCounter.n) === n && num(orderCounter.resetAt) >= dayStartOf())) return;
+      set(dref("settings/orderCounter"), { n, resetAt: Date.now() }).catch(e => console.warn("Sayaç yazılamadı", e));
+    }
+  });
+}

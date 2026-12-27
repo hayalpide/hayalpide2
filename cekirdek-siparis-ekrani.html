@@ -1,0 +1,676 @@
+<!-- PARÇA siparis-ekrani: Online Sipariş ekranı: sütunlar, kartlar, hızlı ayarlar, koyu renk, iptal ve müşteriyi arama pencereleri. -->
+<!-- BÖLÜM stil -->
+    /* Online Sipariş ekranı */
+    .ob-icon { width: 36px; height: 36px; border-radius: 8px; display: grid; place-items: center; flex-shrink: 0; transition: background-color .15s ease; }
+    .ob-icon:hover { background: var(--b-e5e7eb); }
+    .ob-tab { padding: 0 clamp(10px, 1.6vw, 26px); font-size: 15px; font-weight: 600; color: var(--t-64748b); border-bottom: 3px solid transparent; border-top: 3px solid transparent; white-space: nowrap; }
+    .ob-tab:hover { color: var(--t-1f3247); }
+    .ob-tab.is-active { color: var(--t-1f3247); font-weight: 700; border-bottom-color: var(--l-2a8f6d); }
+    .qs { display: block; width: clamp(146px, 11.4vw, 172px); }
+    .qs-label { display: block; margin-bottom: 4px; font-size: 13px; font-weight: 600; color: var(--t-475569); white-space: nowrap; }
+    /* Üst çubuk: tek satır, ince. Boyutlar Ayarlar > Arayüz sayfasından gelir (--ui-*) */
+    .ob-bar { zoom: var(--ui-bar, 1); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 6px 0; flex-shrink: 0; }
+    .ob-top { zoom: var(--ui-bar, 1); }
+    .ob-bar button, .ob-bar label { white-space: nowrap; }
+    .qb-store { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 9px; border-radius: 7px; font-size: 13px; font-weight: 600; color: var(--t-ffffff); background: var(--b-55616f); }
+    .qb-store > #storeQuickText, .qb-store > .qb-text { font-weight: 700; }
+    .qb-store:hover { filter: brightness(.92); }
+    .qb-store.is-on { background: var(--b-237a5d); }
+    .qb-store.is-off { background: var(--b-b42318); }
+    .qb-store.is-mixed { background: var(--b-a34507); }
+    .qb-sw { display: inline-flex; align-items: center; gap: 7px; height: 28px; font-size: 13px; font-weight: 600; color: var(--t-334155); }
+    .qb-knob { width: 32px; height: 18px; padding: 2px; border-radius: 99px; background: var(--b-8b97a4); flex-shrink: 0; transition: background-color .15s ease; }
+    .qb-knob::before { content: ""; display: block; width: 14px; height: 14px; border-radius: 50%; background: var(--b-ffffff); transition: transform .15s ease; }
+    .is-on > .qb-knob { background: var(--b-237a5d); }
+    .is-on > .qb-knob::before { transform: translateX(14px); }
+    .qb-sel { height: 26px; padding: 0 4px; border-radius: 6px; border: 1px solid var(--l-c3cad3); background: var(--b-ffffff); font-size: 13px; font-weight: 700; color: var(--t-1f3247); cursor: pointer; }
+    .qb-hide { height: 28px; padding: 0 4px; font-size: 12px; font-weight: 500; color: var(--t-5b6978); text-decoration: underline; text-underline-offset: 3px; }
+    .qb-counts { display: inline-flex; align-items: baseline; gap: 12px; margin-left: auto; font-size: 13px; font-weight: 500; color: var(--t-475569); white-space: nowrap; }
+    .qb-counts b { font-size: 16px; font-weight: 800; color: var(--t-1f3247); font-variant-numeric: tabular-nums; }
+    .ob-bar .ob-chip { height: 28px; padding: 0 9px; border-radius: 7px; }
+<!-- BÖLÜM stil-2 -->
+    /* Geniş ekranda sayfa sabit durur, her sütun kendi içinde kayar */
+    @media (min-width: 1000px) {
+      .ov:not(.hidden) { display: flex; flex-direction: column; flex: none; height: calc(100dvh - var(--chrome)); }
+      .ob-panel:not(.hidden) { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+      .ob-board { flex: 1; min-height: 0; grid-template-columns: minmax(0, var(--ui-c1, 1fr)) minmax(0, var(--ui-c2, 1fr)) minmax(0, var(--ui-c3, 1fr)); grid-template-rows: minmax(0, 1fr); }
+      .ob-col { display: flex; flex-direction: column; min-height: 0; }
+      .ob-body, .ob-scroll { overflow-y: auto; min-height: 0; }
+      .ob-scroll { flex: 1; }
+    }
+    [data-hist-more] { min-height: 40px; }
+    summary::-webkit-details-marker { display: none; }
+    button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--l-2a8f6d); outline-offset: 2px; }
+
+<!-- BÖLÜM stil-renk -->
+    /* Renkler. Sipariş sayfaları (.fx) açık renkte ilk, koyu renkte (.dk) ikinci değeri alır; öbür sayfalar eski rengiyle kalır */
+    :root { --ground: #F5F2FA; --bar: #2B1B3D; --tray: #E8E2F2; --traynew: #FFE4D3; --card: #FFFFFF; --hover: rgba(43,27,61,.035); --ink: #2B1B3D; --soft: #5E4F73; --line: #D9CFE7; --tool: #FFFFFF; --good: #D3F2E1; --goodt: #0B5B40; --mid: #FFEDB0; --midt: #6B4600; --bad: #FFD9D8; --badt: #97141F; --track: rgba(43,27,61,.12); --quiet: rgba(43,27,61,.08); --quiet2: rgba(43,27,61,.14); --go: #0E7F58; --go2: #0A6A49; --hot: #CF4A0E; --red: #C9242F; --ring1: #0E8A5F; --ring2: #E8590C; --ring3: #C9242F; --late: #B21B26; --disc: #DCD2EA; --disct: #2B1B3D; --chip: #FFFFFF; --chip2: #EEE7F6; --chipon: #2B1B3D; --chipont: #FFFFFF; --off: #8C7FA0; --ready: #E5DCF2; --readyt: #4A2F6B; --h0: #F3F0F8; --h1: #D3EEE1; --h2: #A3DCC3; --h3: #66BE9D; --h4: #23835F; --h5: #0E6B4A; --h6: #0A4631; --hlo: #2B1B3D; --hhi: #FFFFFF; --star: #D48806; --starno: #CBBFDA; --s0: #E8590C; --s1: #7A3FF2; --s2: #0E8A5F; --s3: #1D6FD1; --s4: #C2255C; --s5: #A87400; }
+    .dk { --ground: #160D21; --bar: #2E1D42; --tray: #22152F; --traynew: #40211A; --card: #34224A; --hover: rgba(255,255,255,.05); --ink: #F8F4FD; --soft: #C9BCDB; --line: #57407A; --tool: #22152F; --good: #11483A; --goodt: #A6F0CF; --mid: #524008; --midt: #FFE08A; --bad: #5A1B27; --badt: #FFC2C2; --track: rgba(255,255,255,.16); --quiet: rgba(255,255,255,.13); --quiet2: rgba(255,255,255,.2); --go: #0F8259; --go2: #13966A; --hot: #CF4A0E; --red: #C9242F; --ring1: #35D39A; --ring2: #FF8A4C; --ring3: #FF6B74; --late: #FF9BA1; --disc: #4B3566; --disct: #FFFFFF; --chip: #2E1D42; --chip2: #3C2954; --chipon: #F8F4FD; --chipont: #2B1B3D; --off: #7D6C95; --ready: #4B3566; --readyt: #E9DDF9; --h0: #3C2954; --h1: #1F4A43; --h2: #1B6150; --h3: #177358; --h4: #1FA57B; --h5: #35C496; --h6: #7CF0C6; --hlo: #F8F4FD; --hhi: #0B1F18; --star: #FFC24A; --starno: #6F5A8A; --s0: #FF8A4C; --s1: #A98BFF; --s2: #35D39A; --s3: #6FB1FF; --s4: #FF7FA8; --s5: #E8B93A; }
+    :root { --b-000000: #000000; --b-047857: #047857; --b-059669: #059669; --b-065f46: #065f46; --b-0f172a: #0f172a; --b-10b981: #10b981; --b-111827: #111827; --b-1d664e: #1d664e; --b-1f3247: #1f3247; --b-237a5d: #237a5d; --b-2a8f6d: #2a8f6d; --b-4f46e5: #4f46e5; --b-55616f: #55616f; --b-8b97a4: #8b97a4; --b-9aa7b5: #9aa7b5; --b-9ca3af: #9ca3af; --b-a34507: #a34507; --b-a3aebb: #a3aebb; --b-b42318: #b42318; --b-b45309: #b45309; --b-b91c1c: #b91c1c; --b-c7d2fe: #c7d2fe; --b-c9281b: #c9281b; --b-c9ced5: #c9ced5; --b-d1d5db: #d1d5db; --b-d1fae5: #d1fae5; --b-d9660d: #d9660d; --b-d9930d: #d9930d; --b-dbeafe: #dbeafe; --b-dc2626: #dc2626; --b-dcf3e8: #dcf3e8; --b-dfe3e8: #dfe3e8; --b-e0e7ff: #e0e7ff; --b-e0f2fe: #e0f2fe; --b-e3f5ec: #e3f5ec; --b-e5e7eb: #e5e7eb; --b-e8e4fb: #e8e4fb; --b-e9edf1: #e9edf1; --b-ecfdf5: #ecfdf5; --b-eef1f4: #eef1f4; --b-eef1f5: #eef1f5; --b-eef2ff: #eef2ff; --b-eefaf4: #eefaf4; --b-ef4444: #ef4444; --b-f0f9ff: #f0f9ff; --b-f0fdfa: #f0fdfa; --b-f1f3f6: #f1f3f6; --b-f1f4f7: #f1f4f7; --b-f1f4f8: #f1f4f8; --b-f1f5f9: #f1f5f9; --b-f3f1fd: #f3f1fd; --b-f3f4f6: #f3f4f6; --b-f3f6f9: #f3f6f9; --b-f59e0b: #f59e0b; --b-f5f3ff: #f5f3ff; --b-f5f8fa: #f5f8fa; --b-f8fafc: #f8fafc; --b-f9fafb: #f9fafb; --b-fbfcfd: #fbfcfd; --b-fce5e2: #fce5e2; --b-fde4e1: #fde4e1; --b-fdf0d2: #fdf0d2; --b-fdf3cf: #fdf3cf; --b-fee2e2: #fee2e2; --b-fef2f2: #fef2f2; --b-fef3c7: #fef3c7; --b-fff5f4: #fff5f4; --b-fffbeb: #fffbeb; --b-ffffff: #ffffff; --f-237a5d: #237a5d; --f-5b6978: #5b6978; --f-8b97a4: #8b97a4; --f-b4bcc6: #b4bcc6; --f-e6eaee: #e6eaee; --f-ffffff: #ffffff; --l-10b981: #10b981; --l-1d5fa8: #1d5fa8; --l-1f3247: #1f3247; --l-2a8f6d: #2a8f6d; --l-5b4bb7: #5b4bb7; --l-99f6e4: #99f6e4; --l-9ca3af: #9ca3af; --l-a7f3d0: #a7f3d0; --l-bae6fd: #bae6fd; --l-c3cad3: #c3cad3; --l-c7d2fe: #c7d2fe; --l-c9281b: #c9281b; --l-c9d1da: #c9d1da; --l-cbd5e1: #cbd5e1; --l-d1d5db: #d1d5db; --l-d5dae0: #d5dae0; --l-d9930d: #d9930d; --l-ddd6fe: #ddd6fe; --l-dfe4ea: #dfe4ea; --l-e2e6eb: #e2e6eb; --l-e2e8f0: #e2e8f0; --l-e5e7eb: #e5e7eb; --l-edf0f3: #edf0f3; --l-f1b5ae: #f1b5ae; --l-f3f4f6: #f3f4f6; --l-fca5a5: #fca5a5; --l-fde68a: #fde68a; --l-fecaca: #fecaca; --t-000000: #000000; --t-0369a1: #0369a1; --t-047857: #047857; --t-064e3b: #064e3b; --t-065f46: #065f46; --t-075985: #075985; --t-082f49: #082f49; --t-0c4a6e: #0c4a6e; --t-0f172a: #0f172a; --t-0f766e: #0f766e; --t-111827: #111827; --t-14543f: #14543f; --t-17583f: #17583f; --t-1c6b50: #1c6b50; --t-1d5fa8: #1d5fa8; --t-1d664e: #1d664e; --t-1e293b: #1e293b; --t-1e40af: #1e40af; --t-1f2937: #1f2937; --t-1f3247: #1f3247; --t-237a5d: #237a5d; --t-312e81: #312e81; --t-334155: #334155; --t-3730a3: #3730a3; --t-374151: #374151; --t-4338ca: #4338ca; --t-451a03: #451a03; --t-45379b: #45379b; --t-475569: #475569; --t-4b5563: #4b5563; --t-5b6978: #5b6978; --t-64748b: #64748b; --t-6b7280: #6b7280; --t-6b7785: #6b7785; --t-6d28d9: #6d28d9; --t-78350f: #78350f; --t-7a4a00: #7a4a00; --t-7c1a11: #7c1a11; --t-8b97a4: #8b97a4; --t-92400e: #92400e; --t-991b1b: #991b1b; --t-9ca3af: #9ca3af; --t-a11b10: #a11b10; --t-a34507: #a34507; --t-b42318: #b42318; --t-b45309: #b45309; --t-b91c1c: #b91c1c; --t-d1d5db: #d1d5db; --t-f59e0b: #f59e0b; --t-fca5a5: #fca5a5; --t-ffedd5: #ffedd5; --t-ffffff: #ffffff; }
+    .fx { --b-000000: #2b1b3d; --b-047857: #0e7f58; --b-059669: #0e7f58; --b-065f46: #0e7f58; --b-0f172a: #2b1b3d; --b-10b981: #0e7f58; --b-111827: #2b1b3d; --b-1d664e: #0e7f58; --b-1f3247: #2b1b3d; --b-237a5d: #0e7f58; --b-2a8f6d: #0e7f58; --b-4f46e5: #5b4bb7; --b-55616f: #2b1b3d; --b-8b97a4: #8c7fa0; --b-9aa7b5: #8c7fa0; --b-9ca3af: #8c7fa0; --b-a34507: #d9930d; --b-a3aebb: #8c7fa0; --b-b42318: #c9242f; --b-b45309: #d9930d; --b-b91c1c: #c9242f; --b-c7d2fe: #eae4fb; --b-c9281b: #c9242f; --b-c9ced5: #e0d8ec; --b-d1d5db: #e0d8ec; --b-d1fae5: #d8f4e5; --b-d9660d: #d9930d; --b-d9930d: #d9930d; --b-dbeafe: #e1eeff; --b-dc2626: #c9242f; --b-dcf3e8: #d8f4e5; --b-dfe3e8: #e0d8ec; --b-e0e7ff: #e1eeff; --b-e0f2fe: #e1eeff; --b-e3f5ec: #d8f4e5; --b-e5e7eb: #efeaf6; --b-e8e4fb: #eae4fb; --b-e9edf1: #e9e4f2; --b-ecfdf5: #d8f4e5; --b-eef1f4: #f6f3fb; --b-eef1f5: #f5f2fa; --b-eef2ff: #f6f3fb; --b-eefaf4: #d8f4e5; --b-ef4444: #c9242f; --b-f0f9ff: #f6f3fb; --b-f0fdfa: #d8f4e5; --b-f1f3f6: #f6f3fb; --b-f1f4f7: #f6f3fb; --b-f1f4f8: #f6f3fb; --b-f1f5f9: #f6f3fb; --b-f3f1fd: #f6f3fb; --b-f3f4f6: #f6f3fb; --b-f3f6f9: #f6f3fb; --b-f59e0b: #d9930d; --b-f5f3ff: #f6f3fb; --b-f5f8fa: #f6f3fb; --b-f8fafc: #f6f3fb; --b-f9fafb: #f6f3fb; --b-fbfcfd: #ffffff; --b-fce5e2: #ffe3e2; --b-fde4e1: #ffe3e2; --b-fdf0d2: #fff0c4; --b-fdf3cf: #fff0c4; --b-fee2e2: #ffe3e2; --b-fef2f2: #ffe3e2; --b-fef3c7: #fff0c4; --b-fff5f4: #ffe3e2; --b-fffbeb: #fff0c4; --b-ffffff: #ffffff; --f-237a5d: #0e8a5f; --f-5b6978: #5e4f73; --f-8b97a4: #7a6b8e; --f-b4bcc6: #d9cfe7; --f-e6eaee: #ede7f4; --f-ffffff: #ffffff; --l-10b981: #0e7f58; --l-1d5fa8: #1d5fa8; --l-1f3247: #2b1b3d; --l-2a8f6d: #0e7f58; --l-5b4bb7: #5b4bb7; --l-99f6e4: #9fdfc2; --l-9ca3af: #d9cfe7; --l-a7f3d0: #9fdfc2; --l-bae6fd: #b9d5f8; --l-c3cad3: #d9cfe7; --l-c7d2fe: #cbbdf2; --l-c9281b: #c9242f; --l-c9d1da: #d9cfe7; --l-cbd5e1: #d9cfe7; --l-d1d5db: #d9cfe7; --l-d5dae0: #d9cfe7; --l-d9930d: #d9930d; --l-ddd6fe: #cbbdf2; --l-dfe4ea: #d9cfe7; --l-e2e6eb: #ede7f4; --l-e2e8f0: #ede7f4; --l-e5e7eb: #ede7f4; --l-edf0f3: #ede7f4; --l-f1b5ae: #f6b6b5; --l-f3f4f6: #ede7f4; --l-fca5a5: #f6b6b5; --l-fde68a: #f2d489; --l-fecaca: #f6b6b5; --t-000000: #2b1b3d; --t-0369a1: #1d5fa8; --t-047857: #0b5b40; --t-064e3b: #0b5b40; --t-065f46: #0b5b40; --t-075985: #1d5fa8; --t-082f49: #1d5fa8; --t-0c4a6e: #1d5fa8; --t-0f172a: #2b1b3d; --t-0f766e: #0b5b40; --t-111827: #2b1b3d; --t-14543f: #0b5b40; --t-17583f: #0b5b40; --t-1c6b50: #0b5b40; --t-1d5fa8: #1d5fa8; --t-1d664e: #0b5b40; --t-1e293b: #2b1b3d; --t-1e40af: #1d5fa8; --t-1f2937: #2b1b3d; --t-1f3247: #2b1b3d; --t-237a5d: #0b5b40; --t-312e81: #4a2f8b; --t-334155: #43335a; --t-3730a3: #4a2f8b; --t-374151: #43335a; --t-4338ca: #4a2f8b; --t-451a03: #6b4600; --t-45379b: #4a2f8b; --t-475569: #43335a; --t-4b5563: #43335a; --t-5b6978: #5e4f73; --t-64748b: #5e4f73; --t-6b7280: #5e4f73; --t-6b7785: #5e4f73; --t-6d28d9: #4a2f8b; --t-78350f: #6b4600; --t-7a4a00: #6b4600; --t-7c1a11: #a5161f; --t-8b97a4: #7a6b8e; --t-92400e: #6b4600; --t-991b1b: #a5161f; --t-9ca3af: #7a6b8e; --t-a11b10: #a5161f; --t-a34507: #6b4600; --t-b42318: #a5161f; --t-b45309: #6b4600; --t-b91c1c: #a5161f; --t-d1d5db: #7a6b8e; --t-f59e0b: #6b4600; --t-fca5a5: #ffffff; --t-ffedd5: #ffffff; --t-ffffff: #ffffff; }
+    .dk .fx { --b-000000: #5a4478; --b-047857: #0f8259; --b-059669: #0f8259; --b-065f46: #0f8259; --b-0f172a: #5a4478; --b-10b981: #0f8259; --b-111827: #5a4478; --b-1d664e: #0f8259; --b-1f3247: #5a4478; --b-237a5d: #0f8259; --b-2a8f6d: #0f8259; --b-4f46e5: #6f5dd0; --b-55616f: #5a4478; --b-8b97a4: #7d6c95; --b-9aa7b5: #7d6c95; --b-9ca3af: #7d6c95; --b-a34507: #d9930d; --b-a3aebb: #7d6c95; --b-b42318: #c9242f; --b-b45309: #d9930d; --b-b91c1c: #c9242f; --b-c7d2fe: #43307a; --b-c9281b: #c9242f; --b-c9ced5: #57407a; --b-d1d5db: #57407a; --b-d1fae5: #14503f; --b-d9660d: #d9930d; --b-d9930d: #d9930d; --b-dbeafe: #1f3a5c; --b-dc2626: #c9242f; --b-dcf3e8: #14503f; --b-dfe3e8: #57407a; --b-e0e7ff: #1f3a5c; --b-e0f2fe: #1f3a5c; --b-e3f5ec: #14503f; --b-e5e7eb: #463161; --b-e8e4fb: #43307a; --b-e9edf1: #3c2954; --b-ecfdf5: #14503f; --b-eef1f4: #3c2954; --b-eef1f5: #160d21; --b-eef2ff: #3c2954; --b-eefaf4: #14503f; --b-ef4444: #c9242f; --b-f0f9ff: #3c2954; --b-f0fdfa: #14503f; --b-f1f3f6: #3c2954; --b-f1f4f7: #3c2954; --b-f1f4f8: #3c2954; --b-f1f5f9: #3c2954; --b-f3f1fd: #3c2954; --b-f3f4f6: #3c2954; --b-f3f6f9: #3c2954; --b-f59e0b: #d9930d; --b-f5f3ff: #3c2954; --b-f5f8fa: #3c2954; --b-f8fafc: #3c2954; --b-f9fafb: #3c2954; --b-fbfcfd: #34224a; --b-fce5e2: #5a1b27; --b-fde4e1: #5a1b27; --b-fdf0d2: #524008; --b-fdf3cf: #524008; --b-fee2e2: #5a1b27; --b-fef2f2: #5a1b27; --b-fef3c7: #524008; --b-fff5f4: #5a1b27; --b-fffbeb: #524008; --b-ffffff: #34224a; --f-237a5d: #35d39a; --f-5b6978: #c9bcdb; --f-8b97a4: #b3a4c8; --f-b4bcc6: #6a5388; --f-e6eaee: #4a3664; --f-ffffff: #34224a; --l-10b981: #0f8259; --l-1d5fa8: #2f6fbf; --l-1f3247: #f8f4fd; --l-2a8f6d: #0f8259; --l-5b4bb7: #6f5dd0; --l-99f6e4: #2a7b62; --l-9ca3af: #6a5388; --l-a7f3d0: #2a7b62; --l-bae6fd: #3a5f8c; --l-c3cad3: #6a5388; --l-c7d2fe: #6a53b0; --l-c9281b: #c9242f; --l-c9d1da: #6a5388; --l-cbd5e1: #6a5388; --l-d1d5db: #6a5388; --l-d5dae0: #6a5388; --l-d9930d: #d9930d; --l-ddd6fe: #6a53b0; --l-dfe4ea: #6a5388; --l-e2e6eb: #4a3664; --l-e2e8f0: #4a3664; --l-e5e7eb: #4a3664; --l-edf0f3: #4a3664; --l-f1b5ae: #8e3340; --l-f3f4f6: #4a3664; --l-fca5a5: #8e3340; --l-fde68a: #7e6417; --l-fecaca: #8e3340; --t-000000: #f8f4fd; --t-0369a1: #a9ceff; --t-047857: #8be8c4; --t-064e3b: #8be8c4; --t-065f46: #8be8c4; --t-075985: #a9ceff; --t-082f49: #a9ceff; --t-0c4a6e: #a9ceff; --t-0f172a: #f8f4fd; --t-0f766e: #8be8c4; --t-111827: #f8f4fd; --t-14543f: #8be8c4; --t-17583f: #8be8c4; --t-1c6b50: #8be8c4; --t-1d5fa8: #a9ceff; --t-1d664e: #8be8c4; --t-1e293b: #f8f4fd; --t-1e40af: #a9ceff; --t-1f2937: #f8f4fd; --t-1f3247: #f8f4fd; --t-237a5d: #8be8c4; --t-312e81: #d9ccff; --t-334155: #e4daf0; --t-3730a3: #d9ccff; --t-374151: #e4daf0; --t-4338ca: #d9ccff; --t-451a03: #ffdb8a; --t-45379b: #d9ccff; --t-475569: #e4daf0; --t-4b5563: #e4daf0; --t-5b6978: #c9bcdb; --t-64748b: #c9bcdb; --t-6b7280: #c9bcdb; --t-6b7785: #c9bcdb; --t-6d28d9: #d9ccff; --t-78350f: #ffdb8a; --t-7a4a00: #ffdb8a; --t-7c1a11: #ffb3b5; --t-8b97a4: #b3a4c8; --t-92400e: #ffdb8a; --t-991b1b: #ffb3b5; --t-9ca3af: #b3a4c8; --t-a11b10: #ffb3b5; --t-a34507: #ffdb8a; --t-b42318: #ffb3b5; --t-b45309: #ffdb8a; --t-b91c1c: #ffb3b5; --t-d1d5db: #b3a4c8; --t-f59e0b: #ffdb8a; --t-fca5a5: #ffffff; --t-ffedd5: #ffffff; --t-ffffff: #ffffff; }
+    .fx :is(.bg-black) { background-color: var(--b-000000); } .fx :is(.bg-emerald-700) { background-color: var(--b-047857); } .fx :is(.bg-emerald-600) { background-color: var(--b-059669); } .fx :is(.bg-emerald-800) { background-color: var(--b-065f46); } .fx :is(.bg-slate-900) { background-color: var(--b-0f172a); } .fx :is(.bg-emerald-500) { background-color: var(--b-10b981); } .fx :is(.bg-gray-900) { background-color: var(--b-111827); } .fx :is(.bg-\[\#1f3247\]) { background-color: var(--b-1f3247); } .fx :is(.bg-\[\#237a5d\]) { background-color: var(--b-237a5d); } .fx :is(.bg-\[\#2a8f6d\]) { background-color: var(--b-2a8f6d); } .fx :is(.bg-indigo-600) { background-color: var(--b-4f46e5); } .fx :is(.bg-gray-400) { background-color: var(--b-9ca3af); } .fx :is(.bg-\[\#b42318\]) { background-color: var(--b-b42318); } .fx :is(.bg-amber-700) { background-color: var(--b-b45309); } .fx :is(.bg-red-700) { background-color: var(--b-b91c1c); } .fx :is(.bg-indigo-200) { background-color: var(--b-c7d2fe); } .fx :is(.bg-gray-300) { background-color: var(--b-d1d5db); } .fx :is(.bg-emerald-100) { background-color: var(--b-d1fae5); } .fx :is(.bg-blue-100) { background-color: var(--b-dbeafe); } .fx :is(.bg-red-600) { background-color: var(--b-dc2626); } .fx :is(.bg-indigo-100) { background-color: var(--b-e0e7ff); } .fx :is(.bg-sky-100) { background-color: var(--b-e0f2fe); } .fx :is(.bg-gray-200) { background-color: var(--b-e5e7eb); } .fx :is(.bg-emerald-50, .bg-emerald-50\/70) { background-color: var(--b-ecfdf5); } .fx :is(.bg-indigo-50) { background-color: var(--b-eef2ff); } .fx :is(.bg-red-500) { background-color: var(--b-ef4444); } .fx :is(.bg-sky-50) { background-color: var(--b-f0f9ff); } .fx :is(.bg-teal-50) { background-color: var(--b-f0fdfa); } .fx :is(.bg-\[\#f1f4f8\]) { background-color: var(--b-f1f4f8); } .fx :is(.bg-slate-100) { background-color: var(--b-f1f5f9); } .fx :is(.bg-gray-100, .bg-gray-100\/80, .bg-gray-100\/90) { background-color: var(--b-f3f4f6); } .fx :is(.bg-amber-500) { background-color: var(--b-f59e0b); } .fx :is(.bg-violet-50) { background-color: var(--b-f5f3ff); } .fx :is(.bg-gray-50) { background-color: var(--b-f9fafb); } .fx :is(.bg-red-100) { background-color: var(--b-fee2e2); } .fx :is(.bg-red-50) { background-color: var(--b-fef2f2); } .fx :is(.bg-amber-100) { background-color: var(--b-fef3c7); } .fx :is(.bg-amber-50) { background-color: var(--b-fffbeb); } .fx :is(.bg-white) { background-color: var(--b-ffffff); } .fx :is(.border-emerald-500) { border-color: var(--l-10b981); } .fx :is(.border-\[\#2a8f6d\]) { border-color: var(--l-2a8f6d); } .fx :is(.border-teal-200) { border-color: var(--l-99f6e4); } .fx :is(.border-gray-400) { border-color: var(--l-9ca3af); } .fx :is(.border-emerald-200) { border-color: var(--l-a7f3d0); } .fx :is(.border-sky-200, .border-sky-200\/80) { border-color: var(--l-bae6fd); } .fx :is(.border-indigo-200) { border-color: var(--l-c7d2fe); } .fx :is(.border-slate-300) { border-color: var(--l-cbd5e1); } .fx :is(.border-gray-300) { border-color: var(--l-d1d5db); } .fx :is(.border-\[\#d5dae0\]) { border-color: var(--l-d5dae0); } .fx :is(.border-violet-200) { border-color: var(--l-ddd6fe); } .fx :is(.border-slate-200) { border-color: var(--l-e2e8f0); } .fx :is(.border-gray-200, .border-gray-200\/80, .divide-gray-200 > :not([hidden]) ~ :not([hidden])) { border-color: var(--l-e5e7eb); } .fx :is(.border-gray-100, .divide-gray-100 > :not([hidden]) ~ :not([hidden])) { border-color: var(--l-f3f4f6); } .fx :is(.border-red-300) { border-color: var(--l-fca5a5); } .fx :is(.border-amber-200) { border-color: var(--l-fde68a); } .fx :is(.border-red-200) { border-color: var(--l-fecaca); } .fx :is(.text-sky-700) { color: var(--t-0369a1); } .fx :is(.text-emerald-700) { color: var(--t-047857); } .fx :is(.text-emerald-900) { color: var(--t-064e3b); } .fx :is(.text-emerald-800) { color: var(--t-065f46); } .fx :is(.text-sky-800) { color: var(--t-075985); } .fx :is(.text-sky-950) { color: var(--t-082f49); } .fx :is(.text-sky-900) { color: var(--t-0c4a6e); } .fx :is(.text-slate-900) { color: var(--t-0f172a); } .fx :is(.text-teal-700) { color: var(--t-0f766e); } .fx :is(.text-gray-900) { color: var(--t-111827); } .fx :is(.text-\[\#1d5fa8\]) { color: var(--t-1d5fa8); } .fx :is(.text-slate-800) { color: var(--t-1e293b); } .fx :is(.text-blue-800) { color: var(--t-1e40af); } .fx :is(.text-gray-800) { color: var(--t-1f2937); } .fx :is(.text-\[\#1f3247\]) { color: var(--t-1f3247); } .fx :is(.text-\[\#237a5d\]) { color: var(--t-237a5d); } .fx :is(.text-indigo-900) { color: var(--t-312e81); } .fx :is(.text-\[\#334155\], .text-slate-700) { color: var(--t-334155); } .fx :is(.text-indigo-800) { color: var(--t-3730a3); } .fx :is(.text-gray-700) { color: var(--t-374151); } .fx :is(.text-indigo-700) { color: var(--t-4338ca); } .fx :is(.text-amber-950) { color: var(--t-451a03); } .fx :is(.text-\[\#475569\], .text-slate-600) { color: var(--t-475569); } .fx :is(.text-gray-600) { color: var(--t-4b5563); } .fx :is(.text-\[\#5b6978\]) { color: var(--t-5b6978); } .fx :is(.text-\[\#64748b\], .text-slate-500) { color: var(--t-64748b); } .fx :is(.text-gray-500) { color: var(--t-6b7280); } .fx :is(.text-\[\#6b7785\]) { color: var(--t-6b7785); } .fx :is(.text-violet-700) { color: var(--t-6d28d9); } .fx :is(.text-amber-900) { color: var(--t-78350f); } .fx :is(.text-\[\#8b97a4\]) { color: var(--t-8b97a4); } .fx :is(.text-amber-800) { color: var(--t-92400e); } .fx :is(.text-red-800) { color: var(--t-991b1b); } .fx :is(.text-gray-400) { color: var(--t-9ca3af); } .fx :is(.text-\[\#b42318\]) { color: var(--t-b42318); } .fx :is(.text-amber-700) { color: var(--t-b45309); } .fx :is(.text-red-700) { color: var(--t-b91c1c); } .fx :is(.text-gray-300) { color: var(--t-d1d5db); } .fx :is(.text-amber-500) { color: var(--t-f59e0b); } .fx :is(.text-red-300) { color: var(--t-fca5a5); } .fx :is(.text-orange-100) { color: var(--t-ffedd5); } .fx :is(.text-white) { color: var(--t-ffffff); } .fx :is([fill="#237a5d"]) { fill: var(--f-237a5d); } .fx :is([fill="#5b6978"]) { fill: var(--f-5b6978); } .fx :is([fill="#8b97a4"]) { fill: var(--f-8b97a4); } .fx :is([fill="#fff"]) { fill: var(--f-ffffff); } .fx :is([stroke="#8b97a4"]) { stroke: var(--f-8b97a4); } .fx :is([stroke="#b4bcc6"]) { stroke: var(--f-b4bcc6); } .fx :is([stroke="#e6eaee"]) { stroke: var(--f-e6eaee); } .fx :is([stroke="#fff"]) { stroke: var(--f-ffffff); } .fx :is(.hover\:bg-black:hover) { background-color: var(--b-000000); } .fx :is(.hover\:bg-emerald-700:hover) { background-color: var(--b-047857); } .fx :is(.hover\:bg-emerald-800:hover) { background-color: var(--b-065f46); } .fx :is(.hover\:bg-\[\#1d664e\]:hover) { background-color: var(--b-1d664e); } .fx :is(.hover\:bg-\[\#237a5d\]:hover) { background-color: var(--b-237a5d); } .fx :is(.hover\:bg-red-700:hover) { background-color: var(--b-b91c1c); } .fx :is(.hover\:bg-gray-200:hover, .hover\:bg-gray-200\/60:hover) { background-color: var(--b-e5e7eb); } .fx :is(.hover\:bg-emerald-50:hover) { background-color: var(--b-ecfdf5); } .fx :is(.hover\:bg-gray-100:hover, .hover\:bg-gray-100\/80:hover) { background-color: var(--b-f3f4f6); } .fx :is(.hover\:bg-slate-50:hover) { background-color: var(--b-f8fafc); } .fx :is(.hover\:bg-gray-50:hover) { background-color: var(--b-f9fafb); } .fx :is(.hover\:bg-red-100:hover) { background-color: var(--b-fee2e2); } .fx :is(.hover\:bg-red-50:hover) { background-color: var(--b-fef2f2); } .fx :is(.hover\:text-black:hover) { color: var(--t-000000); }
+<!-- BÖLÜM stil-3 -->
+    /* ===== Sipariş ekranlarının görünümü (.fx). Büyüklükler Ayarlar > Arayüz'deki --ui-* değerleriyle çarpılır ===== */
+    .fx { font-family: Rubik, Inter, "Segoe UI", system-ui, sans-serif; color: var(--ink); }
+    body.on-orders { background: var(--ground); }
+    .fx .rounded-2xl { border-radius: 26px; } .fx .rounded-xl { border-radius: 18px; } .fx .rounded-lg, .fx .rounded-md { border-radius: 12px; }
+    .fx button.rounded-xl, .fx button.rounded-lg, .fx a.rounded-xl { border-radius: 999px; }
+    .fx .font-extrabold, .fx .font-bold { font-weight: 600; } .fx .font-semibold { font-weight: 500; }
+    .fx :is(button, select, input, textarea):focus-visible { outline: 3px solid var(--ring2); outline-offset: 2px; }
+    .fx .ob-go { background: var(--go); color: #fff; } .fx .ob-go:hover { background: var(--go2); }
+    .fx .ob-no { background: var(--quiet); color: var(--ink); } .fx .ob-no:hover { background: var(--quiet2); }
+    .on-orders > header { display: none; }
+    body:not(.on-orders) #ordersHead { display: none; }
+    .ob-headwrap { padding: 10px 16px 0; background: var(--ground); flex-shrink: 0; }
+    #ordersHead { position: sticky; top: 0; z-index: 30; }
+    .fx .bg-brand { background-color: var(--hot); } .fx .qb-knob::before { background: #fff; }
+
+    /* Üst çubuk */
+    .fx .ob-top, .fx.ob-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 6px 14px; height: auto; padding: 6px 8px; border: 0; border-radius: 30px; background: var(--bar); color: #fff; }
+    .fx .ob-home { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 4px; border-radius: 99px; background: rgba(255, 255, 255, .12); color: #fff; font-size: 15px; font-weight: 600; white-space: nowrap; }
+    .fx .ob-home i { width: 32px; height: 32px; border-radius: 50%; background: var(--hot); display: grid; place-items: center; font-size: 18px; font-style: normal; font-weight: 700; }
+    .fx .ob-home:hover, .fx .ob-top .ob-icon:hover { background: rgba(255, 255, 255, .22); }
+    .fx .ob-tab { height: 40px; padding: 0 clamp(9px, 1.05vw, 16px); border: 0; border-radius: 99px; font-size: 15px; font-weight: 500; color: #e6dcf2; }
+    .fx .ob-tab:hover { background: rgba(255, 255, 255, .1); color: #fff; }
+    .fx .ob-tab.is-active { background: #fff; color: #2b1b3d; font-weight: 600; }
+    .fx .ob-top .ob-icon { width: 40px; height: 40px; border-radius: 50%; background: rgba(255, 255, 255, .12); color: #fff; }
+    .fx .ob-top .ob-icon svg { width: 21px; height: 21px; }
+    .fx .ob-top .ob-icon[aria-pressed="false"] { color: #b9a9cc; }
+    .fx .ob-acts { display: flex; align-items: center; gap: 7px; margin-left: auto; }
+    .fx .ob-new { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 99px; background: #fff; color: #2b1b3d; font-size: 15px; font-weight: 600; } .fx .ob-new:hover { background: #efe7f8; }
+    .fx .ob-new { gap: 6px; white-space: nowrap; padding: 0 17px 0 12px; } .fx .ob-new svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .fx .ob-ty .bg-emerald-500 { background-color: #35d39a; } .fx .ob-ty .bg-red-500 { background-color: #ff6b74; }
+    .fx .ob-top .ob-ty { height: 40px; padding: 0 4px; white-space: nowrap; border: 0; background: none; color: #fff; font-size: 14px; font-weight: 500; }
+    .fx .ob-top .ob-clock { padding: 0 4px; border: 0; background: none; color: #fff; font-size: 15px; font-weight: 600; }
+    .fx .ob-top .ob-set { width: 40px; height: 40px; padding: 0; justify-content: center; border-radius: 50%; background: rgba(255, 255, 255, .12); box-shadow: none; } .fx .ob-top .ob-set:hover { background: rgba(255, 255, 255, .22); }
+    .fx .ob-top .ob-set > span:first-child { display: none; } .fx .ob-top .ob-set > span:nth-child(2) { display: block; } .fx .ob-top .ob-set svg { width: 21px; height: 21px; }
+    .fx .ob-top .acc-btn { width: 40px; min-width: 40px; height: 40px; min-height: 40px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .12); color: #fff; } .fx .ob-top .acc-btn.is-in { background: var(--go); } .fx .ob-top .acc-btn > span:not(.acc-face):not(.sr-only) { display: none; } .fx .ob-top .acc-btn svg { width: 21px; height: 21px; }
+    .fx .wt-badge { min-width: 21px; line-height: 21px; background: var(--red); color: #fff; font-weight: 600; }
+    /* Pencere daraldıkça (fitTop) önce yazılar, sonra az kullanılan düğmeler gizlenir */
+    .fx .ob-top.t1 .ob-ty > span + span { display: none; } .fx .ob-top.t1 .ob-tab { padding: 0 11px; }
+    .fx .ob-top.t2 { gap: 6px 8px; } .fx .ob-top.t2 .ob-home b { display: none; } .fx .ob-top.t2 .ob-home { padding: 0 4px; } .fx .ob-top.t2 .ob-acts { gap: 5px; }
+    .fx .ob-top.t3 :is(.ob-clock, .ob-slip) { display: none; } .fx .ob-top.t3 .ob-tab { padding: 0 9px; font-size: 14px; }
+    .fx .ob-top.t4 .ob-new { width: 40px; padding: 0; justify-content: center; } .fx .ob-top.t4 .ob-new span { display: none; }
+
+    /* Restoran kapandı şeridi */
+    .on-orders #storeAlarm { padding: 8px 16px 0; background: none; } .on-orders #updateBanner { margin: 8px 16px 0; border-radius: 24px; }
+    .on-orders #storeAlarm > div { padding: 5px 5px 5px 18px; border: 0; border-radius: 24px; background: #c9242f; font-family: Rubik, Inter, sans-serif; } .on-orders #storeAlarm > div + div { margin-top: 6px; }
+    .on-orders #storeAlarm > div > span:first-child { font-weight: 500; }
+    .on-orders #storeAlarm button { border-radius: 99px; font-weight: 600; } .on-orders #storeAlarm button + button { border: 0; background: rgba(43, 10, 20, .28); font-weight: 500; }
+
+    /* Hızlı ayarlar ve süzgeçler */
+    .fx.ov { max-width: none; padding: 0 16px 14px; color: var(--ink); }
+    .fx .ob-bar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 8px 0; }
+    .ob-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; min-height: 42px; padding: 4px 16px 4px 5px; border-radius: 24px; background: var(--tool); }
+    .ob-bar.is-closed { grid-template-columns: auto minmax(0, 1fr); } .is-closed > .ob-tools { min-height: 32px; padding: 0 14px; }
+    .ob-filters { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; min-width: 0; } .ob-filters:not(:has(.ob-chip)) { justify-content: flex-end; }
+    .fx .qb-store { gap: 8px; height: 34px; padding: 0 10px 0 13px; border-radius: 99px; background: var(--quiet); color: var(--ink); font-size: 13px; font-weight: 600; }
+    .fx .qb-store::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--off); }
+    .fx .qb-store.is-on, .fx .qb-store.is-off, .fx .qb-store.is-mixed { background: var(--quiet); }
+    .fx .qb-store.is-on::before { background: var(--ring1); } .fx .qb-store.is-off::before { background: var(--ring3); } .fx .qb-store.is-mixed::before { background: var(--ring2); }
+    .fx .qb-sw { gap: 8px; height: 34px; font-size: 13px; font-weight: 500; color: var(--ink); }
+    .fx .qb-knob { width: 36px; height: 22px; padding: 3px; background: var(--off); } .fx .qb-knob::before { width: 16px; height: 16px; } .fx .is-on > .qb-knob { background: var(--go); }
+    .fx .qb-sel { height: 32px; padding: 0 9px; border: 0; border-radius: 99px; background: var(--quiet); font-weight: 600; color: var(--ink); }
+    .fx option { background: var(--card); color: var(--ink); }
+    .fx .qb-hide { height: 32px; margin-left: auto; font-size: 13px; font-weight: 500; color: var(--soft); text-decoration: none; } .fx .qb-hide:hover { color: var(--ink); text-decoration: underline; } .is-closed .qb-hide { margin-left: 0; }
+    .fx .qb-counts { gap: 14px; margin-left: 0; padding-right: 6px; font-size: 13px; color: var(--soft); } .fx .qb-counts b { font-weight: 600; color: var(--ink) !important; }
+    .fx .ob-chip { gap: 8px; height: 38px; padding: 0 15px; border: 0; border-radius: 99px; background: var(--chip); font-weight: 500; color: var(--ink); } .fx .ob-chip b { font-weight: 600; }
+    .fx .ob-chip:hover { background: var(--chip2); } .fx .ob-chip.is-active { background: var(--chipon); color: var(--chipont); }
+    .fx .ob-bar .ob-chip { height: 32px; padding: 0 13px; border-radius: 99px; }
+    .fx .ob-chip.is-bad { box-shadow: inset 0 0 0 2px var(--ring3); }
+    .ob-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .fx #storeMenu { border: 0; border-radius: 24px; box-shadow: 0 18px 50px -12px rgba(20, 8, 32, .45); }
+
+    /* Sütunlar */
+    .fx .ob-board { gap: 12px; }
+    .fx .ob-col { display: flex; flex-direction: column; gap: 7px; padding: 8px; border-radius: 28px; background: var(--tray); }
+    .fx .ob-col.is-hot { background: var(--traynew); }
+    .fx .ob-title { justify-content: space-between; margin: 0; padding: 2px 3px 0 10px; font-size: 17px; font-weight: 600; color: var(--ink); }
+    .fx .ob-count { min-width: 28px; height: 28px; padding: 0 8px; display: grid; place-items: center; background: var(--quiet); color: var(--ink); font-size: 14px; font-weight: 600; } .fx .ob-count.has { background: var(--chipon); color: var(--chipont); } .fx .is-hot .ob-count.has { background: var(--hot); color: #fff; }
+    .fx .ob-body { display: flex; flex-direction: column; gap: 7px; border: 0; border-radius: 20px; background: none; }
+    .fx .ob-panel > .rounded-lg { border: 0; border-radius: 24px; } .fx #settingsAlertDot { top: 0; right: 0; }
+    .fx .ob-body::-webkit-scrollbar, .fx .ob-scroll::-webkit-scrollbar { width: 10px; } .fx .ob-body::-webkit-scrollbar-thumb, .fx .ob-scroll::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: 99px; background: var(--off) content-box; }
+    .fx .ob-empty { padding: 16px 12px 18px; color: var(--soft); font-weight: 400; }
+    @media (min-width: 1000px) { .fx .ob-board { align-items: start; } .fx .ob-col { max-height: 100%; } }
+
+    /* Sipariş kartı */
+    .fx .ob-row { flex-shrink: 0; border: 0; border-radius: 20px; background: var(--card); color: var(--ink); --sub: var(--soft); overflow: hidden; }
+    .fx .ob-row.rate-good { background: var(--good); --sub: var(--goodt); } .fx .ob-row.rate-mid { background: var(--mid); --sub: var(--midt); } .fx .ob-row.rate-bad { background: var(--bad); --sub: var(--badt); }
+    .fx .ob-open { padding: calc(10px * var(--ui-gap, 1)) 12px; border-radius: 20px; } .fx .ob-open:hover { background: var(--hover); }
+    .oc-main { display: flex; align-items: center; gap: 11px; }
+    .oc-ring { position: relative; width: 48px; height: 48px; flex-shrink: 0; display: grid; place-items: center; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .oc-ring svg { position: absolute; inset: 0; width: 48px; height: 48px; transform: rotate(-90deg); } .oc-ring circle { fill: none; stroke-width: 5; stroke-linecap: round; stroke: var(--track); } .oc-ring circle + circle { stroke: var(--ring1); }
+    .oc-ring svg.is-mid circle + circle { stroke: var(--ring2); } .oc-ring svg.is-late circle + circle { stroke: var(--ring3); }
+    .oc-ring.is-done { border-radius: 50%; background: var(--disc); color: var(--disct); } .oc-ring.is-long { font-size: 12px; }
+    .oc-who { flex: 1; min-width: 0; } .oc-name { display: block; font-size: 15px; line-height: 19px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .oc-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; margin-top: 1px; font-size: 12.5px; line-height: 17px; color: var(--sub); } .oc-sub > span { white-space: nowrap; }
+    .oc-pay { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 1px; font-size: 12.5px; line-height: 16px; color: var(--sub); }
+    .fx .ob-row [data-rating] { font-size: 13px; font-weight: 600; color: var(--sub); } .fx .ob-row .oc-mute { font-size: 12.5px; font-weight: 400; color: var(--sub); }
+    .oc-right { flex-shrink: 0; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; } .oc-right b { display: block; font-size: 15.5px; line-height: 19px; font-weight: 600; } .oc-right [data-since] { display: block; font-size: 13.5px; line-height: 17px; font-weight: 600; } .oc-right small { display: block; font-size: 12px; line-height: 15px; color: var(--sub); }
+    .fx .ob-late { color: var(--late); font-weight: 600; }
+    .oc-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 22px; margin-top: 7px; font-size: 12px; line-height: 16px; color: var(--sub); }
+    .oc-foot > span:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 1px 10px; min-width: 0; } .oc-shop { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--ink); white-space: nowrap; } .oc-shop svg { width: 14px; height: 14px; }
+    .oc-tags { display: flex; gap: 5px; flex-shrink: 0; } .oc-tag { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 9px; border-radius: 99px; background: var(--quiet); color: var(--ink); font-size: 12px; font-weight: 600; white-space: nowrap; } .oc-tag svg { width: 14px; height: 14px; }
+    .oc-tag.is-ready { background: var(--ready); color: var(--readyt); } .oc-tag.is-way { background: var(--chipon); color: var(--chipont); }
+    .fx .ob-btns { gap: 7px; padding: 0 12px calc(11px * var(--ui-gap, 1)); margin-top: calc(-2px * var(--ui-gap, 1)); } .fx .ob-btns button { min-height: 38px; border-radius: 99px; font-size: 14px; font-weight: 600; } .fx .ob-btns .ob-no { flex: 0 1 92px; } .fx .ob-btns .ob-no.is-wide { flex: 1 1 30%; }
+
+    /* Sekmeler, kutular, tablolar */
+    .fx #reportTools, .fx #watchTools, .fx #ordersHistoryPanel > div:first-child { border: 0; }
+    .fx .rp-tab { height: 38px; margin: 8px 0 2px; padding: 0 14px; border: 0; border-radius: 99px; font-weight: 500; color: var(--soft); } .fx .rp-tab:hover { background: var(--quiet); color: var(--ink); } .fx .rp-tab.is-active { background: var(--chipon); color: var(--chipont); font-weight: 600; }
+    .fx #rpTabs, .fx #wtTabs { column-gap: 2px; }
+    .fx .ob-field { padding: 0 14px; border: 1px solid var(--line); border-radius: 99px; background: var(--card); font-weight: 500; color: var(--ink); } .fx textarea { border-radius: 18px !important; } .fx input::placeholder, .fx textarea::placeholder { color: var(--soft); opacity: 1; }
+    .fx #ordersHistoryPanel :is(.ob-field, .ob-chip) { padding: 0 11px; } .fx #histPay { max-width: 150px; } .fm .fx #histPay { max-width: none; }
+    .fx .qs-label { padding-left: 11px; font-weight: 500; color: var(--soft); }
+    .fx .rp-card, .fx .hk-order, .fx .wt-alert { border: 0; border-radius: 24px; padding: 16px 18px; } .fx .hk-item, .fx .hk-total, .fx .ry-quote, .fx .ry-card, .fx .ry-line { border-radius: 18px; } .fx .wt-alert { background: var(--bad); color: var(--badt); }
+    .fx .rp-card h3, .fx .wt-alert h3 { font-weight: 600; }
+    .fx .wt-btn { padding: 0 14px; border: 0; border-radius: 99px; background: var(--quiet); font-weight: 600; color: var(--ink); } .fx .wt-btn:hover { background: var(--quiet2); }
+    .fx .wt-pill { border-radius: 99px; font-weight: 600; } .fx .ry-item { border-left: 0; } .fx .ry-item.good { background: var(--good); } .fx .ry-item.mid { background: var(--mid); } .fx .ry-item.bad { background: var(--bad); } .fx .ry-item .bg-gray-100 { background: var(--quiet); }
+    .fx .ob-table { border-spacing: 0 6px; margin-top: -6px; } .fx .ob-table th { background: var(--ground); font-weight: 500; color: var(--soft); border-radius: 0; } .fx .ob-table td { border: 0; background: var(--card); color: var(--ink); } .fx .ob-table td:first-child { border-radius: 18px 0 0 18px; padding-left: 14px; } .fx .ob-table td:last-child { border-radius: 0 18px 18px 0; padding-right: 14px; } .fx .ob-table tbody tr:hover td { background: var(--chip2); }
+    .fx .rp-map, .fx .rp-map .rp-zoom button { border-radius: 18px; } .dk .fx .rp-map .rp-zoom button { color: var(--ink); }
+    .dk .fx .rp-map { background: #e9e4f2; } .dk .fx .rp-map .rp-attr { background: rgba(255, 255, 255, .85); color: #2b1b3d; }
+    .fx .text-amber-500 { color: var(--star); } .fx .text-gray-300 { color: var(--starno); }
+    .fx .rp-tip { background: var(--chipon); color: var(--chipont); }
+    .fx.ob-modal > div { border: 0; border-radius: 30px; }
+    .dk .fx.ob-modal :is(textarea, input:not([type=radio], [type=checkbox])) { background-color: #22152f; color: var(--ink); }
+    .dk .fx { color-scheme: dark; } .fx #histSummary > :first-child { border: 0; border-radius: 24px; }
+
+<!-- BÖLÜM ekran -->
+  <!-- Sipariş sayfalarının tek üst çubuğu. Durum, saat, ayar ve hesap düğmeleri bu sayfalarda üst başlıktan buraya taşınır (placeHeader) -->
+  <div id="ordersHead" class="fx ob-headwrap">
+    <div id="ordersTop" class="ob-top">
+      <h1 id="fmTitle" class="fm-only">Siparişler</h1>
+      <button type="button" data-go-view="home" title="Ana sayfaya dön" aria-label="Ana Sayfa" class="pc-only ob-home"><i aria-hidden="true">F</i><b>Ana Sayfa</b></button>
+      <div class="pc-only flex items-center gap-0.5 max-w-full min-w-0 overflow-x-auto overflow-y-hidden no-scrollbar" role="tablist" aria-label="Online sipariş sayfaları">
+        <button type="button" role="tab" data-orders-panel="live" class="ob-tab">Sipariş Ekranı</button>
+        <button type="button" role="tab" data-orders-panel="history" class="ob-tab">Geçmiş Siparişler</button>
+        <button type="button" role="tab" data-orders-panel="reports" class="ob-tab">Raporlar</button>
+        <button type="button" role="tab" data-orders-panel="watch" class="ob-tab">Trendyol Takibi<span data-watch-badge class="wt-badge hidden">0</span></button>
+      </div>
+      <div id="ordersActs" class="ob-acts">
+        <span id="ordersSlot" class="ob-slot pc-only"></span>
+        <button type="button" id="newPhoneOrderBtn" aria-label="Telefon siparişi" class="ob-new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="pc-only">Telefon siparişi</span></button>
+        <button type="button" data-ask-open aria-label="Yapay zekâya sor" class="ob-icon ak-top"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 3l1.900 5.100L17 10l-5.100 1.900L10 17l-1.900-5.100L3 10l5.100-1.900zM18.500 14l.900 2.600L22 17.500l-2.600.900-.900 2.600-.900-2.600-2.600-.900 2.600-.900z"/></svg></button>
+        <button type="button" id="orderSoundBtn" aria-pressed="true" class="ob-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.500 10a5.500 5.500 0 0 1 11 0c0 5 2 6 2 6h-15s2-1 2-6z"/><path d="M10 19.500a2.200 2.200 0 0 0 4 0"/><path id="orderSoundOffLine" class="hidden" d="M4 4l16 16"/></svg></button>
+        <button type="button" id="ordersSampleReceiptBtn" title="Örnek fişi gör" aria-label="Örnek sipariş fişini gör" class="pc-only ob-icon ob-slip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2v20l2.300-1.400L9.700 22l2.300-1.400 2.300 1.400 2.400-1.400L19 22V2l-2.300 1.400L14.300 2 12 3.400 9.700 2 7.300 3.400 5 2z"/><path d="M9 9h6M9 13h6"/></svg></button>
+        <button type="button" id="ordersRefreshNowBtn" title="Siparişleri yenile" aria-label="Siparişleri yenile" class="ob-icon disabled:opacity-50"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.300 6.300"/><path d="M20 4v7h-7"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+<!-- BÖLÜM ekran-2 -->
+  <!-- =========================================================
+       SAYFA 3: ONLİNE SİPARİŞ
+       ========================================================= -->
+  <div id="view-orders" class="app-view fx ov hidden flex-1 w-full mx-auto">
+    <div id="ordersWebNotice" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-900 mt-3 shrink-0">
+      <div class="font-extrabold mb-0.5">Masaüstü uygulaması gerekli</div>
+      <p class="text-xs leading-relaxed">Canlı Trendyol siparişleri ve sessiz yazdırma <b>FeroPos</b> masaüstü uygulamasında çalışır. Tarayıcıda yalnızca örnek fişi görebilirsiniz.</p>
+    </div>
+
+    <!-- ===== SİPARİŞ EKRANI ===== -->
+    <section id="ordersLivePanel" class="ob-panel">
+
+      <!-- Üst çubuk: hızlı ayarlar · bugünün sayacı (06:00'da sıfırlanır) · restoran süzgeci -->
+      <div id="quickBar" class="ob-bar">
+        <div class="ob-tools">
+        <div id="quickItems" class="contents">
+          <div class="relative">
+            <button type="button" id="storeQuickBtn" aria-haspopup="true" aria-expanded="false" title="Restoranları aç / kapat" class="qb-store">
+              <span>Restoran</span><span id="storeQuickText">Okunuyor</span>
+              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div id="storeMenu" class="hidden absolute left-0 top-full mt-1.5 z-20 w-[min(400px,calc(100vw-24px))] bg-white border border-gray-300 rounded-xl shadow-xl p-3"></div>
+          </div>
+          <button type="button" id="answerHereBtn" role="switch" aria-checked="true" title="Kapalıyken siparişler okunur ve fişler basılır, onay ile hazır bildirimi Sepettakip'e kalır" class="qb-sw">Onay ve hazır<span class="qb-knob"></span></button>
+          <button type="button" id="autoAcceptBtn" role="switch" aria-checked="false" title="Açıkken gelen sipariş hemen kabul edilir" class="qb-sw">Otomatik onay<span class="qb-knob"></span></button>
+          <button type="button" id="autoKitchenBtn" role="switch" aria-checked="false" title="Açıkken onaylanan siparişin içeriği mutfak için ayrı bir fişe yazdırılır" class="pc-only qb-sw">Mutfak fişi<span class="qb-knob"></span></button>
+          <button type="button" id="autoReceiptBtn" role="switch" aria-checked="false" title="Açıkken kabul edilen siparişin fişi kendiliğinden yazdırılır" class="pc-only qb-sw">Sipariş fişi<span class="qb-knob"></span></button>
+          <button type="button" id="toggleAutoCouponReceiptBtn" role="switch" aria-checked="true" title="Açıkken kupon fişi ikram ayarınıza göre yazdırılır" class="pc-only qb-sw">Kupon fişi<span class="qb-knob"></span></button>
+          <label id="prepWrap" class="qb-sw" title="Trendyol'a bildirilen hazırlama süresi">Hazırlama
+            <select id="onlinePrepMinutes" class="qb-sel">
+              <option value="10">10 dk</option>
+              <option value="15">15 dk</option>
+              <option value="20" selected>20 dk</option>
+              <option value="25">25 dk</option>
+              <option value="30">30 dk</option>
+              <option value="40">40 dk</option>
+              <option value="50">50 dk</option>
+              <option value="60">60 dk</option>
+            </select>
+          </label>
+        </div>
+        <button type="button" id="quickHideBtn" aria-expanded="true" class="pc-only qb-hide">Gizle</button>
+        </div>
+        <div class="ob-filters">
+          <div id="ordersStoreCards" class="flex items-center gap-2 overflow-x-auto no-scrollbar min-w-0"></div>
+          <span class="qb-counts"><span><b id="dayCountTotal">0</b> sipariş</span><span><b id="dayCountDelivered">0</b> teslim edildi</span></span>
+        </div>
+      </div>
+
+      <div id="ordersConnBar" class="hidden"></div>
+      <p id="ordersHistoryNote" class="hidden mb-2.5 text-xs font-medium text-[#64748b] shrink-0"></p>
+
+      <!-- Üç sütun -->
+      <div id="ordersLiveList" class="ob-board">
+        <section class="ob-col" aria-labelledby="colNewTitle">
+          <h2 id="colNewTitle" class="ob-title">Yeni sipariş <span id="colCountNew" class="ob-count">0</span></h2>
+          <div id="colNew" class="ob-body"></div>
+        </section>
+        <section class="ob-col" aria-labelledby="colReadyTitle">
+          <h2 id="colReadyTitle" class="ob-title">Hazırlanıyor <span id="colCountReady" class="ob-count">0</span></h2>
+          <div id="colReady" class="ob-body"></div>
+        </section>
+        <section class="ob-col" aria-labelledby="colWayTitle">
+          <h2 id="colWayTitle" class="ob-title"><span class="truncate">Hazırlandı ve yolda</span> <span id="colCountWay" class="ob-count">0</span></h2>
+          <div id="colWay" class="ob-body"></div>
+        </section>
+      </div>
+    </section>
+
+<!-- BÖLÜM ekran-iptal -->
+  <!-- SİPARİŞ İPTAL MODALI -->
+  <div id="cancelOrderModal" class="fx ob-modal hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="cancelOrderTitle">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden border border-gray-200">
+      <div class="px-5 py-4 border-b border-gray-100">
+        <h3 id="cancelOrderTitle" class="text-base font-extrabold text-gray-900">Siparişi iptal et</h3>
+        <p id="cancelOrderInfo" class="text-sm text-slate-600 mt-1">Siparişin tamamı Trendyol'da iptal edilir. Bu işlem geri alınamaz.</p>
+      </div>
+      <div class="flex-1 overflow-y-auto p-5">
+        <div class="text-sm font-bold text-slate-800 mb-2">İptal nedeni seçin</div>
+        <div id="cancelReasonList" class="space-y-2"></div>
+      </div>
+      <div class="px-5 py-3.5 bg-gray-50 border-t border-gray-100 flex justify-end gap-2">
+        <button type="button" id="cancelOrderCloseBtn" class="min-h-[42px] px-4 rounded-xl text-sm font-bold bg-white border border-gray-300 text-gray-700 hover:bg-gray-100">Vazgeç</button>
+        <button type="button" id="cancelOrderConfirmBtn" disabled class="min-h-[42px] px-4 rounded-xl text-sm font-bold bg-red-600 hover:bg-red-700 text-white disabled:opacity-40">Siparişi iptal et</button>
+      </div>
+    </div>
+  </div>
+
+<!-- BÖLÜM ekran-ara -->
+  <!-- MÜŞTERİYİ ARAMA MODALI -->
+  <div id="callModal" class="fx ob-modal hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="callTitle">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden border border-gray-200">
+      <div class="pl-5 pr-3 py-3 border-b border-gray-100 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h3 id="callTitle" class="text-base font-extrabold text-gray-900">Müşteriyi ara</h3>
+          <p id="callInfo" class="text-sm text-slate-600 truncate"></p>
+        </div>
+        <button type="button" id="callCloseBtn" class="min-h-[42px] px-4 rounded-xl text-sm font-bold bg-white border border-gray-300 text-gray-700 hover:bg-gray-100 shrink-0">Kapat</button>
+      </div>
+      <div id="callBody" class="flex-1 overflow-y-auto p-5"></div>
+    </div>
+  </div>
+
+<!-- BÖLÜM kod -->
+    /* =========================================================
+       ONLİNE SİPARİŞ EKRANI
+       ========================================================= */
+    function setSwitchUI(btnId, trackId, knobId, isOn, onShift) {
+      document.getElementById(btnId).setAttribute("aria-checked", String(isOn));
+      const track = document.getElementById(trackId);
+      const knob = document.getElementById(knobId);
+      track.classList.toggle("bg-[#2a8f6d]", isOn);
+      track.classList.toggle("bg-gray-300", !isOn);
+      knob.classList.toggle(onShift, isOn);
+      knob.classList.toggle("translate-x-1", !isOn);
+    }
+
+    function renderOnlineOrderControlsUI() {
+      const c = onlineOrderConfig;
+      const quick = (id, on) => {
+        const btn = document.getElementById(id);
+        btn.classList.toggle("is-on", on);
+        btn.setAttribute("aria-checked", String(on));
+      };
+      quick("answerHereBtn", answersHere());
+      quick("autoAcceptBtn", isAutoAcceptOn());
+      for (const id of ["autoAcceptBtn", "prepWrap"]) document.getElementById(id).style.display = answersHere() ? "" : "none";
+      if (MOBIL) syncWakeLock();
+      quick("autoReceiptBtn", isAutoReceiptOn());
+      quick("autoKitchenBtn", isAutoKitchenOn());
+      quick("kitchenSettingBtn", isAutoKitchenOn());
+      quick("toggleAutoCouponReceiptBtn", Boolean(c.autoPrintCouponReceipt));
+      const soundBtn = document.getElementById("orderSoundBtn");
+      const ringing = soundOn("order");
+      soundBtn.setAttribute("aria-pressed", String(ringing));
+      soundBtn.title = ringing ? "Sipariş sesi açık (kapatmak için basın)" : "Sipariş sesi kapalı (açmak için basın)";
+      soundBtn.setAttribute("aria-label", "Yeni sipariş sesi");
+      document.getElementById("orderSoundOffLine").classList.toggle("hidden", ringing);
+      const prep = document.getElementById("onlinePrepMinutes");
+      if (document.activeElement !== prep) prep.value = String(c.prepMinutes || 20);
+      const hideBtn = document.getElementById("quickHideBtn");
+      const items = document.getElementById("quickItems");
+      items.classList.toggle("hidden", quickBarHidden);
+      items.classList.toggle("contents", !quickBarHidden);
+      document.getElementById("quickBar").classList.toggle("is-closed", quickBarHidden);
+      hideBtn.textContent = quickBarHidden ? "Hızlı ayarları göster" : "Gizle";
+      hideBtn.setAttribute("aria-expanded", String(!quickBarHidden));
+    }
+
+    function getAllCollectedOrders() {
+      const merged = new Map();
+      for (const p of pages) {
+        for (const o of getPageStatus(p.id).recentOrders || []) {
+          if (!merged.has(o.id)) merged.set(o.id, { ...o, pageId: p.id, pageIcon: p.icon || "🍽️" });
+        }
+      }
+      for (const o of phone.orders) merged.set(o.id, o);
+      const day = businessDayStart();
+      return [...merged.values()].filter(o => o.createdAt >= day || o.bucket !== "done").sort((a, b) => b.createdAt - a.createdAt);
+    }
+
+<!-- BÖLÜM kod-ara -->
+    /* ---------- Müşteriyi arama ----------
+       1) Trendyol, yazılan numarayı arar ve müşteriye bağlar. Trendyol'un belgesinde bu servis Market için yazılıdır;
+          burada Yemek siparişinin adresiyle istenir, Trendyol kabul etmezse zorlanmaz.
+       2) Trendyol aramazsa siparişteki Trendyol hattı telefondan aranır, arama kodunu telefon kendisi tuşlar. */
+    const CALL_WAITS = [2, 4, 6, 8, 10, 14, 20];
+    let callConfig = { number: "", wait: 6, refused: false };
+    let callView = null;   // { orderId, title, line, code, mode: ask | sent | line, note, error, busy }
+    const setCallConfig = patch => persistKey("callConfig", callConfig = { ...callConfig, ...patch });
+    const loadCallConfig = saved => {
+      const c = saved && typeof saved === "object" ? saved : {};
+      callConfig = { number: cleanCallNumber(c.number), wait: CALL_WAITS.includes(c.wait) ? c.wait : 6, refused: c.refused === true };
+    };
+
+    // "0 (5xx) xxx xx xx", "+90 5xx..." ve benzerleri 10 haneye iner; olmuyorsa boş döner
+    function cleanCallNumber(text) {
+      const d = String(text || "").replace(/\D/g, "").replace(/^(0090|90(?=\d{10}$)|0)/, "");
+      return /^[2-5]\d{9}$/.test(d) ? d : "";
+    }
+    const showCallNumber = n => (n ? `0 (${n.slice(0, 3)}) ${n.slice(3, 6)} ${n.slice(6, 8)} ${n.slice(8)}` : "");
+    const canCallCustomer = o => !o.isPhone && Date.now() - o.createdAt < DAY_MS;
+    const callTel = v => `tel:${v.line.replace(/[^\d+]/g, "")}${",".repeat(callConfig.wait / 2)}${v.code.replace(/\D/g, "")}`;   // Her virgül 2 saniye bekletir
+
+    function openCallModal(o) {
+      const pkg = packageOf(o);
+      const line = String(pkg?.callCenterPhone || pkg?.address?.phone || "").trim();
+      callView = {
+        orderId: o.id, title: `${o.receiptCustomerName} · ${o.orderCode}`, line: /\d{7}/.test(line.replace(/\D/g, "")) ? line : "",
+        code: String(pkg?.address?.pinCode || "").trim() || String(o.orderNumber || ""), mode: callConfig.refused ? "line" : "ask", note: "", error: "", busy: false
+      };
+      document.getElementById("callModal").classList.remove("hidden");
+      renderCallModal();
+      document.getElementById(callConfig.number ? "callGoBtn" : "callNumberInput")?.focus();
+    }
+    function closeCallModal() {
+      callView = null;
+      document.getElementById("callModal").classList.add("hidden");
+      document.getElementById("callBody").innerHTML = "";
+    }
+
+    function renderCallModal() {
+      const v = callView;
+      if (!v) return;
+      const main = "w-full min-h-[50px] px-4 rounded-xl text-base font-bold bg-[#2a8f6d] hover:bg-[#237a5d] text-white disabled:opacity-60";
+      const light = "min-h-[42px] px-4 rounded-xl text-sm font-bold bg-white border border-gray-300 hover:bg-gray-50 text-slate-800";
+      const error = v.error ? `<p role="alert" class="mt-3 px-3 py-2.5 rounded-xl bg-red-50 border border-red-200 text-sm font-semibold text-red-800">${esc(v.error)}</p>` : "";
+      document.getElementById("callInfo").textContent = v.title;
+      document.getElementById("callBody").innerHTML = v.mode === "ask" ? `
+        <form id="callForm" novalidate>
+          <label for="callNumberInput" class="block text-sm font-bold text-slate-800">Sizin telefon numaranız</label>
+          <input id="callNumberInput" type="tel" inputmode="tel" autocomplete="tel" placeholder="0 (5xx) xxx xx xx" value="${esc(v.typed ?? showCallNumber(callConfig.number))}" ${v.busy ? "disabled" : ""}
+            class="mt-1.5 w-full h-12 px-4 rounded-xl border border-gray-300 text-lg font-semibold tabular-nums text-[#1f3247]">
+          <p class="mt-2 text-sm text-slate-600 leading-relaxed">Trendyol birazdan bu numarayı arar ve sizi müşteriye bağlar. Numara bu cihazda kayıtlı kalır.</p>
+          ${error}
+          <button type="submit" id="callGoBtn" ${v.busy ? "disabled" : ""} class="mt-4 ${main}">${v.busy ? "Trendyol'a iletiliyor..." : "Ara"}</button>
+          ${v.error && v.line ? `<button type="button" data-call-mode="line" class="mt-2 w-full ${light}">${MOBIL ? "Trendyol hattını kendim arayayım" : "Telefonumla karekod okutayım"}</button>` : ""}
+        </form>` : v.mode === "sent" ? `
+        <p role="status" class="px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-base font-semibold text-emerald-900">Trendyol isteği aldı. ${esc(showCallNumber(callConfig.number))} birazdan çalacak, açınca müşteriye bağlanırsınız.</p>
+        <button type="button" data-call-mode="ask" class="mt-3 w-full ${light}">Telefonum çalmadı, tekrar dene</button>` : `
+        ${v.note ? `<p role="status" class="mb-4 px-3 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-sm font-semibold text-amber-950">${esc(v.note)}</p>` : ""}
+        ${!v.line ? `<p class="text-sm text-slate-700">Trendyol bu siparişte arama hattı göndermedi. Müşteriyi Trendyol uygulamasından arayın.</p>` : `
+        ${MOBIL ? `<a href="${esc(callTel(v))}" id="callGoBtn" class="flex items-center justify-center ${main}">Müşteriyi ara</a>
+        <p class="mt-2 text-sm text-slate-600 leading-relaxed">Trendyol hattı aranır, arama kodunu telefonunuz kendisi tuşlar.</p>` : `
+        <div class="flex items-center gap-4">
+          <div class="w-40 shrink-0 border border-gray-200 rounded-lg overflow-hidden">${qrSvg(callTel(v), "Müşteriyi arama karekodu")}</div>
+          <p class="min-w-0 text-sm text-slate-700 leading-relaxed">Telefonunuzun kamerasıyla okutup çıkan numaraya dokunun. Trendyol hattı aranır, arama kodunu telefonunuz kendisi tuşlar.</p>
+        </div>`}
+        <dl class="mt-4 pt-3 border-t border-gray-200 grid grid-cols-2 gap-3">
+          <div><dt class="text-xs text-[#64748b]">Trendyol hattı</dt><dd class="text-sm font-semibold text-[#1f3247] tabular-nums">${esc(v.line)}</dd></div>
+          <div><dt class="text-xs text-[#64748b]">Arama kodu</dt><dd class="text-sm font-semibold text-[#1f3247] tabular-nums break-all">${esc(v.code)}</dd></div>
+        </dl>
+        <label class="mt-3 flex flex-wrap items-center gap-2 text-sm text-slate-700">Kod kaç saniye sonra tuşlansın?
+          <select id="callWaitSelect" class="h-10 px-2 rounded-lg border border-gray-300 bg-white text-sm font-semibold">${CALL_WAITS.map(n => `<option value="${n}" ${n === callConfig.wait ? "selected" : ""}>${n} sn</option>`).join("")}</select>
+        </label>`}
+        <button type="button" data-call-mode="ask" class="mt-4 w-full ${light}">Trendyol beni arasın</button>`;
+    }
+
+    async function askTrendyolToCall() {
+      const v = callView;
+      if (!v || v.busy) return;
+      v.typed = document.getElementById("callNumberInput").value;
+      const number = cleanCallNumber(v.typed);
+      if (!number) {
+        v.error = "Numarayı başında 0 ile, 11 hane olarak yazın.";
+        renderCallModal();
+        return document.getElementById("callNumberInput").focus();
+      }
+      const o = anyOrder(v.orderId), pg = o && pages.find(p => p.id === o.pageId);
+      if (!pg) { v.error = "Bu siparişin restoranı FeroPos'ta kayıtlı değil."; return renderCallModal(); }
+      Object.assign(v, { typed: undefined, error: "", note: "", busy: true });
+      setCallConfig({ number });
+      renderCallModal();
+      try {
+        await trendyolRequest(pg, `${supplierUrl(pg)}/packages/${encodeURIComponent(v.orderId)}/bridge`, "POST", { sellerPhoneNumber: number });
+        v.mode = "sent";
+        if (callConfig.refused) setCallConfig({ refused: false });
+      } catch (err) {
+        if ([403, 404, 405, 501].includes(err.status)) {
+          setCallConfig({ refused: true });   // Bir dahakine doğrudan telefonla arama açılır
+          Object.assign(v, { mode: "line", note: `Trendyol sizi aramayı kabul etmedi (${err.status}). Bu servis Yemek siparişlerine açık olmayabilir. Müşteriyi böyle arayabilirsiniz:` });
+        } else {
+          v.error = err.status === 409 ? "Trendyol bu sipariş için artık arama yapmıyor (409)." : err.status ? err.message : "Trendyol'dan cevap gelmedi. Telefonunuz çalmıyorsa tekrar deneyin.";
+        }
+      }
+      v.busy = false;
+      if (callView === v) renderCallModal();
+    }
+
+    function bindCallModal() {
+      const modal = document.getElementById("callModal");
+      document.getElementById("callCloseBtn").addEventListener("click", closeCallModal);
+      modal.addEventListener("click", e => {
+        if (e.target === modal) return closeCallModal();
+        const btn = e.target.closest("[data-call-mode]");
+        if (!btn || !callView) return;
+        Object.assign(callView, { mode: btn.dataset.callMode, error: "", note: "" });
+        renderCallModal();
+      });
+      modal.addEventListener("submit", e => { e.preventDefault(); askTrendyolToCall(); });
+      modal.addEventListener("change", e => {
+        if (e.target.id === "callNumberInput" && cleanCallNumber(e.target.value)) e.target.value = showCallNumber(cleanCallNumber(e.target.value));
+        if (e.target.id !== "callWaitSelect") return;
+        setCallConfig({ wait: Number(e.target.value) });
+        renderCallModal();
+      });
+    }
+
+<!-- BÖLÜM kod-kart -->
+    // Bugünün sayacı: iptaller hariç, bütün platformlar birlikte
+    function dayCounts() {
+      const day = businessDayStart();
+      const sources = new Map(pages.filter(hasApiCreds).map(p => [p.id, { name: toTurkishUpper(p.brandName || "RESTORAN"), n: 0 }]));
+      if (phone.state === "ready") sources.set(PHONE_PAGE, { name: "Telefon ve masa", n: 0 });
+      let total = 0;
+      let delivered = 0;
+      for (const o of getAllCollectedOrders()) {
+        if (o.createdAt < day || isCancelledStatus(o.status)) continue;
+        total++;
+        if (String(o.status).toLowerCase() === "delivered") delivered++;
+        if (sources.has(o.pageId)) sources.get(o.pageId).n++;
+      }
+      return { total, delivered, bySource: new Map([...sources].map(([id, x]) => [id, x.n])) };
+    }
+
+    function renderOrdersConnBar() {
+      const bar = document.getElementById("ordersConnBar");
+      const scope = ordersStoreFilter === "all" ? pages : pages.filter(p => p.id === ordersStoreFilter);
+      const configured = scope.filter(hasApiCreds);
+      const failed = configured.filter(p => getPageStatus(p.id).state === "error");
+      const idle = configured.filter(p => !getPageStatus(p.id).isPolling);
+      const base = "mb-2.5 shrink-0 rounded-lg px-4 py-2.5 text-sm font-semibold flex flex-wrap items-center justify-between gap-3 ";
+      const btn = (attr, text) => `<button type="button" ${attr} class="px-3.5 py-2 rounded-lg text-xs font-bold bg-gray-900 hover:bg-black text-white active:scale-95 transition">${text}</button>`;
+
+      const phoneLost = phone.state === "error" || (phone.state === "signedout" && phoneSignedInOnce);
+      const phoneOnly = ordersStoreFilter === PHONE_PAGE || (!configured.length && phone.state === "ready");
+      if (!window.electronAPI || (phoneOnly && !phoneLost)) {
+        bar.className = "hidden";
+      } else if (!configured.length) {
+        bar.className = base + "bg-amber-50 border border-amber-200 text-amber-900";
+        setHtml(bar, MOBIL ? `<span>Trendyol siparişleri için bilgisayardaki karekodu okutun.</span>${btn('data-go-settings="mobile"', "Bağla")}`
+          : `<span>Siparişleri görmek için Trendyol API bilgilerinizi girin.</span>${btn('data-go-settings="integrations"', "API bilgisi ekle")}`);
+      } else if (failed.length) {
+        bar.className = base + "bg-red-50 border border-red-200 text-red-800";
+        setHtml(bar, `<span class="min-w-0">${failed.map(p => `<b>${esc(p.brandName)}</b>: ${esc(getPageStatus(p.id).message)}`).join("<br>")}</span>${MOBIL ? btn("data-mob-retry", "Tekrar dene") : btn('data-go-settings="integrations"', "API ayarları")}`);
+      } else if (idle.length) {
+        bar.className = base + "bg-amber-50 border border-amber-200 text-amber-900";
+        setHtml(bar, `<span>${idle.length === configured.length ? "Sipariş dinleme kapalı, yeni siparişler buraya düşmez." : `${idle.map(p => esc(p.brandName)).join(", ")} dinlenmiyor.`}</span>${btn("data-orders-start", "Dinlemeyi başlat")}`);
+      } else if (fiscalConfig.enabled && fiscalLink.checkedAt && !fiscalLink.ready) {
+        const waiting = fiscalOpen().length;
+        bar.className = base + "bg-amber-50 border border-amber-200 text-amber-900";
+        setHtml(bar, `<span>${fiscalLink.device ? "Yazarkasa hazırlanıyor." : fiscalLink.bridge ? "Yazarkasa bağlı değil." : "Yazarkasa modülü çalışmıyor."}${waiting ? ` ${waiting} fiş bekliyor.` : ""}</span>${btn('data-go-settings="fiscal"', "Yazarkasa ayarları")}`);
+      } else if (phoneLost) {
+        bar.className = base + "bg-amber-50 border border-amber-200 text-amber-900";
+        setHtml(bar, `<span>${phone.state === "error" ? "FeroJet'e bağlanılamadı, telefon siparişleri görünmüyor." : "Telefon siparişlerini görmek için FeroJet'e giriş yapın."}</span>${btn('data-go-view="courier"', "FeroJet'i aç")}`);
+      } else {
+        bar.className = "hidden";
+      }
+    }
+
+    const fmtMoney = v => `₺${(Number(v) || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    const fmtDay = ms => new Date(ms).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
+    const fmtHour = ms => fmtReceiptTime(ms).slice(0, 5);
+
+    // Ekrandaki sekme: otomasyon "preparing" grubunu kullanmaya devam eder, ekranda hazır olanlar ayrılır
+    const orderTabOf = o => (String(o.status).toLowerCase() === "invoiced" ? "waiting" : o.bucket);
+
+    function itemDetailText(it) {
+      return [
+        ...(it.modifierGroups || []).flatMap(g => g.options.map(op => op.name).filter(n => !/^istemiyorum$/i.test(foldTr(n)))),
+        ...(it.extraIngredients || []).map(e => `+ ${e.name}`),
+        ...(it.removedIngredients || []).map(r => `${r} çıkar`),
+        ...(it.note ? [`Not: ${it.note}`] : [])
+      ].join(", ");
+    }
+
+    function sourceAppOf(pkg) {
+      const app = String(pkg?.userInformation?.appName || "").toLowerCase();
+      return { trendyol: "Trendyol", trendyolgo: "Trendyol Go", galaxy: "GetirYemek", ubereats: "Uber Eats" }[app] || "Trendyol Go";
+    }
+
+    function courierTextOf(o, pkg) {
+      if (o.isPhone) return phoneCourierText(o);
+      if (pkg?.storePickupSelected) return "Gel-Al, müşteri teslim alacak";
+      if (o.deliveryType === "STORE") return "Restoran kuryesi";
+      const tab = orderTabOf(o);
+      if (tab === "shipped" || tab === "done" || tab === "new") return "Trendyol kuryesi";
+      if (pkg?.isCourierNearby) return "Kurye yakında";
+      const min = toMs(pkg?.estimatedPickupTimeMin);
+      const max = toMs(pkg?.estimatedPickupTimeMax);
+      if (pkg?.pickupEtaState === "SUCCESS" && min) return max > min ? `Kurye ${fmtHour(min)}–${fmtHour(max)} arası gelir` : `Kurye ${fmtHour(min)} gibi gelir`;
+      if (pkg?.pickupEtaState === "FAILED") return "Kurye henüz atanmadı";
+      return "Trendyol kuryesi";
+    }
+
+    const packageOf = o => pollers.get(o.pageId)?.packages.get(o.id) || hist.packages.get(o.id)?.pkg;
+
+    function orderAction(o, kind, text, cls, disabled = false) {
+      return `<button type="button" data-ord-action="${kind}" data-ord-id="${esc(o.id)}" ${disabled ? "disabled" : ""} class="min-h-[42px] px-4 rounded-xl text-sm font-bold active:scale-[0.98] transition disabled:opacity-60 ${cls}">${text}</button>`;
+    }
+    function mainOrderActions(o, inDetail = false) {
+      if (o.isPhone) return phoneActions(o);
+      const busy = acceptInFlight.has(o.id);
+      const status = String(o.status).toLowerCase();
+      if (o.deliveryType === "STORE" && !packageOf(o)?.storePickupSelected && (status === "invoiced" || status === "shipped")) {
+        const [kind, text] = status === "invoiced" ? ["onway", "Yola Çıktı"] : ["delivered", "Teslim Edildi"];
+        return orderAction(o, kind, busy ? "Gönderiliyor..." : text, "ob-go grow", busy);
+      }
+      if (o.bucket !== "new" && status !== "picking") return "";
+      if (!answersHere()) {   // İptal yalnızca sipariş detayında durur
+        const text = o.bucket === "new" ? "Onay Sepettakip'te bekleniyor" : inDetail ? "Hazır bildirimi Sepettakip'te" : "";
+        return (text && `<span class="grow self-center py-1 text-sm font-semibold text-[#5b6978]">${text}</span>`) + (inDetail ? orderAction(o, "cancel", "İptal Et", "ob-no", busy) : "");
+      }
+      const main = o.bucket === "new" ? ["accept", "Kabul Et"] : ["ready", "Hazırlandı"];
+      return orderAction(o, "cancel", "İptal Et", "ob-no basis-1/4 grow", busy) +
+        orderAction(o, main[0], busy ? "Gönderiliyor..." : main[1], "ob-go basis-3/5 grow-[3]", busy);
+    }
+
+    function orderErrorsHtml(o) {
+      const box = (text, extra = "") => `<div class="mt-3 px-3 py-2.5 rounded-xl bg-red-50 border border-red-200 text-sm font-semibold text-red-800 flex flex-wrap items-center justify-between gap-2"><span class="min-w-0">${text}</span>${extra}</div>`;
+      const status = String(o.status).toLowerCase();
+      let html = "";
+      if (acceptErrors.has(o.id) && o.bucket === "new") html += box(`Kabul edilemedi: ${esc(acceptErrors.get(o.id).message)}`);
+      if (readyErrors.has(o.id) && status === "picking") html += box(`Hazır bildirilemedi: ${esc(readyErrors.get(o.id))}`);
+      if (moveErrors.has(o.id) && o.bucket !== "done") html += box(`Trendyol'a bildirilemedi: ${esc(moveErrors.get(o.id))}`);
+      if (cancelErrors.has(o.id) && (o.bucket === "new" || o.bucket === "preparing")) html += box(`İptal edilemedi: ${esc(cancelErrors.get(o.id))}`);
+      const fis = fiscalRecords[o.id];
+      const red = "bg-white border border-red-300 text-red-800";
+      if (fis?.state === "failed") html += box(`Yazarkasa: ${esc(fis.msg)}`, orderAction(o, "fiscal", "Yeniden kes", red));
+      if (fis?.state === "unknown") html += box(`Yazarkasa: ${esc(fis.msg)}`, `<span class="flex gap-2">${orderAction(o, "fiscalok", "Fiş çıktı", red)}${orderAction(o, "fiscal", "Çıkmadı, kes", red)}</span>`);
+      if (fis?.state === "done" && isCancelledStatus(o.status)) html += box(`Bu siparişe yazarkasa fişi kesilmişti (${esc(fiscalText(o))}). Fişi cihazdan iptal edin.`);
+      if (receiptErrors.has(o.id)) html += box("Sipariş fişi yazdırılamadı.", orderAction(o, "receipt", "Tekrar yazdır", "bg-white border border-red-300 text-red-800"));
+      if (kitchenErrors.has(o.id)) html += box("Mutfak fişi yazdırılamadı.", orderAction(o, "kitchen", "Tekrar yazdır", "bg-white border border-red-300 text-red-800"));
+      return html;
+    }
+
+    // Halka, hazırlama süresinin ne kadarının geçtiğini gösterir: yeşil, son bölümde turuncu, süre geçince kırmızı
+    const ringHtml = o => {
+      const tag = String(orderTag(o)), live = o.bucket === "new" || orderTabOf(o) === "preparing";
+      return `<span class="oc-ring ${live ? "" : "is-done"} ${tag.length > 4 ? "is-long" : ""}" title="${orderTagTitle(o)}">${live ? `<svg viewBox="0 0 48 48" aria-hidden="true" data-ring="${o.createdAt}"><circle cx="24" cy="24" r="21"/><circle cx="24" cy="24" r="21" pathLength="100" stroke-dasharray="0 100"/></svg>` : ""}<span class="relative">${esc(tag)}</span></span>`;
+    };
+    const storeDot = pageId => { const i = pages.findIndex(p => p.id === pageId); return `<i class="ob-dot" style="background:var(--s${Math.max(0, i) % 6})"></i>`; };
+    const PHONE_ICON = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.600 10.800a15.500 15.500 0 0 0 6.600 6.600l2.200-2.200a1 1 0 0 1 1-.250 11.500 11.500 0 0 0 3.600.570 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.500a1 1 0 0 1 1 1c0 1.250.200 2.450.570 3.570a1 1 0 0 1-.250 1.020z"/></svg>`;
+    const priceText = v => fmtMoney(v).replace(/,00$/, "");
+    function buildOrderRowHtml(o) {
+      const pkg = packageOf(o), tab = orderTabOf(o), live = tab === "new" || tab === "preparing";
+      const app = o.isPhone ? "" : o.sourceName || sourceAppOf(pkg);     // Trendyol Go yazılmaz, siparişlerin neredeyse hepsi oradan gelir
+      const actions = mainOrderActions(o);
+      const n = o.customerOrderCount;
+      const count = n === 1 ? "İlk siparişi" : n ? `${n}. sipariş` : "";
+      return `
+        <article class="ob-row ${ratingRowClass(o, pkg)}">
+          <button type="button" data-ord-open="${esc(o.id)}" aria-label="${esc(o.receiptCustomerName)} siparişinin detayını aç" class="ob-open">
+            <span class="oc-main">${ringHtml(o)}
+              <span class="oc-who"><span class="oc-name">${esc(o.receiptCustomerName)}</span>
+                <span class="oc-sub">${count ? `<span>${count}</span>` : ""}${ratingHtml(o, pkg)}</span>
+                <span class="oc-pay">${esc(o.paymentTypeLabel)}</span></span>
+              <span class="oc-right"><b>${priceText(o.totalPrice)}</b><span data-since="${o.createdAt}" ${live ? "data-live" : ""}></span><small>${fmtHour(o.createdAt)}</small></span>
+            </span>
+            <span class="oc-foot"><span><span class="oc-shop">${o.isPhone ? PHONE_ICON : storeDot(o.pageId)}${esc(o.isPhone ? o.sourceName : o.storeName)}</span>${app && app !== "Trendyol Go" ? `<span>${esc(app)}</span>` : ""}<span>${esc(courierTextOf(o, pkg))}${fiscalRecords[o.id] ? `, yazarkasa: ${esc(fiscalText(o))}` : ""}</span></span>
+              <span class="oc-tags">${o.customerNote ? `<span class="oc-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v12l-6 6H5z"/><path d="M9 8h6M9 12h4"/></svg>Not</span>` : ""}${live ? "" : `<span class="oc-tag ${tab === "waiting" ? "is-ready" : "is-way"}">${esc(statusBadgeTurkish(o.status).text)}</span>`}</span></span>
+          </button>
+          ${(html => html ? `<div class="px-3 pb-2.5 -mt-1">${html}</div>` : "")(orderErrorsHtml(o))}
+          ${actions ? `<div class="ob-btns">${actions}</div>` : ""}
+        </article>`;
+    }
+
+    // Geçen süre ve halka yerinde yazılır, satırlar bunun için yeniden çizilmez
+    function writeSince(el) {
+      const min = Math.max(0, Math.floor((Date.now() - Number(el.dataset.since)) / 60000));
+      const text = min < 60 ? `${min} dk` : `${Math.floor(min / 60)} sa ${min % 60} dk`;
+      if (el.textContent !== text) el.textContent = text;
+      el.classList.toggle("ob-late", min * 60000 >= ("live" in el.dataset ? prepMs() : 45 * 60000));
+    }
+    function writeRing(el) {
+      const part = Math.max(0, Date.now() - Number(el.dataset.ring)) / prepMs();
+      el.lastElementChild.setAttribute("stroke-dasharray", `${Math.min(100, Math.max(4, Math.round(part * 100)))} 100`);
+      el.classList.toggle("is-mid", part >= 0.6 && part < 1);
+      el.classList.toggle("is-late", part >= 1);
+    }
+    // Fiş numarasını bilgisayar verir; telefonda Trendyol siparişi onay koduyla gösterilir
+    const orderTag = o => (MOBIL && !o.isPhone ? o.orderCode : o.receiptNo);
+    const orderTagTitle = o => (MOBIL && !o.isPhone ? "Onay kodu" : "Fiş numarası");
+    const callLink = (tel, text) => (MOBIL && /\d{7}/.test(tel.replace(/\D/g, "")) ? `<a href="tel:${esc(tel.replace(/[^\d+]/g, ""))}" class="inline-block py-1 text-[#1d5fa8] underline underline-offset-2">${text}</a>` : text);
+    const updateSince = () => { document.querySelectorAll("#ordersLiveList [data-since]").forEach(writeSince); document.querySelectorAll("#ordersLiveList [data-ring]").forEach(writeRing); };
+
+    // Sipariş ekranlarından hangisi açıksa onu tazeler
+    function refreshOrderScreens() {
+      if (watchIsOpen()) { if (watch.tab === "summary" || watchDated()) renderWatch(); }
+      else if (currentView === "orders" && ordersPanel === "reports") { if (rep.to === businessDayStart() && Date.now() - rep.renderedAt > 5000) renderReport(); }
+      else if (currentView === "orders" && ordersPanel === "history") { if (histHasToday() || (hist.preset && hist.shownDay !== businessDayStart())) renderHistoryPanel(); }
+      else if (currentView === "orders") renderOrdersView();
+      else if (currentView === "order") renderOrderDetailTop();
+    }
+

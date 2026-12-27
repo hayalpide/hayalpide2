@@ -1,0 +1,136 @@
+<!-- PARÇA ferojet-kuryeler: FeroJet: kurye yönetimi ve kurye ekranları. -->
+<!-- BÖLÜM kod -->
+/* =========================================================
+   KURYELER
+   ========================================================= */
+function courierStats(uid) {
+  const mine = Object.values(orders).filter(o => o.courierId === uid);
+  const delivered = mine.filter(o => o.status === "teslim_edildi");
+  const s = { onHand: mine.filter(isActive).length, delivered: delivered.length, amount: 0, cash: 0, card: 0, meal: 0, other: 0 };
+  for (const o of delivered) { const g = payInfo(o.payment).group; s.amount += num(o.total); s[g] += num(o.total); }
+  return s;
+}
+function renderCouriers() {
+  const list = Object.entries(couriers).filter(([, c]) => c).sort((a, b) => (b[1].active !== false) - (a[1].active !== false) || (b[1].online ? 1 : 0) - (a[1].online ? 1 : 0) || String(a[1].name || "").localeCompare(String(b[1].name || ""), "tr"));
+  $("courierList").innerHTML = joinHTML() + (list.length ? list.map(([uid, c]) => {
+    const s = courierStats(uid); const on = c.online && c.active !== false;
+    return `<article class="card ${c.active === false ? "inactive" : ""}">
+      <div class="card-top"><div style="display:flex;gap:11px;min-width:0"><div class="avatar">${esc((c.name || "K").trim().charAt(0).toLocaleUpperCase("tr-TR"))}<span class="dot ${on ? "on" : ""}"></span></div><div style="min-width:0"><div class="card-title">${esc(c.name || "Kurye")}</div><div class="card-sub">${c.active === false ? "Pasif" : on ? "Çevrimiçi" : "Çevrimdışı, son görülme " + esc(agoText(c.lastSeen))}${c.email ? " · " + esc(c.email) : ""}</div></div></div>
+        <button type="button" class="so-toggle ${c.active === false ? "off" : ""}" data-act="courier-toggle" data-uid="${esc(uid)}">${c.active === false ? "Pasif" : "Aktif"}</button></div>
+      <div class="card-stats"><div><small>Üzerinde</small><b>${s.onHand}</b></div><div><small>Teslim</small><b>${s.delivered}</b></div><div><small>Tutar</small><b>${esc(money(s.amount))}</b></div><div><small>Nakit (kasaya)</small><b>${esc(money(s.cash))}</b></div></div>
+      ${s.card || s.meal ? `<div class="muted small">Kart: ${esc(money(s.card))} · Yemek kartı: ${esc(money(s.meal))}${s.other ? " · Diğer: " + esc(money(s.other)) : ""}</div>` : ""}
+      <div class="card-actions"><button type="button" class="btn btn-ghost btn-sm" data-act="courier-edit" data-uid="${esc(uid)}">Düzenle</button>${c.phone ? `<a class="btn btn-ghost btn-sm" href="tel:${esc(digits(c.phone))}">📞 Ara</a>` : ""}<button type="button" class="btn btn-ghost btn-sm" data-act="copy" data-text="${esc(uid)}">UID kopyala</button><button type="button" class="btn btn-danger btn-sm" data-act="courier-del" data-uid="${esc(uid)}">Kaldır</button></div>
+    </article>`;
+  }).join("") : `<div class="empty"><b>Henüz kurye yok</b>“Kurye ekle” ile hesap açın.</div>`)
+  + (BASE ? "" : `<div class="banner info" style="grid-column:1/-1;margin:0"><b>Kurye nasıl giriş yapar?</b> Bu sayfayı telefonunda açar ve verdiğiniz e-posta ile şifreyle giriş yapar. Ekran otomatik olarak kurye moduna geçer. Pasif kuryeler giriş yapabilir ama paket göremez.</div>`);
+}
+let secondaryAuth = null;
+function getSecondaryAuth() {
+  if (secondaryAuth) return secondaryAuth;
+  const app2 = initializeApp(firebaseConfig, "kurye-olusturucu");
+  try { secondaryAuth = initializeAuth(app2, { persistence: inMemoryPersistence }); } catch { secondaryAuth = getAuth(app2); }
+  return secondaryAuth;
+}
+function openCourierAdd() {
+  openModal({ title: "Kurye ekle", saveText: "Kuryeyi ekle",
+    body: `<div class="seg ${BASE ? "hidden" : ""}" style="align-self:flex-start"><button type="button" class="on" data-act="cm-mode" data-m="new">Yeni hesap aç</button><button type="button" data-act="cm-mode" data-m="uid">Var olan hesabı ekle</button></div>
+      <div class="field mb0"><label for="cmName">Kurye adı</label><input id="cmName" class="control" maxlength="40" placeholder="Örn. Ahmet"></div>
+      <div class="field mb0"><label for="cmPhone">Telefon (isteğe bağlı)</label><input id="cmPhone" class="control" inputmode="tel" maxlength="20"></div>
+      <div id="cmNew"><div class="field"><label for="cmEmail">Giriş e-postası</label><input id="cmEmail" class="control" type="email" autocomplete="off" placeholder="Kuryenin giriş adresi"></div>
+        <div class="field mb0"><label for="cmPass">Şifre</label><input id="cmPass" class="control" type="text" autocomplete="off" minlength="6" placeholder="En az 6 karakter"></div><p class="hint">Hesap Firebase'de oluşturulur, siz oturumda kalırsınız. Şifreyi kuryeye iletin.</p></div>
+      <div id="cmUid" class="hidden"><div class="field mb0"><label for="cmUidIn">Kurye UID</label><input id="cmUidIn" class="control" autocomplete="off" placeholder="Firebase Authentication'daki kullanıcı UID'si"></div><p class="hint">Kurye giriş yaptığında ekranında UID'sini görür ve size iletebilir.</p></div>`,
+    onSave: async () => {
+      const name = $("cmName").value.trim(), phone = $("cmPhone").value.trim();
+      if (!name) { toast("Kurye adını yazın.", "err"); return false; }
+      const mode = $("cmUid").classList.contains("hidden") ? "new" : "uid";
+      let uid = "", email = "";
+      if (mode === "uid") {
+        uid = $("cmUidIn").value.trim();
+        if (!/^[A-Za-z0-9_-]{10,128}$/.test(uid)) { toast("UID geçersiz görünüyor.", "err"); return false; }
+        if (uid === ADMIN || uid === currentUser.uid) { toast("Yönetici hesabı kurye olarak eklenemez.", "err"); return false; }
+      } else {
+        email = $("cmEmail").value.trim(); const pass = $("cmPass").value;
+        if (!email || pass.length < 6) { toast("E-posta ve en az 6 karakterli şifre girin.", "err"); return false; }
+        try { const a2 = getSecondaryAuth(); const cred = await createUserWithEmailAndPassword(a2, email, pass); uid = cred.user.uid; if (BASE) await set(ref(getDatabase(a2.app), `uyeler/${uid}`), { rol: "kurye", isletme: shopKey(), ad: name, at: Date.now() }); await signOut(a2).catch(() => {}); }
+        catch (err) { console.error(err); toast(authErr(err), "err"); return false; }
+      }
+      await commit(set(dref(`couriers/${uid}`), clean({ ...(couriers[uid] || {}), name, phone: phone || null, email: email || couriers[uid]?.email || null, active: true, createdAt: couriers[uid]?.createdAt || Date.now() })));
+      toast(`${name} kurye olarak eklendi.`, "ok"); return true;
+    } });
+}
+function openCourierEdit(uid) {
+  const c = couriers[uid]; if (!c) return;
+  openModal({ title: "Kuryeyi düzenle",
+    body: `<div class="field"><label for="ceName">Ad</label><input id="ceName" class="control" maxlength="40" value="${esc(c.name || "")}"></div>
+      <div class="field"><label for="cePhone">Telefon</label><input id="cePhone" class="control" inputmode="tel" maxlength="20" value="${esc(c.phone || "")}"></div>
+      <label class="check"><input type="checkbox" id="ceActive" ${c.active !== false ? "checked" : ""}> Aktif (paket görebilir ve alabilir)</label>
+      <div class="hint">UID: <code>${esc(uid)}</code></div>`,
+    onSave: async () => {
+      const name = $("ceName").value.trim(); if (!name) { toast("Ad boş olamaz.", "err"); return false; }
+      await commit(update(dref(`couriers/${uid}`), { name, phone: $("cePhone").value.trim() || null, active: $("ceActive").checked }));
+      toast("Kurye güncellendi.", "ok"); return true;
+    } });
+}
+async function toggleCourier(uid) {
+  const c = couriers[uid]; if (!c) return;
+  const next = c.active === false;
+  try { await commit(update(dref(`couriers/${uid}`), { active: next })); toast(`${c.name || "Kurye"} ${next ? "aktifleştirildi" : "pasife alındı"}.`); }
+  catch (e) { console.error(e); toast("Güncellenemedi.", "err"); }
+}
+async function deleteCourier(uid) {
+  const c = couriers[uid]; if (!c) return;
+  const act = Object.values(orders).filter(o => isActive(o) && o.courierId === uid);
+  const ok = await confirmBox(`${c.name || "Kurye"} listeden kaldırılsın mı?${act.length ? ` Üzerindeki ${act.length} paket havuza aktarılacak.` : ""} Giriş hesabı Firebase'de kalır; tamamen silmek için Firebase konsolunu kullanın.`, { title: "Kuryeyi kaldır", okText: "Kaldır", danger: true });
+  if (!ok) return;
+  const ups = { [`couriers/${uid}`]: null }; const now = Date.now();
+  for (const o of act) { markSelf(o.id); Object.assign(ups, { [`orders/${o.id}/courierId`]: null, [`orders/${o.id}/courierName`]: null, [`orders/${o.id}/assignedAt`]: null, [`orders/${o.id}/pickedAt`]: null, [`orders/${o.id}/status`]: "kurye_bekliyor", [`orders/${o.id}/updatedAt`]: now }); }
+  try { await commit(update(dref(), ups)); toast("Kurye kaldırıldı."); } catch (e) { console.error(e); toast("Kaldırılamadı.", "err"); }
+}
+
+<!-- BÖLÜM kod-ekran -->
+/* =========================================================
+   KURYE EKRANLARI
+   ========================================================= */
+function renderPool() {
+  document.querySelectorAll(".courier-banner").forEach(b => b.innerHTML = courierProblemHTML());
+  const list = Object.values(orders).filter(isPool).sort((a, b) => num(a.createdAt) - num(b.createdAt));
+  const mine = Object.values(orders).filter(o => isActive(o) && o.courierId === myUid()).length;
+  $("poolSub").textContent = list.length ? `${list.length} paket kurye bekliyor${mine ? `, sizde ${mine} paket var` : ""}. En eski paket en üstte.` : "Almak istediğiniz paketi üstünüze alın.";
+  $("poolList").innerHTML = list.length ? list.map(o => ticketHTML(o, "pool")).join("") : (ordersError ? "" : `<div class="panel empty"><b>Havuz boş</b>Yeni paket geldiğinde sesli uyarı alırsınız.</div>`);
+}
+function renderMine() {
+  document.querySelectorAll(".courier-banner").forEach(b => b.innerHTML = courierProblemHTML());
+  const list = Object.values(orders).filter(o => isActive(o) && o.courierId === myUid()).sort((a, b) => (a.status === "yolda" ? 0 : 1) - (b.status === "yolda" ? 0 : 1) || num(a.createdAt) - num(b.createdAt));
+  const waiting = list.filter(o => o.status === "kurye_bekliyor").length;
+  const cash = list.filter(o => o.payment === "Nakit").reduce((s, o) => s + num(o.total), 0);
+  $("mineSub").textContent = list.length ? `${list.length} paket${cash ? `, tahsil edilecek nakit ${money(cash)}` : ""}. İstemediğiniz paketi havuza bırakabilirsiniz.` : "Üzerinizde paket yok.";
+  $("mineActions").innerHTML = waiting > 1 ? `<button type="button" class="btn btn-primary" data-act="bulk-road">🛵 ${waiting} paketle yola çıktım</button>` : "";
+  $("mineList").innerHTML = list.length ? list.map(o => ticketHTML(o, "mine")).join("") : (ordersError ? "" : `<div class="panel empty"><b>Üzerinizde paket yok</b>Havuzdan paket alın.<div style="margin-top:12px"><button type="button" class="btn btn-primary" data-act="nav" data-nav="pool">Havuza git</button></div></div>`);
+}
+function renderCDone() {
+  const mine = Object.values(orders).filter(o => o.courierId === myUid());
+  const done = mine.filter(o => o.status === "teslim_edildi").sort((a, b) => num(b.deliveredAt) - num(a.deliveredAt));
+  const s = summarize(done);
+  const notif = !("Notification" in window) ? "Desteklenmiyor" : Notification.permission === "granted" ? "Açık" : Notification.permission === "denied" ? "Engelli" : "Kapalı";
+  $("cdoneBody").innerHTML = `${courierProblemHTML()}
+    <div class="tiles">
+      <div class="tile hero"><small>Kasaya teslim edilecek nakit</small><strong>${esc(money(s.groups.cash))}</strong><span>${done.filter(o => o.payment === "Nakit").length} nakit sipariş</span></div>
+      <div class="tile"><small>Teslim edilen</small><strong>${s.deliveredCount}</strong><span>${esc(money(s.revenue))} toplam${s.types.masa.count ? ` · ${s.types.masa.count} masa` : ""}</span></div>
+      <div class="tile"><small>Kredi kartı</small><strong>${esc(money(s.groups.card))}</strong></div>
+      <div class="tile"><small>Yemek kartları</small><strong>${esc(money(s.groups.meal))}</strong></div>
+    </div>
+    <div class="panel"><div class="panel-head"><h3>Ödeme dökümü</h3><span class="muted small">Ort. teslim: ${s.avgMins ? durText(s.avgMins) : "–"}</span></div>${payBarsHTML(s)}</div>
+    <div class="panel"><div class="panel-head"><h3>Bu telefon</h3></div>
+      <div class="switch-row"><div><b>Sesler</b><small>Dosyası yüklenmiş olaylar çalar, diğerleri sessizdir</small></div><button type="button" class="so-toggle ${soundOn ? "" : "off"}" data-act="sound-toggle">${soundOn ? "Açık" : "Kapalı"}</button></div>
+      <div class="switch-row"><div><b>Titreşim</b><small>Havuza paket gelince ve size paket verilince</small></div><button type="button" class="so-toggle ${vibrateOn ? "" : "off"}" data-act="vibrate-toggle">${vibrateOn ? "Açık" : "Kapalı"}</button></div>
+      <div class="switch-row"><div><b>Ekran bildirimleri</b><small>Uygulama arka plandayken uyarı</small></div><button type="button" class="so-toggle ${notif === "Açık" ? "" : "off"}" data-act="notif">${notif}</button></div>
+      <div class="switch-row"><div><b>Ekran açık kalsın</b><small>Telefon kendiliğinden kararmaz</small></div><button type="button" class="so-toggle ${wantWake ? "" : "off"}" data-act="wakelock">${wantWake ? "Açık" : "Kapalı"}</button></div>
+      <div class="switch-row"><div><b>Kurye kimliğim</b><small style="word-break:break-all">${esc(myUid())}</small></div><button type="button" class="btn btn-ghost btn-sm" data-act="copy" data-text="${esc(myUid())}">Kopyala</button></div>
+    </div>
+    <div class="panel"><div class="panel-head"><h3>Teslim ettiklerim (${done.length})</h3></div><div class="tickets">${done.length ? done.map(o => ticketHTML(o, "done")).join("") : `<div class="empty">Henüz teslim ettiğiniz paket yok.</div>`}</div></div>
+    <div class="panel"><div class="panel-head"><h3>Sesler</h3><button type="button" class="btn btn-ghost btn-sm" data-act="sfx-rescan">↻ Yeniden tara</button></div>
+      <p class="small muted" style="margin:0 0 4px">Uygulamayı açtıktan sonra ekrana bir kez dokunun; tarayıcı dokunuş olmadan ses çaldırmaz. ▶ ile sesleri deneyebilirsiniz.</p>
+      <div data-sfx-list="kurye">${sfxListHTML(["kurye"])}</div>
+    </div>`;
+}
+

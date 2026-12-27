@@ -1,0 +1,54 @@
+<!-- PARÇA ferojet-ayarlar: FeroJet: ayarlar. -->
+<!-- BÖLÜM kod -->
+/* =========================================================
+   AYARLAR
+   ========================================================= */
+function renderSettings() {
+  const s = settings.shop, r = settings.receipt;
+  $("settingsBody").innerHTML = `
+    <div class="panel"><div class="panel-head"><h3>İşletme bilgileri</h3></div>
+      <div class="field"><label for="setName">Fiş başlığı</label><input id="setName" class="control" maxlength="40" value="${esc(s.name)}"></div>
+      <div class="field"><label for="setPhone">Telefon</label><input id="setPhone" class="control" inputmode="tel" maxlength="30" value="${esc(s.phone)}"></div>
+      <div class="field"><label for="setAddr">Adres</label><input id="setAddr" class="control" maxlength="120" value="${esc(s.address)}"></div>
+      <div class="field-row"><div class="field mb0"><label for="setCity">Şehir (il)</label><input id="setCity" class="control" maxlength="40" value="${esc(s.city)}" placeholder="İstanbul"></div>
+        <div class="field mb0"><label for="setDistrict">Varsayılan ilçe</label><input id="setDistrict" class="control" maxlength="40" list="dlIlce" autocomplete="off" value="${esc(s.district)}" placeholder="Örn. Bahçelievler"></div></div>
+      <p class="hint" style="margin:5px 0 12px">Siparişte ilçe boş bırakılırsa bu ilçe kullanılır. Kuryenin yol tarifine ilçe ve il eklenir, böylece adres başka şehirde açılmaz.</p>
+      <div class="field mb0"><label for="setFooter">Fiş alt yazısı</label><input id="setFooter" class="control" maxlength="120" value="${esc(s.footer)}"></div>
+    </div>
+    <div class="panel"><div class="panel-head"><h3>Fiş yazıcısı</h3><button type="button" class="btn btn-ghost btn-sm" data-act="test-print">🖨 Test fişi</button></div>
+      <div class="field"><span class="lbl">Kağıt genişliği</span><div class="seg" id="setWidth"><button type="button" class="${num(r.width) !== 58 ? "on" : ""}" data-act="set-width" data-w="80">80 mm</button><button type="button" class="${num(r.width) === 58 ? "on" : ""}" data-act="set-width" data-w="58">58 mm</button></div></div>
+      <div class="field"><label for="setCopies">Müşteri fişi adedi</label><select id="setCopies" class="control">${[1, 2, 3].map(n => `<option value="${n}" ${num(r.copies) === n ? "selected" : ""}>${n} adet</option>`).join("")}</select></div>
+      <label class="check"><input type="checkbox" id="setKitchen" ${r.kitchen ? "checked" : ""}> Ayrıca mutfak fişi yazdır (fiyatsız, büyük yazı)</label>
+      <label class="check"><input type="checkbox" id="setBig" ${r.big ? "checked" : ""}> Büyük yazı tipi</label>
+      <ul class="tips">
+        <li>Fiş yüksekliği artık içeriğe göre ölçülüyor; yazıcı fiş bitince durur ve keser.</li>
+        <li>Chrome yazdırma penceresinde <b>Kenar boşlukları: Yok</b>, <b>Ölçek: Varsayılan</b>, <b>Üstbilgi ve altbilgi: kapalı</b> olsun.</li>
+        <li>Windows yazıcı tercihlerinde kağıt “80 × 297 mm” yerine yazıcının rulo boyutu (ör. “80 mm × Receipt” veya “80 × 3276 mm”) seçili olsun, kesme ayarı “belge sonunda” olsun.</li>
+        <li>Pencere açılmadan yazdırmak için Chrome kısayoluna <code>--kiosk-printing</code> ekleyin.</li>
+      </ul>
+    </div>
+    <div class="panel"><div class="panel-head"><h3>Bu cihaz</h3></div>
+      <div class="switch-row"><div><b>Sesler</b><small>“sesler” klasöründe dosyası olan olaylar çalar, diğerleri sessizdir</small></div><button type="button" class="so-toggle ${soundOn ? "" : "off"}" data-act="sound-toggle">${soundOn ? "Açık" : "Kapalı"}</button></div>
+      <div class="switch-row"><div><b>Sipariş onayında fiş yazdır</b><small>Varsayılan tercih</small></div><button type="button" class="so-toggle ${lsGet("hp_printOnCreate", true) ? "" : "off"}" data-act="print-default">${lsGet("hp_printOnCreate", true) ? "Açık" : "Kapalı"}</button></div>
+    </div>
+    <div class="panel" style="grid-column:1/-1"><div class="panel-head"><h3>Ses dosyaları</h3><button type="button" class="btn btn-ghost btn-sm" data-act="sfx-rescan">↻ Yeniden tara</button></div>
+      <p class="small muted" style="margin:0 0 4px">index.html'in bulunduğu yere <b>sesler</b> adında bir klasör açın ve istediğiniz sesleri aşağıdaki adlarla mp3 olarak koyun. Dosyası olmayan olay sessiz kalır. Dosya adına dokunarak kopyalayabilirsiniz. Kısa sesler (1–3 saniye) önerilir; yeni bir ses çalınca önceki susar.</p>
+      <div data-sfx-list="kasa,kurye"></div>
+    </div>
+    <div class="panel"><div class="panel-head"><h3>Veri temizliği</h3></div>
+      <p class="small muted" style="margin:0 0 12px">Deneme amaçlı girilen gün sonlarını, siparişleri ve müşterileri kalıcı olarak siler. Neyin silineceğini bir sonraki ekranda seçersiniz.</p>
+      <button type="button" class="btn btn-danger" data-act="data-clean">🗑 Test verilerini temizle</button>
+    </div>`;
+  settingsDirty = false;
+  renderSfxLists();
+  loadSounds(["kurye"]);
+}
+async function saveSettings() {
+  if (!$("setName")) return;
+  const shop = { name: $("setName").value.trim() || RESTAURANT.name, phone: $("setPhone").value.trim(), address: $("setAddr").value.trim(), city: tidy($("setCity").value, 40) || DEFAULT_SETTINGS.shop.city, district: tidy($("setDistrict").value, 40), footer: $("setFooter").value.trim() };
+  const width = $("setWidth").querySelector(".on")?.dataset.w === "58" ? 58 : 80;
+  const receipt = { width, copies: num($("setCopies").value) || 1, kitchen: $("setKitchen").checked, big: $("setBig").checked };
+  try { await commit(update(dref("settings"), { shop, receipt })); settings.shop = shop; settings.receipt = receipt; settingsDirty = false; toast("Ayarlar kaydedildi.", "ok"); }
+  catch (e) { console.error(e); toast("Ayarlar kaydedilemedi.", "err"); }
+}
+

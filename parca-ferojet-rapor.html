@@ -1,0 +1,131 @@
+<!-- PARÇA ferojet-rapor: FeroJet: günlük rapor ve gün sonu. -->
+<!-- BÖLÜM kod -->
+function typeSplitHTML(s) {
+  const t = s.types || typeTotals(s.delivered);
+  const sum = t.paket.amount + t.masa.amount;
+  const pp = sum > 0 ? Math.round(t.paket.amount / sum * 100) : 0, pm = sum > 0 ? 100 - pp : 0;
+  const box = (k, pct) => {
+    const v = t[k], info = ORDER_TYPES[k];
+    return `<div class="ts ts-${k}"><span class="ts-ic" aria-hidden="true">${info.icon}</span><div class="ts-main"><small>${esc(info.label)}</small><b>${esc(money(v.amount))}</b><span>${v.count} sipariş${v.count ? ` · ort. ${esc(money(Math.round(v.amount / v.count)))}` : ""}</span></div><span class="ts-share">%${pct}</span></div>`;
+  };
+  return `<div class="type-split">${box("paket", pp)}${box("masa", pm)}</div>
+    ${sum > 0 ? `<div class="ts-bar" aria-hidden="true"><span style="width:${(t.paket.amount / sum * 100).toFixed(1)}%;background:var(--brand)"></span><span style="width:${(t.masa.amount / sum * 100).toFixed(1)}%;background:var(--masa)"></span></div>` : ""}`;
+}
+function courierTableHTML(s) {
+  const rows = Object.values(s.cour).sort((a, b) => b.amount - a.amount);
+  if (!rows.length) return `<div class="empty">Henüz teslim edilmiş sipariş yok.</div>`;
+  return `<table class="tbl"><thead><tr><th>Kurye</th><th class="num">Paket</th><th class="num">Tutar</th><th class="num">Nakit</th><th class="num">Kart</th><th class="num">Yemek kartı</th><th class="num">Ort. süre</th></tr></thead><tbody>${rows.map(c => `<tr><td><b>${esc(c.name)}</b></td><td class="num">${c.count}</td><td class="num"><b>${esc(money(c.amount))}</b></td><td class="num">${esc(money(c.cash))}</td><td class="num">${esc(money(c.card))}</td><td class="num">${esc(money(c.meal))}</td><td class="num">${c.minsN ? durText(c.mins / c.minsN) : "–"}</td></tr>`).join("")}</tbody></table>`;
+}
+function productsHTML(s, limit = 10) {
+  const rows = Object.values(s.prod).sort((a, b) => b.qty - a.qty || b.amount - a.amount).slice(0, limit);
+  if (!rows.length) return `<div class="empty">Henüz satış yok.</div>`;
+  const max = Math.max(1, ...rows.map(r => r.qty));
+  return `<div class="bars">${rows.map(r => `<div class="bar-row" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 84px"><b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(r.name)}">${esc(r.name)}</b><div class="bar-track"><div class="bar-fill" style="width:${(r.qty / max * 100).toFixed(1)}%"></div></div><div class="bar-val">${r.qty} adet<small>${esc(money(r.amount))}</small></div></div>`).join("")}</div>`;
+}
+function tilesHTML(s, archive = false) {
+  return `<div class="tile hero"><small>Ciro</small><strong>${esc(money(s.revenue))}</strong><span>${s.deliveredCount} teslim edilen sipariş</span></div>
+    <div class="tile"><small>Ortalama sepet</small><strong>${esc(money(Math.round(s.avgBasket)))}</strong><span>teslim edilenlere göre</span></div>
+    <div class="tile"><small>Ortalama teslim süresi</small><strong>${s.avgMins ? durText(s.avgMins) : "–"}</strong><span>siparişten kapıya</span></div>
+    ${archive ? "" : `<div class="tile"><small>Aktif sipariş</small><strong>${s.act.length}</strong><span>${esc(money(s.activeAmount))} bekliyor</span></div>`}
+    <div class="tile"><small>Yemek kartları</small><strong>${esc(money(s.groups.meal))}</strong><span>Multinet, Pluxxe, Edenred, Setcard, Metropol</span></div>
+    <div class="tile"><small>İptal</small><strong>${s.cancelledCount}</strong><span>${esc(money(s.cancelledAmount))}</span></div>`;
+}
+function renderReports() {
+  const s = summarize(Object.values(orders));
+  $("reportTiles").innerHTML = tilesHTML(s);
+  $("reportTypes").innerHTML = typeSplitHTML(s);
+  $("reportPay").innerHTML = payBarsHTML(s);
+  $("reportProducts").innerHTML = productsHTML(s);
+  $("reportCouriers").innerHTML = courierTableHTML(s);
+}
+function closeDay() {
+  const all = Object.values(orders);
+  const finished = all.filter(o => o.status === "teslim_edildi" || o.status === "iptal");
+  const act = all.filter(isActive);
+  if (!finished.length) return toast("Kapatılacak tamamlanmış sipariş yok.", "warn");
+  const s = summarize(finished);
+  openModal({ title: "Gün sonunu kapat", saveText: "Gün sonunu kapat", saveClass: "btn-danger-solid",
+    body: `<p class="confirm-text">Teslim edilen ve iptal edilen <b>${finished.length}</b> sipariş arşive taşınacak. Sipariş numarası her sabah 06:00'da kendiliğinden 1'den başlar.</p>
+      <div class="card-stats" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><small>Ciro</small><b>${esc(money(s.revenue))}</b></div><div><small>Nakit</small><b>${esc(money(s.groups.cash))}</b></div><div><small>Yemek kartı</small><b>${esc(money(s.groups.meal))}</b></div></div>
+      <div class="muted small">🛵 Paket servis: ${s.types.paket.count} sipariş, ${esc(money(s.types.paket.amount))} · 🍽️ Masa: ${s.types.masa.count} sipariş, ${esc(money(s.types.masa.amount))}</div>
+      ${act.length ? `<div class="banner warn" style="margin:0">${act.length} aktif sipariş (havuzda, kuryede veya yolda) silinmez, yeni güne aktarılır.</div>` : ""}
+      <label class="check"><input type="checkbox" id="eodPrint" checked> Z raporu fişini yazdır</label>`,
+    onSave: async () => {
+      const doPrint = $("eodPrint").checked;
+      const now = Date.now(), d = new Date(now);
+      const archived = {}; finished.forEach(o => { archived[safeKey(o.id)] = clean(o); });
+      const rec = { timestamp: now, dateString: d.toLocaleDateString("tr-TR") + " " + d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }),
+        totalRevenue: s.revenue, totalOrders: s.deliveredCount, cancelledCount: s.cancelledCount, allOrderCount: finished.length,
+        byPayment: s.pay, byGroup: s.groups, byCourier: s.cour, archivedOrders: archived };
+      const ups = { [`endOfDays/${now}`]: clean(rec) };
+      finished.forEach(o => { ups[`orders/${o.id}`] = null; });
+      await commit(update(dref(), ups), "Gün sonu kaydedilemedi!");
+      if (doPrint) printSlips([reportReceipt(s, "GÜN SONU (Z) RAPORU", rec.dateString)], "Z raporu");
+      playSfx("kasa-gun-sonu"); toast("✓ Gün sonu arşivlendi. Yeni gün başladı.", "ok");
+      showPage("eod"); return true;
+    } });
+}
+function renderEOD() {
+  const list = Object.entries(eods).filter(([, e]) => e).sort((a, b) => num(b[1].timestamp || b[0]) - num(a[1].timestamp || a[0]));
+  $("eodCleanBtn").classList.toggle("hidden", !list.length);
+  $("eodList").innerHTML = list.length ? list.map(([k, e]) => {
+    const g = e.byGroup || summarize(Object.values(e.archivedOrders || {})).groups;
+    const tt = e.archivedOrders ? typeTotals(Object.values(e.archivedOrders)) : null;
+    return `<article class="card"><div class="card-top"><div><div class="card-title">📅 ${esc(e.dateString || fmtDateTime(e.timestamp || k))}</div><div class="card-sub">${num(e.totalOrders)} teslim · ${num(e.cancelledCount)} iptal</div></div><div style="text-align:right"><div style="font-size:22px;font-weight:900;letter-spacing:-.5px">${esc(money(e.totalRevenue))}</div></div></div>
+      <div class="card-stats" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><small>Nakit</small><b>${esc(money(g.cash))}</b></div><div><small>Kart</small><b>${esc(money(g.card))}</b></div><div><small>Yemek kartı</small><b>${esc(money(g.meal))}</b></div></div>
+      ${tt ? `<div class="muted small">🛵 Paket: ${tt.paket.count} sipariş, ${esc(money(tt.paket.amount))} · 🍽️ Masa: ${tt.masa.count} sipariş, ${esc(money(tt.masa.amount))}</div>` : ""}
+      <div class="card-actions"><button type="button" class="btn btn-ghost btn-sm" data-act="eod-detail" data-key="${esc(k)}">Detayları gör</button><button type="button" class="btn btn-ghost btn-sm" data-act="eod-print" data-key="${esc(k)}">🖨 Z raporu</button><button type="button" class="btn btn-danger btn-sm" data-act="eod-del" data-key="${esc(k)}">Sil</button></div></article>`;
+  }).join("") : `<div class="empty"><b>Arşiv boş</b>Günlük rapor ekranından gün sonunu kapattığınızda burada listelenir.</div>`;
+}
+function openEodDetail(key) {
+  const e = eods[key]; if (!e) return;
+  const list = Object.values(e.archivedOrders || {}).filter(Boolean).map(o => ({ ...o }));
+  const s = summarize(list);
+  const rows = list.sort((a, b) => num(b.createdAt) - num(a.createdAt)).map(o => { const st = stateOf(o); return `<button type="button" class="h-row" data-act="detail" data-id="${esc(o.id)}"><span class="h-no">${esc(orderNoText(o))}</span><span class="h-time">${fmtTime(o.createdAt)}</span>${histCustHTML(o, false)}<span class="h-courier">${esc(o.courierName || "–")}</span><span class="h-pay">${esc(o.payment || "–")}</span><span class="h-amt">${esc(money(o.total))}</span><span class="h-st"><span class="pill st-${st}">${esc(STATE[st].label)}</span></span></button>`; }).join("");
+  openModal({ title: `Gün sonu · ${e.dateString || fmtDateTime(e.timestamp)}`, wide: true,
+    body: `<div class="tiles" style="grid-template-columns:repeat(3,minmax(0,1fr));margin:0">${tilesHTML(s, true)}</div>
+      <div class="det-sec"><h4>Sipariş türleri</h4>${typeSplitHTML(s)}</div>
+      <div class="det-sec"><h4>Ödeme yöntemleri</h4>${payBarsHTML(s)}</div>
+      <div class="det-sec"><h4>Kuryeler</h4><div class="tbl-wrap">${courierTableHTML(s)}</div></div>
+      <div class="det-sec"><h4>En çok satanlar</h4>${productsHTML(s, 8)}</div>
+      <div class="det-sec"><h4>Siparişler (${list.length})</h4><div class="h-list">${rows || '<div class="empty">Kayıt yok.</div>'}</div></div>` });
+}
+function printEod(key) { const e = eods[key]; if (!e) return; printSlips([reportReceipt(summarize(Object.values(e.archivedOrders || {})), "GÜN SONU (Z) RAPORU", e.dateString || fmtDateTime(e.timestamp))], "Z raporu"); }
+function printX() { printSlips([reportReceipt(summarize(Object.values(orders)), "ARA RAPOR (X)", fmtDateTime(Date.now()))], "X raporu"); }
+
+/* ---------- Gün sonu ve test verisi silme ---------- */
+async function deleteEod(key) {
+  const rec = eods[key]; if (!rec) return;
+  const n = Object.keys(rec.archivedOrders || {}).length;
+  const ok = await confirmBox(`${rec.dateString || fmtDateTime(rec.timestamp || key)} gün sonu kaydı${n ? ` ve içindeki ${n} sipariş` : ""} kalıcı olarak silinsin mi? Bu işlem geri alınamaz.`, { title: "Gün sonu kaydını sil", okText: "Kalıcı olarak sil", danger: true });
+  if (!ok) return;
+  try { await commit(remove(dref(`endOfDays/${key}`)), "Silme işlemi sunucuya gönderilemedi!"); toast("Gün sonu kaydı silindi.", "ok"); }
+  catch (err) { console.error(err); toast(isPerm(err) ? "Silme izni yok. Firebase kurallarında yöneticiye “endOfDays” yazma izni verin." : "Kayıt silinemedi.", "err"); }
+}
+function openDataClean() {
+  const eodN = Object.values(eods).filter(Boolean).length;
+  const all = Object.values(orders), actN = all.filter(isActive).length;
+  const custN = Object.values(customers).filter(Boolean).length;
+  if (!eodN && !all.length && !custN) return toast("Silinecek kayıt yok.", "warn");
+  openModal({ title: "Test verilerini temizle", saveText: "Seçilenleri kalıcı olarak sil", saveClass: "btn-danger-solid",
+    body: `<div class="banner err" style="margin:0">Seçtiğiniz kayıtlar <b>kalıcı olarak</b> silinir, geri alınamaz. Menü, fiyatlar, kuryeler ve ayarlar etkilenmez.</div>
+      <label class="check"><input type="checkbox" id="dcEod" ${eodN ? "checked" : "disabled"}> Gün sonu arşivi <span class="muted">(${eodN} gün, içindeki siparişlerle birlikte)</span></label>
+      <label class="check"><input type="checkbox" id="dcOrders" ${all.length ? "" : "disabled"}> Şu anki siparişler <span class="muted">(${all.length} sipariş${actN ? `, ${actN} tanesi havuzda / kuryede / yolda` : ""})</span></label>
+      <label class="check"><input type="checkbox" id="dcCust" ${custN ? "" : "disabled"}> Müşteri rehberi <span class="muted">(${custN} müşteri)</span></label>
+      <p class="hint" style="margin:0">Şu anki siparişleri silerseniz sipariş numarası da yeniden başlar. Gerçek müşterileriniz kayıtlıysa müşteri rehberini işaretlemeyin.</p>
+      <div class="field mb0"><label for="dcConfirm">Onaylamak için <b>SİL</b> yazın</label><input id="dcConfirm" class="control" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="SİL"></div>`,
+    onSave: async () => {
+      const doEod = $("dcEod").checked, doOrders = $("dcOrders").checked, doCust = $("dcCust").checked;
+      if (!doEod && !doOrders && !doCust) { toast("Silinecek en az bir şey seçin.", "err"); return false; }
+      if (fold($("dcConfirm").value) !== "sil") { $("dcConfirm").classList.add("invalid"); toast("Onaylamak için kutuya SİL yazın.", "err"); $("dcConfirm").focus(); return false; }
+      const ups = {}, now = Date.now(), parts = [];
+      if (doEod) { const keys = Object.keys(eods); keys.forEach(k => { ups[`endOfDays/${k}`] = null; }); parts.push(`${keys.length} gün sonu`); }
+      if (doOrders) { const keys = Object.keys(orders); keys.forEach(k => { ups[`orders/${k}`] = null; }); ups["settings/orderCounter"] = { n: 0, resetAt: now }; parts.push(`${keys.length} sipariş`); }
+      if (doCust) { const keys = Object.keys(customers); keys.forEach(k => { ups[`customers/${k}`] = null; }); parts.push(`${keys.length} müşteri`); }
+      try { await commit(update(dref(), ups), "Silme işlemi sunucuya gönderilemedi!"); }
+      catch (err) { console.error(err); toast(isPerm(err) ? "Silme izni yok. Firebase kurallarında yöneticiye yazma izni verin." : "Silme işlemi tamamlanamadı.", "err"); return false; }
+      if (doOrders) lateAlerted.clear();
+      toast(`✓ Silindi: ${parts.join(", ")}.`, "ok"); return true;
+    } });
+}
+

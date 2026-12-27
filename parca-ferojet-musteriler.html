@@ -1,0 +1,67 @@
+<!-- PARÇA ferojet-musteriler: FeroJet: müşteri rehberi. -->
+<!-- BÖLÜM kod -->
+/* =========================================================
+   MÜŞTERİLER
+   ========================================================= */
+function renderCustomers() {
+  const q = fold($("customerSearch").value);
+  const list = Object.entries(customers).filter(([k, c]) => c && (!q || [c.name, c.phone, k, recAddrText(c), c.addressNote].some(v => fold(v).includes(q)) || nationalPhone(c.phone || k).includes(digits(q) || "@@")))
+    .sort((a, b) => num(b[1].lastOrderAt || b[1].updatedAt) - num(a[1].lastOrderAt || a[1].updatedAt));
+  $("customerCount").textContent = `${list.length} müşteri`;
+  const shown = list.slice(0, 200);
+  $("customerList").innerHTML = shown.length ? shown.map(([k, c]) => `<article class="card">
+      <div class="card-top"><div style="min-width:0"><div class="card-title">${esc(c.name || "İsimsiz müşteri")}</div><div class="card-sub">📞 ${esc(c.phone || k)}</div></div>${num(c.orderCount) >= 10 ? `<span class="pill st-done">Sadık müşteri</span>` : ""}</div>
+      <div class="card-meta">📍 ${esc(recAddrText(c) || "Adres kayıtlı değil")}${!normAddr(c.addr) && c.address ? ` <span class="pill st-pool" title="Düzenle ile alanlara ayırabilirsiniz">eski biçim</span>` : ""}${c.addressNote ? `<br><span class="muted">${esc(c.addressNote)}</span>` : ""}</div>
+      ${c.note ? `<div class="t-note">⚠ ${esc(c.note)}</div>` : ""}
+      <div class="card-stats" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><small>Sipariş</small><b>${num(c.orderCount)}</b></div><div><small>Toplam</small><b>${esc(money(c.totalSpent))}</b></div><div><small>Son sipariş</small><b style="font-size:12.5px">${esc(c.lastOrderAt ? agoText(c.lastOrderAt) : "–")}</b></div></div>
+      <div class="card-actions"><button type="button" class="btn btn-primary btn-sm" data-act="cust-order" data-key="${esc(k)}">Siparişe aktar</button>${digits(c.phone || k) ? `<a class="btn btn-ghost btn-sm" href="tel:${esc(digits(c.phone || k))}">📞 Ara</a>` : ""}<button type="button" class="btn btn-ghost btn-sm" data-act="cust-edit" data-key="${esc(k)}">Düzenle</button><button type="button" class="btn btn-danger btn-sm" data-act="cust-del" data-key="${esc(k)}">Sil</button></div>
+    </article>`).join("") + (list.length > 200 ? `<div class="empty">İlk 200 müşteri gösteriliyor. Aramayı daraltın.</div>` : "")
+    : `<div class="empty"><b>Müşteri bulunamadı</b>“Yeni müşteri ekle” ile ekleyin ya da ilk siparişte otomatik kaydedilsin.</div>`;
+}
+function openCustomerModal(key) {
+  const c = key ? customers[key] : null;
+  const r = c ? recordAddr(c) : { addr: null, tarif: "", legacy: "" };
+  openModal({ title: c ? "Müşteriyi düzenle" : "Yeni müşteri",
+    body: `<div class="field-row"><div class="field mb0"><label for="mcName">Ad soyad</label><input id="mcName" class="control" maxlength="100" value="${esc(c?.name || "")}"></div>
+      <div class="field mb0"><label for="mcPhone">Telefon</label><input id="mcPhone" class="control" inputmode="tel" maxlength="30" value="${esc(c?.phone || key || "")}"></div></div>
+      <div class="addr-box mb0"><div class="addr-head"><span class="lbl">Adres</span><span class="opt">Hepsi isteğe bağlı</span></div>
+        ${r.legacy ? `<div class="addr-legacy">Eski kayıt: “${esc(r.legacy)}”. Alanlara ayrıldı; kontrol edip kaydedin.</div>` : ""}
+        <div class="addr-grid">${addrFieldsHTML("mc", r.addr, r.tarif)}</div></div>
+      <div class="field mb0"><label for="mcNote">Müşteri notu (yalnızca kasada görünür)</label><input id="mcNote" class="control" maxlength="160" value="${esc(c?.note || "")}" placeholder="Örn. ödemeyi hep kartla yapar, köpek var"></div>`,
+    onSave: async () => {
+      const name = $("mcName").value.trim(), phone = $("mcPhone").value.trim();
+      if (!name || !phone) { toast("Ad soyad ve telefon zorunlu. Adres boş bırakılabilir.", "err"); return false; }
+      const newKey = (key && nationalPhone(customers[key]?.phone || key) === nationalPhone(phone)) ? key : (findCustomerKey(phone) || digits(phone));
+      if (newKey.length < 7) { toast("Geçerli bir telefon girin.", "err"); return false; }
+      if (newKey !== key && customers[newKey] && key) { toast("Bu telefon başka bir müşteriye kayıtlı.", "err"); return false; }
+      const addr = finalizeAddr(readAddrForm("mc")), tarif = tidy($("mcTarif").value, 160), note = $("mcNote").value.trim();
+      const rec = { ...(c || {}), ...(customers[newKey] || {}), name, phone, updatedAt: Date.now() };
+      if (addr) { rec.addr = addr; rec.address = addrLine(addr); } else { delete rec.addr; delete rec.address; }
+      if (tarif) rec.addressNote = tarif; else delete rec.addressNote;
+      if (note) rec.note = note; else delete rec.note;
+      const ups = { [`customers/${newKey}`]: clean(rec) };
+      if (key && key !== newKey) ups[`customers/${key}`] = null;
+      try { await commit(update(dref(), ups)); }
+      catch (e) {
+        if (!isPerm(e) || !addr) throw e;
+        delete ups[`customers/${newKey}`].addr;   // kurallar ayrı adres alanını kabul etmezse tek satır kaydedilir
+        await commit(update(dref(), ups));
+      }
+      toast(c ? "Müşteri güncellendi." : "Müşteri rehbere eklendi.", "ok"); return true;
+    } });
+}
+async function deleteCustomer(key) {
+  const c = customers[key]; if (!c) return;
+  if (!(await confirmBox(`${c.name || key} rehberden silinsin mi? Geçmiş siparişler etkilenmez.`, { title: "Müşteriyi sil", okText: "Sil", danger: true }))) return;
+  try { await commit(remove(dref(`customers/${key}`))); toast("Müşteri silindi."); } catch (e) { console.error(e); toast("Müşteri silinemedi.", "err"); }
+}
+function customerToOrder(key) {
+  const c = customers[key]; if (!c) return;
+  setPosType("paket", { focus: false });   // rehberden gelen müşteri her zaman paket servis
+  showPage("new");
+  $("custPhone").value = c.phone || key; $("custName").value = c.name || "";
+  const r = recordAddr(c); writeAddrForm("a", r.addr, r.tarif);
+  updateCustInfo(); updateAddrPreview(); saveDraft();
+  toast(`${c.name || "Müşteri"} sipariş ekranına aktarıldı.${r.legacy ? " Eski biçimdeki adres alanlara ayrıldı, kontrol edin." : ""}`, r.legacy ? "warn" : "");
+}
+

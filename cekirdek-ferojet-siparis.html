@@ -1,0 +1,665 @@
+<!-- PARÇA ferojet-siparis: FeroJet: yeni sipariş, sipariş kartı, canlı pano, geçmiş. -->
+<!-- BÖLÜM kod -->
+/* =========================================================
+   POS: KATALOG
+   ========================================================= */
+function renderPOS() { renderPosType(); renderCategories(); renderCatalog(); renderPayGrid(); renderNoteTags(); renderCourierSelect(); renderCart(); updateCustInfo(); }
+function renderCategories() {
+  const cats = ["Tümü", ...orderedCats()];
+  const total = Object.values(catalog).reduce((n, l) => n + (l || []).length, 0);
+  $("categories").innerHTML = cats.map(c => `<button type="button" class="chip ${c === selectedCat ? "on" : ""}" data-act="cat" data-cat="${esc(c)}" aria-pressed="${c === selectedCat}">${esc(c)}<small>${c === "Tümü" ? total : (catalog[c] || []).length}</small></button>`).join("");
+}
+function cartQty(cat, name) { return cart.filter(i => i.category === cat && i.name === name).reduce((s, i) => s + i.qty, 0); }
+function renderCatalog() {
+  const box = $("catalogList"); const q = fold($("productSearch").value);
+  const cats = orderedCats();
+  if (!cats.length) { box.innerHTML = `<div class="empty"><b>Menü boş</b>Menü ve fiyatlar bölümünden kategori ve ürün ekleyin.</div>`; return; }
+  let html = "";
+  for (const cat of cats) {
+    if (!q && selectedCat !== "Tümü" && cat !== selectedCat) continue;
+    let items = catalog[cat] || [];
+    if (q) items = items.filter(([n]) => fold(n).includes(q) || fold(cat).includes(q));
+    if (!items.length && q) continue;
+    html += `<div class="cat-group"><div class="cat-title">${esc(cat)} <span>${items.length} ürün</span></div><div class="products">${items.length ? items.map(([n, p, so]) => {
+      const qty = cartQty(cat, n);
+      return `<div class="product ${qty ? "in-cart" : ""} ${so ? "sold-out" : ""}" role="button" tabindex="${so ? -1 : 0}" ${so ? 'aria-disabled="true"' : ""} data-act="add" data-category="${esc(cat)}" data-product="${esc(n)}" data-price="${num(p)}" aria-label="${esc(n)}, ${esc(money(p))}${so ? ", tükendi" : ""}">
+        ${qty ? `<span class="p-qty">${qty}</span><button type="button" class="p-dec" data-act="dec" aria-label="${esc(n)} bir azalt">−</button>` : ""}
+        <span class="p-name">${esc(n)}</span>
+        <span class="p-foot"><span class="p-price">${so ? "Tükendi" : esc(money(p))}</span>${so ? "" : '<span class="p-plus" aria-hidden="true">+</span>'}</span>
+      </div>`;
+    }).join("") : `<div class="empty">Bu kategoride ürün yok.</div>`}</div></div>`;
+  }
+  box.innerHTML = html || `<div class="empty"><b>Sonuç yok</b>“${esc($("productSearch").value)}” ile eşleşen ürün bulunamadı.</div>`;
+}
+function addToCart(cat, name, price) {
+  if (!Number.isFinite(price) || price < 0) return toast("Ürün fiyatı geçersiz.", "err");
+  const line = cart.find(i => i.category === cat && i.name === name && !i.note);
+  if (line) line.qty += 1; else cart.push({ name, price, qty: 1, category: cat, note: "" });
+  renderCart(); renderCatalog();
+  const tile = [...document.querySelectorAll('#catalogList [data-act="add"]')].find(t => t.dataset.category === cat && t.dataset.product === name);
+  if (tile) { tile.classList.add("flash"); if (isDesktop() && document.activeElement?.id !== "productSearch") tile.focus({ preventScroll: true }); }
+  vibrate(12); playSfx("kasa-sepete-eklendi");
+}
+function decFromCart(cat, name) {
+  for (let i = cart.length - 1; i >= 0; i--) if (cart[i].category === cat && cart[i].name === name) { cart[i].qty -= 1; if (cart[i].qty <= 0) cart.splice(i, 1); break; }
+  renderCart(); renderCatalog();
+}
+function changeQty(idx, delta) {
+  const it = cart[idx]; if (!it) return;
+  it.qty += delta; if (it.qty <= 0 || delta === -Infinity) cart.splice(idx, 1);
+  renderCart(); renderCatalog();
+}
+function editItemNote(idx) {
+  const it = cart[idx]; if (!it) return;
+  const quick = ["Acılı", "Acısız", "Soğansız", "Bol kaşarlı", "Az pişmiş", "İyi pişmiş", "Kesilmesin"];
+  openModal({ title: `${it.name} için not`, body: `<div class="note-tags">${quick.map(q => `<button type="button" class="tag" data-act="item-note-tag" data-tag="${esc(q)}">${esc(q)}</button>`).join("")}</div><div class="field mb0"><label for="itemNote">Not</label><input id="itemNote" class="control" maxlength="80" value="${esc(it.note)}" placeholder="Örn. acısız"></div><p class="hint">Not fişte ürünün altında yazar. ${it.qty > 1 ? `Bu satırdaki ${it.qty} adedin tamamına uygulanır.` : ""}</p>`,
+    onSave: () => { it.note = $("itemNote").value.trim(); renderCart(); return true; } });
+}
+function cartTotals() {
+  const sub = round2(cart.reduce((s, i) => s + i.price * i.qty, 0));
+  const disc = round2(Math.min(Math.max(num($("discount").value), 0), sub));
+  return { sub, disc, total: round2(Math.max(0, sub - disc)), count: cart.reduce((s, i) => s + i.qty, 0) };
+}
+function renderCart() {
+  const list = $("cartList");
+  list.innerHTML = cart.length ? cart.map((i, idx) => `<div class="cart-row">
+      <div class="cart-main"><div class="cart-name">${esc(i.name)}</div><div class="cart-sub">${esc(money(i.price))}${i.note ? `<span class="cart-note">📝 ${esc(i.note)}</span>` : ""}</div></div>
+      <div class="qty"><button type="button" data-act="qty-dec" data-i="${idx}" aria-label="Azalt">−</button><b>${i.qty}</b><button type="button" data-act="qty-inc" data-i="${idx}" aria-label="Artır">+</button></div>
+      <div class="cart-amt">${esc(money(i.price * i.qty))}</div>
+      <div class="cart-tools"><button type="button" class="link-btn" data-act="item-note" data-i="${idx}">${i.note ? "Notu düzenle" : "Not ekle"}</button><button type="button" class="link-btn danger" data-act="qty-del" data-i="${idx}">Kaldır</button></div>
+    </div>`).join("") : `<div class="empty-cart"><b>Sepet boş</b>Ürünlere dokunarak ekleyin.</div>`;
+  const t = cartTotals();
+  $("cartCount").textContent = t.count ? `${t.count} ürün` : "";
+  $("cartCount").classList.toggle("hidden", !t.count);
+  $("subTotal").textContent = money(t.sub);
+  $("discRow").classList.toggle("hidden", !t.disc);
+  $("discTotal").textContent = "−" + money(t.disc);
+  $("grandTotal").textContent = money(t.total);
+  // nakit para üstü
+  $("cashQuick").innerHTML = t.total > 0 ? cashSuggestions(t.total).map((v, i) => `<button type="button" data-act="cash-quick" data-v="${v}">${i === 0 ? "Tam para" : esc(money(v))}</button>`).join("") : "";
+  const given = num($("cashGiven").value), out = $("changeOut");
+  if (given && t.total) { const d = round2(given - t.total); out.textContent = d >= 0 ? `Para üstü: ${money(d)}` : `Eksik: ${money(-d)}`; out.classList.toggle("bad", d < 0); }
+  else out.textContent = "";
+  const okLabel = posType === "masa" ? "Masa siparişini onayla" : "Siparişi onayla";
+  $("createOrder").textContent = t.count ? `${okLabel} · ${money(t.total)}` : okLabel;
+  updateCartBar(); saveDraft();
+}
+function cashSuggestions(total) {
+  const s = new Set([total]);
+  for (const step of [50, 100, 200, 500, 1000]) { const v = Math.ceil(total / step) * step; if (v > total) s.add(v); }
+  return [...s].sort((a, b) => a - b).slice(0, 5);
+}
+function updateCartBar() {
+  const show = isAdmin && page === "new" && cart.length > 0;
+  $("cartBar").classList.toggle("hidden", !show);
+  document.body.classList.toggle("has-cartbar", show);
+  if (show) { const t = cartTotals(); $("cartBarCount").textContent = `${t.count} ürün · ${payment}`; $("cartBarTotal").textContent = money(t.total); }
+}
+function payGridHTML(selected, act) {
+  return PAYMENTS.map(p => `<button type="button" class="pay-btn ${p.id === selected ? "on" : ""}" data-act="${act}" data-pay="${esc(p.id)}" role="radio" aria-checked="${p.id === selected}" style="--tone:${p.tone}">${p.icon ? `<span class="pay-ic" aria-hidden="true">${p.icon}</span>` : ""}<span>${esc(p.id)}</span></button>`).join("");
+}
+function renderPayGrid() { $("payGrid").innerHTML = payGridHTML(payment, "pay"); $("cashBox").classList.toggle("hidden", payment !== "Nakit"); $("footPay").textContent = payment; }
+function renderNoteTags() { $("noteTags").innerHTML = NOTE_TAGS.map(t => `<button type="button" class="tag" data-act="note-tag" data-tag="${esc(t)}">${esc(t)}</button>`).join(""); }
+function addNoteTag(tag) {
+  const el = $("orderNote"); const cur = el.value.trim();
+  if (fold(cur).includes(fold(tag))) return;
+  el.value = cur ? `${cur}, ${tag}` : tag; saveDraft();
+}
+
+/* ---------- Kurye seçimi ---------- */
+function courierList() {
+  return Object.entries(couriers).filter(([, c]) => c && c.active !== false).map(([uid, c]) => ({ uid, ...c }))
+    .sort((a, b) => (b.online ? 1 : 0) - (a.online ? 1 : 0) || String(a.name || "").localeCompare(String(b.name || ""), "tr"));
+}
+function courierLoad(uid) { return Object.values(orders).filter(o => isActive(o) && o.courierId === uid).length; }
+function courierOptionsHTML(selected = "", short = false) {
+  const list = courierList(); const ids = new Set(list.map(c => c.uid));
+  let html = `<option value="">${short ? "🧺 Havuzda" : "🧺 Havuza gönder"}</option>`;
+  if (selected && !ids.has(selected)) html += `<option value="${esc(selected)}" selected>👤 ${esc(courierNameOf(selected) || "Kayıtsız kurye")}</option>`;
+  html += list.map(c => `<option value="${esc(c.uid)}"${c.uid === selected ? " selected" : ""}>${c.online ? "🟢" : "⚪"} ${esc(c.name || "Kurye")} (${courierLoad(c.uid)} pakette)</option>`).join("");
+  return html;
+}
+function renderCourierSelect() {
+  const sel = $("courier"); if (!sel || !isAdmin) return;
+  const cur = sel.value || pendingCourier;
+  sel.innerHTML = courierOptionsHTML(cur);
+  if (cur && [...sel.options].some(o => o.value === cur)) { sel.value = cur; pendingCourier = ""; }
+  const online = courierList().filter(c => c.online).length;
+  $("courierHint").textContent = online ? `${online} kurye çevrimiçi` : "Çevrimiçi kurye yok";
+}
+
+/* ---------- Sipariş türü: paket servis / masa ---------- */
+// Masa siparişinde telefon ve isim alanları gizlenir, adres isteğe bağlı olur. Seçim bu cihazda hatırlanır.
+function setPosType(t, { focus = true } = {}) {
+  const next = t === "masa" ? "masa" : "paket";
+  const changed = next !== posType;
+  posType = next; lsSet("hp_orderType", posType);
+  renderPosType(); renderCart();
+  if (focus && changed && isDesktop()) (posType === "masa" ? $("productSearch") : $("custPhone")).focus();
+}
+function renderPosType() {
+  const masa = posType === "masa";
+  document.querySelectorAll('#typeSeg [data-act="order-type"]').forEach(b => { const on = b.dataset.type === posType; b.classList.toggle("on", on); b.setAttribute("aria-checked", String(on)); });
+  $("page-new").classList.toggle("is-masa", masa);
+  $("fPhone").classList.toggle("hidden", masa);
+  $("fName").classList.toggle("hidden", masa);
+  $("masaHint").classList.toggle("hidden", !masa);
+  $("custStepTitle").textContent = masa ? "Masa siparişi" : "Müşteri";
+  $("addrTitle").textContent = masa ? "Adres" : "Teslimat adresi";
+  if (masa) { closeSuggest(); ["custPhone", "custName"].forEach(id => $(id).classList.remove("invalid")); }
+  updateCustInfo(); updateAddrPreview();
+}
+
+/* ---------- Müşteri arama ---------- */
+function findCustomerKey(phone) {
+  const d = digits(phone); if (!d) return null;
+  if (customers[d]) return d;
+  const nat = nationalPhone(d); if (nat.length < 7) return null;
+  for (const k of [nat, "0" + nat, "90" + nat]) if (customers[k]) return k;
+  for (const [k, c] of Object.entries(customers)) if (c && nationalPhone(c.phone || k) === nat) return k;
+  return null;
+}
+function onCustPhoneInput() {
+  const v = $("custPhone").value.trim();
+  $("custPhone").classList.remove("invalid");
+  updateCustInfo(); saveDraft();
+  if (v.length < 2) return closeSuggest();
+  const isNum = /^[\d\s()+-]+$/.test(v); const d = nationalPhone(v); const f = fold(v);
+  const list = Object.entries(customers).filter(([k, c]) => c && (isNum ? (d.length >= 2 && nationalPhone(c.phone || k).includes(d)) : fold(c.name).includes(f) || fold(recAddrText(c)).includes(f)))
+    .sort((a, b) => num(b[1].lastOrderAt || b[1].updatedAt) - num(a[1].lastOrderAt || a[1].updatedAt)).slice(0, 7);
+  const box = $("suggestions");
+  if (!list.length) return closeSuggest();
+  suggestIdx = -1;
+  box.innerHTML = list.map(([k, c]) => `<button type="button" class="sug" role="option" data-act="fill-cust" data-key="${esc(k)}"><b>${esc(c.name || "İsimsiz müşteri")}</b> <span class="muted">${esc(c.phone || k)}</span><small>${esc(recAddrText(c) || "Adres yok")}${c.orderCount ? ` · ${num(c.orderCount)} sipariş` : ""}</small></button>`).join("");
+  box.classList.remove("hidden");
+}
+function closeSuggest() { const b = $("suggestions"); if (b) { b.classList.add("hidden"); b.innerHTML = ""; } suggestIdx = -1; }
+function fillCustomer(key) {
+  const c = customers[key]; if (!c) return;
+  $("custPhone").value = c.phone || key; $("custName").value = c.name || "";
+  const r = recordAddr(c); writeAddrForm("a", r.addr, r.tarif);
+  ["custPhone", "custName"].forEach(id => $(id).classList.remove("invalid"));
+  closeSuggest(); updateCustInfo(); updateAddrPreview(); saveDraft();
+  if (r.legacy) toast("Eski biçimde kayıtlı adres alanlara ayrıldı, lütfen kontrol edin.", "warn");
+  if (isDesktop()) $("productSearch").focus();
+}
+function updateCustInfo() {
+  const box = $("custInfo"); if (!box) return;
+  if (posType === "masa") { box.classList.add("hidden"); return; }
+  const key = findCustomerKey($("custPhone").value);
+  const c = key ? customers[key] : null;
+  if (!c) {
+    const d = digits($("custPhone").value);
+    if (d.length >= 10) { box.innerHTML = `<span class="pill st-pool">Yeni müşteri</span> <span class="muted small">Sipariş verilince rehbere kaydedilir.</span>`; box.classList.remove("hidden"); }
+    else box.classList.add("hidden");
+    return;
+  }
+  const last = asArray(c.lastItems), addrTxt = recAddrText(c), legacy = !normAddr(c.addr) && !!tidy(c.address);
+  const needFill = !$("custName").value.trim() || !readAddrForm("a");
+  box.innerHTML = `<div class="ci-top"><span><b>${esc(c.name || "Kayıtlı müşteri")}</b> <span class="muted small">kayıtlı</span></span>${needFill ? `<button type="button" class="btn btn-soft btn-sm" data-act="fill-cust" data-key="${esc(key)}">Bilgileri doldur</button>` : ""}</div>
+    <div class="muted small">${num(c.orderCount) ? `${num(c.orderCount)} sipariş, toplam ${esc(money(c.totalSpent))}` : "Henüz sipariş yok"}${c.lastOrderAt ? ` · son sipariş ${esc(agoText(c.lastOrderAt))}` : ""}${c.lastPayment ? ` · genelde ${esc(c.lastPayment)}` : ""}</div>
+    ${addrTxt ? `<div class="small" style="margin-top:5px">📍 ${esc(addrTxt)}${c.addressNote ? ` <span class="muted">· ${esc(c.addressNote)}</span>` : ""}</div>` : ""}
+    ${legacy ? `<div class="addr-legacy" style="margin:6px 0 0">Bu adres eski tek satır biçiminde kayıtlı. “Bilgileri doldur” alanlara ayırır, lütfen kontrol edin. Sipariş verilince yeni biçimde kaydedilir.</div>` : ""}
+    ${c.note ? `<div class="ci-warn">⚠ ${esc(c.note)}</div>` : ""}
+    ${last.length ? `<div style="margin-top:8px"><button type="button" class="btn btn-ghost btn-sm" data-act="repeat-last" data-key="${esc(key)}">Son siparişi tekrarla (${last.length} kalem)</button></div>` : ""}`;
+  box.classList.remove("hidden");
+}
+function repeatLast(key) {
+  const c = customers[key]; if (!c) return;
+  let skipped = 0;
+  for (const it of normalizeItems(c.lastItems)) {
+    const items = catalog[it.category] || [];
+    let found = items.find(p => p[0] === it.name);
+    let cat = it.category;
+    if (!found) for (const [k, list] of Object.entries(catalog)) { const f = list.find(p => p[0] === it.name); if (f) { found = f; cat = k; break; } }
+    if (!found || found[2]) { skipped++; continue; }
+    const line = cart.find(x => x.category === cat && x.name === it.name && (x.note || "") === (it.note || ""));
+    if (line) line.qty += it.qty; else cart.push({ name: it.name, price: num(found[1]), qty: it.qty, category: cat, note: it.note || "" });
+  }
+  if (c.lastPayment && PAYMENTS.some(p => p.id === c.lastPayment)) { payment = c.lastPayment; renderPayGrid(); }
+  renderCart(); renderCatalog();
+  toast(skipped ? `Son sipariş eklendi. ${skipped} ürün menüde yok veya tükendi.` : "Son sipariş sepete eklendi, güncel fiyatlarla.", skipped ? "warn" : "ok");
+}
+
+/* ---------- Taslak ---------- */
+let draftTimer = null;
+function saveDraft() {
+  if (!isAdmin) return;
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(() => lsSet("hp_draft", { type: posType, cart, phone: $("custPhone").value, name: $("custName").value, addr: readAddrForm("a"), tarif: $("aTarif").value, note: $("orderNote").value, payment, discount: $("discount").value, cash: $("cashGiven").value, courier: $("courier").value, t: Date.now() }), 250);
+}
+function restoreDraft() {
+  const d = lsGet("hp_draft", null);
+  if (!d || Date.now() - num(d.t) > 8 * 3600e3) return;
+  if (!(d.cart?.length || d.phone || d.name || d.address || d.addr || d.tarif)) return;
+  if (d.type === "masa" || d.type === "paket") { posType = d.type; lsSet("hp_orderType", posType); }
+  cart = Array.isArray(d.cart) ? d.cart.filter(i => i && i.name).map(i => ({ name: String(i.name), price: num(i.price), qty: Math.max(1, num(i.qty)), category: String(i.category || ""), note: String(i.note || "") })) : [];
+  $("custPhone").value = d.phone || ""; $("custName").value = d.name || "";
+  if (d.addr || typeof d.tarif === "string") writeAddrForm("a", normAddr(d.addr), d.tarif || "");
+  else { const p = parseAddressText(d.address); writeAddrForm("a", p.addr, [tidy(d.addrNote, 160), p.rest].filter(Boolean).join(" · ")); }   // eski sürümün taslağı
+  $("orderNote").value = d.note || ""; $("discount").value = d.discount || ""; $("cashGiven").value = d.cash || "";
+  payment = PAYMENTS.some(p => p.id === d.payment) ? d.payment : "Nakit"; pendingCourier = d.courier || "";
+  if (page === "new") renderPOS();
+  toast(posType === "masa" ? "Yarım kalan masa siparişi geri yüklendi." : "Yarım kalan sipariş geri yüklendi.");
+}
+function resetPOS() {
+  cart = []; payment = "Nakit"; pendingCourier = "";
+  ["custPhone", "custName", "orderNote", "discount", "cashGiven", "productSearch"].forEach(id => { $(id).value = ""; $(id).classList.remove("invalid"); });
+  writeAddrForm("a", null, "");
+  $("courier").value = "";
+  closeSuggest(); lsSet("hp_draft", null);
+  renderPOS();
+  document.querySelectorAll("#page-new .panel, #page-new .cart-scroll").forEach(el => { el.scrollTop = 0; });
+}
+
+/* ---------- Sipariş oluşturma ---------- */
+// Bugünün (06:00'dan beri) siparişleri; gün sonu kapatılmışsa arşive taşınanlar da dahildir
+function todaysOrders() {
+  const from = dayStartOf(), out = new Map();
+  for (const e of Object.values(eods)) if (e && num(e.timestamp) >= from) for (const [k, o] of Object.entries(e.archivedOrders || {})) if (o && num(o.createdAt) >= from) out.set(k, { ...o, id: k });
+  for (const [k, o] of Object.entries(orders)) if (num(o.createdAt) >= from) out.set(k, o);
+  return [...out.values()];
+}
+async function nextOrderNo() {
+  if (HOST) { const n = num(HOST.nextNo()); if (n > 0) return n; }   // FeroPos'ta tüm platformlar tek sayaçtan sayılır
+  const from = dayStartOf(), maxNo = Math.max(0, ...todaysOrders().map(o => num(o.no)));
+  // resetAt bugünden eskiyse sayaç dünden kalmıştır, 1'den başlanır
+  const next = cur => Math.max(cur && num(cur.resetAt) >= from ? num(cur.n) : 0, maxNo) + 1;
+  const local = next(orderCounter);
+  if (!connected) return local;
+  try {
+    const res = await Promise.race([
+      runTransaction(dref("settings/orderCounter"), cur => ({ n: next(cur), resetAt: Date.now() })),
+      new Promise((_, rej) => setTimeout(() => rej(new Error("zaman aşımı")), 3500))
+    ]);
+    if (res?.committed && num(res.snapshot.val()?.n) > 0) return num(res.snapshot.val().n);
+  } catch (e) { console.warn("Sipariş numarası sayacı kullanılamadı:", e); }
+  return local;
+}
+async function createOrder() {
+  if (!isAdmin || $("createOrder").disabled) return;   // Ctrl+Enter basılı kalınca aynı sipariş iki kez kaydedilmesin
+  if (!cart.length) { toast("Sepete en az bir ürün ekleyin.", "err"); return; }
+  const masa = posType === "masa";   // masa siparişi: telefon ve isim alınmaz
+  const phone = masa ? "" : $("custPhone").value.trim(), name = masa ? "" : $("custName").value.trim();
+  // Adres alanlarının hiçbiri zorunlu değil; boş bırakılan alan fişe ve karta yazılmaz
+  const addr = finalizeAddr(readAddrForm("a")), address = addrLine(addr);
+  const addressNote = tidy($("aTarif").value, 160), note = $("orderNote").value.trim();
+  const phoneDigits = digits(phone);
+  if (!masa) {
+    const missing = [["custPhone", phone], ["custName", name]].filter(([, v]) => !v);
+    missing.forEach(([id]) => $(id).classList.add("invalid"));
+    if (missing.length) { toast("Telefon ve ad soyad zorunlu. Adres boş bırakılabilir.", "err"); $(missing[0][0]).focus(); $("page-new").querySelector(".pos-cust").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    if (phoneDigits.length < 7) { $("custPhone").classList.add("invalid"); toast("Telefon numarası eksik görünüyor.", "err"); return; }
+  }
+  const { sub, disc, total } = cartTotals();
+  const items = cart.map(i => clean({ name: i.name, price: round2(i.price), qty: i.qty, category: i.category || "", note: i.note || null }));
+  const cashGiven = payment === "Nakit" ? num($("cashGiven").value) : 0;
+  if (cashGiven && cashGiven < total) { toast("Müşterinin vereceği tutar toplamdan az.", "err"); $("cashGiven").focus(); return; }
+  const courierId = $("courier").value || null;
+  const btn = $("createOrder"); btn.disabled = true; btn.textContent = "Kaydediliyor…";
+  try {
+    const key = push(dref("orders")).key;
+    const no = await nextOrderNo();
+    const now = Date.now();
+    const order = clean({
+      id: key, no, type: masa ? "masa" : null, customerName: name || null, phone: phone || null, address: address || null, addr: addr || null, addressNote: addressNote || null,
+      items, subtotal: sub, discount: disc || null, total, payment,
+      cashGiven: cashGiven > total ? cashGiven : null, note: note || null,
+      status: "kurye_bekliyor", courierId, courierName: courierId ? (courierNameOf(courierId) || "Kurye") : null,
+      assignedAt: courierId ? now : null, createdAt: now, updatedAt: now, createdBy: myUid()
+    });
+    const ups = { [`orders/${key}`]: order };
+    if (!masa) {   // müşteri rehberine yalnızca telefonlu paket siparişleri kaydedilir
+      const ckey = findCustomerKey(phone) || phoneDigits;
+      const prev = customers[ckey] || {};
+      const custRec = { ...prev, name, phone, updatedAt: now, lastOrderAt: now,
+        orderCount: num(prev.orderCount) + 1, totalSpent: round2(num(prev.totalSpent) + total), lastPayment: payment, lastItems: items };
+      if (addr) { custRec.addr = addr; custRec.address = address; if (addressNote) custRec.addressNote = addressNote; else delete custRec.addressNote; }
+      else if (addressNote) custRec.addressNote = addressNote;   // adres boş bırakıldıysa kayıtlı adres korunur
+      ups[`customers/${ckey}`] = clean(custRec);
+    }
+    if (courierId) markSelf(key);
+    const failMsg = masa ? "Masa siparişi sunucuya gönderilemedi!" : "Sipariş sunucuya gönderilemedi!";
+    try { await commit(update(dref(), ups), failMsg); }
+    catch (e) {
+      if (!isPerm(e) || !addr) throw e;
+      // Firebase kuralları yeni "addr" alanını kabul etmezse sipariş tek satırlık adresle yine kaydedilir
+      console.warn("Ayrı adres alanları reddedildi, tek satır adresle kaydediliyor:", e);
+      for (const v of Object.values(ups)) if (v && typeof v === "object") delete v.addr;
+      await commit(update(dref(), ups), failMsg);
+    }
+    const doPrint = $("printOnCreate").checked; lsSet("hp_printOnCreate", doPrint);
+    if (doPrint) printOrder(order);
+    resetPOS();
+    toast(`✓ ${orderNoText(order)} ${masa ? "masa siparişi " : ""}oluşturuldu${courierId ? ", " + (order.courierName || "kurye") + " kuryesine verildi" : ", havuza gönderildi"}.`, "ok");
+    if (isDesktop()) (masa ? $("productSearch") : $("custPhone")).focus();
+  } catch (e) {
+    console.error("Sipariş oluşturma hatası:", e);
+    toast(isPerm(e)
+      ? "Sipariş kaydedilemedi: yetki yok. Firebase kurallarınız telefon, isim veya adresi zorunlu tutuyor olabilir."
+      : "Sipariş kaydedilemedi. Bağlantıyı kontrol edin.", "err");
+  } finally { btn.disabled = false; renderCart(); }
+}
+
+/* =========================================================
+   ADİSYON KARTI
+   ========================================================= */
+function contactLinks(o) {
+  const out = [], q = mapQuery(o);
+  if (q) out.push(`<a class="lnk" href="${esc(navUrl(q))}" target="_blank" rel="noopener noreferrer">🧭 Yol tarifi</a>`);
+  const d = digits(o.phone); if (d) out.push(`<a class="lnk" href="tel:${esc(d)}">📞 Ara</a>`);
+  const wa = waPhone(o.phone); if (wa) out.push(`<a class="lnk" href="https://wa.me/${wa}" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>`);
+  return out.join("");
+}
+function ticketHTML(o, ctx) {
+  const st = stateOf(o), p = payInfo(o.payment), items = normalizeItems(o.items), active = isActive(o), id = esc(o.id);
+  const masa = isMasa(o);
+  const m = minsSince(o.createdAt);
+  const since = active
+    ? `<span class="since ${sinceCls(m)}" data-since="${num(o.createdAt)}" title="Sipariş alınalı geçen süre">${durText(m)}</span>`
+    : `<span class="since done">${st === "done" ? "✓ " + fmtTime(o.deliveredAt) : "İptal"}</span>`;
+  const stLabel = !isAdmin && st === "assigned" && o.courierId === myUid() ? "Dükkandan alınacak" : STATE[st].label;
+  const courierPill = isAdmin && o.courierId ? `<span class="pill ghost">👤 ${esc(o.courierName || courierNameOf(o.courierId) || "Kurye")}</span>` : "";
+  const itemsHtml = ctx === "admin"
+    ? `<div class="t-items compact">${items.map(i => `<span><b>${i.qty}×</b> ${esc(i.name)}${i.note ? ` <em>(${esc(i.note)})</em>` : ""}</span>`).join("")}</div>`
+    : `<ul class="t-items">${items.map(i => `<li><b>${i.qty}×</b> ${esc(i.name)}${i.note ? ` <em>(${esc(i.note)})</em>` : ""}</li>`).join("")}</ul>`;
+  const cashLine = o.payment === "Nakit" && num(o.cashGiven) > num(o.total) ? `<div class="t-cash">💵 Müşteri ${esc(money(o.cashGiven))} verecek, para üstü <b>${esc(money(num(o.cashGiven) - num(o.total)))}</b></div>` : "";
+  let actions = "";
+  if (ctx === "admin") {
+    actions = `<select class="control sm" data-assign="${id}" aria-label="Kurye ata">${courierOptionsHTML(o.courierId || "", true)}</select>`;
+    if (st === "assigned") actions += `<button type="button" class="btn btn-soft btn-sm" data-act="adm-status" data-status="yolda" data-id="${id}">🛵 Yola çıktı</button>`;
+    // masa siparişi kuryeye verilmeden de kasadan kapatılabilir
+    if (st === "road" || (masa && (st === "pool" || st === "assigned"))) actions += `<button type="button" class="btn btn-green btn-sm" data-act="adm-status" data-status="teslim_edildi" data-id="${id}">✓ Teslim edildi</button>`;
+    actions += `<button type="button" class="btn btn-ghost btn-sm" data-act="print" data-id="${id}" title="Fişi tekrar yazdır">🖨</button><button type="button" class="btn btn-ghost btn-sm" data-act="detail" data-id="${id}">Detay</button>`;
+  } else if (ctx === "pool") {
+    actions = `<button type="button" class="btn btn-primary btn-xl" data-act="claim" data-id="${id}">📥 Üstüme al</button>`;
+  } else if (ctx === "mine") {
+    actions = st === "road"
+      ? `<button type="button" class="btn btn-green btn-xl" data-act="deliver" data-id="${id}">✓ Teslim ettim</button>`
+      : `<button type="button" class="btn btn-primary btn-xl" data-act="road" data-id="${id}">🛵 Yola çıktım</button>`;
+    actions += `<button type="button" class="btn btn-ghost btn-lg" data-act="release" data-id="${id}">↩ Havuza bırak</button>`;
+  } else {
+    actions = `<button type="button" class="btn btn-ghost btn-sm" data-act="detail" data-id="${id}">Detay</button>`;
+  }
+  const addrHtml = addrBlockHTML(o);
+  const links = ctx === "pool" || ctx === "mine" ? contactLinks(o) : "";
+  return `<article class="ticket st-${st}${masa ? " is-masa" : ""}">
+    <div class="t-stub" data-act="detail" data-id="${id}" role="button" tabindex="0" title="Detayı aç"><span class="t-no">${esc(orderNoText(o))}</span>${masa ? `<span class="t-type">🍽️ MASA</span>` : ""}${since}<span class="t-time">${fmtTime(o.createdAt)}</span></div>
+    <div class="t-body">
+      <div class="t-head"><div class="t-cust">${esc(custLabel(o))}</div><div class="t-amt">${esc(money(o.total))}</div></div>
+      <div class="t-pills"><span class="pill st-${st}">${STATE[st].icon} ${esc(stLabel)}</span><span class="pill pay" style="--tone:${p.tone}">${esc(p.id)}</span>${courierPill}</div>
+      ${addrHtml}
+      ${ctx !== "admin" && o.phone ? `<div class="t-phone">📞 ${esc(o.phone)}</div>` : ""}
+      ${itemsHtml}
+      ${cashLine}
+      ${o.note ? `<div class="t-note">📝 ${esc(o.note)}</div>` : ""}
+      ${links ? `<div class="t-links">${links}</div>` : ""}
+      <div class="t-actions">${actions}</div>
+    </div>
+  </article>`;
+}
+function timelineHTML(o) {
+  const ev = [[o.createdAt, "Sipariş alındı"]];
+  if (o.assignedAt) ev.push([o.assignedAt, `Kuryeye verildi${o.courierName ? ": " + o.courierName : ""}`]);
+  if (o.pickedAt) ev.push([o.pickedAt, "Yola çıktı"]);
+  if (o.deliveredAt) ev.push([o.deliveredAt, `Teslim edildi (${durText((num(o.deliveredAt) - num(o.createdAt)) / 60000)} sürdü)`]);
+  if (o.cancelledAt) ev.push([o.cancelledAt, `İptal edildi${o.cancelReason ? ": " + o.cancelReason : ""}`]);
+  return `<ul class="timeline">${ev.filter(e => e[0]).sort((a, b) => num(a[0]) - num(b[0])).map(([t, s]) => `<li><b>${fmtTime(t)}</b><span>${esc(s)}</span></li>`).join("")}</ul>`;
+}
+function findOrder(id) {
+  if (orders[id]) return orders[id];
+  for (const e of Object.values(eods)) { const o = e?.archivedOrders?.[id]; if (o) return { ...o, id: o.id || id }; }
+  return null;
+}
+function openDetail(id) {
+  const o = findOrder(id); if (!o) return toast("Sipariş bulunamadı.", "err");
+  const st = stateOf(o), p = payInfo(o.payment), items = normalizeItems(o.items), live = !!orders[id];
+  const sub = num(o.subtotal) || items.reduce((s, i) => s + i.price * i.qty, 0);
+  let adminHtml = "";
+  if (isAdmin && live) {
+    const btns = [`<button type="button" class="btn btn-ghost btn-sm" data-act="print" data-id="${esc(id)}">🖨 Fişi yazdır</button>`];
+    if (st === "assigned") btns.push(`<button type="button" class="btn btn-soft btn-sm" data-act="adm-status" data-status="yolda" data-id="${esc(id)}" data-close="1">🛵 Yola çıktı</button>`);
+    if (st === "road" || st === "assigned" || st === "pool") btns.push(`<button type="button" class="btn btn-green btn-sm" data-act="adm-status" data-status="teslim_edildi" data-id="${esc(id)}" data-close="1">✓ Teslim edildi</button>`);
+    // kuryesiz kapatılan sipariş geri alınınca kuryesiz "yolda"ya değil havuza döner
+    if (st === "done") btns.push(`<button type="button" class="btn btn-soft btn-sm" data-act="adm-status" data-status="${o.courierId ? "yolda" : "kurye_bekliyor"}" data-id="${esc(id)}" data-close="1">↶ Teslimi geri al</button>`);
+    if (st === "cancel") btns.push(`<button type="button" class="btn btn-soft btn-sm" data-act="adm-status" data-status="kurye_bekliyor" data-id="${esc(id)}" data-close="1">↶ İptali geri al</button>`);
+    if (active(st)) btns.push(`<button type="button" class="btn btn-danger btn-sm" data-act="adm-cancel" data-id="${esc(id)}">İptal et</button>`);
+    adminHtml = `<div class="det-sec"><h4>Yönetim</h4>
+      ${active(st) ? `<div class="field-row"><div class="field mb0"><label>Kurye</label><select class="control" data-assign="${esc(id)}" data-reopen="1">${courierOptionsHTML(o.courierId || "")}</select></div>` : `<div class="field-row">`}
+      <div class="field mb0"><label>Ödeme yöntemi</label><select class="control" data-paychange="${esc(id)}">${PAYMENTS.map(x => `<option ${x.id === o.payment ? "selected" : ""}>${esc(x.id)}</option>`).join("")}${PAYMENTS.some(x => x.id === o.payment) ? "" : `<option selected>${esc(o.payment || "Belirtilmedi")}</option>`}</select></div></div>
+      <div class="det-actions" style="margin-top:10px">${btns.join("")}</div></div>`;
+  } else if (isAdmin) adminHtml = `<div class="det-sec"><div class="det-actions"><button type="button" class="btn btn-ghost btn-sm" data-act="print" data-id="${esc(id)}">🖨 Fişi yazdır</button><span class="muted small">Bu sipariş gün sonu arşivinde.</span></div></div>`;
+  const body = `
+    <div class="det-head"><span class="det-no">${esc(orderNoText(o))}</span>${isMasa(o) ? `<span class="pill type-masa">🍽️ Masa</span>` : ""}<span class="pill st-${st}">${STATE[st].icon} ${esc(STATE[st].label)}</span><span class="pill pay" style="--tone:${p.tone}">${esc(p.id)}</span><span class="muted small">${esc(fmtDateTime(o.createdAt))}</span></div>
+    ${detailCustHTML(o)}
+    <div class="det-sec"><h4>Ürünler</h4><table class="det-items">${items.map(i => `<tr><td><b>${i.qty}×</b> ${esc(i.name)}${i.note ? `<em>${esc(i.note)}</em>` : ""}</td><td class="num">${esc(money(i.price * i.qty))}</td></tr>`).join("")}
+      <tr><td colspan="2" style="border-top:1px dashed var(--line2)"></td></tr>
+      <tr><td class="muted">Ara toplam</td><td class="num">${esc(money(sub))}</td></tr>
+      ${num(o.discount) ? `<tr><td class="muted">İndirim</td><td class="num">−${esc(money(o.discount))}</td></tr>` : ""}
+      <tr><td><b>Toplam</b></td><td class="num" style="font-size:17px">${esc(money(o.total))}</td></tr></table>
+      ${o.payment === "Nakit" && num(o.cashGiven) > num(o.total) ? `<div class="t-cash" style="margin-top:8px">💵 ${esc(money(o.cashGiven))} verecek, para üstü <b>${esc(money(num(o.cashGiven) - num(o.total)))}</b></div>` : ""}
+      ${o.note ? `<div class="t-note" style="margin-top:8px">📝 ${esc(o.note)}</div>` : ""}</div>
+    <div class="det-sec"><h4>Süreç</h4>${timelineHTML(o)}</div>
+    ${adminHtml}`;
+  openModal({ title: "Sipariş detayı", body, wide: true });
+}
+function active(st) { return st === "pool" || st === "assigned" || st === "road"; }
+function detailCustHTML(o) {
+  const q = mapQuery(o);
+  const links = contactLinks(o) + (q ? `<a class="lnk" href="${esc(mapUrl(q))}" target="_blank" rel="noopener noreferrer">🗺 Haritada gör</a>` : "");
+  const linksHtml = (links ? `<div class="t-links" style="margin-top:8px">${links}</div>` : "")
+    + (q && isAdmin ? `<div class="muted small" style="margin-top:6px">🧭 Haritada aranan: ${esc(q)}</div>` : "");
+  const addr = `<div style="margin-top:4px">${addrBlockHTML(o)}</div>`;
+  if (isMasa(o)) return `<div class="det-sec"><h4>Masa siparişi</h4><div class="muted small">Telefon ve isim alınmadı.</div>${addr}${linksHtml}</div>`;
+  return `<div class="det-sec"><h4>Müşteri</h4><div><b>${esc(o.customerName || "Müşteri")}</b> · ${esc(o.phone || "telefon yok")}</div>${addr}${linksHtml}</div>`;
+}
+
+/* ---------- Yönetici işlemleri ---------- */
+// İptal edilen sipariş müşterinin sipariş sayısından ve harcamasından düşer, iptal geri alınırsa eklenir
+function custTotalsPatch(o, sign) {
+  const key = !isMasa(o) && o.phone ? findCustomerKey(o.phone) : null, c = key && customers[key];
+  if (!c) return {};
+  return { [`customers/${key}/orderCount`]: Math.max(0, num(c.orderCount) + sign), [`customers/${key}/totalSpent`]: Math.max(0, round2(num(c.totalSpent) + sign * num(o.total))) };
+}
+function orderPatch(id, patch) { return Object.fromEntries(Object.entries(patch).map(([k, v]) => [`orders/${id}/${k}`, v])); }
+async function adminAssign(id, uid) {
+  const o = orders[id]; if (!o) return;
+  const now = Date.now(); markSelf(id);
+  const patch = uid
+    ? { courierId: uid, courierName: courierNameOf(uid) || "Kurye", assignedAt: now, updatedAt: now }
+    : { courierId: null, courierName: null, assignedAt: null, pickedAt: null, status: "kurye_bekliyor", updatedAt: now };
+  try { await commit(update(dref(`orders/${id}`), patch)); toast(uid ? `${orderNoText(o)} → ${patch.courierName}` : `${orderNoText(o)} havuza alındı`, "ok"); }
+  catch (e) { console.error(e); toast("Kurye ataması yapılamadı.", "err"); }
+}
+async function adminSetStatus(id, status) {
+  const o = orders[id]; if (!o) return;
+  const now = Date.now(); const patch = { status, updatedAt: now };
+  if (status === "yolda") { patch.pickedAt = o.pickedAt || now; patch.deliveredAt = null; }
+  if (status === "teslim_edildi") patch.deliveredAt = now;
+  if (status === "kurye_bekliyor") { patch.cancelledAt = null; patch.cancelReason = null; patch.deliveredAt = null; patch.pickedAt = null; }
+  const totals = o.status === "iptal" && status !== "iptal" ? custTotalsPatch(o, 1) : {};
+  try { await commit(update(dref(), { ...orderPatch(id, patch), ...totals })); return true; }
+  catch (e) { console.error(e); toast("Durum güncellenemedi.", "err"); return false; }
+}
+function adminCancel(id) {
+  const o = orders[id]; if (!o) return;
+  openModal({ title: `${orderNoText(o)} iptal edilsin mi?`, saveText: "Siparişi iptal et", saveClass: "btn-danger-solid", cancelText: "Vazgeç",
+    body: `<p class="confirm-text">${esc(custLabel(o))} · ${esc(money(o.total))}. İptal edilen sipariş ciroya girmez${o.courierId ? " ve kuryenin listesinden düşer" : ""}.</p>
+      <div class="note-tags">${CANCEL_REASONS.map(r => `<button type="button" class="tag" data-act="cancel-reason" data-r="${esc(r)}">${esc(r)}</button>`).join("")}</div>
+      <div class="field mb0"><label for="cancelReason">İptal nedeni</label><input id="cancelReason" class="control" maxlength="120" placeholder="İsteğe bağlı"></div>`,
+    onSave: () => cancelOrder(id, $("cancelReason").value.trim()) });
+}
+async function cancelOrder(id, reason) {
+  const o = orders[id]; if (!o || o.status === "iptal") return true;
+  const now = Date.now();
+  await commit(update(dref(), { ...orderPatch(id, { status: "iptal", cancelledAt: now, cancelReason: reason || null, updatedAt: now }), ...custTotalsPatch(o, -1) }));
+  toast(`${orderNoText(o)} iptal edildi.`, "warn"); return true;
+}
+async function adminPayChange(id, pay) {
+  const o = orders[id]; if (!o || !pay) return;
+  markSelf(id);
+  try { await commit(update(dref(`orders/${id}`), { payment: pay, updatedAt: Date.now() })); toast(`${orderNoText(o)} ödeme yöntemi: ${pay}`, "ok"); }
+  catch (e) { console.error(e); toast("Ödeme yöntemi değiştirilemedi.", "err"); }
+}
+
+/* ---------- Kurye işlemleri ---------- */
+function courierProblemHTML() {
+  if (ordersError) {
+    return `<div class="banner err"><b>Paketler yüklenemedi.</b> ${isPerm(ordersError) ? "Hesabınızın paketleri görme izni yok." : "Bağlantı hatası."}
+      Yöneticinin Firebase kurallarını güncellemesi ve sizi “Kuryeler” bölümüne eklemesi gerekiyor.<div class="uid-box"><span>Kurye kimliğiniz (UID):</span><code>${esc(myUid())}</code><button type="button" class="btn btn-ghost btn-sm" data-act="copy" data-text="${esc(myUid())}">Kopyala</button><button type="button" class="btn btn-ghost btn-sm" data-act="acc-change">İşletme koduyla başvur</button></div></div>`;
+  }
+  if (couriersLoaded && !couriers[myUid()]) {
+    return `<div class="banner warn"><b>Kurye listesinde kaydınız yok.</b> Yönetici sizi “Kuryeler” bölümünden bu kimlikle eklemeli.<div class="uid-box"><code>${esc(myUid())}</code><button type="button" class="btn btn-ghost btn-sm" data-act="copy" data-text="${esc(myUid())}">Kopyala</button><button type="button" class="btn btn-ghost btn-sm" data-act="acc-change">İşletme koduyla başvur</button></div></div>`;
+  }
+  if (couriersLoaded && couriers[myUid()]?.active === false) return `<div class="banner warn"><b>Hesabınız pasif.</b> Paket alabilmek için yöneticinin hesabınızı aktifleştirmesi gerekiyor.</div>`;
+  return "";
+}
+async function claim(id) {
+  const o = orders[id]; if (!o) return;
+  if (!isPool(o)) { if (o.courierId !== myUid()) playSfx("kurye-hata"); return toast(o.courierId === myUid() ? "Bu paket zaten sizde." : "Bu paket başka bir kuryeye geçti.", "warn"); }
+  markSelf(id);
+  const now = Date.now();
+  try {
+    await commit(update(dref(`orders/${id}`), { courierId: myUid(), courierName: myName(), assignedAt: now, updatedAt: now }));
+    playSfx("kurye-ustume-aldim"); toast(`📥 ${orderNoText(o)} üstünüze alındı.`, "ok"); vibrate(40);
+  } catch (e) {
+    console.error(e);
+    toast(isPerm(e) ? "Bu paketi alamadınız: başka bir kurye sizden önce almış." : "Paket alınamadı. Bağlantınızı kontrol edin.", "err");
+  }
+}
+async function release(id) {
+  const o = orders[id]; if (!o || o.courierId !== myUid()) return;
+  const ok = await confirmBox(`${orderNoText(o)} · ${custLabel(o)} paketi havuza geri bırakılsın mı? Başka bir kurye alabilecek.`, { title: "Havuza bırak", okText: "Havuza bırak" });
+  if (!ok) return;
+  markSelf(id);
+  try {
+    await commit(update(dref(`orders/${id}`), { courierId: null, courierName: null, assignedAt: null, pickedAt: null, status: "kurye_bekliyor", updatedAt: Date.now() }));
+    playSfx("kurye-havuza-biraktim"); toast(`↩ ${orderNoText(o)} havuza bırakıldı.`);
+  } catch (e) { console.error(e); toast("Paket havuza bırakılamadı.", "err"); }
+}
+async function courierRoad(id) {
+  const o = orders[id]; if (!o || o.courierId !== myUid()) return;
+  const now = Date.now();
+  try { await commit(update(dref(`orders/${id}`), { status: "yolda", pickedAt: now, updatedAt: now })); playSfx("kurye-yola-ciktim"); toast(`🛵 ${orderNoText(o)} yolda. İyi yolculuklar!`, "ok"); }
+  catch (e) { console.error(e); toast("Durum güncellenemedi.", "err"); }
+}
+function courierDeliver(id) {
+  const o = orders[id]; if (!o || o.courierId !== myUid()) return;
+  modalPay = PAYMENTS.some(p => p.id === o.payment) ? o.payment : "Nakit";
+  openModal({ title: `${orderNoText(o)} teslim`, saveText: "✓ Tahsil ettim, teslim ettim", saveClass: "btn-green",
+    body: `<div class="muted small" style="text-align:center">${esc(custLabel(o))}${isMasa(o) && recAddrText(o) ? " · " + esc(recAddrText(o)) : ""}</div><div class="big-amt">${esc(money(o.total))}</div>
+      ${num(o.cashGiven) > num(o.total) ? `<div class="t-cash" style="text-align:center">Müşteri ${esc(money(o.cashGiven))} verecek, para üstü <b>${esc(money(num(o.cashGiven) - num(o.total)))}</b></div>` : ""}
+      <div><span class="lbl">Müşteri nasıl ödedi?</span><div class="pay-grid">${payGridHTML(modalPay, "modal-pay")}</div><p class="hint">Müşteri ödeme yöntemini değiştirdiyse doğrusunu seçin. Kasa hesabı buna göre çıkar.</p></div>`,
+    onSave: async () => {
+      const now = Date.now(); const patch = { status: "teslim_edildi", deliveredAt: now, updatedAt: now };
+      if (modalPay !== o.payment) patch.payment = modalPay;
+      try { await commit(update(dref(`orders/${id}`), patch)); playSfx("kurye-teslim-ettim"); toast(`✅ ${orderNoText(o)} teslim edildi (${modalPay}).`, "ok"); return true; }
+      catch (e) { console.error(e); toast(isPerm(e) ? "Teslim kaydedilemedi: yetki yok." : "Teslim kaydedilemedi.", "err"); return false; }
+    } });
+}
+async function bulkRoad() {
+  const list = Object.values(orders).filter(o => o.courierId === myUid() && o.status === "kurye_bekliyor");
+  if (!list.length) return;
+  const now = Date.now();
+  try {
+    await Promise.all(list.map(o => commit(update(dref(`orders/${o.id}`), { status: "yolda", pickedAt: now, updatedAt: now }))));
+    playSfx("kurye-yola-ciktim"); toast(`🛵 ${list.length} paket yolda.`, "ok");
+  } catch (e) { console.error(e); toast("Bazı paketler güncellenemedi.", "err"); }
+}
+
+<!-- BÖLÜM kod-pano -->
+/* =========================================================
+   CANLI PANO (YÖNETİCİ)
+   ========================================================= */
+function renderLive() {
+  const act = Object.values(orders).filter(isActive);
+  const cols = [
+    { key: "pool", label: "Havuzda", title: "🧺 Havuzda", hint: "Kurye bekleyen paketler", list: act.filter(o => stateOf(o) === "pool") },
+    { key: "assigned", label: "Kuryede", title: "👤 Kuryede", hint: "Kurye aldı, henüz çıkmadı", list: act.filter(o => stateOf(o) === "assigned") },
+    { key: "road", label: "Yolda", title: "🛵 Yolda", hint: "Teslimata çıkan paketler", list: act.filter(o => stateOf(o) === "road") }
+  ];
+  cols.forEach(c => c.list.sort((a, b) => num(a.createdAt) - num(b.createdAt)));
+  $("liveSeg").innerHTML = [["all", "Tümü", act.length], ...cols.map(c => [c.key, c.label, c.list.length])]
+    .map(([k, l, n]) => `<button type="button" class="${liveFilter === k ? "on" : ""}" data-act="live-filter" data-f="${k}">${esc(l)}<span>${n}</span></button>`).join("");
+  const onlineC = courierList().filter(c => c.online).length, totalC = courierList().length;
+  const late = act.filter(o => minsSince(o.createdAt) >= 40).length;
+  $("liveStats").innerHTML = `
+    <div class="ms"><small>Havuzda</small><strong>${cols[0].list.length}</strong></div>
+    <div class="ms"><small>Kuryede</small><strong>${cols[1].list.length}</strong></div>
+    <div class="ms"><small>Yolda</small><strong>${cols[2].list.length}</strong></div>
+    <div class="ms"><small>Geciken (40 dk+)</small><strong style="color:${late ? "var(--red)" : "inherit"}">${late}</strong></div>
+    <div class="ms"><small>Çevrimiçi kurye</small><strong>${onlineC}<span class="muted" style="font-size:14px"> / ${totalC}</span></strong></div>`;
+  const shown = liveFilter === "all" ? cols : cols.filter(c => c.key === liveFilter);
+  $("liveBoard").className = "board" + (shown.length === 1 ? " single" : "");
+  $("liveBoard").innerHTML = shown.map(c => `<div class="col"><div class="col-head"><div><h3>${c.title}</h3><p>${esc(c.hint)}</p></div><span class="col-count">${c.list.length}</span></div>
+    <div class="col-body">${c.list.length ? c.list.map(o => ticketHTML(o, "admin")).join("") : `<div class="empty">Burada paket yok.</div>`}</div></div>`).join("");
+}
+
+/* =========================================================
+   GEÇMİŞ
+   ========================================================= */
+function histCustHTML(o, withPhone) {
+  if (isMasa(o)) return `<span class="h-cust"><b>🍽️ ${esc(custLabel(o))}</b><small>${esc(recAddrText(o) || "Adres yazılmadı")}</small></span>`;
+  return `<span class="h-cust"><b>${esc(o.customerName || "Müşteri")}</b><small>${withPhone ? `${esc(o.phone || "")} · ` : ""}${esc(recAddrText(o))}</small></span>`;
+}
+function renderHistory() {
+  const all = Object.values(orders);
+  const pf = $("historyPay");
+  if (!pf.options.length) pf.innerHTML = `<option value="">Tüm ödemeler</option>` + PAYMENTS.map(p => `<option>${esc(p.id)}</option>`).join("");
+  const counts = { all: all.length, active: all.filter(isActive).length, done: all.filter(o => o.status === "teslim_edildi").length, cancel: all.filter(o => o.status === "iptal").length };
+  $("historySeg").innerHTML = [["all", "Tümü"], ["active", "Aktif"], ["done", "Teslim"], ["cancel", "İptal"]].map(([k, l]) => `<button type="button" class="${historyFilter === k ? "on" : ""}" data-act="hist-filter" data-f="${k}">${l}<span>${counts[k]}</span></button>`).join("");
+  const q = fold($("historySearch").value), pv = pf.value, tv = $("historyType").value;
+  let list = all.filter(o => historyFilter === "all" || (historyFilter === "active" && isActive(o)) || (historyFilter === "done" && o.status === "teslim_edildi") || (historyFilter === "cancel" && o.status === "iptal"));
+  if (pv) list = list.filter(o => o.payment === pv);
+  if (tv) list = list.filter(o => kindOf(o) === tv);
+  if (q) list = list.filter(o => [orderNoText(o), o.customerName, o.phone, digits(o.phone), recAddrText(o), o.addressNote, o.courierName, o.id, ORDER_TYPES[kindOf(o)].label].some(v => fold(v).includes(q)));
+  list.sort((a, b) => num(b.createdAt) - num(a.createdAt));
+  const doneSum = list.filter(o => o.status === "teslim_edildi").reduce((s, o) => s + num(o.total), 0);
+  const masaN = list.filter(isMasa).length;
+  $("historySum").textContent = `${list.length} sipariş listeleniyor${masaN ? ` (${masaN} masa)` : ""} · teslim edilenlerin toplamı ${money(doneSum)}`;
+  $("historyList").innerHTML = list.length
+    ? `<div class="h-row h-head"><span>No</span><span>Saat</span><span>Müşteri</span><span>Kurye</span><span class="h-pay">Ödeme</span><span class="h-amt">Tutar</span><span>Durum</span></div>` +
+      list.map(o => { const st = stateOf(o); return `<button type="button" class="h-row" data-act="detail" data-id="${esc(o.id)}"><span class="h-no">${esc(orderNoText(o))}</span><span class="h-time">${fmtTime(o.createdAt)}</span>${histCustHTML(o, true)}<span class="h-courier">${esc(o.courierName || (o.courierId ? courierNameOf(o.courierId) : "Havuz"))}</span><span class="h-pay">${esc(o.payment || "–")}</span><span class="h-amt">${esc(money(o.total))}</span><span class="h-st"><span class="pill st-${st}">${esc(STATE[st].label)}</span></span></button>`; }).join("")
+    : `<div class="empty"><b>Sipariş yok</b>${q || pv || tv || historyFilter !== "all" ? "Filtreleri değiştirerek tekrar deneyin." : "Gün sonundan bu yana sipariş alınmadı."}</div>`;
+}
+
+<!-- BÖLÜM kod-toplam -->
+/* =========================================================
+   RAPOR VE GÜN SONU
+   ========================================================= */
+// Teslim edilen siparişlerin paket / masa dökümü (iptal ve aktifler ciroya girmez)
+function typeTotals(list) {
+  const t = { paket: { count: 0, amount: 0 }, masa: { count: 0, amount: 0 } };
+  for (const o of list || []) {
+    if (!o || o.status !== "teslim_edildi") continue;
+    const k = kindOf(o); t[k].count++; t[k].amount = round2(t[k].amount + num(o.total));
+  }
+  return t;
+}
+function summarize(list) {
+  list = list.filter(Boolean);
+  const delivered = list.filter(o => o.status === "teslim_edildi"), cancelled = list.filter(o => o.status === "iptal"), act = list.filter(isActive);
+  const pay = {}, cour = {}, prod = {}, groups = { cash: 0, card: 0, meal: 0, other: 0 };
+  let revenue = 0, dSum = 0, dN = 0;
+  for (const o of delivered) {
+    const t = num(o.total); revenue += t;
+    const pi = payInfo(o.payment), pk = safeKey(pi.id);
+    pay[pk] = pay[pk] || { name: pi.id, count: 0, amount: 0 }; pay[pk].count++; pay[pk].amount = round2(pay[pk].amount + t);
+    groups[pi.group] = round2(groups[pi.group] + t);
+    const ck = safeKey(o.courierId || "_havuz");
+    const c = cour[ck] = cour[ck] || { name: o.courierName || courierNameOf(o.courierId) || "Kurye atanmadı", count: 0, amount: 0, cash: 0, card: 0, meal: 0, other: 0, mins: 0, minsN: 0 };
+    c.count++; c.amount = round2(c.amount + t); c[pi.group] = round2(c[pi.group] + t);
+    if (o.deliveredAt && o.createdAt) { const m = (num(o.deliveredAt) - num(o.createdAt)) / 60000; if (m > 0 && m < 600) { dSum += m; dN++; c.mins += m; c.minsN++; } }
+    for (const it of normalizeItems(o.items)) { const k = safeKey(it.name); prod[k] = prod[k] || { name: it.name, qty: 0, amount: 0 }; prod[k].qty += it.qty; prod[k].amount = round2(prod[k].amount + it.qty * it.price); }
+  }
+  revenue = round2(revenue);
+  return { delivered, cancelled, act, revenue, deliveredCount: delivered.length, cancelledCount: cancelled.length, activeAmount: round2(act.reduce((s, o) => s + num(o.total), 0)),
+    cancelledAmount: round2(cancelled.reduce((s, o) => s + num(o.total), 0)), avgBasket: delivered.length ? revenue / delivered.length : 0, avgMins: dN ? dSum / dN : 0, pay, cour, prod, groups, types: typeTotals(delivered) };
+}
+function payBarsHTML(s) {
+  const rows = PAYMENTS.map(p => s.pay[safeKey(p.id)] || { name: p.id, count: 0, amount: 0 });
+  for (const v of Object.values(s.pay)) if (!PAYMENTS.some(p => p.id === v.name)) rows.push(v);
+  const max = Math.max(1, ...rows.map(r => r.amount));
+  return `<div class="bars">${rows.map(r => { const pi = payInfo(r.name); return `<div class="bar-row"><b>${esc(r.name)}</b><div class="bar-track"><div class="bar-fill" style="width:${(r.amount / max * 100).toFixed(1)}%;--tone:${pi.tone}"></div></div><div class="bar-val">${esc(money(r.amount))}<small>${r.count} sipariş</small></div></div>`; }).join("")}</div>
+    <div class="group-sum"><div><small>Nakit</small><b>${esc(money(s.groups.cash))}</b></div><div><small>Kredi kartı</small><b>${esc(money(s.groups.card))}</b></div><div><small>Yemek kartları</small><b>${esc(money(s.groups.meal))}</b></div></div>`;
+}

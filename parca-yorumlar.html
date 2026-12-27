@@ -1,0 +1,368 @@
+<!-- PARÇA yorumlar: Yorumlara cevap ve hazır cevaplar. -->
+<!-- BÖLÜM stil -->
+    .ry-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    @media (min-width: 860px) { .ry-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } .ry-cards { max-height: min(430px, 52vh); overflow-y: auto; } }
+    .ry-quote { padding: 12px 14px; border-radius: 12px; background: var(--b-f1f4f7); } .ry-quote.good { background: var(--b-e3f5ec); } .ry-quote.mid { background: var(--b-fdf3cf); } .ry-quote.bad { background: var(--b-fce5e2); }
+    .ry-cards { display: grid; gap: 8px; margin-top: 10px; align-content: start; }
+    .ry-card { display: block; width: 100%; padding: 11px 14px; border: 1px solid var(--l-c9d1da); border-radius: 12px; background: var(--b-ffffff); text-align: left; }
+    .ry-card:hover { background: var(--b-f5f8fa); } .ry-card.is-active { border-color: var(--l-2a8f6d); background: var(--b-eefaf4); box-shadow: inset 0 0 0 1px var(--l-2a8f6d); }
+    .ry-card b, .ry-line b { display: block; font-size: 14px; font-weight: 700; color: var(--t-1f3247); } .ry-card span, .ry-line p { display: block; margin-top: 2px; font-size: 14px; line-height: 1.45; color: var(--t-475569); }
+    .ry-ai { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; min-height: 48px; padding: 0 16px; border: 1.5px solid var(--l-5b4bb7); border-radius: 12px; background: var(--b-f3f1fd); color: var(--t-45379b); font-size: 15px; font-weight: 700; }
+    .ry-ai:hover { background: var(--b-e8e4fb); } .ry-ai:disabled { opacity: .75; } .ry-ai svg { width: 20px; height: 20px; flex: 0 0 auto; }
+    .ry-line { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 11px 14px; border: 1px solid var(--l-dfe4ea); border-radius: 12px; }
+    .ry-radio { position: relative; } .ry-radio input { position: absolute; opacity: 0; }
+    .ry-radio span { display: block; padding: 9px 8px; border: 1px solid var(--l-c9d1da); border-radius: 12px; text-align: center; font-size: 12px; color: var(--t-475569); cursor: pointer; } .ry-radio b { display: block; font-size: 14px; color: var(--t-1f3247); }
+    .ry-radio input:checked + span { border-color: var(--l-2a8f6d); background: var(--b-eefaf4); box-shadow: inset 0 0 0 1px var(--l-2a8f6d); } .ry-radio input:focus-visible + span { outline: 2px solid var(--l-1d5fa8); outline-offset: 2px; }
+<!-- BÖLÜM ekran -->
+  <!-- YORUMA CEVAP MODALI -->
+  <div id="replyModal" class="fx ob-modal hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="replyTitle">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden border border-gray-200">
+      <div class="pl-5 pr-3 py-3 border-b border-gray-100 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h3 id="replyTitle" class="text-base font-extrabold text-gray-900"></h3>
+          <p id="replyInfo" class="text-sm text-slate-600 truncate"></p>
+        </div>
+        <button type="button" id="replyCloseBtn" class="min-h-[42px] px-4 rounded-xl text-sm font-bold bg-white border border-gray-300 text-gray-700 hover:bg-gray-100 shrink-0">Kapat</button>
+      </div>
+      <div id="replyBody" class="flex-1 overflow-y-auto p-4 sm:p-5"></div>
+    </div>
+  </div>
+
+<!-- BÖLÜM kod -->
+    /* =========================================================
+       YORUMLARA CEVAP VE HAZIR CEVAPLAR
+       ========================================================= */
+    const REPLY_GROUPS = { good: "Memnun", mid: "Kararsız", bad: "Şikâyet" };
+    // words: yorumda bu sözler geçerse hazır cevap öne alınır (sade harflerle aranır)
+    const REPLY_DEFAULTS = [
+      { id: "d1", group: "good", title: "Teşekkür", text: "Güzel yorumunuz için teşekkür ederiz. Beğenmenize çok sevindik, yine bekleriz. Afiyet olsun." },
+      { id: "d2", group: "good", title: "Ustamıza iletelim", text: "Güzel sözleriniz için teşekkür ederiz, ustamıza da ileteceğiz. Yine bekleriz, afiyet olsun." },
+      { id: "d3", group: "good", title: "Kısa teşekkür", text: "Çok teşekkür ederiz, afiyet olsun." },
+      { id: "d4", group: "mid", title: "Daha iyisini yapacağız", text: "Değerlendirmeniz için teşekkür ederiz. Söylediklerinizi dikkate alıyoruz, bir sonraki siparişinizde sizi tam memnun etmek isteriz." },
+      { id: "d5", group: "bad", title: "Soğuk geldi", words: "soguk|ilik|sogumus|buz gibi", text: "Siparişiniz size sıcak ulaşmadığı için üzgünüz. Paketleme ve çıkış saatlerimizi gözden geçireceğiz. Bir sonraki siparişinizde telafi etmek isteriz." },
+      { id: "d6", group: "bad", title: "Geç geldi", words: "gec |gec$|gecik|bekled|beklet|saat|dakika|yavas", text: "Siparişinizi beklettiğimiz için özür dileriz. Bir sonraki siparişinizi daha hızlı ulaştırmak için elimizden geleni yapacağız." },
+      { id: "d7", group: "bad", title: "Eksik veya yanlış ürün", words: "eksik|yanlis|unut|gelmedi|gelmemis|yoktu|koymam|gonderilme", text: "Siparişinizdeki hata için özür dileriz. Paketlerimizi daha dikkatli kontrol edeceğiz. Uygulamadan bildirirseniz hemen ilgileniriz." },
+      { id: "d8", group: "bad", title: "Lezzet", words: "lezzet|tat|tuz|yagli|kuru|yanik|cig|sert|hamur|bayat", text: "Lezzetimizden memnun kalmadığınız için üzgünüz. Yorumunuzu ustamıza ileteceğiz. Bir sonraki siparişinizde size daha iyisini sunmak isteriz." },
+      { id: "d9", group: "bad", title: "Genel özür", text: "Yaşadığınız memnuniyetsizlik için özür dileriz. Söylediklerinizi dikkate alacağız. Bize bir şans daha verirseniz mutlu oluruz." }
+    ];
+    const REPLY_SENT_KEEP = 7 * DAY_MS;
+    let replyTemplates = REPLY_DEFAULTS.map(t => ({ ...t }));
+    let replyView = null;    // { r, text, picked, group, mode: write | sent | manage | edit, back, edit, error, busy }
+    let replySent = null;    // { yorumNo: { text, at } } Trendyol listesi geç güncellenirse aynı yoruma ikinci cevap yazılmasın
+
+    function loadReplyTemplates(saved) {
+      if (!Array.isArray(saved)) return;
+      replyTemplates = saved.filter(t => t && typeof t.text === "string" && t.text.trim()).map(t => ({ id: String(t.id || `k${Math.random().toString(36).slice(2)}`), group: REPLY_GROUPS[t.group] ? t.group : "good", title: String(t.title || "Hazır cevap"), text: t.text, words: typeof t.words === "string" ? t.words : undefined }));
+    }
+    const saveReplyTemplates = () => persistKey("replyTemplates", replyTemplates);
+<!-- BÖLÜM kod-oneri -->
+    const canReply = r => Boolean(r.text) && (!r.answer || r.status === "REJECTED");
+    const waitingReviews = () => watchStores().flatMap(s => watch.reviews.get(rangeKey(s))?.list || []).filter(canReply).sort((a, b) => b.at - a.at);
+
+    // En uygun hazır cevap başta: önce yorumdaki sözler, sonra puan
+    function rankedReplies(r) {
+      const tone = scoreTone(r.avg) || "mid", text = foldTr(r.text);
+      const score = t => (t.group === tone ? (t.words ? 1 : 3) : 0) + (t.words && tone !== "good" && safeWords(t.words).test(text) ? 5 : 0);
+      return replyTemplates.map((t, i) => ({ t, i, n: score(t) })).sort((a, b) => b.n - a.n || a.i - b.i);
+    }
+    const safeWords = w => { try { return new RegExp(w); } catch { return /$^/; } };
+
+    function openReply(r) {
+      const first = rankedReplies(r)[0];
+      replyView = { r, text: "", picked: "", group: first?.n >= 3 ? "best" : "all", mode: "write", error: "", busy: false };
+      document.getElementById("replyModal").classList.remove("hidden");
+      renderReply();
+      if (!MOBIL) document.getElementById("replyText")?.focus();
+      if (aiConfig.key) { const say = () => { const el = document.getElementById("replyLearn"); if (el) el.textContent = answerNote(); }; loadAnswers().then(say); say(); }
+    }
+    function openReplyManager() {
+      replyView = { mode: "manage", error: "" };
+      document.getElementById("replyModal").classList.remove("hidden");
+      renderReply();
+    }
+    function closeReply() {
+      replyView = null;
+      document.getElementById("replyModal").classList.add("hidden");
+      if (askOpen()) renderAsk();
+      document.getElementById("replyBody").innerHTML = "";
+    }
+
+    const reviewMeta = r => [r.products.length ? few([...new Set(r.products)], 3) : "", r.order ? `Sipariş ${r.order}` : ""].filter(Boolean).join(" · ");
+    const reviewStars = r => starsHtml(r.avg, "text-lg");
+    function replyCards(v) {
+      const list = v.group === "best" ? rankedReplies(v.r).filter(x => x.n >= 3).map(x => x.t) : replyTemplates.filter(t => v.group === "all" || t.group === v.group);
+      return list.length ? list.map(t => `<button type="button" data-reply-pick="${esc(t.id)}" aria-pressed="${v.picked === t.id}" class="ry-card ${v.picked === t.id ? "is-active" : ""}"><b>${esc(t.title)}</b><span>${esc(t.text)}</span></button>`).join("") : `<p class="rp-note py-2">Bu grupta hazır cevap yok.</p>`;
+    }
+    function renderReply() {
+      const v = replyView;
+      if (!v) return;
+      const main = "min-h-[48px] px-5 rounded-xl text-base font-bold bg-[#2a8f6d] hover:bg-[#237a5d] text-white disabled:opacity-60", light = "min-h-[48px] px-4 rounded-xl text-sm font-bold bg-white border border-gray-300 hover:bg-gray-50 text-slate-800";
+      const error = v.error ? `<p role="alert" class="mt-3 px-3 py-2.5 rounded-xl bg-red-50 border border-red-200 text-sm font-semibold text-red-800">${esc(v.error)}</p>` : "";
+      const chip = (id, text) => `<button type="button" data-reply-group="${id}" aria-pressed="${v.group === id}" class="ob-chip ${v.group === id ? "is-active" : ""}">${text}</button>`;
+      const title = { write: "Yorumu cevapla", sent: "Cevap gönderildi", manage: "Hazır cevaplar", edit: v.edit?.id ? "Hazır cevabı düzenle" : "Yeni hazır cevap", ai: "Yapay zekâ ayarı" }[v.mode];
+      document.getElementById("replyTitle").textContent = title;
+      document.getElementById("replyInfo").textContent = v.mode === "write" || v.mode === "sent" ? v.r.name : v.mode === "ai" ? "Soru sormak ve yorum cevabı yazdırmak için" : "Yorumlara tek dokunuşla cevap yazmak için";
+      const quote = () => `<div class="ry-quote ${scoreTone(v.r.avg)}"><p class="flex flex-wrap items-center justify-between gap-x-3">${reviewStars(v.r)}<span class="text-[13px] text-[#475569]">${new Date(v.r.at).toLocaleDateString("tr-TR", { day: "numeric", month: "long" })} ${fmtHm(v.r.at)}</span></p><p class="mt-1 text-[16px] font-semibold text-[#1f3247] break-words">${esc(v.r.text)}</p><p class="mt-1 text-[13px] text-[#475569]">${esc(reviewMeta(v.r))}</p></div>`;
+      let html = "";
+      if (v.mode === "write") {
+        const isNew = v.text.trim() && !replyTemplates.some(t => t.text.trim() === v.text.trim());
+        html = `<div class="ry-grid"><div class="min-w-0">${quote()}
+            <button type="button" id="replyAiBtn" ${v.busy || v.aiBusy ? "disabled" : ""} class="ry-ai mt-4"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 3l1.900 5.100L17 10l-5.100 1.900L10 17l-1.900-5.100L3 10l5.100-1.900zM18.500 14l.900 2.600L22 17.500l-2.600.900-.900 2.600-.900-2.600-2.600-.900 2.600-.900z"/></svg>${v.aiBusy ? "Yorum okunuyor, cevap yazılıyor..." : v.aiTexts?.length ? "Başka bir cevap yazdır" : "Yapay zekâyla oluştur"}</button>
+            ${aiConfig.key ? `<p id="replyLearn" class="rp-note mt-1.5">${answerNote()}</p>` : ""}
+            <div class="mt-4 flex items-baseline justify-between gap-3"><label for="replyText" class="text-sm font-bold text-slate-800">Cevabınız</label>${v.before ? `<button type="button" id="replyUndoBtn" class="text-sm font-bold text-[#1d5fa8] underline">Kendi yazdığıma dön</button>` : ""}</div>
+            <textarea id="replyText" rows="${MOBIL ? (v.aiTexts?.length ? 5 : 3) : 5}" placeholder="Yazın, hazır cevap seçin veya yapay zekâya yazdırın" ${v.busy || v.aiBusy ? "disabled" : ""} class="mt-1.5 w-full p-3 rounded-xl border border-gray-300 text-[16px] leading-relaxed text-[#1f3247]">${esc(v.text)}</textarea>
+            <p class="rp-note mt-1">Cevabı herkes görür, Trendyol onayladıktan sonra yayınlanır. Telefon, adres ve müşterinin adını yazmayın.${v.aiTexts?.includes(v.text) ? " Yapay zekâ yanılabilir, göndermeden önce okuyun." : ""}</p>${error}${v.aiKeyBad ? `<button type="button" data-ai-setup class="wt-btn mt-2">Anahtarı değiştir</button>` : ""}
+            <div class="mt-3 flex flex-wrap gap-2"><button type="button" id="replySendBtn" ${v.busy || v.aiBusy || !v.text.trim() ? "disabled" : ""} class="${main} grow">${v.busy ? "Gönderiliyor..." : "Cevabı gönder"}</button><button type="button" id="replyKeepBtn" class="${light} ${isNew ? "" : "hidden"}">Hazır cevaplara ekle</button></div></div>
+          <div class="min-w-0"><div class="flex items-center justify-between gap-2"><h4 class="text-sm font-bold text-slate-800">Hazır cevaplar</h4><button type="button" data-reply-manage class="wt-btn">Düzenle</button></div>
+            <div class="mt-2 flex gap-1.5 overflow-x-auto no-scrollbar">${rankedReplies(v.r).some(x => x.n >= 3) ? chip("best", "Önerilen") : ""}${Object.entries(REPLY_GROUPS).map(([k, n]) => chip(k, n)).join("")}${chip("all", "Tümü")}</div>
+            <div id="replyCards" class="ry-cards">${replyCards(v)}</div></div></div>`;
+      } else if (v.mode === "sent") {
+        const left = waitingReviews();
+        html = `<p role="status" class="px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-base font-semibold text-emerald-900">Cevabınız Trendyol'a iletildi. Onaylanınca yorumun altında görünür.</p>
+          <p class="mt-3 px-4 py-3 rounded-xl bg-gray-100 text-[15px] text-[#334155]">${esc(v.text)}</p>
+          <div class="mt-4 flex flex-wrap gap-2">${left.length ? `<button type="button" data-reply-next class="${main} grow">Sıradaki yorum (${left.length})</button>` : ""}<button type="button" data-reply-close class="${light} ${left.length ? "" : "grow"}">Bitir</button></div>`;
+      } else if (v.mode === "ai") {
+        html = aiSetupHtml(v, main, light, error);
+      } else if (v.mode === "manage") {
+        html = `<button type="button" data-reply-edit="" class="${main} w-full">Yeni hazır cevap</button>
+          ${Object.entries(REPLY_GROUPS).map(([k, n]) => { const list = replyTemplates.filter(t => t.group === k); return list.length ? `<h4 class="mt-5 mb-2 text-sm font-bold text-slate-800">${n}</h4><ul class="space-y-2">${list.map(t => `<li class="ry-line"><div class="min-w-0"><b>${esc(t.title)}</b><p>${esc(t.text)}</p></div><button type="button" data-reply-edit="${esc(t.id)}" class="wt-btn">Düzenle</button></li>`).join("")}</ul>` : ""; }).join("")}
+          <div class="mt-5 flex flex-wrap gap-2">${v.back ? `<button type="button" data-reply-back class="${light} grow">Cevaba dön</button>` : ""}${REPLY_DEFAULTS.some(d => !replyTemplates.some(t => t.id === d.id)) ? `<button type="button" data-reply-defaults class="${light} grow">Silinen hazır cevapları geri getir</button>` : ""}<button type="button" data-ai-setup class="${light} grow">Yapay zekâ ayarı</button></div>`;
+      } else {
+        const t = v.edit;
+        html = `<form id="replyForm" novalidate><label for="replyEditTitle" class="block text-sm font-bold text-slate-800">Adı</label><input id="replyEditTitle" maxlength="40" value="${esc(t.title)}" placeholder="Örnek: Paket dağılmış" class="mt-1.5 w-full h-12 px-4 rounded-xl border border-gray-300 text-[16px] text-[#1f3247]">
+          <fieldset class="mt-4"><legend class="text-sm font-bold text-slate-800">Hangi yorumlarda önerilsin?</legend><div class="mt-1.5 grid grid-cols-3 gap-2">${Object.entries({ good: "4 ve 5 yıldız", mid: "3 yıldız", bad: "1 ve 2 yıldız" }).map(([k, n]) => `<label class="ry-radio"><input type="radio" name="replyEditGroup" value="${k}" ${t.group === k ? "checked" : ""}><span><b>${REPLY_GROUPS[k]}</b>${n}</span></label>`).join("")}</div></fieldset>
+          <label for="replyEditText" class="block mt-4 text-sm font-bold text-slate-800">Cevap</label><textarea id="replyEditText" rows="5" class="mt-1.5 w-full p-3 rounded-xl border border-gray-300 text-[16px] leading-relaxed text-[#1f3247]">${esc(t.text)}</textarea>${error}
+          <div class="mt-4 flex flex-wrap gap-2"><button type="submit" class="${main} grow">Kaydet</button><button type="button" data-reply-cancel class="${light}">Vazgeç</button>${t.id ? `<button type="button" data-reply-delete="${esc(t.id)}" class="min-h-[48px] px-4 rounded-xl text-sm font-bold bg-white border border-red-300 hover:bg-red-50 text-red-700">Sil</button>` : ""}</div></form>`;
+      }
+      document.getElementById("replyBody").innerHTML = html;
+    }
+<!-- BÖLÜM kod-cevap -->
+    function tidyAiText(text, emoji = false) {
+      const t = (emoji ? text : text.replace(/\p{Extended_Pictographic}\uFE0F?/gu, "")).replace(/^\s*(cevap|yanıt)\s*:\s*/i, "").replace(/\s+/g, " ").trim().replace(/^["“”'«]+|["“”'»]+$/g, "").trim();
+      if (t.length <= 500) return t;
+      const cut = t.slice(0, 500), end = Math.max(cut.lastIndexOf("."), cut.lastIndexOf("!"), cut.lastIndexOf("?"));
+      return end > 100 ? cut.slice(0, end + 1) : cut;
+    }
+    async function writeReplyWithAi() {
+      const v = replyView;
+      if (!v || v.mode !== "write" || v.busy || v.aiBusy) return;
+      if (!aiConfig.key) { replyView = { mode: "ai", back: v, go: true, error: "" }; return renderReply(); }
+      Object.assign(v, { aiBusy: true, error: "" });
+      renderReply();
+      try {
+        const text = await composeReply(v.r, v.aiTexts || []);
+        v.aiTexts = [...(v.aiTexts || []), text];
+        if (v.text.trim() && !v.aiTexts.includes(v.text) && !replyTemplates.some(t => t.text === v.text)) v.before = v.text;   // Elle yazılan metin kaybolmaz
+        Object.assign(v, { text, picked: "" });
+      } catch (err) {
+        v.error = err.message;
+        v.aiKeyBad = [400, 401, 403].includes(err.status) && /anahtar/.test(err.message);
+      }
+      v.aiBusy = false;
+      if (replyView === v) { renderReply(); if (MOBIL) document.getElementById("replyText")?.scrollIntoView({ block: "center" }); }
+    }
+    async function saveAiKey() {
+      const v = replyView, input = document.getElementById("aiKeyInput"), key = cleanAiKey(input.value);
+      if (v.busy) return;
+      if (!key) { v.error = "Anahtarın tamamını yapıştırın."; renderReply(); return document.getElementById("aiKeyInput").focus(); }
+      Object.assign(v, { busy: true, error: "", typed: key });
+      renderReply();
+      try {
+        await aiWrite("Yalnızca Tamam yaz.", "Deneme", key);
+        await setAiConfig({ key });
+        toast("Yapay zekâ hazır.", "ok");
+        if (replyView !== v) return;
+        if (v.forAsk) { closeReply(); return renderAsk(); }
+        replyView = v.back || { mode: "manage", error: "" };
+        renderReply();
+        if (v.go) writeReplyWithAi();
+      } catch (err) {
+        Object.assign(v, { busy: false, error: err.message });
+        if (replyView === v) renderReply();
+      }
+    }
+    function aiSetupHtml(v, main, light, error) {
+      const step = (n, html) => `<li class="flex gap-3"><span class="shrink-0 w-7 h-7 rounded-full bg-[#1f3247] text-white text-sm font-bold flex items-center justify-center">${n}</span><div class="min-w-0 flex-1 pt-0.5 text-[15px] text-[#334155]">${html}</div></li>`;
+      return `${aiConfig.key ? `<p role="status" class="mb-4 px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-[15px] font-semibold text-emerald-900">Yapay zekâ açık. Yeni anahtar girerseniz eskisinin yerine geçer.</p>` : `<p class="mb-4 text-[15px] text-[#334155]">Google'ın yapay zekâsı Gemini kullanılır. Ücretsiz bir anahtar bir kez girilir, kart bilgisi istenmez.</p>`}
+        <form id="aiForm" novalidate><ol class="space-y-4">
+          ${step(1, `Google hesabınızla giriş yapıp <b>Create API key</b> düğmesine basın.<button type="button" data-ai-open class="${light} mt-2 w-full">Google'ın anahtar sayfasını aç</button>`)}
+          ${step(2, `<label for="aiKeyInput">Çıkan anahtarı kopyalayıp buraya yapıştırın.</label><input id="aiKeyInput" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(v.typed || "")}" ${v.busy ? "disabled" : ""} class="mt-2 w-full h-12 px-4 rounded-xl border border-gray-300 text-[16px] text-[#1f3247]">`)}
+        </ol>${error}
+        <p class="rp-note mt-4">Anahtar bu cihazda saklanır, kimseyle paylaşmayın. ${account ? "Google hesabınıza da yedeklenir. " : ""}Telefonu karekodla bağlarsanız ona da geçer. Yorum cevabı için yorum, puanlar, ürün adları ve eski cevaplarınız; soru sorduğunuzda o sorunun gerektirdiği sipariş, ödeme, yorum ve kasa bilgileri Google'a gider. Ücretsiz kullanımda Google bunları ürünlerini geliştirmek için kullanabilir. Müşterinin telefonu, adresi ve soyadı gönderilmez.</p>
+        <div class="mt-4 flex flex-wrap gap-2"><button type="submit" ${v.busy ? "disabled" : ""} class="${main} grow">${v.busy ? "Deneniyor..." : "Kaydet ve dene"}</button><button type="button" data-ai-back class="${light}">Vazgeç</button>${aiConfig.key ? `<button type="button" data-ai-remove class="min-h-[48px] px-4 rounded-xl text-sm font-bold bg-white border border-red-300 hover:bg-red-50 text-red-700">Kapat ve anahtarı sil</button>` : ""}</div></form>`;
+    }
+
+    /* ---------- Önceki cevaplardan öğrenme ----------
+       Trendyol'da verilmiş cevaplar okunur, yoruma en çok benzeyenler örnek olarak yapay zekâya verilir. Böylece cevap restoranın kendi dilinde çıkar. */
+    const ANSWER_DAYS = 180, ANSWER_STEP = 30, ANSWER_MAX = 80;
+    const answerBank = new Map();     // restoran -> { at, list: [{ id, at, avg, text, answer, products, ai }] }
+    let answerRun = null;
+    async function readAnswers(s, force) {
+      const id = `cevaplar:${s.key}`;
+      if (!answerBank.has(s.key)) answerBank.set(s.key, (await watchDb.get("snap", id)) || { at: 0, list: [] });
+      const bank = answerBank.get(s.key), now = Date.now();
+      if (!force && now - bank.at < DAY_MS) return;
+      await loadReplySent();
+      const all = new Map(bank.list.map(x => [x.id, x])), steps = bank.at && !force ? 1 : Math.ceil(ANSWER_DAYS / ANSWER_STEP);
+      let left = 24;   // İstek sınırı: çok yorumu olan restoranda eski aylara inilmez
+      for (let i = 0; i < steps && all.size < ANSWER_MAX && left > 0 || i === 0; i++) {
+        for (let page = 0; left > 0; page++, left--) {
+          const end = now - i * ANSWER_STEP * DAY_MS;
+          let json;
+          try { json = (await withRetry(() => trendyolRequest(s.page, `${reviewsUrl(s)}/filter?${new URLSearchParams({ startDate: String(end - ANSWER_STEP * DAY_MS), endDate: String(end), page: String(page), size: "50" })}`, "GET", undefined, 15000))).json; }
+          catch (err) { if (i) { left = 0; break; } throw err; }
+          const rows = (Array.isArray(json?.content) ? json.content : []).map(r => readReview(r, s));
+          for (const r of rows) if (r.answer && r.status !== "REJECTED") all.set(r.id, { id: r.id, at: r.at, avg: r.avg, text: r.text.slice(0, 400), answer: r.answer.slice(0, 500), products: r.products.slice(0, 4), ai: all.get(r.id)?.ai || replySent[r.id]?.ai ? 1 : 0 });
+          if (!rows.length || !(page + 1 < Number(json?.totalPages || 0))) break;
+          await wait(200);
+        }
+      }
+      const next = { at: now, list: [...all.values()].sort((a, b) => b.at - a.at).slice(0, ANSWER_MAX * 2) };
+      answerBank.set(s.key, next);
+      await watchDb.put("snap", id, next);
+    }
+    // Yapay zekânın yazıp sizin değiştirmeden gönderdikleri örnek sayılmaz, yoksa kendi kendini taklit eder
+    const ownAnswers = () => [...answerBank].flatMap(([key, b]) => b.list.filter(x => !x.ai).map(x => ({ ...x, key })));
+    function loadAnswers(force = false) {
+      return answerRun ||= (async () => { for (const s of watchStores()) try { await readAnswers(s, force); } catch (err) { console.warn("Önceki cevaplar okunamadı:", err.message); } })().finally(() => { answerRun = null; });
+    }
+    const stems = text => new Set(foldTr(text).split(/[^a-zçğöşü]+/).filter(w => w.length > 3).map(w => w.slice(0, 5)));
+    function similarAnswers(r, n = 10) {
+      const words = stems(r.text), seen = new Map();
+      return ownAnswers().map(x => {
+        const same = [...stems(x.text)].filter(w => words.has(w)).length;
+        return { x, p: (scoreTone(x.avg) === scoreTone(r.avg) ? 6 : 0) - Math.abs((x.avg || 3) - (r.avg || 3)) + Math.min(6, same * 2) + (x.key === r.key ? 1 : 0) + (x.text ? 1 : 0) - (Date.now() - x.at) / (90 * DAY_MS) };
+      }).sort((a, b) => b.p - a.p).filter(({ x }) => { const k = foldTr(x.answer), c = seen.get(k) || 0; seen.set(k, c + 1); return c < 1; }).slice(0, n).map(({ x }) => x);
+    }
+    const EMOJI = /\p{Extended_Pictographic}/u;
+    // Örnek varsa kurallar ona göre yazılır: uzunluk, hitap, kapanış ve emoji restoranın alışkanlığına uyar
+    function replyRules(list) {
+      if (list.length < 3) return { rules: AI_RULES, emoji: false, max: 500 };
+      const lens = list.map(x => x.answer.length).sort((a, b) => a - b), mid = lens[Math.floor(lens.length / 2)], max = Math.min(500, Math.max(160, Math.round(mid * 1.6)));
+      const emoji = list.filter(x => EMOJI.test(x.answer)).length / list.length >= 0.3;
+      return {
+        emoji, max: 500,
+        rules: AI_RULES.replace("- 1 ile 3 cümle, en çok 300 karakter yaz. Yalnızca cevabın kendisini ver: başlık, tırnak, emoji ve imza olmasın.",
+          `- "onceki_cevaplar" bu restoranın kendi yazdığı cevaplardır. Aynı kişi yazmış gibi yaz: hitabı, cümle yapısı, sıcaklığı, kapanışı ve imzası onlara benzesin. En çok ${max} karakter yaz, yalnızca cevabın kendisini ver.
+- ${emoji ? "Restoran emoji kullanıyor, sen de onlar kadar kullan." : "Emoji kullanma."} Önceki cevapların cümlelerini aynen kopyalama, bu yorumda yazılana göre yeni cümle kur.
+- Önceki cevaplarda kupon, indirim, iade, telefon veya kişi adı geçse de sen yazma.`)
+      };
+    }
+    // Yorumu, restoranın eski cevaplarına benzeterek yazdırır
+    async function composeReply(r, others = []) {
+      await loadAnswers();
+      const list = similarAnswers(r), { rules, emoji } = replyRules(list);
+      const facts = { restoran: r.name, puan: r.avg, lezzet: r.flavor, servis: r.service, teslimat: r.delivery, urunler: [...new Set(r.products)].slice(0, 8), yorum: hidePersonal(r.text) };
+      if (list.length >= 3) facts.onceki_cevaplar = list.map(x => ({ puan: x.avg, yorum: hidePersonal(x.text) || "(yazı yok)", cevabiniz: hidePersonal(x.answer) }));
+      if (others.length) facts.bunlardan_farkli_yaz = others.slice(-3);
+      return tidyAiText(await aiWrite(rules, JSON.stringify(facts)), emoji);
+    }
+    function answerNote() {
+      const n = ownAnswers().length;
+      return answerRun && !n ? "Önceki cevaplarınız okunuyor." : n >= 3 ? `Trendyol'daki ${fmtN(n)} eski cevabınız örnek alınıyor, sizin dilinizle yazar.` : "Trendyol'da yeterli eski cevabınız bulunamadı, genel bir dille yazar.";
+    }
+
+    async function loadReplySent() { replySent ||= (await watchDb.get("snap", "replies")) || {}; return replySent; }
+    async function rememberReply(id, text, ai = false) {
+      await loadReplySent();
+      replySent[id] = { text, at: Date.now(), ...(ai ? { ai: 1 } : {}) };
+      for (const [k, x] of Object.entries(replySent)) if (Date.now() - x.at > (x.ai ? ANSWER_DAYS * DAY_MS : REPLY_SENT_KEEP)) delete replySent[k];
+      await watchDb.put("snap", "replies", replySent);
+    }
+    // Trendyol henüz göstermiyorsa az önce gönderilen cevap yerine konur
+    async function withSentReplies(list) {
+      await loadReplySent();
+      for (const r of list) { const s = replySent[r.id]; if (s && Date.now() - s.at < DAY_MS && !r.answer) Object.assign(r, { answer: s.text, status: "WAITING_FOR_APPROVE" }); }
+      return list;
+    }
+
+    async function sendReply() {
+      const v = replyView, text = v?.text.trim();
+      if (!v || v.busy || !text) return;
+      const s = watchStores().find(x => x.key === v.r.key);
+      if (!s) { v.error = "Bu yorumun restoranı FeroPos'ta kayıtlı değil."; return renderReply(); }
+      Object.assign(v, { busy: true, error: "" });
+      renderReply();
+      try {
+        await trendyolRequest(s.page, `${reviewsUrl(s)}/${encodeURIComponent(v.r.id)}/answer`, "POST", { text });
+        await rememberReply(v.r.id, text, Boolean(v.aiTexts?.includes(text)));
+        for (const x of watch.reviews.values()) for (const r of x.list || []) if (r.id === v.r.id) Object.assign(r, { answer: text, status: "WAITING_FOR_APPROVE", reject: "" });
+        Object.assign(v, { mode: "sent", text });
+        refreshWatch();
+      } catch (err) {
+        v.error = serviceOff(err) ? `Trendyol bu restoran için yorum cevaplamayı açmıyor (${err.status}). Uber Eats'e geçen restoranlarda bu servis kapalıdır.`
+          : err.status === 409 ? "Trendyol bu yoruma cevap kabul etmiyor (409). Daha önce cevap verilmiş olabilir."
+          : err.status ? err.message : "Trendyol'dan cevap gelmedi. Cevabın ulaşıp ulaşmadığı belli değil. Tekrar göndermeden önce listeyi yenileyip bakın.";
+      }
+      v.busy = false;
+      if (replyView === v) renderReply();
+    }
+
+    function saveReplyTemplate() {
+      const v = replyView, title = document.getElementById("replyEditTitle").value.trim(), text = document.getElementById("replyEditText").value.trim(), group = document.querySelector("[name=replyEditGroup]:checked")?.value || "good";
+      v.edit = { ...v.edit, title, text, group };
+      if (!text) { v.error = "Cevap metnini yazın."; return renderReply(); }
+      const t = { ...v.edit, id: v.edit.id || `k${Date.now().toString(36)}`, title: title || text.split(/\s+/).slice(0, 4).join(" ") };
+      const at = replyTemplates.findIndex(x => x.id === t.id);
+      if (at < 0) replyTemplates.push(t); else replyTemplates[at] = t;
+      saveReplyTemplates();
+      if (v.from === "write") replyView = { ...v.back, picked: t.id, group: t.group };
+      else replyView = { mode: "manage", back: v.back, error: "" };
+      renderReply();
+    }
+
+    function bindReply() {
+      const modal = document.getElementById("replyModal");
+      document.getElementById("wtBody").addEventListener("click", e => {
+        const d = e.target.closest("[data-reply], [data-reply-open]")?.dataset;
+        if (!d) return;
+        if ("replyOpen" in d) return openReplyManager();
+        const r = [...watch.reviews.values()].flatMap(x => x.list || []).find(x => x.id === d.reply);
+        if (r) openReply(r);
+      });
+      document.getElementById("replyCloseBtn").addEventListener("click", closeReply);
+      modal.addEventListener("input", e => {
+        if (e.target.id !== "replyText" || !replyView) return;
+        replyView.text = e.target.value;
+        if (replyView.before) { replyView.before = ""; document.getElementById("replyUndoBtn")?.remove(); }
+        if (replyView.picked) { replyView.picked = ""; modal.querySelectorAll(".ry-card.is-active").forEach(c => { c.classList.remove("is-active"); c.setAttribute("aria-pressed", "false"); }); }
+        const text = replyView.text.trim();
+        document.getElementById("replySendBtn").disabled = !text;
+        document.getElementById("replyKeepBtn").classList.toggle("hidden", !text || replyTemplates.some(t => t.text.trim() === text));
+      });
+      modal.addEventListener("submit", e => { e.preventDefault(); if (e.target.id === "aiForm") saveAiKey(); else saveReplyTemplate(); });
+      modal.addEventListener("click", e => {
+        const v = replyView, b = e.target.closest("button");
+        if (!v || !b) return;
+        const d = b.dataset;
+        if (b.id === "replySendBtn") return sendReply();
+        if ("replyClose" in d) return closeReply();
+        if (v.busy) return;
+        if (b.id === "replyAiBtn") return writeReplyWithAi();
+        if (v.aiBusy) return;
+        if (b.id === "replyUndoBtn") { Object.assign(v, { text: v.before, before: "", picked: "" }); return renderReply(); }
+        if ("aiOpen" in d) return MOBIL ? window.open(AI_KEY_PAGE, "_blank", "noopener") : window.electronAPI?.openExternalUrl?.(AI_KEY_PAGE);
+        if ("aiSetup" in d) { replyView = { mode: "ai", back: v, error: "" }; Object.assign(v, { error: "", aiKeyBad: false }); return renderReply(); }
+        if ("aiBack" in d) { if (v.forAsk) return closeReply(); replyView = v.back; return renderReply(); }
+        if ("aiRemove" in d) { setAiConfig({ key: "", model: "" }); toast("Yapay zekâ kapatıldı, anahtar silindi.", "ok"); if (v.forAsk) { closeReply(); return renderAsk(); } replyView = v.back; return renderReply(); }
+        if (b.id === "replyKeepBtn") { replyView = { mode: "edit", from: "write", back: v, edit: { title: "", text: v.text.trim(), group: scoreTone(v.r.avg) || "good" }, error: "" }; return renderReply(); }
+        if (d.replyPick) {
+          const t = replyTemplates.find(x => x.id === d.replyPick);
+          if (!t) return;
+          Object.assign(v, { text: t.text, picked: t.id, error: "", before: "", aiKeyBad: false });
+          const scroll = document.getElementById("replyCards").scrollTop;
+          renderReply();
+          document.getElementById("replyCards").scrollTop = scroll;
+          if (MOBIL) document.getElementById("replyText").scrollIntoView({ block: "center" });
+          return;
+        }
+        if (d.replyGroup) { v.group = d.replyGroup; return renderReply(); }
+        if ("replyNext" in d) { const next = waitingReviews()[0]; return next ? openReply(next) : closeReply(); }
+        if ("replyManage" in d) { replyView = { mode: "manage", back: v, error: "" }; return renderReply(); }
+        if ("replyBack" in d) { replyView = v.back; return renderReply(); }
+        if ("replyEdit" in d) { replyView = { mode: "edit", back: v.back, edit: { ...(replyTemplates.find(t => t.id === d.replyEdit) || { title: "", text: "", group: "good" }) }, error: "" }; return renderReply(); }
+        if ("replyCancel" in d) { replyView = v.from === "write" ? v.back : { mode: "manage", back: v.back, error: "" }; return renderReply(); }
+        if (d.replyDelete) { replyTemplates = replyTemplates.filter(t => t.id !== d.replyDelete); saveReplyTemplates(); replyView = { mode: "manage", back: v.back, error: "" }; return renderReply(); }
+        if ("replyDefaults" in d) { for (const t of REPLY_DEFAULTS) if (!replyTemplates.some(x => x.id === t.id)) replyTemplates.push({ ...t }); saveReplyTemplates(); return renderReply(); }
+      });
+    }

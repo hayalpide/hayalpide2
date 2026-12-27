@@ -1,0 +1,220 @@
+<!-- PARÇA anasayfa: Ana sayfadaki kutular ve bugünün özeti. -->
+<!-- BÖLÜM stil -->
+    /* Ana ekran, pencerenin boyuna göre kutuları büyütüp küçültür; alttaki kutular kesilmez */
+    .hm-mods, .hm-side, .hm-main { display: grid; gap: 14px; }
+    .hm-tile { display: flex; flex-direction: column; justify-content: space-between; gap: 10px; min-height: 104px; padding: 16px 18px; border-radius: 22px; text-align: left; min-width: 0; }
+    .hm-ico { width: 44px; height: 44px; border-radius: 14px; border-width: 1px; display: grid; place-items: center; flex-shrink: 0; }
+    .hm-title { font-size: 16px; font-weight: 800; color: #0f172a; line-height: 1.25; }
+    .hm-sub { margin-top: 2px; font-size: 12px; font-weight: 600; color: #475569; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .hm-side > .hm-tile { flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; min-height: 64px; }
+    @media (min-width: 560px) { .hm-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .hm-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 860px) {
+      #view-home:not(.hidden) { display: flex; flex-direction: column; gap: 14px; flex: none; height: calc(100dvh - var(--chrome)); min-height: 440px; }
+      .hm-mods { flex: 1 1 0; min-height: 222px; max-height: 420px; grid-template-columns: minmax(0, 1fr) minmax(0, 3.3fr); }
+      .hm-side { grid-template-rows: repeat(3, minmax(0, 1fr)); }
+      .hm-main { grid-template-rows: repeat(2, minmax(0, 1fr)); min-height: 0; }
+      .hm-side > .hm-tile { min-height: 0; padding-block: 8px; }
+      .hm-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (min-width: 860px) and (max-height: 700px) { .hm-tile { padding: 12px 16px; gap: 6px; } .hm-main .hm-ico { width: 38px; height: 38px; border-radius: 12px; } .hm-main .hm-sub { -webkit-line-clamp: 1; } }
+
+    .pos-tile-disabled {
+      background: linear-gradient(145deg, #f7f8fa 0%, #eef0f4 100%);
+      border: 1px solid rgba(226, 232, 240, 0.85);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+
+    .thermal-paper {
+      background: #ffffff;
+      box-shadow: 0 12px 32px -12px rgba(21, 24, 29, 0.2), 0 1px 3px rgba(21, 24, 29, 0.08);
+      position: relative;
+      transition: width 0.2s ease;
+    }
+    .thermal-paper::before,
+    .thermal-paper::after {
+      content: "";
+      display: block;
+      height: 8px;
+      width: 100%;
+      background-image: radial-gradient(circle at 6px 0, transparent 5px, #ffffff 5.5px);
+      background-size: 12px 8px;
+    }
+    .thermal-paper::before {
+      transform: rotate(180deg);
+      margin-top: -8px;
+    }
+    .thermal-paper::after {
+      margin-bottom: -8px;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+<!-- BÖLÜM ekran -->
+  <!-- =========================================================
+       SAYFA 1: ANA EKRAN (MODÜLER DASHBOARD)
+       ========================================================= -->
+  <div id="view-home" class="app-view flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-4 space-y-4 min-[860px]:space-y-0">
+
+    <!-- Yeni kurulan bilgisayar: eski ayarlar Google hesabından gelir -->
+    <div id="homeRestore" class="hidden rounded-2xl p-4 bg-white border border-gray-200 shadow-sm flex flex-wrap items-center justify-between gap-3 shrink-0">
+      <p class="min-w-0 flex-1 basis-[260px] text-[15px] text-gray-700"><b class="block text-base text-gray-900">FeroPos'u daha önce kullandınız mı?</b>Google hesabınızla girin, bütün ayarlarınız geri gelsin.</p>
+      <button type="button" data-acc="login" class="min-h-[46px] px-5 rounded-xl text-sm font-bold bg-[#2a8f6d] hover:bg-[#237a5d] text-white">Google ile giriş yap</button>
+    </div>
+
+    <!-- Bugün: sipariş sayıları ve FeroFinans özeti -->
+    <section class="rounded-3xl p-4 border border-sky-200/80 shadow-md flex flex-col gap-2.5 shrink-0" style="background: linear-gradient(125deg, #e0f2fe 0%, #eff6ff 48%, #f8fafc 100%);">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <h1 class="text-xl font-black text-slate-900">Bugün</h1>
+        <div class="ak-bar"><button type="button" data-ask-open><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 3l1.900 5.100L17 10l-5.100 1.900L10 17l-1.900-5.100L3 10l5.100-1.900zM18.500 14l.900 2.600L22 17.500l-2.600.900-.900 2.600-.900-2.600-2.600-.900 2.600-.900z"/></svg><span>Yapay zekâya sor <i>Bugün nasıl gidiyor?</i></span></button><button type="button" data-ask-open="mic" aria-label="Sesle sor" title="Sesle sor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></svg></button></div>
+        <div class="ml-auto inline-flex items-center gap-2 text-sm font-bold text-slate-700">
+          <span id="homeBannerLiveDot" class="w-2 h-2 rounded-full bg-gray-400"></span>
+          <span id="homeBannerLiveLabel">Bağlanıyor</span>
+        </div>
+        <button type="button" id="homeToggleAllPollBtn" class="min-h-[34px] px-3.5 rounded-xl text-xs font-extrabold bg-white border border-slate-300 text-slate-800">Başlat</button>
+        <button type="button" id="homeAddPageBtn" class="hidden min-h-[34px] px-3.5 rounded-xl text-xs font-extrabold bg-slate-900 hover:bg-black text-white active:scale-95 transition">＋ Restoran ekle</button>
+      </div>
+      <dl class="grid grid-cols-2 md:grid-cols-4 gap-2.5">
+          <div class="bg-white rounded-2xl px-4 py-2 flex items-center justify-between gap-2"><dt class="text-[13px] font-semibold text-slate-600">Sipariş</dt><dd class="text-xl font-black text-slate-900 tabular-nums whitespace-nowrap"><span id="homeDayOrders">0</span></dd></div>
+          <div class="bg-white rounded-2xl px-4 py-2 flex items-center justify-between gap-2"><dt class="text-[13px] font-semibold text-slate-600">Teslim</dt><dd class="text-xl font-black text-slate-900 tabular-nums whitespace-nowrap"><span id="homeDayDelivered">0</span></dd></div>
+          <div class="bg-white rounded-2xl px-4 py-2 flex items-center justify-between gap-2"><dt class="text-[13px] font-semibold text-slate-600">Basılan kupon</dt><dd class="text-xl font-black text-slate-900 tabular-nums whitespace-nowrap"><span id="homeStatTotal">0</span></dd></div>
+          <div class="bg-white rounded-2xl px-4 py-2 flex items-center justify-between gap-2"><dt class="text-[13px] font-semibold text-slate-600">İkramlı / İkramsız</dt><dd class="text-xl font-black text-slate-900 tabular-nums whitespace-nowrap"><span id="homeStatGift">0</span> <span class="text-slate-500">/</span> <span id="homeStatStd">0</span></dd></div>
+      </dl>
+      <!-- Tutarlar varsayılan olarak gizlidir -->
+      <div class="bg-white rounded-2xl px-4 py-2 flex flex-wrap items-center gap-x-6 gap-y-2">
+        <button type="button" data-go-view="finance" class="flex items-center gap-3 text-left min-w-0 min-h-[40px]">
+          <span class="w-9 h-9 rounded-xl bg-[#1f3247] text-white text-lg font-black grid place-items-center shrink-0" aria-hidden="true">₺</span>
+          <span class="min-w-0"><span class="block text-[15px] font-extrabold text-slate-900 leading-tight">FeroFinans</span><span id="homeFinanceNote" class="block text-xs font-semibold text-slate-600">Bağlanıyor</span></span>
+        </button>
+        <dl id="homeFinanceSums" class="hidden grow shrink basis-[440px] grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-1"></dl>
+        <button type="button" id="homeFinanceEye" aria-pressed="false" class="hidden ml-auto min-h-[34px] px-3 rounded-xl text-xs font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50">Tutarları göster</button>
+      </div>
+    </section>
+
+    <div class="hm-mods">
+      <div class="hm-side">
+          <button type="button" data-go-reports class="pos-tile hm-tile"><span class="hm-ico bg-indigo-50 text-indigo-700 border-indigo-200"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span><span class="hm-title">Raporlar</span></button>
+          <button type="button" data-go-settings="integrations" class="pos-tile hm-tile"><span class="hm-ico bg-slate-100 text-slate-700 border-slate-200"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span><span class="hm-title">Ayarlar</span></button>
+          <button type="button" data-go-settings="updates" class="pos-tile hm-tile"><span class="hm-ico bg-emerald-50 text-emerald-700 border-emerald-200"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg></span><span class="hm-title">Güncelleme</span><span id="homeUpdatePill" class="hidden ml-auto text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-700 text-white">Yeni</span></button>
+      </div>
+      <div class="hm-main">
+        <div class="grid gap-[14px] hm-3">
+          <button type="button" data-go-view="orders" class="pos-tile hm-tile">
+            <span class="flex items-start justify-between gap-2 w-full"><span class="hm-ico bg-sky-50 text-sky-700 border-sky-200"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span><span id="tileOrdersBadge" class="inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-gray-100 text-gray-600"><span id="tileOrdersDot" class="w-2 h-2 rounded-full bg-gray-400"></span><span id="tileOrdersBadgeText">Kapalı</span></span></span>
+            <span class="block min-w-0"><span class="hm-title block">Online Sipariş</span><span id="tileOrdersSub" class="hm-sub">Trendyol siparişleri</span></span>
+          </button>
+          <button type="button" data-go-view="courier" class="pos-tile hm-tile">
+            <span class="flex items-start justify-between gap-2 w-full"><span class="hm-ico bg-teal-50 text-teal-700 border-teal-200"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="17.5" r="2.5"/><circle cx="18.5" cy="17.5" r="2.5"/><path d="M15 6h3l3 5v6h-2"/><path d="M8 17.5h7"/><path d="M5.5 15 9 8h4"/></svg></span><span id="tileCourierBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">Bağlanıyor</span></span>
+            <span class="block min-w-0"><span class="hm-title block">FeroJet</span><span class="hm-sub">Telefon siparişi ve kurye</span></span>
+          </button>
+          <button type="button" data-go-view="finance" id="tileFinance" class="pos-tile hm-tile">
+            <span class="flex items-start justify-between gap-2 w-full"><span class="hm-ico bg-slate-100 text-[#1f3247] border-slate-200"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7V5a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V6"/><path d="M17 14h.01"/></svg></span><span id="tileFinanceBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">Bağlanıyor</span></span>
+            <span class="block min-w-0"><span class="hm-title block">FeroFinans</span><span class="hm-sub">Kasa, borç, alacak ve gider</span></span>
+          </button>
+        </div>
+        <div class="grid gap-[14px] hm-4">
+          <button type="button" data-go-view="coupon" class="pos-tile hm-tile">
+            <span class="flex items-start justify-between gap-2 w-full"><span class="hm-ico bg-brand-light text-brand-dark border-brand-mid"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg></span></span>
+            <span class="block min-w-0"><span class="hm-title block">Hızlı Kupon</span><span id="tileCouponSub" class="hm-sub">Kupon fişi yazdır</span></span>
+          </button>
+          <button type="button" data-go-settings="gift" class="pos-tile hm-tile">
+            <span class="flex items-start justify-between gap-2 w-full"><span class="hm-ico bg-emerald-50 text-emerald-700 border-emerald-200"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg></span><span id="tileGiftBadge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">Açık</span></span>
+            <span class="block min-w-0"><span class="hm-title block">İkram Ayarı</span><span id="tileGiftSub" class="hm-sub"></span></span>
+          </button>
+          <button type="button" data-go-settings="receipt" class="pos-tile hm-tile">
+            <span class="flex items-start justify-between gap-2 w-full"><span class="hm-ico bg-violet-50 text-violet-700 border-violet-200"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span></span>
+            <span class="block min-w-0"><span class="hm-title block">Fiş Ayarları</span><span class="hm-sub">Mutfak, sipariş, kupon</span></span>
+          </button>
+          <button type="button" data-go-settings="printer" class="pos-tile hm-tile">
+            <span class="flex items-start justify-between gap-2 w-full"><span class="hm-ico bg-amber-50 text-amber-700 border-amber-200"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></span></span>
+            <span class="block min-w-0"><span class="hm-title block">Yazıcı Ayarları</span><span id="tilePrinterSub" class="hm-sub"></span></span>
+          </button>
+        </div>
+        <div id="homeFeatures" class="hidden grid gap-[14px] hm-4"></div>
+      </div>
+    </div>
+  </div>
+
+<!-- BÖLÜM kod -->
+    /* =========================================================
+       ANA EKRAN (DASHBOARD) VE ALT SAYFA ÇİZİMLERİ
+       ========================================================= */
+    function renderHomeDashboard() {
+      const pg = getActivePage();
+      const brandUpper = toTurkishUpper(pg.brandName || "RESTORAN");
+      const anyPolling = pages.some(p => getPageStatus(p.id).isPolling);
+      const runningCount = pages.filter(p => getPageStatus(p.id).isPolling).length;
+      const anyErr = pages.some(p => getPageStatus(p.id).state === "error");
+      const allBtn = document.getElementById("homeToggleAllPollBtn");
+      const readyCount = pages.filter(hasApiCreds).length;
+      const allPolling = anyPolling && runningCount === readyCount;
+      allBtn.textContent = allPolling ? "Durdur" : "Başlat";
+      document.getElementById("homeAddPageBtn").classList.toggle("hidden", pages.length > 0);
+      allBtn.className = `${pages.length ? "" : "hidden "}min-h-[34px] px-3.5 rounded-xl text-xs font-extrabold active:scale-95 transition bg-white border ${
+        allPolling ? "hover:bg-red-50 text-red-700 border-red-300" : "hover:bg-slate-50 text-slate-800 border-slate-300"
+      }`;
+
+      const liveDot = document.getElementById("homeBannerLiveDot");
+      const liveLabel = document.getElementById("homeBannerLiveLabel");
+      if (anyPolling) {
+        liveDot.className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse";
+        liveLabel.textContent = `${runningCount} restoran dinleniyor`;
+      } else if (anyErr) {
+        liveDot.className = "w-2 h-2 rounded-full bg-red-500";
+        liveLabel.textContent = "Trendyol bağlantı hatası";
+      } else {
+        liveDot.className = "w-2 h-2 rounded-full bg-gray-400";
+        liveLabel.textContent = !pages.length ? "Restoran eklenmedi" : readyCount ? "Sipariş dinleme durduruldu" : "Trendyol bağlı değil";
+      }
+
+      const giftEnabled = pg.giftEnabled !== false;
+      const giftModeLabel = !giftEnabled
+        ? "Bütün fişler ikramsız"
+        : pg.giftMode === "always" ? "Bütün fişler ikramlı" : "İçecek yoksa ikramlı";
+
+      document.getElementById("tileCouponSub").textContent = pages.length ? `${brandUpper} · ${pg.couponAmount || "200 TL"}` : "Önce restoran ekleyin";
+      document.getElementById("tilePrinterSub").textContent = printerSummary();
+
+      const tileGiftBadge = document.getElementById("tileGiftBadge");
+      tileGiftBadge.textContent = giftEnabled ? "Açık" : "Kapalı";
+      tileGiftBadge.className = `text-[11px] font-extrabold px-2.5 py-1 rounded-full ${
+        giftEnabled ? "bg-emerald-100 text-emerald-800" : "bg-gray-200 text-gray-700"
+      }`;
+      document.getElementById("tileGiftSub").textContent = pages.length ? giftModeLabel : "Önce restoran ekleyin";
+      tileGiftBadge.classList.toggle("hidden", !pages.length);
+
+      const newCount = getAllCollectedOrders().filter(o => o.bucket === "new").length;
+      const badge = document.getElementById("tileOrdersBadge");
+      const setBadge = (cls, dotCls, text) => {
+        badge.className = `inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-1 rounded-full ${cls}`;
+        document.getElementById("tileOrdersDot").className = `w-2 h-2 rounded-full ${dotCls}`;
+        document.getElementById("tileOrdersBadgeText").textContent = text;
+      };
+      if (anyErr) setBadge("bg-red-100 text-red-700", "bg-red-500", "Hata");
+      else if (newCount) setBadge("bg-emerald-600 text-white", "bg-white animate-pulse", `${newCount} yeni`);
+      else if (anyPolling && !allPolling) setBadge("bg-amber-100 text-amber-900", "bg-amber-500", `${runningCount} / ${readyCount} bağlı`);
+      else if (anyPolling) setBadge("bg-emerald-100 text-emerald-800", "bg-emerald-500", "Bağlı");
+      else setBadge("bg-gray-100 text-gray-600", "bg-gray-400", "Bağlı değil");
+      const day = dayCounts();
+      document.getElementById("tileOrdersSub").textContent = answersHere() ? `Otomatik onay ${isAutoAcceptOn() ? "açık" : "kapalı"}` : "Onay Sepettakip'te";
+      document.getElementById("homeDayOrders").textContent = String(day.total);
+      document.getElementById("homeDayDelivered").textContent = String(day.delivered);
+      renderFinanceSummary();
+      const activePhone = phone.orders.filter(o => o.bucket !== "done").length;
+      const [courierText, courierCls] = {
+        loading: ["Bağlanıyor", "bg-gray-100 text-gray-600"], error: ["Bağlantı yok", "bg-red-100 text-red-700"],
+        signedout: ["Giriş yapın", "bg-amber-100 text-amber-900"], courier: ["Kurye girişi", "bg-amber-100 text-amber-900"],
+        ready: [activePhone ? `${activePhone} açık` : "Bağlı", "bg-emerald-100 text-emerald-800"]
+      }[phone.state];
+      const courierBadge = document.getElementById("tileCourierBadge");
+      courierBadge.textContent = courierText;
+      courierBadge.className = `text-[11px] font-extrabold px-2 py-0.5 rounded-full ${courierCls}`;
+
+      const todayList = printHistory.filter(h => Number(h.id) >= businessDayStart());
+      const giftCount = todayList.filter(h => h.isGift).length;
+      document.getElementById("homeStatTotal").textContent = String(todayList.length);
+      document.getElementById("homeStatGift").textContent = String(giftCount);
+      document.getElementById("homeStatStd").textContent = String(todayList.length - giftCount);
+      document.getElementById("homeUpdatePill").classList.toggle("hidden", !hasUpdateDot);
+    }
+

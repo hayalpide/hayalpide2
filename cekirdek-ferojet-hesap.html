@@ -1,0 +1,357 @@
+<!-- PARÇA ferojet-hesap: FeroJet: giriş, işletme ve kurye hesapları. -->
+<!-- BÖLÜM kod -->
+/* =========================================================
+   GİRİŞ / ÇIKIŞ
+   ========================================================= */
+function authErr(err) {
+  const c = String(err?.code || "");
+  if (/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)) return "E-posta veya şifre hatalı.";
+  if (c.includes("too-many-requests")) return "Çok fazla deneme yapıldı. Birkaç dakika sonra tekrar deneyin.";
+  if (c.includes("network")) return "İnternet bağlantısı yok. Bağlantınızı kontrol edin.";
+  if (c.includes("referer")) return "Firebase API anahtarı bu programdan girişe izin vermiyor. Google Cloud'da anahtarın web sitesi kısıtlamasını kaldırın.";
+  if (c.includes("invalid-email")) return "E-posta adresi geçersiz.";
+  if (c.includes("email-already-in-use")) return "Bu e-posta ile zaten bir hesap var. “UID ile ekle” sekmesini kullanın.";
+  if (c.includes("weak-password")) return "Şifre en az 6 karakter olmalı.";
+  if (c.includes("operation-not-allowed")) return "Firebase'de e-posta/şifre ile giriş kapalı.";
+  if (c.includes("user-disabled")) return "Bu hesap devre dışı bırakılmış.";
+  return "İşlem başarısız: " + (err?.message || c || "bilinmeyen hata");
+}
+$("addrFields").innerHTML = addrFieldsHTML("a");   // sipariş ekranındaki adres alanları
+$("email").value = lsGet("hp_email", "");
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault(); unlockAudio();
+  const email = $("email").value.trim(), pass = $("password").value;
+  const errEl = $("loginErr"); errEl.textContent = "";
+  if (!email || !pass) { errEl.textContent = "E-posta ve şifrenizi girin."; return; }
+  const btn = $("loginBtn"); btn.disabled = true; btn.textContent = "Giriş yapılıyor…";
+  try { await signInWithEmailAndPassword(auth, email, pass); lsSet("hp_email", email); $("password").value = ""; }
+  catch (err) { console.error(err); errEl.textContent = authErr(err); }
+  finally { btn.disabled = false; btn.textContent = "Giriş yap"; }
+});
+$("loginPick").addEventListener("submit", e => { e.preventDefault(); if (e.target.id === "signupForm") submitSignup(); else if (e.target.id === "oldForm") linkOldAccount(); });
+async function forgotPassword() {
+  const email = $("email").value.trim();
+  if (!email) { $("loginErr").textContent = "Önce e-posta adresinizi yazın, sonra “Şifremi unuttum”a dokunun."; return; }
+  try { await sendPasswordResetEmail(auth, email); toast("Şifre sıfırlama bağlantısı e-postanıza gönderildi.", "ok"); }
+  catch (err) { $("loginErr").textContent = authErr(err); }
+}
+async function logout() {
+  const ok = await confirmBox("Oturumu kapatmak istiyor musunuz?", { title: "Çıkış", okText: "Çıkış yap" });
+  if (!ok) return;
+  try {
+    if (!isAdmin && currentUser && couriers[currentUser.uid]) {
+      await Promise.race([update(dref(`couriers/${currentUser.uid}`), { online: false, lastSeen: Date.now() }), new Promise(r => setTimeout(r, 1500))]).catch(() => {});
+    }
+    await signOut(auth);
+  } catch (e) { console.error(e); toast("Çıkış yapılamadı. Tekrar deneyin.", "err"); }
+}
+
+/* =========================================================
+   HESAP TÜRÜ, İŞLETMELER VE GOOGLE
+   İlk işletmenin (ADMIN) verisi veritabanının kökünde durur ve yeri değişmez.
+   Sonradan açılan satıcı hesapları isletmeler/{satıcı} altında kendi siparişi, menüsü ve kuryeleriyle çalışır.
+   uyeler/{kişi}: { rol: "satici" | "kurye", isletme: "ana" | satıcı kimliği }
+   Kurye, işletmenin koduyla başvurur; satıcı onaylayınca paketleri görür.
+   ========================================================= */
+const JOIN_URL = "https://hayalpide.github.io/hayalpide2/ferojet.html";
+const CODE_CHARS = "ABCDEFGHJKLMNPRSTUVYZ23456789";
+let signup = null;          // { type: "satici" | "kurye" } hesap açma formu
+let member = null;          // { rol, isletme }
+let googleToken = "", accountBusy = false, pendingTimer = null, requests = {}, courierCode = "";
+const shopKey = () => (BASE ? currentUser?.uid : "ana");
+const googleOf = u => u?.providerData.find(p => p.providerId === "google.com") || null;
+const roleKey = uid => `hp_role_${uid}`;
+const timed = (promise, ms) => Promise.race([promise, new Promise((_, no) => setTimeout(() => no(new Error("zaman aşımı")), ms))]);
+const tokenSub = t => { try { return JSON.parse(atob(t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).sub || ""; } catch { return ""; } };
+const GOOGLE_ERR = {
+  "auth/operation-not-allowed": "Firebase'de Google ile giriş kapalı (FeroJet projesi).",
+  "auth/invalid-credential": "FeroJet projesi bu Google girişini tanımıyor. Firebase'de Google sağlayıcısının içine FeroFinans projesinin istemci kimliğini (Web client ID) ekleyin.",
+  "auth/invalid-idp-response": "FeroJet projesi bu Google girişini tanımıyor. Firebase'de Google sağlayıcısının içine FeroFinans projesinin istemci kimliğini (Web client ID) ekleyin.",
+  "auth/popup-closed-by-user": "Google penceresi kapandı.", "auth/popup-blocked": "Tarayıcı Google penceresini engelledi. İzin verip tekrar deneyin.",
+  "auth/unauthorized-domain": "Firebase'de bu adrese izin yok (FeroJet projesi, Authorized domains)."
+};
+const googleErr = e => GOOGLE_ERR[e?.code] || authErr(e);
+
+async function googleIn(token, force = false) {
+  googleToken = token;
+  await auth.authStateReady();
+  const cred = GoogleAuthProvider.credential(token);
+  let u = auth.currentUser;
+  // Aynı e-posta Google ile açıldıysa eski oturum düşmüş olabilir; hesabın son hali okunur
+  if (u) try { await reload(u); } catch (e) { if (!String(e?.code).includes("network")) u = null; }
+  const done = async (user, linked) => {
+    const m = user.uid === ADMIN ? { rol: "satici" } : await findMember(user).catch(() => null);
+    return { state: m ? "ok" : "new", linked, email: user.email || "", uid: user.uid };
+  };
+  try {
+    if (u && !force) {
+      const g = googleOf(u);
+      if (g) return g.uid === tokenSub(token) ? done(u) : { state: "other", email: u.email || "" };
+      await linkWithCredential(u, cred);
+      return done(u, true);
+    }
+    return done((await signInWithCredential(auth, cred)).user);
+  } catch (e) {
+    if (["auth/credential-already-in-use", "auth/email-already-in-use", "auth/provider-already-linked"].includes(e?.code)) return { state: "other", email: u?.email || "" };
+    return { state: "error", message: googleErr(e) };
+  }
+}
+/* Karekodla giriş: bilgisayardaki oturum telefona geçer. Firebase, oturumu kendi kayıt biçiminden okuyup doğrular,
+   sonra asıl oturum yerine konur; geçici kayıt hemen silinir. */
+async function sessionOut() { await auth.authStateReady(); const u = auth.currentUser; return u ? { uid: u.uid, email: u.email || "", refresh: u.refreshToken } : null; }
+async function sessionIn(s) {
+  await auth.authStateReady();
+  if (auth.currentUser?.uid === s.uid) return { state: "ok" };
+  const name = `aktar-${Date.now()}`, key = `firebase:authUser:${firebaseConfig.apiKey}:${name}`;
+  let side = null;
+  try {
+    localStorage.setItem(key, JSON.stringify({ uid: s.uid, emailVerified: false, isAnonymous: false, providerData: [], stsTokenManager: { refreshToken: s.refresh } }));
+    side = initializeApp(firebaseConfig, name);
+    const sideAuth = initializeAuth(side, { persistence: browserLocalPersistence });
+    await sideAuth.authStateReady();
+    const user = sideAuth.currentUser;
+    if (!user || user.uid !== s.uid) return { state: "error" };
+    if (auth.currentUser) await signOut(auth);
+    await updateCurrentUser(auth, user);
+    return { state: "ok" };
+  } catch (e) { console.error(e); return { state: "error" }; }
+  finally { if (side) await deleteApp(side).catch(() => {}); try { localStorage.removeItem(key); } catch {} }
+}
+async function googleWho() { await auth.authStateReady(); const u = auth.currentUser; return u ? { uid: u.uid, email: u.email || "", google: Boolean(googleOf(u)) } : null; }
+async function googleButton() {
+  $("loginErr").textContent = "";
+  if (HOST?.googleLogin) return HOST.googleLogin();
+  try { const r = await signInWithPopup(auth, new GoogleAuthProvider()); googleToken = GoogleAuthProvider.credentialFromResult(r)?.idToken || ""; }
+  catch (e) { $("loginErr").textContent = googleErr(e); }
+}
+
+/* Kişinin hangi işletmede ne olduğunu bulur; hiçbir yere bağlı değilse null */
+async function findMember(user) {
+  const read = path => timed(get(ref(db, path)), 8000).then(s => s.val());
+  let denied = false;
+  try { const m = await read(`uyeler/${user.uid}`); if (m?.isletme && (m.rol === "satici" || m.rol === "kurye")) return { rol: m.rol, isletme: m.isletme }; }
+  catch (e) { if (!isPerm(e)) throw e; denied = true; }
+  // Eskiden yöneticinin eklediği kuryelerin üyelik kaydı yoktur
+  try { if (await read(`couriers/${user.uid}`)) return { rol: "kurye", isletme: "ana", eski: true }; }
+  catch (e) { if (!isPerm(e)) throw e; denied = true; }
+  // Kayıt okunamıyorsa şifreli eski hesaplar bugüne kadar olduğu gibi açılır
+  return denied && user.providerData.some(p => p.providerId === "password") ? { rol: "kurye", isletme: "ana", eski: true } : null;
+}
+function applyMember(m) {
+  member = m;
+  isAdmin = m.rol === "satici";
+  BASE = m.isletme === "ana" ? "" : `isletmeler/${m.isletme}`;
+  Object.assign(RESTAURANT, BASE ? { name: "", city: "", district: "" } : HOME_RESTAURANT);
+  Object.assign(DEFAULT_SETTINGS.shop, { name: RESTAURANT.name, city: RESTAURANT.city, district: RESTAURANT.district });
+  settings = clone(DEFAULT_SETTINGS); catalog = BASE ? {} : clone(defaultCatalog);
+  requests = {}; courierCode = "";
+}
+async function openAccount(user) {
+  clearTimeout(pendingTimer);
+  if (user.uid === ADMIN) { applyMember({ rol: "satici", isletme: "ana" }); return startApp(user); }
+  let m = lsGet(roleKey(user.uid), null);
+  if (!m?.isletme) {
+    loginNote("Hesabınız açılıyor…");
+    try { m = await findMember(user); }
+    catch (e) { if (auth.currentUser === user) loginScreen(`<h1>Bağlanılamadı</h1><p>${esc(authErr(e).startsWith("İşlem") ? "İnternet bağlantınızı kontrol edin." : authErr(e))}</p><button type="button" class="btn btn-primary btn-block btn-lg" data-act="acc-retry">Tekrar dene</button>${leaveHTML()}`); feedHost(); return; }
+    if (auth.currentUser !== user) return;
+    if (!m) { showRolePick(); feedHost(); return; }
+    if (m.rol === "kurye" && !m.eski && !(await isApproved(user, m))) { if (auth.currentUser === user) showPending(user, m); feedHost(); return; }
+    if (auth.currentUser !== user) return;
+    lsSet(roleKey(user.uid), { rol: m.rol, isletme: m.isletme });
+  }
+  applyMember(m);
+  startApp(user);
+}
+const memberPath = (m, p) => (m.isletme === "ana" ? p : `isletmeler/${m.isletme}/${p}`);
+async function isApproved(user, m) { try { return Boolean((await timed(get(ref(db, memberPath(m, `couriers/${user.uid}`))), 8000)).val()); } catch { return false; } }
+
+/* ---------- Giriş kartının ekranları ---------- */
+function loginScreen(html) {
+  $("login").classList.remove("hidden"); $("app").classList.add("hidden");
+  $("loginMain").classList.toggle("hidden", Boolean(html)); $("loginPick").classList.toggle("hidden", !html);
+  $("loginPick").innerHTML = html || "";
+}
+const loginNote = text => loginScreen(`<h1>FeroJet</h1><p role="status">${esc(text)}</p>`);
+const leaveHTML = () => `<div class="login-foot"><button type="button" class="link-btn" data-act="acc-leave">Başka hesapla gir</button></div>`;
+const pickCard = (act, icon, title, text) => `<button type="button" class="role-card" data-act="${act}"><span aria-hidden="true">${icon}</span><span><b>${title}</b><small>${text}</small></span></button>`;
+function showRolePick() {
+  const u = auth.currentUser;
+  loginScreen(`<h1>Hesap türünü seçin</h1><p>${u ? `<b>${esc(u.email || "Hesabınız")}</b> henüz bir işletmeye bağlı değil.` : "FeroJet'te iki tür hesap var."}</p>
+    ${pickCard("acc-seller", "🏪", "Satıcı hesabı oluştur", "Sipariş alan, menüyü ve kuryeleri yöneten işletme. Boş bir hesapla başlar.")}
+    ${pickCard("acc-courier", "🛵", "Kurye hesabı oluştur", "Paketleri taşıyan kişi. İşletmenizin verdiği kod gerekir.")}
+    ${u && googleOf(u) ? `<details class="old-acc"><summary>Eski FeroJet hesabım var</summary><form id="oldForm" novalidate><p>Eski e-posta ve şifrenizi bir kez yazın. Kayıtlarınız aynen kalır, sonra Google ile girersiniz.</p>
+      <div class="field"><label for="oldEmail">E-posta</label><input id="oldEmail" type="email" inputmode="email" autocomplete="username"></div><div class="field"><label for="oldPass">Şifre</label><input id="oldPass" type="password" autocomplete="current-password"></div>
+      <button type="submit" class="btn btn-ghost btn-block btn-lg">Eski hesabımı bağla</button></form></details>` : ""}
+    <div id="pickErr" class="err-text" role="alert"></div>
+    ${u ? `<p class="hint" style="margin:10px 0 0">Yönetici sizi elle ekleyecekse kimliğiniz: <code>${esc(u.uid)}</code> <button type="button" class="link-btn" data-act="copy" data-text="${esc(u.uid)}">Kopyala</button></p>${leaveHTML()}` : `<div class="login-foot"><button type="button" class="link-btn" data-act="acc-back">Girişe dön</button></div>`}`);
+}
+function showSignup(type) {
+  signup = { type };
+  const u = auth.currentUser, seller = type === "satici";
+  loginScreen(`<h1>${seller ? "Satıcı hesabı" : "Kurye hesabı"}</h1><p>${seller ? "İşletmeniz için boş bir hesap açılır. Menünüzü ve kuryelerinizi sonra eklersiniz." : "Başvurunuz işletmeye gider. Onaylayınca paketleri görürsünüz."}</p>
+    <form id="signupForm" novalidate>
+      ${seller ? `<div class="field"><label for="suShop">İşletme adı</label><input id="suShop" maxlength="60" autocomplete="organization"></div>
+        <div class="field-row"><div class="field"><label for="suCity">İl</label><input id="suCity" maxlength="40" placeholder="İstanbul"></div><div class="field"><label for="suDistrict">İlçe</label><input id="suDistrict" maxlength="40"></div></div>`
+      : `<div class="field"><label for="suCode">İşletme kodu</label><input id="suCode" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC234" style="text-transform:uppercase;letter-spacing:.12em;font-weight:700"></div>
+        <div class="field"><label for="suName">Adınız</label><input id="suName" maxlength="40" autocomplete="name" value="${esc(u?.displayName || "")}"></div>
+        <div class="field"><label for="suPhone">Telefonunuz</label><input id="suPhone" inputmode="tel" maxlength="20" autocomplete="tel"></div>`}
+      ${u ? `<p class="hint" style="margin:0 0 12px">Hesap: ${esc(u.email || "")}</p>` : `<div class="field"><label for="suEmail">E-posta</label><input id="suEmail" type="email" inputmode="email" autocomplete="username"></div>
+        <div class="field"><label for="suPass">Şifre belirleyin</label><input id="suPass" type="password" autocomplete="new-password" placeholder="En az 6 karakter"></div>`}
+      <button id="suBtn" type="submit" class="btn btn-primary btn-block btn-lg">${seller ? "Satıcı hesabını aç" : "Başvuruyu gönder"}</button>
+    </form><div id="pickErr" class="err-text" role="alert"></div>
+    <div class="login-foot"><button type="button" class="link-btn" data-act="acc-pick">Geri</button></div>`);
+}
+function showPending(user, m) {
+  loginScreen(`<h1>Onay bekleniyor</h1><p>Başvurunuz işletmeye iletildi. İşletme, FeroJet'te <b>Kuryeler</b> sayfasından onaylayınca bu ekran kendiliğinden açılır.</p>
+    <button type="button" class="btn btn-primary btn-block btn-lg" data-act="acc-retry">Şimdi kontrol et</button>
+    <div class="login-foot"><button type="button" class="link-btn" data-act="acc-pick">Kodu yanlış yazdım</button><button type="button" class="link-btn" data-act="acc-leave">Başka hesapla gir</button></div>`);
+  clearTimeout(pendingTimer);
+  pendingTimer = setTimeout(async function look() {
+    if (auth.currentUser !== user || $("loginPick").classList.contains("hidden") || signup) return;
+    if (document.visibilityState === "visible" && await isApproved(user, m)) return openAccount(user);
+    pendingTimer = setTimeout(look, 12000);
+  }, 12000);
+}
+const pickErr = text => { const el = $("pickErr"); if (el) el.textContent = text; };
+const ruleErr = e => (isPerm(e) ? "FeroJet'in Firebase kuralları yeni hesaba izin vermiyor. Kurulumdaki kuralları yapıştırıp yayınlayın." : e?.code ? authErr(e) : e?.message || "İşlem yapılamadı.");
+const newCode = () => Array.from(crypto.getRandomValues(new Uint32Array(6)), n => CODE_CHARS[n % CODE_CHARS.length]).join("");
+// Kod boştaysa alınır; kurallar dolu kodun üzerine yazdırmaz
+async function claimCode(owner) {
+  for (let i = 0; i < 4; i++) {
+    const code = newCode();
+    if ((await get(ref(db, `kodlar/${code}`))).exists()) continue;
+    await set(ref(db, `kodlar/${code}`), owner);
+    return code;
+  }
+  throw new Error("İşletme kodu oluşturulamadı, tekrar deneyin.");
+}
+async function submitSignup() {
+  if (accountBusy) return;
+  const seller = signup.type === "satici", val = id => tidy($(id)?.value || "", 60);
+  const shop = val("suShop"), city = val("suCity"), district = val("suDistrict"), name = val("suName"), phone = val("suPhone"), code = val("suCode").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (seller && (!shop || !city)) return pickErr("İşletme adını ve ili yazın.");
+  if (!seller && code.length !== 6) return pickErr("İşletmenizin verdiği 6 haneli kodu yazın.");
+  if (!seller && (!name || digits(phone).length < 10)) return pickErr("Adınızı ve telefonunuzu yazın.");
+  const email = $("suEmail")?.value.trim(), pass = $("suPass")?.value;
+  if (!auth.currentUser && (!email || pass.length < 6)) return pickErr("E-posta ve en az 6 karakterli şifre yazın.");
+  accountBusy = true; pickErr(""); $("suBtn").disabled = true;
+  try {
+    const user = auth.currentUser || (await createUserWithEmailAndPassword(auth, email, pass)).user, uid = user.uid, now = Date.now();
+    if (seller) {
+      await set(ref(db, `uyeler/${uid}`), { rol: "satici", isletme: uid, ad: shop, at: now });
+      const kod = await claimCode(uid);
+      await update(ref(db, `isletmeler/${uid}/settings`), { shop: { ...DEFAULT_SETTINGS.shop, name: shop, city, district, phone: "", address: "" }, courierCode: kod });
+    } else {
+      const owner = (await get(ref(db, `kodlar/${code}`))).val();
+      if (!owner) throw new Error("Bu kodla bir işletme bulunamadı. Kodu işletmenizden yeniden isteyin.");
+      if (owner === uid) throw new Error("Bu kod kendi işletmenizin kodu.");
+      await set(ref(db, `basvurular/${owner}/${uid}`), { name, phone, email: user.email || null, at: now });
+      await set(ref(db, `uyeler/${uid}`), { rol: "kurye", isletme: owner, ad: name, at: now });
+    }
+    signup = null; accountBusy = false;
+    lsSet(roleKey(uid), null);
+    await openAccount(user);
+  } catch (e) {
+    console.error(e);
+    accountBusy = false;
+    if (auth.currentUser && $("suEmail")) { const typed = Object.fromEntries([...$("signupForm").elements].filter(x => x.id).map(x => [x.id, x.value])); showSignup(signup.type); for (const [id, v] of Object.entries(typed)) if ($(id)) $(id).value = v; }
+    pickErr(ruleErr(e));
+    if ($("suBtn")) $("suBtn").disabled = false;
+  }
+}
+// Google ile yeni açılan boş hesap silinir, Google girişi eski hesaba bağlanır; eski kimlik ve kayıtlar değişmez
+async function linkOldAccount() {
+  if (accountBusy) return;
+  const email = $("oldEmail").value.trim(), pass = $("oldPass").value;
+  if (!email || !pass) return pickErr("Eski e-posta ve şifrenizi yazın.");
+  if (!googleToken) return pickErr("Süre doldu. Yeniden Google ile giriş yapın.");
+  accountBusy = true; pickErr("");
+  const side = getSecondaryAuth();
+  try {
+    const old = (await signInWithEmailAndPassword(side, email, pass)).user;
+    if (googleOf(old)) throw new Error("Bu eski hesap başka bir Google hesabına bağlı.");
+    await signInWithCredential(auth, GoogleAuthProvider.credential(googleToken));   // Silmek için girişin taze olması gerekir
+    await deleteUser(auth.currentUser);
+    let warn = "";
+    try { await linkWithCredential(old, GoogleAuthProvider.credential(googleToken)); } catch (e) { warn = googleErr(e); }
+    accountBusy = false;
+    await signInWithEmailAndPassword(auth, email, pass);
+    toast(warn ? `Eski hesabınız açıldı ama Google'a bağlanamadı: ${warn}` : "Eski hesabınız Google hesabınıza bağlandı.", warn ? "err" : "ok");
+  } catch (e) { console.error(e); pickErr(e?.code ? authErr(e) : e.message); }
+  finally { accountBusy = false; signOut(side).catch(() => {}); }
+}
+async function leaveAccount() { signup = null; clearTimeout(pendingTimer); await signOut(auth).catch(() => {}); loginScreen(""); }
+// Kurye listeden çıkarıldıysa kayıtlı rolü silinir, isterse başka işletmeye başvurur
+function changeShop() { if (currentUser) lsSet(roleKey(currentUser.uid), null); stopListeners(); showRolePick(); }
+
+/* ---------- Satıcı: işletme kodu ve başvurular ---------- */
+function joinHTML() {
+  const list = Object.entries(requests).filter(([, r]) => r).sort((a, b) => num(a[1].at) - num(b[1].at));
+  const cards = list.map(([uid, r]) => `<article class="card join-card"><div><div class="card-title">${esc(r.name || "Kurye")}</div><div class="card-sub">${esc(r.phone || "")}${r.email ? ` · ${esc(r.email)}` : ""}</div><div class="muted small">Kurye olmak istiyor${r.at ? ` · ${esc(agoText(r.at))}` : ""}</div></div>
+      <div class="card-actions"><button type="button" class="btn btn-primary btn-sm" data-act="join-yes" data-uid="${esc(uid)}">Onayla</button><button type="button" class="btn btn-ghost btn-sm" data-act="join-no" data-uid="${esc(uid)}">Reddet</button></div></article>`).join("");
+  return cards + `<div class="banner info" style="grid-column:1/-1;margin:0"><b>Kurye kendi hesabını açabilir.</b> Telefonunda <code>${esc(JOIN_URL.replace("https://", ""))}</code> adresini açar, “Kurye hesabı oluştur”a basıp bu kodu yazar; başvurusu burada görünür.
+      <div class="uid-box">${courierCode ? `<span>İşletme kodu:</span><code style="font-size:17px;font-weight:800;letter-spacing:.12em">${esc(courierCode)}</code><button type="button" class="btn btn-ghost btn-sm" data-act="copy" data-text="${esc(`FeroJet kurye girişi: ${JOIN_URL}\nİşletme kodu: ${courierCode}`)}">Adresi ve kodu kopyala</button>` : `<button type="button" class="btn btn-ghost btn-sm" data-act="join-code">İşletme kodu oluştur</button>`}</div></div>`;
+}
+async function makeCode() {
+  try { const kod = await claimCode(shopKey()); await commit(set(dref("settings/courierCode"), kod)); courierCode = kod; renderCouriers(); }
+  catch (e) { console.error(e); toast(ruleErr(e), "err"); }
+}
+async function approveCourier(uid) {
+  const r = requests[uid]; if (!r) return;
+  try {
+    await commit(set(dref(`couriers/${uid}`), clean({ ...(couriers[uid] || {}), name: tidy(r.name, 40) || "Kurye", phone: tidy(r.phone, 20) || null, email: r.email || null, active: true, createdAt: couriers[uid]?.createdAt || Date.now() })));
+    await commit(remove(ref(db, `basvurular/${shopKey()}/${uid}`)));
+    toast(`${r.name || "Kurye"} kurye olarak eklendi.`, "ok");
+  } catch (e) { console.error(e); toast("Onaylanamadı.", "err"); }
+}
+async function rejectCourier(uid) {
+  const r = requests[uid]; if (!r) return;
+  if (!(await confirmBox(`${r.name || "Bu kişinin"} başvurusu silinsin mi?`, { title: "Başvuruyu reddet", okText: "Reddet", danger: true }))) return;
+  try { await commit(remove(ref(db, `basvurular/${shopKey()}/${uid}`))); } catch (e) { console.error(e); toast("Silinemedi.", "err"); }
+}
+function onRequests(v) {
+  const before = Object.keys(requests).length;
+  requests = v && typeof v === "object" ? v : {};
+  const now = Object.keys(requests).length;
+  if (now > before) toast(`${now} kurye başvurusu bekliyor. Kuryeler sayfasından onaylayın.`, "warn");
+  if (page === "couriers") renderCouriers();
+}
+
+onAuthStateChanged(auth, user => {
+  stopListeners();
+  $("toasts").innerHTML = "";
+  currentUser = user;
+  orders = {}; customers = {}; couriers = {}; eods = {}; firstOrders = true; ordersError = null; couriersLoaded = false; presenceDone = false; migrated = false; settingsKey = ""; orderCounter = null; eodsLoaded = false;
+  lateAlerted.clear(); lateSeeded = false;
+  if (!user) {
+    clearTimeout(pendingTimer);
+    if (accountBusy) return;   // Eski hesap bağlanırken oturum bir an kapanır
+    document.body.classList.remove("role-admin", "role-courier", "has-cartbar");
+    loginScreen("");
+    cart = []; closeModal(); document.title = "FeroJet | Paket Servis & Kurye";
+    if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+    stopSfx(); updateAudioBar(); feedHost();
+    return;
+  }
+  if (!accountBusy) openAccount(user);
+});
+function startApp(user) {
+  loginScreen("");
+  document.body.classList.toggle("role-admin", isAdmin);
+  document.body.classList.toggle("role-courier", !isAdmin);
+  $("login").classList.add("hidden"); $("app").classList.remove("hidden");
+  $("roleCaption").textContent = isAdmin ? "Yönetici paneli" : "Kurye ekranı";
+  $("whoName").textContent = isAdmin ? (user.email || "Yönetici") : (user.email || "Kurye");
+  $("printOnCreate").checked = lsGet("hp_printOnCreate", true);
+  renderSoundBtn();
+  buildNav();
+  let want = ""; try { want = decodeURIComponent((location.hash || "").slice(1)); } catch { /* bozuk adres */ }
+  showPage(validPage(want) ? want : (isAdmin ? "new" : "pool"));
+  listenData(user);
+  feedHost();
+  loadSounds([soundRole()]);
+  if (isAdmin) restoreDraft();
+  else { askNotif(false); if (wantWake) setWake(true, true); }
+}
+

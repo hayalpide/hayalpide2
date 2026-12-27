@@ -1,0 +1,314 @@
+<!-- PARÇA yazdirma: Yazıcı ayarları ve yazdırma. -->
+<!-- BÖLÜM ekran -->
+        <!-- SEKME 3: YAZICI AYARLARI -->
+        <section id="stab-printer" class="stab-pane hidden">
+          <div class="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+            <h2 class="text-lg font-extrabold text-gray-900">Yazıcı Ayarları</h2>
+            <p class="text-sm text-gray-700 mt-0.5">Her fişin hangi yazıcıdan çıkacağını seçin. Yazıcı, bu bilgisayarda Windows'a ekli olmalı.</p>
+            <ul id="printerRows" class="mt-3 divide-y divide-gray-200 border-y border-gray-200"></ul>
+            <details id="storePrinters" class="hidden mt-3">
+              <summary class="cursor-pointer text-sm font-bold text-gray-800">Bir restoranın fişleri başka yazıcıdan çıksın</summary>
+              <ul id="storePrinterRows" class="mt-2 space-y-2"></ul>
+            </details>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6 items-center">
+              <div>
+                <label for="copiesSelect" class="block text-xs font-bold text-gray-700 mb-1.5">Kupon fişi adedi</label>
+                <select id="copiesSelect" class="w-full px-3 py-2.5 text-sm font-bold rounded-xl border border-gray-300 bg-white focus:border-brand outline-none">
+                  <option value="1">1 adet</option>
+                  <option value="2">2 adet</option>
+                  <option value="3">3 adet</option>
+                </select>
+              </div>
+            <div class="space-y-3 sm:pt-5">
+              <label class="flex items-center gap-2.5 text-sm font-semibold text-gray-700 cursor-pointer select-none">
+                <input type="checkbox" id="bigFontCheck" class="w-4 h-4 accent-brand rounded">
+                <span>Fişlerde büyük yazı</span>
+              </label>
+              <label class="flex items-center gap-2.5 text-sm font-semibold text-gray-700 cursor-pointer select-none">
+                <input type="checkbox" id="autoClearCheck" class="w-4 h-4 accent-brand rounded">
+                <span>Kupon basınca müşteri adını temizle</span>
+              </label>
+            </div>
+
+            </div>
+
+            <details class="mt-5 pt-4 border-t border-gray-200">
+              <summary class="cursor-pointer text-sm font-bold text-gray-800">Fiş kayıyor, kesiliyor veya boşluk bırakıyorsa</summary>
+              <div class="mt-4">
+            <div class="mb-4">
+              <label for="printModeSelect" class="block text-xs font-bold text-gray-700 mb-1.5">
+                Kâğıt boyu
+              </label>
+              <select id="printModeSelect" class="w-full px-3 py-2.5 text-sm font-bold rounded-xl border border-gray-300 bg-white focus:border-brand outline-none">
+                <option value="roll297">Standart rulo, 297 mm (önerilen)</option>
+                <option value="auto">Fişin boyuna göre (altta boşluk kalıyorsa)</option>
+                <option value="driver">Yazıcının kendi ayarı</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+              <div>
+                <label for="printShiftSelect" class="block text-xs font-bold text-gray-700 mb-1.5">Fişi sağa / sola kaydır</label>
+                <select id="printShiftSelect" class="w-full px-3 py-2.5 text-sm font-bold rounded-xl border border-gray-300 bg-white focus:border-brand outline-none">
+                  <option value="-1">1 mm sola</option>
+                  <option value="0">Normal (önerilen)</option>
+                  <option value="1">1 mm sağa</option>
+                  <option value="2">2 mm sağa</option>
+                  <option value="3">3 mm sağa</option>
+                  <option value="4">4 mm sağa</option>
+                  <option value="5">5 mm sağa</option>
+                </select>
+              </div>
+              <div>
+                <label for="printTrimSelect" class="block text-xs font-bold text-gray-700 mb-1.5">Baskı genişliği</label>
+                <select id="printTrimSelect" class="w-full px-3 py-2.5 text-sm font-bold rounded-xl border border-gray-300 bg-white focus:border-brand outline-none">
+                  <option value="0">Normal (önerilen)</option>
+                  <option value="2">2 mm daha dar</option>
+                  <option value="4">4 mm daha dar</option>
+                  <option value="6">6 mm daha dar</option>
+                </select>
+              </div>
+            </div>
+
+                <button type="button" id="dialogTestPrintBtn" class="hidden mb-4 px-4 py-2.5 rounded-xl text-xs font-extrabold bg-white hover:bg-gray-50 text-gray-800 border border-gray-300 active:scale-95 transition">Windows yazdırma penceresiyle dene</button>
+            <div class="bg-gray-50 border border-gray-200 rounded-xl p-4 text-xs text-gray-600 space-y-1.5 leading-relaxed">
+              <div class="font-bold text-gray-800 mb-1">Windows yazıcı ayarı</div>
+              <p>• <b>Ayarlar → Yazıcılar → Termal Yazıcınız → Yazdırma Tercihleri → Gelişmiş</b> menüsünde Kağıt Boyutu <b>80(72.1) × 297 mm</b> (veya <b>80 × 210 mm</b>) seçili olsun.</p>
+              <p>• Aynı pencerede <b>Üst Boşluk / Top Margin / Feed Before Print</b> ayarı varsa <b>0</b> yapın.</p>
+            </div>
+              </div>
+            </details>
+          </div>
+        </section>
+
+<!-- BÖLÜM kod -->
+    /* =========================================================
+       YAZDIRMA MOTORU
+       ========================================================= */
+    function setMainPrintSize(w, mm) {
+      let st = document.getElementById("mainPageSize");
+      if (!st) {
+        st = document.createElement("style");
+        st.id = "mainPageSize";
+        document.head.appendChild(st);
+      }
+      st.textContent = mm
+        ? `@media print { @page { size: ${w}mm ${mm}mm; margin: 0 !important; } html, body { width: ${w}mm !important; } }`
+        : `@media print { @page { margin: 0 !important; } html, body { width: ${w}mm !important; } }`;
+    }
+
+    /* ---------- Hangi fiş hangi yazıcıdan çıkar ----------
+       Sipariş fişinin yazıcısı ana yazıcıdır. Mutfak ve kupon fişi için ayrıca yazıcı seçilmediyse ikisi de oradan çıkar.
+       Bir restorana ayrı yazıcı verildiyse o restoranda ana yazıcının yerine geçer. Telefon siparişleri de aynı kurala uyar. */
+    const SLIPS = { receipt: "Sipariş fişi", kitchen: "Mutfak fişi", coupon: "Kupon fişi" };
+    const ownSlipPrinter = kind => (kind !== "receipt" && settings.printers?.[kind]?.name ? settings.printers[kind] : null);
+    const slipPrinter = (kind, pg) => ownSlipPrinter(kind)?.name || pg?.ownPrinter || settings.printers?.receipt?.name || "";
+    const slipWidth = kind => (Number(ownSlipPrinter(kind)?.width || settings.width) === 58 ? 58 : 80);
+    const printerLabel = name => {
+      const p = availablePrinters.find(x => (name ? x.name === name : x.isDefault));
+      return p ? p.displayName || p.name : name || "Windows varsayılan yazıcısı";
+    };
+    function printerSummary() {
+      const kitchen = ownSlipPrinter("kitchen");
+      return `${printerLabel(settings.printers?.receipt?.name || "")}${kitchen ? ` · Mutfak: ${printerLabel(kitchen.name)}` : ""}`;
+    }
+    // Eski sürümler yazıcıyı restorandan okur; önceki sürüme dönülürse fişler yine doğru yazıcıdan çıksın
+    function mirrorPrinters() {
+      pages.forEach(p => { p.printerName = slipPrinter("receipt", p); });
+      persistKey("pages", pages);
+    }
+
+    let printersAt = 0;
+    async function loadPrinters() {
+      if (typeof window.electronAPI?.getPrinters !== "function" || Date.now() - printersAt < 4000) return;
+      printersAt = Date.now();
+      try { availablePrinters = (await window.electronAPI.getPrinters()) || []; } catch {}
+      renderPrinterSettings();
+      renderHomeDashboard();
+    }
+
+    function renderPrinterSettings() {
+      const field = "min-h-[40px] px-3 text-sm font-semibold rounded-xl border border-gray-300 bg-white focus:border-brand outline-none";
+      const options = (value, first) => {
+        const known = availablePrinters.some(p => p.name === value);
+        return `<option value="">${esc(first)}</option>` + availablePrinters.map(p => `<option value="${esc(p.name)}"${p.name === value ? " selected" : ""}>${esc(p.displayName || p.name)}</option>`).join("") +
+          (value && !known ? `<option value="${esc(value)}" selected>${esc(value)} (bu bilgisayarda bulunamadı)</option>` : "");
+      };
+      const note = { receipt: "Telefon siparişleri dahil", kitchen: "Telefon siparişleri dahil", coupon: "" };
+      setHtml(document.getElementById("printerRows"), Object.entries(SLIPS).map(([kind, title]) => {
+        const base = kind === "receipt";
+        const name = settings.printers?.[kind]?.name || "";
+        const w = slipWidth(kind);
+        return `
+          <li class="py-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+            <span class="w-40 shrink-0"><span class="block text-[15px] font-extrabold text-gray-900">${title}</span>${note[kind] ? `<span class="block text-xs text-gray-600">${note[kind]}</span>` : ""}</span>
+            <select data-slip-printer="${kind}" aria-label="${title} yazıcısı" class="${field} flex-1 min-w-[200px]">${options(name, base ? `Windows varsayılanı (${printerLabel("")})` : "Sipariş fişiyle aynı yazıcı")}</select>
+            <select data-slip-width="${kind}" aria-label="${title} kâğıt genişliği" class="${field} w-[92px] ${base || name ? "" : "invisible"}">${[80, 58].map(mm => `<option value="${mm}"${mm === w ? " selected" : ""}>${mm} mm</option>`).join("")}</select>
+            <button type="button" data-slip-test="${kind}" class="min-h-[40px] px-4 rounded-xl text-sm font-bold bg-white border border-gray-300 text-gray-800 hover:bg-gray-50 active:scale-95 transition">Dene</button>
+          </li>`;
+      }).join(""));
+      document.getElementById("storePrinters").classList.toggle("hidden", pages.length < 2);
+      setHtml(document.getElementById("storePrinterRows"), pages.map(p => `
+        <li class="flex flex-wrap items-center gap-x-3 gap-y-1"><span class="w-40 shrink-0 text-sm font-bold text-gray-900 truncate">${esc(toTurkishUpper(p.brandName || "RESTORAN"))}</span>
+          <select data-store-printer="${esc(p.id)}" aria-label="${esc(p.brandName)} yazıcısı" class="${field} flex-1 min-w-[200px]">${options(p.ownPrinter || "", "Yukarıdaki yazıcı")}</select></li>`).join(""));
+    }
+
+    // Örnek fiş: gerçek sipariş ve kupon sayılarına karışmaz
+    async function testSlip(kind, silent = true) {
+      const pg = getActivePage();
+      const w = slipWidth(kind);
+      const big = Boolean(settings.big);
+      const [html, css, slipClass] = kind === "kitchen" ? [buildKitchenInnerHTML(buildSampleOrder(), pg), kitchenCss(w, big), "slip oslip kslip"]
+        : kind === "receipt" ? [buildOrderReceiptInnerHTML(buildSampleOrder(), pg), orderReceiptCss(w, big), "slip oslip"]
+        : [buildCouponInnerHTML("TEST", false, false, pg), couponCss(w, big, false), "slip"];
+      const ok = await printSlips([html], `${SLIPS[kind]} deneme`, { silent, pageObj: pg, css, slipClass, kind });
+      if (ok) toast(`${SLIPS[kind]} gönderildi: ${printerLabel(slipPrinter(kind, pg))}`, "ok");
+    }
+
+    async function printSlips(blocks, title = "Kupon", { silent = true, pageObj = null, css = null, slipClass = "slip", kind = "coupon" } = {}) {
+      const w = slipWidth(kind);
+      const big = Boolean(settings.big);
+      const mode = settings.printMode || "roll297";
+      css = css || couponCss(w, big, false);
+      const bodyHtml = blocks.map(b => `<div class="${slipClass}">${b}</div>`).join("");
+      const targetPage = pageObj || getActivePage();
+
+      if (window.electronAPI && typeof window.electronAPI.printSilent === "function") {
+        const fullHtml = `<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><title>${esc(title)}</title><style>@page{margin:0!important}${css}</style></head><body>${bodyHtml}</body></html>`;
+        try {
+          const res = await window.electronAPI.printSilent({
+            html: fullHtml,
+            widthMm: w,
+            printMode: mode,
+            printerName: slipPrinter(kind, targetPage),
+            silent
+          });
+          if (res && res.ok) return true;
+          toast("Yazdırma hatası: " + (res?.error || "Yazıcıya ulaşılamadı"), "err");
+        } catch (err) {
+          toast("Yazdırma hatası: " + err.message, "err");
+        }
+        return false;
+      }
+
+      document.getElementById("print-area").innerHTML = `<style>@media print{${css}}</style>${bodyHtml}`;
+      document.getElementById("posPrintFrame")?.remove();
+      const frame = document.createElement("iframe");
+      frame.id = "posPrintFrame";
+      frame.title = "Fiş yazdırma";
+      frame.setAttribute("aria-hidden", "true");
+      frame.tabIndex = -1;
+      frame.style.cssText = `position:fixed;left:-10000px;top:0;width:${w}mm;height:600px;border:0;opacity:0;pointer-events:none`;
+      document.body.appendChild(frame);
+
+      const doc = frame.contentDocument || frame.contentWindow.document;
+      doc.open();
+      doc.write(`<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><title>${esc(title)}</title><style id="pageSize">@page{size:${w}mm 297mm;margin:0!important}</style><style>${css}</style></head><body>${bodyHtml}</body></html>`);
+      doc.close();
+
+      const go = () => {
+        try {
+          let mm = 297;
+          if (mode === "auto") {
+            const slips = [...doc.querySelectorAll(".slip")];
+            const maxPx = Math.max(120, ...slips.map(s => s.getBoundingClientRect().height));
+            mm = Math.ceil((maxPx * 25.4) / 96) + 20;
+            doc.getElementById("pageSize").textContent = `@page{size:${w}mm ${mm}mm;margin:0!important}`;
+          } else if (mode === "driver") {
+            mm = null;
+            doc.getElementById("pageSize").textContent = `@page{margin:0!important}`;
+          }
+          setMainPrintSize(w, mm);
+
+          const win = frame.contentWindow;
+          win.addEventListener("afterprint", () => setTimeout(() => frame.remove(), 500), { once: true });
+          setTimeout(() => {
+            try { win.focus(); win.print(); } catch { window.print(); }
+          }, 80);
+          setTimeout(() => { if (frame.isConnected) frame.remove(); }, 120000);
+        } catch {
+          toast("Fiş hazırlanamadı.", "err");
+        }
+      };
+      setTimeout(() => requestAnimationFrame(go), 60);
+      return true;
+    }
+
+    function triggerPrint(isGift, overrideName = null, overrideNoteReply = null, opts = {}) {
+      if (!opts.pageObj && !pages.length) return toast("Önce Ayarlar → Entegrasyonlar'dan restoran ekleyin.", "warn");
+      const targetPage = opts.pageObj || getActivePage();
+      const isBackgroundAuto = Boolean(opts.fromTrendyol);
+      const nameInput = document.getElementById("customerName");
+      const rawName = overrideName !== null ? overrideName : nameInput.value;
+      const upperName = toTurkishUpper(rawName);
+      const useNoteReply = overrideNoteReply !== null ? Boolean(overrideNoteReply) : noteReplyOn;
+
+      if (!isBackgroundAuto || targetPage.id === activePageId) {
+        previewMode = isGift ? "gift" : "standard";
+        renderPreview(upperName, useNoteReply);
+      }
+
+      const copies = Math.min(3, Math.max(1, Number(settings.copies) || 1));
+      const slipHtml = buildCouponInnerHTML(upperName, isGift, useNoteReply, targetPage);
+      const blocks = Array(copies).fill(slipHtml);
+
+      const label = isGift ? "İkramlı" : "İkramsız";
+      const docTitle = `${toTurkishUpper(targetPage.brandName || "KUPON")} - ${label}`;
+      const printed = printSlips(blocks, docTitle, { silent: opts.silent !== false, pageObj: targetPage });
+
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+      const dateStr = now.toLocaleDateString("tr-TR");
+      printHistory.unshift({
+        id: Date.now(),
+        pageId: targetPage.id,
+        pageName: targetPage.brandName,
+        pageIcon: targetPage.icon || "🍽️",
+        name: upperName,
+        isGift: Boolean(isGift),
+        noteReply: useNoteReply,
+        fromTrendyol: isBackgroundAuto,
+        time: timeStr,
+        date: dateStr
+      });
+      if (printHistory.length > 1000) printHistory = printHistory.slice(0, 1000);
+      persistKey("history", printHistory);
+      renderHistory();
+      renderHomeDashboard();
+
+      const pageTag = pages.length > 1 ? `[${targetPage.brandName}] ` : "";
+      if (isBackgroundAuto) Promise.resolve(printed).then(ok => { if (ok) noteSlip(); });
+      else toast(`🖨 ${pageTag}${label}${useNoteReply ? " (Notlu)" : ""} yazdırılıyor${upperName ? " · " + upperName : ""}`, "ok");
+
+      if (overrideName === null && !isBackgroundAuto) {
+        if (noteReplyOn) {
+          noteReplyOn = false;
+          renderNoteReplyToggle();
+        }
+        if (settings.autoClear) {
+          nameInput.value = "";
+          updateNameUI();
+          setTimeout(() => {
+            if (currentView === "coupon" && window.matchMedia("(pointer:fine)").matches) nameInput.focus();
+          }, 300);
+        } else {
+          renderPreview();
+        }
+      }
+    }
+
+<!-- BÖLÜM kod-ayar -->
+    function renderSettingsUI() {
+      document.getElementById("copiesBadge").textContent = `${settings.copies} adet · ${slipWidth("coupon")} mm`;
+      document.getElementById("copiesSelect").value = String(settings.copies);
+      document.getElementById("printModeSelect").value = settings.printMode || "roll297";
+      document.getElementById("printShiftSelect").value = String(settings.printShift || 0);
+      document.getElementById("printTrimSelect").value = String(settings.printTrim || 0);
+      document.getElementById("bigFontCheck").checked = Boolean(settings.big);
+      document.getElementById("autoClearCheck").checked = Boolean(settings.autoClear);
+
+      renderPrinterSettings();
+      renderPreview();
+      renderHomeDashboard();
+    }
