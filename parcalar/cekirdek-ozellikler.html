@@ -21,7 +21,7 @@
     const FEATURE_REPO = { repo: "hayalpide/hayalpide2", branch: "main", token: "" };
     const FEATURE_NAME = /(?:^|\/)ozellik-[^/]+\.js$/i;
     const FEATURE_EVERY = MOBIL ? 10 * 60 * 1000 : 2 * 60 * 1000;
-    const FEATURE_COLORS = { gri: ["#f1f5f9", "#334155", "#e2e8f0"], mavi: ["#f0f9ff", "#0369a1", "#bae6fd"], yesil: ["#ecfdf5", "#047857", "#a7f3d0"], turuncu: ["#fff7ed", "#c2410c", "#fed7aa"], kirmizi: ["#fff1f2", "#be123c", "#fecdd3"], mor: ["#f5f3ff", "#6d28d9", "#ddd6fe"], sari: ["#fffbeb", "#b45309", "#fde68a"] };
+    const FEATURE_COLORS = { gri: ["#8E8E93", "quiet", "ink"], mavi: ["#007AFF", "ready", "readyt"], yesil: ["#2FB453", "good", "goodt"], turuncu: ["#E8590C", "mid", "midt"], kirmizi: ["#FF3B30", "bad", "badt"], mor: ["#AF52DE", "quiet", "ink"], sari: ["#F08A00", "mid", "midt"] };   // simge, etiket zemini, etiket yazısı
     const features = new Map();        // dosya yolu -> { path, sha, sha256, code, id, name, version, about, state: on | off | error | old, error, def, app, view }
     const featureStore = {};           // özelliklerin küçük ayarları ("oz_" ile başlayan kayıtlar)
     let featureOff = [];               // kapatılan özelliklerin kimlikleri
@@ -310,7 +310,7 @@
     /* ---------- Ekran ---------- */
     const featurePages = () => [...features.values()].filter(r => r.state === "on" && r.def?.page).sort((a, b) => a.name.localeCompare(b.name, "tr"));
     const featureIcon = r => r.def?.icon || `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9z"/><path d="M4 7.500l8 4.500 8-4.500M12 12v9"/></svg>`;
-    const featureColor = name => { const [bg, fg, line] = FEATURE_COLORS[name] || FEATURE_COLORS.gri; return `background:${bg};color:${fg};border-color:${line}`; };
+    const featureColor = name => { const [icon, bg, fg] = FEATURE_COLORS[name] || FEATURE_COLORS.gri; return `--si:${icon};background:var(--${bg});color:var(--${fg})`; };
     function renderFeatureTiles() {   // Ana sayfa: tek özellik üst sırada dördüncü kutu olur, daha çoğu üçüncü sıraya dizilir
       const list = MOBIL ? [] : featurePages(), row = document.getElementById("homeFeatures"), first = row.parentElement.querySelector(".hm-3");
       const html = list.map(r => `<button type="button" data-go-view="${r.view}" data-feature-tile class="pos-tile hm-tile"><span class="flex items-start justify-between gap-2 w-full"><span class="hm-ico hm-svg" style="${featureColor(r.def.color)}">${featureIcon(r)}</span>${r.badge ? `<span class="hm-tag" style="${featureColor(r.badge[1])}">${esc(r.badge[0])}</span>` : ""}</span><span class="block min-w-0"><span class="hm-title block">${esc(r.name)}</span><span class="hm-sub">${esc(r.about)}</span></span></button>`).join("");

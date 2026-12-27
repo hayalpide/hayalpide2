@@ -79,20 +79,16 @@
     .fm.fm-courier body { padding-bottom: 0; }
     .fm input, .fm select, .fm textarea { font-size: 16px !important; }   /* iPhone küçük yazılı kutuda sayfayı büyütür */
     .fm button { touch-action: manipulation; }
-    .fm-nav > button { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 58px; font-size: 12px; font-weight: 600; color: #5b6978; }
+    .fm-nav > button { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 58px; font-size: 12px; font-weight: 600; }
     .fm-nav svg { width: 24px; height: 24px; }
-    .fm-nav .is-active { color: #c2410c; font-weight: 700; }
-    .fm-badge { position: absolute; top: 5px; left: calc(50% + 6px); min-width: 19px; padding: 0 5px; border-radius: 99px; background: #b42318; color: #fff; font-size: 12px; line-height: 19px; font-weight: 700; text-align: center; }
-    .fm:not(.fm-courier) .fm-nav { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding-bottom: env(safe-area-inset-bottom, 0px); background: #fff; border-top: 1px solid #d5dae0; }
+    .fm-badge { position: absolute; top: 5px; left: calc(50% + 6px); min-width: 19px; padding: 0 5px; border-radius: 99px; background: var(--red); color: #fff; font-size: 12px; line-height: 19px; font-weight: 700; text-align: center; }
+    .fm:not(.fm-courier) .fm-nav { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding-bottom: env(safe-area-inset-bottom, 0px); }
     .fm .fm-back { display: none; }
-    .fm.fm-courier .fm-back { display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 14px; background: #1f3247; color: #fff; font-size: 15px; font-weight: 700; width: 100%; }
+    .fm.fm-courier .fm-back { display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 14px; background: var(--ground); color: var(--ink); font-size: 17px; font-weight: 600; width: 100%; }
     .fm #toasts { bottom: calc(var(--chrome) - var(--alarm) + 12px); }
     .fm.fm-courier #toasts { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }   /* FeroJet'in alt menüsünün üstünde */
-    .fm .fm-knob { width: 46px; height: 27px; padding: 3px; }
-    .fm .fm-knob::before { width: 21px; height: 21px; }
-    .fm .is-on > .fm-knob::before { transform: translateX(19px); }
     /* Sipariş ekranı */
-    .fm .ob-top { position: sticky; top: 0; z-index: 25; flex-wrap: nowrap; height: 50px; margin: 0 -12px; padding: 0 12px; background: #f5f6f8; }
+    .fm .ob-top { position: sticky; top: 0; z-index: 25; flex-wrap: nowrap; height: 50px; margin: 0 -12px; padding: 0 12px; }
     .fm .ob-top .ob-icon { width: 42px; height: 42px; }
     .fm #newPhoneOrderBtn { height: 38px; }
     .fm .ob-bar { gap: 8px 12px; padding: 9px 0; }
@@ -101,7 +97,7 @@
     .fm .ob-bar .ob-chip { height: 38px; padding: 0 12px; }
     .fm #ordersStoreCards { flex: 1 0 100%; margin: 0 -12px; padding: 0 12px; }
     .fm .ob-title { font-size: 17px; margin-bottom: 7px; }
-    .fm .ob-body { border-top: 1px solid #d5dae0; border-radius: 12px; overflow: hidden; }
+    .fm .ob-body { border-radius: 12px; overflow: hidden; }
     .fm .ob-row { border-bottom-width: 6px; }
     .fm .ob-row:last-child { border-bottom: 0; }
     .fm .ob-btns button { min-height: 46px; font-size: 15px; }
@@ -121,17 +117,16 @@
 
 <!-- BÖLÜM stil-telefon-2 -->
     /* Telefon */
-    .fm .fx .ob-top, .fm .fx.ob-top { border-radius: 0; background: var(--ground); color: var(--ink); height: 56px; padding: 6px 12px; }
+    .fm .fx .ob-top, .fm .fx.ob-top { border-radius: 0; box-shadow: none; background: color-mix(in srgb, var(--ground) 80%, transparent); color: var(--ink); height: 56px; padding: 6px 12px; }
     .fm .fx .ob-top .ob-icon { width: 44px; height: 44px; background: var(--tray); color: var(--ink); } .fm .fx .ob-top .ob-icon[aria-pressed="false"] { color: var(--soft); }
-    .fm .fx .ob-new { width: 44px; height: 44px; padding: 0; justify-content: center; background: var(--tray); color: var(--ink); } .fm .fx #fmTitle { flex: 1; min-width: 0; font-size: 26px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .fm .fx .ob-top .ob-acts { flex-shrink: 0; gap: 6px; }
-    @media (max-width: 385px) { .fm .fx #fmTitle { font-size: 22px; } .fm .fx .ob-top :is(.ob-icon, .ob-new) { width: 42px; height: 42px; } } @media (max-width: 340px) { .fm .fx #fmTitle { font-size: 20px; } .fm .fx .ob-top .ob-acts { gap: 4px; } }
+    .fm .fx .ob-new { width: 44px; height: 44px; padding: 0; justify-content: center; background: var(--tray); color: var(--ink); } .fm .fx #fmTitle { flex: 1; min-width: 0; font-size: 30px; font-weight: 700; letter-spacing: -.03em; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .fm .fx .ob-top .ob-acts { flex-shrink: 0; gap: 6px; }
+    @media (max-width: 385px) { .fm .fx #fmTitle { font-size: 25px; } .fm .fx .ob-top :is(.ob-icon, .ob-new) { width: 42px; height: 42px; } } @media (max-width: 340px) { .fm .fx #fmTitle { font-size: 21px; } .fm .fx .ob-top .ob-acts { gap: 4px; } }
     .fm .ob-tools { gap: 4px 12px; padding: 5px 14px 5px 5px; } .fm .fx .ob-bar .qb-store { height: 40px; } .fm .fx .ob-bar .qb-sw { height: 40px; } .fm .fx .ob-bar .ob-chip { height: 40px; }
-    .fm .ob-filters { flex-wrap: wrap; } .fm .fx .qb-knob { width: 42px; height: 26px; } .fm .fx .qb-knob::before { width: 20px; height: 20px; } .fm .fx .is-on > .qb-knob::before { transform: translateX(16px); }
+    .fm .ob-filters { flex-wrap: wrap; }
     .fm .fx .ob-body { border: 0; border-radius: 20px; } .fm .fx .ob-title { margin: 0; font-size: 19px; } .fm .fx .ob-btns button { min-height: 46px; } .fm .fx .rp-tab { height: 42px; } .fm .fx .wt-switch button { height: 44px; border: 0; border-radius: 99px; background: var(--chip); color: var(--ink); font-weight: 500; } .fm .fx .wt-switch .is-active { background: var(--chipon); color: var(--chipont); }
     html.fm { --chrome: calc(80px + var(--alarm) + env(safe-area-inset-bottom, 0px)); }
-    .fm:not(.fm-courier) .fm-nav { left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); padding: 5px; border: 0; border-radius: 32px; background: #2b1b3d; font-family: Rubik, Inter, sans-serif; box-shadow: 0 10px 30px -8px rgba(20, 8, 32, .5); }
-    .dk.fm:not(.fm-courier) .fm-nav { background: #2e1d42; box-shadow: 0 0 0 1px #4a3664, 0 10px 30px -8px rgba(0, 0, 0, .6); }
-    .fm-nav > button { height: 54px; border-radius: 27px; font-size: 11.5px; font-weight: 500; color: #e6dcf2; } .fm-nav .is-active { background: #fff; color: #2b1b3d; font-weight: 600; } .fm-nav svg { width: 22px; height: 22px; }
+    .fm:not(.fm-courier) .fm-nav { left: 14px; right: 14px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); padding: 4px; border: 0; border-radius: 34px; background: color-mix(in srgb, var(--card) 95%, transparent); box-shadow: 0 0 0 .5px var(--edge), 0 14px 36px -12px rgba(0, 0, 0, .35); backdrop-filter: blur(26px) saturate(190%); -webkit-backdrop-filter: blur(26px) saturate(190%); }
+    .fm-nav > button { height: 56px; border-radius: 29px; font-size: 11px; font-weight: 500; color: var(--ink); } .fm-nav .is-active { background: var(--quiet); color: #B03F08; font-weight: 600; } .fm-back > .rounded-full { color: #fff; } .dk .fm-nav .is-active { color: #FF8A4C; } .fm-nav svg { width: 24px; height: 24px; }
     .fm.on-orders #toasts, .fm .on-orders #toasts { left: 12px; right: 12px; bottom: calc(var(--chrome) - var(--alarm) + 6px); max-width: none; align-items: center; }
     .fm .on-orders #storeAlarm { padding: 8px 12px 0; } .fm .fx.ov { padding: 0 12px 12px; }
     .fm .snd-tools { width: 100%; } .fm .snd-tools .snd-sw { margin-left: auto; }
@@ -169,6 +164,7 @@
        Ctrl+W pencereyi, Ctrl+R ve F5 sayfayı kapatıp yeniden açıyordu; farenin yan tuşu ve ekrana sürüklenen dosya da sayfadan çıkarabilir.
        Kutudaki yazı seçilirken fare dışarıda bırakılınca açık pencere de kapanıyordu. */
     function guardPage(doc) {
+      if (doc !== document) paintTheme();      // Gömülü sayfa da açık veya koyu rengi alır
       const stop = e => e.preventDefault();
       if (!MOBIL && window.electronAPI) {
         doc.addEventListener("keydown", e => {
@@ -327,7 +323,7 @@
     function qrSvg(text, label) {
       const grid = qrMatrix(text), n = grid.length + 8;
       const path = grid.map((row, y) => row.map((on, x) => (on ? `M${x + 4} ${y + 4}h1v1h-1z` : "")).join("")).join("");
-      return `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="${esc(label)}" class="block w-full h-auto"><path fill="#fff" d="M0 0h${n}v${n}H0z"/><path fill="#000" d="${path}"/></svg>`;
+      return `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="${esc(label)}" class="karekod block w-full h-auto"><path fill="#fff" d="M0 0h${n}v${n}H0z"/><path fill="#000" d="${path}"/></svg>`;
     }
 
 <!-- BÖLÜM kod-sayfa-ac -->

@@ -1,34 +1,9 @@
 <!-- PARÇA temel: Ortak ayarlar ve durum, sayfalar arası geçiş, üst çubuk, onay penceresi, kısa bildirimler. -->
 <!-- BÖLÜM stil -->
     * { -webkit-tap-highlight-color: transparent; }
-    body {
-      background: linear-gradient(180deg, #f5f6f8 0%, #eceff3 100%);
-      color: #15181d;
-    }
-
-    /* Referans ekrandaki yumuşak POS modül kartları */
-    .pos-tile {
-      background: linear-gradient(145deg, #ffffff 0%, #f6f7f9 100%);
-      border: 1px solid rgba(255, 255, 255, 0.9);
-      box-shadow:
-        0 10px 26px -14px rgba(15, 23, 42, 0.16),
-        0 2px 6px rgba(15, 23, 42, 0.05),
-        inset 0 1px 0 rgba(255, 255, 255, 0.95);
-      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
-    }
-    .pos-tile:hover:not(:disabled) {
-      transform: translateY(-2px);
-      border-color: rgba(232, 89, 12, 0.28);
-      box-shadow:
-        0 16px 32px -16px rgba(15, 23, 42, 0.22),
-        0 4px 10px rgba(232, 89, 12, 0.08);
-    }
-    .pos-tile:active:not(:disabled) {
-      transform: scale(0.985);
-    }
 <!-- BÖLÜM stil-2 -->
     /* Kısa bildirimler köşede durur, düğmeleri örtmez */
-    .on-orders #toasts { left: auto; right: 16px; bottom: 14px; transform: none; width: auto; max-width: min(420px, calc(100% - 32px)); align-items: flex-end; font-family: Rubik, Inter, sans-serif; } .on-orders #toasts > div { border-radius: 24px; padding: 11px 18px; font-weight: 500; text-align: left; } .on-orders #toasts > .bg-gray-900 { background: var(--chipon); color: var(--chipont); }
+    .on-orders #toasts { left: auto; right: 16px; bottom: 14px; transform: none; width: auto; max-width: min(420px, calc(100% - 32px)); align-items: flex-end; }
 
 <!-- BÖLÜM ekran -->
   <!-- ÜST ÇUBUK -->
@@ -45,7 +20,7 @@
       </button>
 
       <button type="button" id="headerHomeBtn" class="hidden inline-flex items-center gap-1.5 min-h-[38px] px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-brand hover:bg-brand-dark text-white whitespace-nowrap shrink-0 active:scale-95 transition">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5"/><path d="M11 5l-7 7 7 7"/></svg>
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.500 4.500 8 12l7.500 7.500"/></svg>
         Ana Sayfa
       </button>
 
@@ -318,6 +293,7 @@
       const valid = ["home", "coupon", "orders", "order", "courier", "finance", "reports", "settings"];
       if (viewName === "orders" && currentView !== "order") ordersPanel = "live";   // Detaydan dönünce kaldığı sekmede kalır
       const before = currentView;
+      document.body.classList.toggle("geri", before === "order");      // Detaydan dönüşte sayfa soldan gelir
       currentView = valid.includes(viewName) || featureOf(viewName) ? viewName : "home";
       if (MOBIL) {   // Telefonda ana ekran, kupon ve fiş ayarları yoktur
         if (["home", "coupon", "reports"].includes(currentView)) currentView = "orders";

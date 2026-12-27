@@ -1,6 +1,7 @@
 <!-- PARÇA siparis-detay: Tek siparişin detayı ve müşterinin geçmişi. -->
 <!-- BÖLÜM stil -->
     /* Detay */
+    .od-back { border-radius: 50%; background: var(--card); color: var(--ink); } .od-back:hover { background: var(--chip2); }
     #view-order.fx > div:first-child { border: 0; }
     .fx .od-no { min-width: 54px; padding: 8px 14px; border-radius: 99px; background: var(--chipon); color: var(--chipont); font-size: 20px; font-weight: 600; text-align: center; }
 
@@ -10,10 +11,10 @@
        ========================================================= -->
   <div id="view-order" class="app-view fx hidden flex-1 w-full max-w-5xl mx-auto px-3 sm:px-6 pb-10">
     <div class="relative flex items-center justify-between h-16 mb-3 border-b border-gray-200">
-      <button type="button" data-go-view="orders" aria-label="Sipariş listesine dön" class="w-11 h-11 rounded-xl grid place-items-center text-[#8b97a4] hover:bg-gray-200/60 active:scale-95 transition">
-        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5"/><path d="M11 5l-7 7 7 7"/></svg>
+      <button type="button" data-go-view="orders" aria-label="Sipariş listesine dön" class="od-back w-11 h-11 grid place-items-center">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.500 4.500 7 12l7.500 7.500"/></svg>
       </button>
-      <h1 class="absolute left-1/2 -translate-x-1/2 text-lg font-semibold text-[#6b7785] pointer-events-none whitespace-nowrap">Sipariş Detayı</h1>
+      <h1 class="absolute left-1/2 -translate-x-1/2 text-lg font-bold text-gray-900 pointer-events-none whitespace-nowrap">Sipariş Detayı</h1>
       <span class="w-11"></span>
     </div>
     <div id="orderDetailTop"></div>

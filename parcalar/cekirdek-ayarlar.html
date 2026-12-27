@@ -6,7 +6,7 @@
     .ui-frame { display: flex; flex-direction: column; background: var(--ground); }
     .ui-range { display: grid; grid-template-columns: minmax(0, 1fr) 32px 32px; gap: 4px 6px; align-items: center; }
     .ui-range input { width: 100%; accent-color: var(--b-237a5d); cursor: pointer; }
-    .ui-range button { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--l-c3cad3); background: var(--b-ffffff); font-size: 17px; font-weight: 700; line-height: 1; color: var(--t-334155); }
+    .ui-range button { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--l-c3cad3); font-size: 17px; font-weight: 700; line-height: 1; }
     .ui-range button:hover { background: var(--b-f1f3f6); }
     .ob-field { height: 40px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--l-c3cad3); background: var(--b-ffffff); font-size: 14px; font-weight: 600; color: var(--t-1f3247); }
     .ob-chip { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--l-c3cad3); background: var(--b-ffffff); font-size: 13px; font-weight: 600; color: var(--t-334155); white-space: nowrap; }
@@ -110,7 +110,7 @@
           <div class="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 shadow-sm">
             <div class="sticky top-14 z-10 bg-white pt-1 pb-3">
               <div class="flex flex-wrap items-center gap-x-6 gap-y-2 mb-2.5">
-                <h2 class="mr-auto text-base font-extrabold text-gray-900">Arayüz: Sipariş Ekranı</h2>
+                <h2 class="mr-auto text-base font-extrabold text-gray-900">Arayüz</h2>
                 <div class="flex flex-wrap gap-1.5" id="uiThemes" role="group" aria-label="Renk">
                   <button type="button" data-ui-theme="light" class="ob-chip">Açık renk</button>
                   <button type="button" data-ui-theme="dark" class="ob-chip">Koyu renk</button>
@@ -146,11 +146,12 @@
     let uiConfig = Object.fromEntries(UI_FIELDS.map(([key]) => [key, 100]));
     let uiSaveTimer = null;
 
-    let uiTheme = "light";           // Sipariş sayfalarının rengi: light | dark
+    let uiTheme = "light";           // Programın rengi: light | dark
     function setTheme(name, save = true) {
       uiTheme = name === "dark" ? "dark" : "light";
       document.documentElement.classList.toggle("dk", uiTheme === "dark");
       document.querySelectorAll("[data-ui-theme]").forEach(b => { const on = b.dataset.uiTheme === uiTheme; b.classList.toggle("is-active", on); b.setAttribute("aria-pressed", String(on)); });
+      paintTheme();
       if (save) persistKey("uiTheme", uiTheme);
     }
 
@@ -219,7 +220,7 @@
       for (const id of ["headerSettingsBtn", "accountBtn"]) { const b = document.getElementById(id).cloneNode(true); b.classList.remove("hidden"); top.querySelector(".ob-acts").append(b); }
       const view = document.getElementById("view-orders").cloneNode(true);
       const part = id => view.querySelector(`#${id}`);
-      ["storeMenu", "ordersConnBar", "ordersHistoryNote", "ordersHistoryPanel", "ordersReportPanel", "ordersWebNotice"].forEach(id => part(id).remove());
+      ["storeMenu", "ordersConnBar", "ordersHistoryNote", "ordersHistoryPanel", "ordersReportPanel", "ordersWatchPanel", "ordersWebNotice"].forEach(id => part(id)?.remove());
       part("ordersLivePanel").classList.remove("hidden");
       top.querySelectorAll("[data-orders-panel]").forEach(b => b.classList.toggle("is-active", b.dataset.ordersPanel === "live"));
       part("onlinePrepMinutes").value = String(onlineOrderConfig.prepMinutes || 20);
@@ -283,9 +284,10 @@
         note.textContent = `Müşteri sipariş sayıları için geçmiş okunuyor: ${total} sipariş, ${fmtReceiptDate(Math.max(...loading.map(s => s.oldest || Date.now())))} tarihine kadar. Bitene kadar sayılar eksik görünebilir.`;
       }
 
-      const all = getAllCollectedOrders().filter(o => ordersStoreFilter === "all" || o.pageId === ordersStoreFilter);
+      const all = getAllCollectedOrders().filter(o => ordersStoreFilter === "all" || o.pageId === ordersStoreFilter), places = cardPlaces();
       fillOrderColumns(all, id => document.getElementById(id));
       updateSince();
+      moveCards(places);
     }
 
 <!-- BÖLÜM kod-sekmeler -->

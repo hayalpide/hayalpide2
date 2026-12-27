@@ -700,7 +700,7 @@ export default {
         <div class="mt-4 ${paneCard} !py-2 divide-y divide-gray-100">
           ${sw('data-mob-sw="answer"', answersHere(), "Onay ve hazır", "Kapalıyken bu telefondan onay ve hazır gönderilmez.")}
           ${!answersHere() ? "" : sw('data-mob-sw="accept"', isAutoAcceptOn(), "Otomatik onay", "Yalnızca FeroPos ekranda açıkken çalışır. Bilgisayar açıksa gerek yok.")}
-          ${sw('data-mob-sw="dark"', uiTheme === "dark", "Koyu renk", "Sipariş sayfaları koyu görünür.")}
+          ${sw('data-mob-sw="dark"', uiTheme === "dark", "Koyu renk", "Bütün program siyah görünür.")}
           ${sw('data-mob-sw="awake"', keepAwake || isAutoAcceptOn(), "Ekran açık kalsın", isAutoAcceptOn() ? "Otomatik onay açıkken hep açık kalır." : "FeroPos açıkken telefon kendiliğinden kapanmaz.")}
         </div>
         <div class="mt-4 ${paneCard}">

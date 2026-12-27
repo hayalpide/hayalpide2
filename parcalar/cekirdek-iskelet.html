@@ -1,11 +1,11 @@
-<!-- PARÇA iskelet: Bütün parçaların programdaki yeri. Yeni bölüm eklenirse buraya da yazılır. -->
+<!-- PARÇA iskelet: Bütün parçaların programdaki yeri. Yeni bölüm eklenirse buraya da yazılır. [en az 1.31.0] -->
 <!-- BÖLÜM sayfa -->
 <!DOCTYPE html>
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#f4f5f7">
+  <meta name="theme-color" content="#f2f2f7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="FeroPos">
@@ -13,11 +13,12 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23e8590c'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='56' fill='white'%3EF%3C/text%3E%3C/svg%3E">
   <script>
     // Program, 8 saniyede açılmayan sürümü bozuk sayıp eskisine döner. Yalnızca internet yavaşsa bekletilir.
+    try { if (/dark/.test(localStorage.getItem("feroposRenk") || localStorage.getItem("feropos_uiTheme"))) document.documentElement.classList.add("dk"); } catch {}   // Koyu renkte açılırken beyaz parlamasın
     if (window.electronAPI) setTimeout(() => { if (document.readyState === "loading") window.electronAPI.signalReady?.(); }, 6000);
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -55,13 +56,14 @@
 %%ortak/stil-sekme%%
 %%restoranlar/stil%%
 %%ortak/stil-telefon%%
-%%siparis-ekrani/stil-renk%%
+%%gorunum/renk%%
 %%siparis-ekrani/stil-3%%
 %%siparis-detay/stil%%
 %%temel/stil-2%%
 %%yapay-zeka/stil%%
 %%ozellikler/stil%%
 %%sesler/stil%%
+%%gorunum/stil%%
 %%ortak/stil-telefon-2%%
   </style>
 </head>
@@ -155,6 +157,7 @@
 %%ferojet/kod-kurye%%
 %%siparis-ekrani/kod-kart%%
 %%siparis-detay/kod%%
+%%gorunum/kod%%
 %%ayarlar/kod%%
 %%veri/kod-gecmis%%
 %%gecmis/kod%%
