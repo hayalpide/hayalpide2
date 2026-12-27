@@ -86,5 +86,13 @@ Dosyanın her yerinde `Fero.version` (FeroPos sürümü) ve `Fero.phone` (telefo
 | `await app.menu()` | Trendyol menüsü: `[{ store, name, price, off }]` |
 | `await app.http({ url, method, headers, body })` | İnternet isteği, `{ ok, status, text, json }`. Telefonda çalışmaz |
 | `app.ai.ready()`, `app.ai.setup()` | Google yapay zekâ anahtarı var mı, anahtar penceresini aç |
+| `app.jet.state()` | FeroJet: `ready`, `loading`, `signedout`, `courier`, `error` |
+| `app.jet.menu()` | FeroJet menüsü: `[{ cat, items: [{ name, price, off }] }]` |
+| `app.jet.shop()`, `app.jet.payments()`, `app.jet.places()` | Dükkân bilgisi, ödeme yöntemleri, bilinen mahalle ve sokak adları |
+| `app.jet.customer(telefon)` | Kayıtlı müşterinin adı ve adresi: `{ name, address }` veya `null` |
+| `app.jet.orders()` | Bugünün FeroJet siparişleri |
+| `await app.jet.create(sipariş)` | FeroJet'e sipariş yazar, fişi basar, numarasını döndürür: `{ phone, name, items: [{ name, qty, note }], addr, useSaved, addressNote, payment, cashGiven, note }` |
+| `app.jet.fill(sipariş)`, `app.jet.open()` | Siparişi FeroJet formuna yazar, FeroJet'i açar |
+| `app.ring()` | Yeni sipariş sesini çalar |
 
-Siparişler, fiş düzeni, FeroJet ve FeroFinans bu kapıda yoktur. Onları kullanacak bir özellik için `index.html`'e bir kez kapı eklemek gerekir.
+Trendyol siparişleri, fiş düzeni ve FeroFinans bu kapıda yoktur. Onları kullanacak bir özellik için `cekirdek-ozellikler.html` içindeki `featureApi`'ye kapı eklemek gerekir.
