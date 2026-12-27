@@ -860,8 +860,8 @@ body.role-courier .toasts{top:calc(var(--hh) + 10px);bottom:auto}
 <div id="print-area" aria-hidden="true"></div>
 
 <script type="module" data-cfasync="false">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
-import { getAuth, initializeAuth, inMemoryPersistence, signInWithEmailAndPassword, onAuthStateChanged, signOut, createUserWithEmailAndPassword, sendPasswordResetEmail, GoogleAuthProvider, signInWithPopup, signInWithCredential, linkWithCredential, deleteUser, reload } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js";
+import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
+import { getAuth, initializeAuth, inMemoryPersistence, browserLocalPersistence, updateCurrentUser, signInWithEmailAndPassword, onAuthStateChanged, signOut, createUserWithEmailAndPassword, sendPasswordResetEmail, GoogleAuthProvider, signInWithPopup, signInWithCredential, linkWithCredential, deleteUser, reload } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js";
 import { getDatabase, ref, set, update, remove, onValue, get, push, runTransaction, serverTimestamp, onDisconnect } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-database.js";
 
 /* =========================================================
@@ -1737,6 +1737,27 @@ async function googleIn(token, force = false) {
     if (["auth/credential-already-in-use", "auth/email-already-in-use", "auth/provider-already-linked"].includes(e?.code)) return { state: "other", email: u?.email || "" };
     return { state: "error", message: googleErr(e) };
   }
+}
+/* Karekodla giriş: bilgisayardaki oturum telefona geçer. Firebase, oturumu kendi kayıt biçiminden okuyup doğrular,
+   sonra asıl oturum yerine konur; geçici kayıt hemen silinir. */
+async function sessionOut() { await auth.authStateReady(); const u = auth.currentUser; return u ? { uid: u.uid, email: u.email || "", refresh: u.refreshToken } : null; }
+async function sessionIn(s) {
+  await auth.authStateReady();
+  if (auth.currentUser?.uid === s.uid) return { state: "ok" };
+  const name = `aktar-${Date.now()}`, key = `firebase:authUser:${firebaseConfig.apiKey}:${name}`;
+  let side = null;
+  try {
+    localStorage.setItem(key, JSON.stringify({ uid: s.uid, emailVerified: false, isAnonymous: false, providerData: [], stsTokenManager: { refreshToken: s.refresh } }));
+    side = initializeApp(firebaseConfig, name);
+    const sideAuth = initializeAuth(side, { persistence: browserLocalPersistence });
+    await sideAuth.authStateReady();
+    const user = sideAuth.currentUser;
+    if (!user || user.uid !== s.uid) return { state: "error" };
+    if (auth.currentUser) await signOut(auth);
+    await updateCurrentUser(auth, user);
+    return { state: "ok" };
+  } catch (e) { console.error(e); return { state: "error" }; }
+  finally { if (side) await deleteApp(side).catch(() => {}); try { localStorage.removeItem(key); } catch {} }
 }
 async function googleWho() { await auth.authStateReady(); const u = auth.currentUser; return u ? { uid: u.uid, email: u.email || "", google: Boolean(googleOf(u)) } : null; }
 async function googleButton() {
@@ -3682,6 +3703,60 @@ function feedHost() {
   }
   HOST.feed({ state, shop: settings.shop.name || RESTAURANT.name, orders: [...list.values()].map(hostOrder) });
 }
+// FeroPos özelliklerinin verdiği telefon siparişi: fiyatlar o anki menüden alınır, kayıt createOrder ile aynı biçimdedir
+function hostCart(list) {
+  return asArray(list).map(i => {
+    const has = k => asArray(catalog[k]).find(p => p[0] === i.name), cat = has(i.category) ? i.category : Object.keys(catalog).find(has), p = cat && has(cat);
+    if (!p) throw new Error(`“${i.name}” artık menüde yok. Düzenle'ye basıp siparişi tamamlayın.`);
+    return { name: p[0], price: num(p[1]), qty: Math.max(1, num(i.qty)), category: cat, note: tidy(i.note, 80) };
+  });
+}
+async function createFromHost(d) {
+  if (!isAdmin || !currentUser) throw new Error("FeroJet'te satıcı hesabı açık değil.");
+  const lines = hostCart(d.items), phone = tidy(d.phone, 30), phoneDigits = digits(phone), ckey = findCustomerKey(phone) || phoneDigits, prev = customers[ckey] || {};
+  const name = tidy(d.name, 60) || tidy(prev.name, 60), known = d.useSaved ? recordAddr(prev) : null;
+  if (!lines.length || !name || phoneDigits.length < 7) throw new Error("Siparişte ürün, ad veya telefon eksik.");
+  const addr = finalizeAddr(known ? known.addr : d.addr), address = addrLine(addr) || (known ? tidy(prev.address, 300) : ""), addressNote = known ? known.tarif : tidy(d.addressNote, 160);
+  const total = round2(lines.reduce((s, i) => s + i.price * i.qty, 0)), pay = PAYMENTS.some(p => p.id === d.payment) ? d.payment : "Nakit", cash = pay === "Nakit" ? num(d.cashGiven) : 0;
+  const items = lines.map(i => clean({ ...i, price: round2(i.price), note: i.note || null })), key = push(dref("orders")).key, no = await nextOrderNo(), now = Date.now();
+  const order = clean({ id: key, no, customerName: name, phone, address: address || null, addr: addr || null, addressNote: addressNote || null, items, subtotal: total, total, payment: pay,
+    cashGiven: cash > total ? cash : null, note: tidy(d.note, 300) || null, status: "kurye_bekliyor", createdAt: now, updatedAt: now, createdBy: myUid() });
+  const custRec = { ...prev, name, phone, updatedAt: now, lastOrderAt: now, orderCount: num(prev.orderCount) + 1, totalSpent: round2(num(prev.totalSpent) + total), lastPayment: pay, lastItems: items };
+  if (!known && addr) { custRec.addr = addr; custRec.address = address; if (addressNote) custRec.addressNote = addressNote; else delete custRec.addressNote; }
+  const ups = { [`orders/${key}`]: order, [`customers/${ckey}`]: clean(custRec) }, failMsg = "Telefon siparişi sunucuya gönderilemedi!";
+  try { await commit(update(dref(), ups), failMsg); }
+  catch (e) {
+    if (!isPerm(e) || !addr) throw new Error(isPerm(e) ? "FeroJet siparişi kabul etmedi: yetki yok." : "Sipariş kaydedilemedi. İnternetinizi kontrol edin.");
+    for (const v of Object.values(ups)) delete v.addr;
+    await commit(update(dref(), ups), failMsg);
+  }
+  if ($("printOnCreate").checked) printOrder(order);
+  return no;
+}
+// Siparişi "Yeni sipariş" formuna yazar; yarım kalmış sipariş varsa dokunmaz
+function fillFromHost(d) {
+  if (!isAdmin || cart.length || $("custPhone").value.trim()) return false;
+  setPosType("paket", { focus: false });
+  cart = [];
+  for (const i of asArray(d.items)) { try { cart.push(...hostCart([i])); } catch {} }
+  const key = findCustomerKey(d.phone), known = d.useSaved && key ? recordAddr(customers[key]) : null;
+  $("custPhone").value = d.phone || "";
+  $("custName").value = d.name || (key && customers[key].name) || "";
+  writeAddrForm("a", known ? known.addr : normAddr(d.addr), known ? known.tarif : d.addressNote || "");
+  $("orderNote").value = d.note || "";
+  $("cashGiven").value = d.cashGiven || "";
+  payment = PAYMENTS.some(p => p.id === d.payment) ? d.payment : "Nakit";
+  showPage("new");
+  renderPOS();
+  updateAddrPreview();
+  saveDraft();
+  return true;
+}
+function hostPlaces() {   // Bilinen yer adları: yanlış duyulan sokak adı doğrusuyla yazılsın
+  const out = { ilce: new Set([shopArea().ilce]), mahalle: new Set(fold(shopArea().ilce) === "bahcelievler" ? BAHCELIEVLER_MAHALLELERI : []), cadde: new Set(), sokak: new Set() };
+  for (const c of Object.values(customers)) { const a = c && recordAddr(c).addr; if (a) for (const k of Object.keys(out)) if (a[k]) out[k].add(a[k]); }
+  return Object.fromEntries(Object.entries(out).map(([k, v]) => [k, [...v].filter(Boolean)]));
+}
 if (HOST) {
   document.addEventListener("click", e => {
     const a = e.target.closest?.('a[target="_blank"]');
@@ -3689,8 +3764,16 @@ if (HOST) {
   });
   HOST.connect({
     google: (token, force) => googleIn(token, force),
-    who: () => googleWho(),
+    who: () => googleWho(), session: () => sessionOut(), enter: s => sessionIn(s),
     showPage: p => { if (currentUser) showPage(p); },
+    // Özelliklerin telefon siparişi vermesi için (app.jet)
+    menu: () => orderedCats().map(cat => ({ cat, items: asArray(catalog[cat]).map(p => ({ name: p[0], price: num(p[1]), off: p[2] === true })) })),
+    shopInfo: () => ({ ...settings.shop }),
+    payments: PAYMENTS.map(p => p.id),
+    customer: phone => { const k = findCustomerKey(phone), c = k ? customers[k] : null; return c ? { name: tidy(c.name), address: recAddrText(c) } : null; },
+    places: () => hostPlaces(),
+    create: d => createFromHost(d),
+    fill: d => fillFromHost(d),
     setStatus: (id, status) => adminSetStatus(id, status),
     assign: (id, uid) => adminAssign(id, uid),
     cancel: (id, reason) => cancelOrder(id, reason),

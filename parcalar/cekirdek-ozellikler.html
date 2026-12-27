@@ -297,6 +297,23 @@
           setup: () => openAskKey(),
           call: aiCall
         },
+        jet: {   // FeroJet: menü ve telefon siparişi. Giriş yapılmadıysa menü boştur
+          state: () => phone.state,   // loading | ready | signedout | courier | error
+          menu: () => (phone.state === "ready" && phone.app?.menu ? phone.app.menu() : []),
+          shop: () => (phone.state === "ready" && phone.app?.shopInfo ? phone.app.shopInfo() : {}),
+          payments: () => [...(phone.app?.payments || ["Nakit", "Kredi Kartı"])],
+          customer: no => (phone.state === "ready" && phone.app?.customer ? phone.app.customer(no) : null),
+          places: () => (phone.state === "ready" && phone.app?.places ? phone.app.places() : { ilce: [], mahalle: [], cadde: [], sokak: [] }),
+          orders: () => phone.orders.map(o => structuredClone(o.raw)),
+          create: order => (phone.state === "ready" && phone.app?.create ? phone.app.create(order) : Promise.reject(new Error("FeroJet bağlı değil. FeroJet'e giriş yapın."))),
+          fill(order) {
+            const done = phone.state === "ready" && phone.app?.fill?.(order) === true;
+            if (done) navigateTo("courier");
+            return done;
+          },
+          open: () => navigateTo("courier")
+        },
+        ring: () => { if (soundOn("order")) playOrderSound(); },   // Yeni sipariş sesi
         http: opts => (MOBIL || !window.electronAPI ? Promise.resolve({ ok: false, status: 0, error: "Bu bağlantı telefonda kullanılamaz." }) : window.electronAPI.httpRequest(opts)),
         stores: () => pages.map(p => ({ id: p.id, name: p.brandName || "", icon: p.icon || "" })),
         async menu() {   // Trendyol menüsü: { store, name, price, off }
