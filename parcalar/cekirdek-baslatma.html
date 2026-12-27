@@ -266,7 +266,7 @@
       keepAwake = Boolean(loadedStore.keepAwake);
       if (MOBIL) {
         const last = loadedStore.lastPage;
-        openMobilePage(!pages.some(hasApiCreds) ? "settings" : last && Date.now() - last.at < LAST_PAGE_MS ? last.page : "live");
+        openMobilePage(!pages.some(hasApiCreds) ? "settings" : last && Date.now() - last.at < LAST_PAGE_MS ? last.page : "home");
       }
 
       if (hasHost) {

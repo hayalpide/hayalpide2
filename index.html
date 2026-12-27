@@ -54,6 +54,12 @@
       .hm-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
     @media (min-width: 860px) and (max-height: 700px) { .hm-tile { padding: 12px 16px; gap: 6px; } .hm-main .hm-ico { width: 38px; height: 38px; border-radius: 12px; } .hm-main .hm-sub { -webkit-line-clamp: 1; } }
+    /* Telefonda: iki sütun, yalnızca telefonda işe yarayan kutular */
+    .fm #view-home:not(.hidden) { display: block; height: auto; min-height: 0; padding: 12px 14px 8px; } .fm #view-home > * { margin: 0 0 12px; } .fm .hm-mods { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; min-height: 0; max-height: none; } .fm :is(.hm-side, .hm-main, .hm-3, .hm-4) { display: contents; }
+    .fm .hm-main .hm-tile { gap: 9px; min-height: 104px; padding: 13px 13px; } .fm .hm-main .hm-ico { width: 38px; height: 38px; } .fm .hm-main .hm-sub { -webkit-line-clamp: 1; font-size: 12px; } .fm .hm-main .hm-tile > .w-full > :last-child:not(.hm-ico) { white-space: nowrap; }
+    .fm .hm-side > .hm-tile { display: flex; order: 1; gap: 9px; min-height: 62px; padding: 10px 12px; border-radius: 24px; } .fm .hm-side > [data-go-settings] { order: 2; } .fm .hm-side .hm-ico { width: 34px; height: 34px; border-radius: 10px; } .fm .hm-side .hm-ico svg { width: 20px; height: 20px; } .fm .hm-side .hm-title { font-size: 15px; line-height: 1.15; }
+    .fm .hm-hero { gap: 12px; } .fm .hm-hero h1 { font-size: 30px; } .fm .hm-hero .ak-bar { order: 1; flex: 1 0 100%; } .fm :is(#homeToggleAllPollBtn, #homeAddPageBtn, #homeRestore) { display: none; } .fm .hm-hero > .bg-white { gap: 8px; } .fm #homeFinanceEye { min-height: 38px; padding: 0 13px; font-size: 13px; }
+    @media (min-width: 700px) { .fm .hm-mods { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
     .thermal-paper {
       background: #ffffff;
@@ -633,7 +639,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span class="font-black text-base sm:text-lg leading-tight tracking-tight text-gray-900">FeroPos</span>
-            <span id="headerVersionTag" class="hidden sm:inline text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">v1.31.1</span>
+            <span id="headerVersionTag" class="hidden sm:inline text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">v1.31.2</span>
           </div>
         </div>
       </button>
@@ -741,8 +747,8 @@
       <dl class="grid grid-cols-2 md:grid-cols-4 gap-2.5">
           <div class="bg-white rounded-2xl px-4 py-2 flex items-center justify-between gap-2"><dt class="text-[13px] font-semibold text-slate-600">Sipariş</dt><dd class="text-xl font-black text-slate-900 tabular-nums whitespace-nowrap"><span id="homeDayOrders">0</span></dd></div>
           <div class="bg-white rounded-2xl px-4 py-2 flex items-center justify-between gap-2"><dt class="text-[13px] font-semibold text-slate-600">Teslim</dt><dd class="text-xl font-black text-slate-900 tabular-nums whitespace-nowrap"><span id="homeDayDelivered">0</span></dd></div>
-          <div class="bg-white rounded-2xl px-4 py-2 flex items-center justify-between gap-2"><dt class="text-[13px] font-semibold text-slate-600">Basılan kupon</dt><dd class="text-xl font-black text-slate-900 tabular-nums whitespace-nowrap"><span id="homeStatTotal">0</span></dd></div>
-          <div class="bg-white rounded-2xl px-4 py-2 flex items-center justify-between gap-2"><dt class="text-[13px] font-semibold text-slate-600">İkramlı / İkramsız</dt><dd class="text-xl font-black text-slate-900 tabular-nums whitespace-nowrap"><span id="homeStatGift">0</span> <span class="text-slate-500">/</span> <span id="homeStatStd">0</span></dd></div>
+          <div class="pc-only bg-white rounded-2xl px-4 py-2 flex items-center justify-between gap-2"><dt class="text-[13px] font-semibold text-slate-600">Basılan kupon</dt><dd class="text-xl font-black text-slate-900 tabular-nums whitespace-nowrap"><span id="homeStatTotal">0</span></dd></div>
+          <div class="pc-only bg-white rounded-2xl px-4 py-2 flex items-center justify-between gap-2"><dt class="text-[13px] font-semibold text-slate-600">İkramlı / İkramsız</dt><dd class="text-xl font-black text-slate-900 tabular-nums whitespace-nowrap"><span id="homeStatGift">0</span> <span class="text-slate-500">/</span> <span id="homeStatStd">0</span></dd></div>
       </dl>
       <!-- Tutarlar varsayılan olarak gizlidir -->
       <div class="bg-white rounded-2xl px-4 py-2 flex flex-wrap items-center gap-x-6 gap-y-2">
@@ -759,7 +765,9 @@
       <div class="hm-side">
           <button type="button" data-go-reports class="pos-tile hm-tile"><span class="hm-ico bg-indigo-50 text-indigo-700 border-indigo-200"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span><span class="hm-title">Raporlar</span></button>
           <button type="button" data-go-settings="integrations" class="pos-tile hm-tile"><span class="hm-ico bg-slate-100 text-slate-700 border-slate-200"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span><span class="hm-title">Ayarlar</span></button>
-          <button type="button" data-go-settings="updates" class="pos-tile hm-tile"><span class="hm-ico bg-emerald-50 text-emerald-700 border-emerald-200"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg></span><span class="hm-title">Güncelleme</span><span id="homeUpdatePill" class="hidden ml-auto text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-700 text-white">Yeni</span></button>
+          <button type="button" data-fm-nav="history" class="fm-only pos-tile hm-tile"><span class="hm-ico bg-amber-50 text-amber-700 border-amber-200"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 12a8.500 8.500 0 1 0 2.600-6.100"/><path d="M3 4v4h4"/><path d="M12 7.500V12l3 2"/></svg></span><span class="hm-title">Geçmiş</span></button>
+          <button type="button" data-fm-nav="watch" class="fm-only pos-tile hm-tile"><span class="hm-ico bg-brand-light text-brand-dark border-brand-mid"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.500l2.600 5.300 5.900.900-4.300 4.100 1 5.800L12 16.900l-5.200 2.700 1-5.800L3.500 9.700l5.900-.900z"/></svg></span><span class="hm-title">Trendyol Takibi</span></button>
+          <button type="button" data-go-settings="updates" class="pc-only pos-tile hm-tile"><span class="hm-ico bg-emerald-50 text-emerald-700 border-emerald-200"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg></span><span class="hm-title">Güncelleme</span><span id="homeUpdatePill" class="hidden ml-auto text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-700 text-white">Yeni</span></button>
       </div>
       <div class="hm-main">
         <div class="grid gap-[14px] hm-3">
@@ -773,23 +781,23 @@
           </button>
           <button type="button" data-go-view="finance" id="tileFinance" class="pos-tile hm-tile">
             <span class="flex items-start justify-between gap-2 w-full"><span class="hm-ico bg-slate-100 text-[#1f3247] border-slate-200"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7V5a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V6"/><path d="M17 14h.01"/></svg></span><span id="tileFinanceBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">Bağlanıyor</span></span>
-            <span class="block min-w-0"><span class="hm-title block">FeroFinans</span><span class="hm-sub">Kasa, borç, alacak ve gider</span></span>
+            <span class="block min-w-0"><span class="hm-title block">FeroFinans</span><span class="hm-sub">Kasa, borç, alacak<span class="pc-only"> ve gider</span></span></span>
           </button>
         </div>
         <div class="grid gap-[14px] hm-4">
-          <button type="button" data-go-view="coupon" class="pos-tile hm-tile">
+          <button type="button" data-go-view="coupon" class="pc-only pos-tile hm-tile">
             <span class="flex items-start justify-between gap-2 w-full"><span class="hm-ico bg-brand-light text-brand-dark border-brand-mid"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg></span></span>
             <span class="block min-w-0"><span class="hm-title block">Hızlı Kupon</span><span id="tileCouponSub" class="hm-sub">Kupon fişi yazdır</span></span>
           </button>
-          <button type="button" data-go-settings="gift" class="pos-tile hm-tile">
+          <button type="button" data-go-settings="gift" class="pc-only pos-tile hm-tile">
             <span class="flex items-start justify-between gap-2 w-full"><span class="hm-ico bg-emerald-50 text-emerald-700 border-emerald-200"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg></span><span id="tileGiftBadge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">Açık</span></span>
             <span class="block min-w-0"><span class="hm-title block">İkram Ayarı</span><span id="tileGiftSub" class="hm-sub"></span></span>
           </button>
-          <button type="button" data-go-settings="receipt" class="pos-tile hm-tile">
+          <button type="button" data-go-settings="receipt" class="pc-only pos-tile hm-tile">
             <span class="flex items-start justify-between gap-2 w-full"><span class="hm-ico bg-violet-50 text-violet-700 border-violet-200"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span></span>
             <span class="block min-w-0"><span class="hm-title block">Fiş Ayarları</span><span class="hm-sub">Mutfak, sipariş, kupon</span></span>
           </button>
-          <button type="button" data-go-settings="printer" class="pos-tile hm-tile">
+          <button type="button" data-go-settings="printer" class="pc-only pos-tile hm-tile">
             <span class="flex items-start justify-between gap-2 w-full"><span class="hm-ico bg-amber-50 text-amber-700 border-amber-200"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></span></span>
             <span class="block min-w-0"><span class="hm-title block">Yazıcı Ayarları</span><span id="tilePrinterSub" class="hm-sub"></span></span>
           </button>
@@ -1120,7 +1128,7 @@
        SAYFA 3C: FEROJET (telefon ve masa siparişi, kurye, menü, gün sonu)
        ========================================================= -->
   <div id="view-courier" class="app-view hidden flex-1 w-full">
-    <button type="button" data-go-view="orders" class="fm-back hidden"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Siparişler <b data-fm-new class="hidden ml-1 px-2 rounded-full bg-[#b42318] text-sm">0</b></button>
+    <button type="button" data-go-view="orders" class="fm-back hidden"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span data-fm-from>Siparişler</span> <b data-fm-new class="hidden ml-1 px-2 rounded-full bg-[#b42318] text-sm">0</b></button>
     <div id="courierError" class="hidden max-w-xl mx-auto mt-16 px-6 text-center">
       <h1 class="text-xl font-extrabold text-slate-900">FeroJet açılamadı</h1>
       <p class="text-sm text-slate-600 mt-2">İnternet bağlantısını kontrol edin. Bağlantı gelince kendiliğinden tekrar denenir.</p>
@@ -1133,7 +1141,7 @@
        SAYFA 3D: FEROFINANS (kasa, borç, alacak, gider)
        ========================================================= -->
   <div id="view-finance" class="app-view hidden flex-1 w-full">
-    <button type="button" data-go-view="orders" class="fm-back hidden"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Siparişler <b data-fm-new class="hidden ml-1 px-2 rounded-full bg-[#b42318] text-white text-xs leading-5">0</b></button>
+    <button type="button" data-go-view="orders" class="fm-back hidden"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span data-fm-from>Siparişler</span> <b data-fm-new class="hidden ml-1 px-2 rounded-full bg-[#b42318] text-white text-xs leading-5">0</b></button>
     <div id="financeError" class="hidden max-w-xl mx-auto mt-16 px-6 text-center">
       <h1 class="text-xl font-extrabold text-slate-900">FeroFinans açılamadı</h1>
       <p class="text-sm text-slate-600 mt-2">İnternet bağlantısını kontrol edin. Bağlantı gelince kendiliğinden tekrar denenir.</p>
@@ -1918,12 +1926,12 @@
        FEROPOS MOBİL: alt menü, FeroJet üst çubuğu, karekod okuyucu
        ========================================================= -->
   <nav id="fmNav" class="fm-nav" aria-label="Sayfalar">
+    <button type="button" data-fm-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.500 12 4l8 6.500V19a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19z"/><path d="M9.500 20.500V14h5v6.500"/></svg><span>Ana sayfa</span></button>
     <button type="button" data-fm-nav="live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1 13H4z"/><path d="M8.500 11V7a3.500 3.500 0 0 1 7 0v4"/></svg><span>Siparişler</span><b data-fm-new class="fm-badge hidden">0</b></button>
     <button type="button" data-fm-nav="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 12a8.500 8.500 0 1 0 2.600-6.100"/><path d="M3 4v4h4"/><path d="M12 7.500V12l3 2"/></svg><span>Geçmiş</span></button>
     <button type="button" data-fm-nav="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-5M12 16V5M17 16V9"/></svg><span>Raporlar</span></button>
     <button type="button" data-fm-nav="courier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16.500v3a1.800 1.800 0 0 1-2 1.800A17 17 0 0 1 2.700 5 1.800 1.800 0 0 1 4.500 3h3a1.800 1.800 0 0 1 1.800 1.500l.8 3a1.800 1.800 0 0 1-.5 1.700L8.300 10.500a14 14 0 0 0 5.200 5.200l1.300-1.300a1.800 1.800 0 0 1 1.700-.5l3 .8a1.800 1.800 0 0 1 1.500 1.800z"/></svg><span>FeroJet</span></button>
     <button type="button" data-fm-nav="finance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7V5a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V6"/><path d="M17 14h.01"/></svg><span>Finans</span></button>
-    <button type="button" data-fm-nav="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/></svg><span>Ayarlar</span></button>
   </nav>
 
   <div id="scanModal" class="hidden fixed inset-0 z-50 bg-black text-white flex flex-col" role="dialog" aria-modal="true" aria-labelledby="scanTitle">
@@ -6303,6 +6311,10 @@ if (HOST) {
     places: () => hostPlaces(),
     create: d => createFromHost(d),
     fill: d => fillFromHost(d),
+    share: {   // Özelliklerin bütün cihazlarda ortak kayıtları. Yalnızca satıcı hesabı okur ve yazar
+      listen: (name, fn, fail) => onValue(dref(`ozellik/${safeKey(name)}`), s => fn(s.val()), fail),
+      set: (name, value) => set(dref(`ozellik/${safeKey(name)}`), value)
+    },
     setStatus: (id, status) => adminSetStatus(id, status),
     assign: (id, uid) => adminAssign(id, uid),
     cancel: (id, reason) => cancelOrder(id, reason),
@@ -6338,7 +6350,7 @@ if (HOST) {
 </html></script>
 
   <script>
-    const UI_VERSION = "1.31.1";
+    const UI_VERSION = "1.31.2";
 
     /* =========================================================
        FEROPOS MOBİL
@@ -6855,7 +6867,7 @@ if (HOST) {
     const savePage = () => { if (shownPage) persistKey("lastPage", { page: shownPage, at: Date.now() }); };
     function openMobilePage(page) {
       if (page === "settings") return navigateTo("settings", { tab: "mobile" });
-      if (page === "courier" || page === "finance") return navigateTo(page);
+      if (["home", "courier", "finance"].includes(page)) return navigateTo(page);
       navigateTo("orders");
       ordersPanel = "live";
       if (["history", "reports", "watch"].includes(page)) document.querySelector(`[data-orders-panel="${page}"]`).click();
@@ -6893,7 +6905,12 @@ if (HOST) {
 
     function renderMobileNav() {
       if (!MOBIL) return;
-      const now = featureOf(currentView) ? "settings" : ["settings", "courier", "finance"].includes(currentView) ? currentView : ordersPanel;
+      const now = featureOf(currentView) || currentView === "settings" ? "home" : ["home", "courier", "finance"].includes(currentView) ? currentView : ordersPanel;   // Ayarlar ve özellikler ana sayfadan açılır
+      if (shownPage !== now && (now === "courier" || now === "finance")) document.querySelectorAll(".fm-back").forEach(b => {   // Nereden gelindiyse oraya döner
+        const home = shownPage === "home";
+        b.dataset.goView = home ? "home" : "orders";
+        b.querySelector("[data-fm-from]").textContent = home ? "Ana sayfa" : "Siparişler";
+      });
       if (shownPage !== now && currentView !== "order" && pages.some(hasApiCreds)) { shownPage = now; savePage(); }
       document.documentElement.classList.toggle("fm-courier", currentView === "courier" || currentView === "finance");   // Kendi alt menüsü olan sayfalar
       document.querySelectorAll("[data-fm-nav]").forEach(b => {
@@ -7391,8 +7408,8 @@ if (HOST) {
       const before = currentView;
       document.body.classList.toggle("geri", before === "order");      // Detaydan dönüşte sayfa soldan gelir
       currentView = valid.includes(viewName) || featureOf(viewName) ? viewName : "home";
-      if (MOBIL) {   // Telefonda ana ekran, kupon ve fiş ayarları yoktur
-        if (["home", "coupon", "reports"].includes(currentView)) currentView = "orders";
+      if (MOBIL) {   // Telefonda kupon ve fiş ayarları yoktur
+        if (["coupon", "reports"].includes(currentView)) currentView = "home";
         opts = { tab: "mobile" };
       }
       if (currentView === "settings" && opts.tab) {
@@ -10974,6 +10991,8 @@ if (HOST) {
       renderAccount();
     }
     function renderFinanceSummary() {
+      const idle = MOBIL && !document.getElementById("financeFrame");   // Telefonda pil ve internet için FeroFinans, açılınca veya tutarlar istenince yüklenir
+      if (idle && financeShown) return mountFinanceApp();
       const { state, sum } = financeApp;
       const [text, cls, note] = {
         loading: ["Bağlanıyor", "bg-gray-100 text-gray-600", "Bağlanıyor"], error: ["Bağlantı yok", "bg-red-100 text-red-700", "Bağlantı yok"],
@@ -10982,12 +11001,12 @@ if (HOST) {
       }[state];
       const badge = document.getElementById("tileFinanceBadge");
       badge.textContent = text;
-      badge.className = `text-[11px] font-extrabold px-2 py-0.5 rounded-full ${cls}`;
-      document.getElementById("homeFinanceNote").textContent = note;
+      badge.className = `${idle ? "hidden " : ""}text-[11px] font-extrabold px-2 py-0.5 rounded-full ${cls}`;
+      document.getElementById("homeFinanceNote").textContent = idle ? "Kasa, borç, alacak" : note;
       const sums = document.getElementById("homeFinanceSums");
       const eye = document.getElementById("homeFinanceEye");
       sums.classList.toggle("hidden", !sum);
-      eye.classList.toggle("hidden", !sum);
+      eye.classList.toggle("hidden", !sum && !idle);
       eye.textContent = financeShown ? "Tutarları gizle" : "Tutarları göster";
       eye.setAttribute("aria-pressed", String(financeShown));
       const cell = (label, value, ok = true) => `<div class="min-w-0"><dt class="text-xs font-semibold text-slate-600">${label}</dt><dd class="text-[15px] leading-tight font-extrabold tabular-nums whitespace-nowrap ${financeShown && ok && value < 0 ? "text-red-700" : "text-slate-900"}">${!ok ? "Okunamadı" : financeShown ? fmtMoney(value) : "₺ •••••"}</dd></div>`;
@@ -14843,7 +14862,7 @@ Kurallar:
       const page = rec.page = document.createElement("div");
       page.id = `view-${rec.view}`;
       page.className = "app-view hidden flex-1 w-full";
-      if (MOBIL) page.innerHTML = `<div class="px-3 pt-3"><button type="button" data-go-view="settings" class="min-h-[44px] -ml-1 px-1 text-[15px] font-bold text-gray-700">← Ayarlar</button></div>`;
+      if (MOBIL) page.innerHTML = `<div class="px-3 pt-3"><button type="button" data-go-view="home" class="min-h-[44px] -ml-1 px-1 text-[15px] font-bold text-gray-700">← Ana sayfa</button></div>`;
       const root = rec.root = document.createElement("div");
       page.append(root);
       document.getElementById("view-settings").before(page);
@@ -14853,7 +14872,7 @@ Kurallar:
       started?.catch?.(err => console.warn("Özellik:", rec.path, err));
     }
     function unmountFeature(rec) {
-      if (rec.view && currentView === rec.view) navigateTo(MOBIL ? "settings" : "home");
+      if (rec.view && currentView === rec.view) navigateTo("home");
       try { rec.def?.stop?.(rec.app); } catch (err) { console.warn("Özellik:", rec.path, err); }
       for (const fn of (rec.clean || []).splice(0).reverse()) try { fn(); } catch {}
       Object.assign(rec, { def: null, app: null, view: "", page: null, root: null, drawn: false, badge: null });
@@ -14898,7 +14917,7 @@ Kurallar:
       return {
         id, version: UI_VERSION, phone: MOBIL, esc, toast, confirm: openConfirmModal, copy: copyText, download: saveFile,
         open: () => navigateTo(rec.view),
-        close: () => navigateTo(MOBIL ? "settings" : "home"),
+        close: () => navigateTo("home"),
         isOpen: () => currentView === rec.view,
         openUrl: url => (MOBIL || !window.electronAPI ? window.open(url, "_blank", "noopener") : window.electronAPI.openExternalUrl(url)),
         badge(text, tone = "yesil") { rec.badge = text ? [String(text), tone] : null; renderFeatureTiles(); },
@@ -14934,7 +14953,22 @@ Kurallar:
             if (done) navigateTo("courier");
             return done;
           },
-          open: () => navigateTo("courier")
+          open: () => navigateTo("courier"),
+          // Telefonda ve bilgisayarda ortak kayıt. fn(değer) ilk okununca ve her değişmede çalışır; kayıt yoksa null gelir
+          share(name, fn) {
+            let stop = null, from = null, waitUntil = 0;
+            const at = `${id}-${name}`, check = () => {
+              const now = phone.state === "ready" && phone.app?.share ? phone.app : null;
+              if (now === from || Date.now() < waitUntil) return;
+              stop?.();
+              stop = null;
+              from = now;
+              if (now) stop = now.share.listen(at, fn, err => { console.warn("Ortak kayıt:", at, err); from = null; waitUntil = Date.now() + 60 * 1000; });
+            }, timer = setInterval(check, 1500);
+            rec.clean.push(() => { clearInterval(timer); stop?.(); });
+            check();
+            return { ready: () => Boolean(from), set: value => (from ? from.share.set(at, value) : Promise.reject(new Error("FeroJet bağlı değil."))) };
+          }
         },
         ring: () => { if (soundOn("order")) playOrderSound(); },   // Yeni sipariş sesi
         http: opts => (MOBIL || !window.electronAPI ? Promise.resolve({ ok: false, status: 0, error: "Bu bağlantı telefonda kullanılamaz." }) : window.electronAPI.httpRequest(opts)),
@@ -14952,7 +14986,7 @@ Kurallar:
     const featureIcon = r => r.def?.icon || `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9z"/><path d="M4 7.500l8 4.500 8-4.500M12 12v9"/></svg>`;
     const featureColor = name => { const [icon, bg, fg] = FEATURE_COLORS[name] || FEATURE_COLORS.gri; return `--si:${icon};background:var(--${bg});color:var(--${fg})`; };
     function renderFeatureTiles() {   // Ana sayfa: tek özellik üst sırada dördüncü kutu olur, daha çoğu üçüncü sıraya dizilir
-      const list = MOBIL ? [] : featurePages(), row = document.getElementById("homeFeatures"), first = row.parentElement.querySelector(".hm-3");
+      const list = featurePages(), row = document.getElementById("homeFeatures"), first = row.parentElement.querySelector(".hm-3");
       const html = list.map(r => `<button type="button" data-go-view="${r.view}" data-feature-tile class="pos-tile hm-tile"><span class="flex items-start justify-between gap-2 w-full"><span class="hm-ico hm-svg" style="${featureColor(r.def.color)}">${featureIcon(r)}</span>${r.badge ? `<span class="hm-tag" style="${featureColor(r.badge[1])}">${esc(r.badge[0])}</span>` : ""}</span><span class="block min-w-0"><span class="hm-title block">${esc(r.name)}</span><span class="hm-sub">${esc(r.about)}</span></span></button>`).join("");
       if (row._made === html) return;
       row._made = html;
@@ -17176,7 +17210,7 @@ Kurallar:
       keepAwake = Boolean(loadedStore.keepAwake);
       if (MOBIL) {
         const last = loadedStore.lastPage;
-        openMobilePage(!pages.some(hasApiCreds) ? "settings" : last && Date.now() - last.at < LAST_PAGE_MS ? last.page : "live");
+        openMobilePage(!pages.some(hasApiCreds) ? "settings" : last && Date.now() - last.at < LAST_PAGE_MS ? last.page : "home");
       }
 
       if (hasHost) {

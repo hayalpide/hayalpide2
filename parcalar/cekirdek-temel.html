@@ -295,8 +295,8 @@
       const before = currentView;
       document.body.classList.toggle("geri", before === "order");      // Detaydan dönüşte sayfa soldan gelir
       currentView = valid.includes(viewName) || featureOf(viewName) ? viewName : "home";
-      if (MOBIL) {   // Telefonda ana ekran, kupon ve fiş ayarları yoktur
-        if (["home", "coupon", "reports"].includes(currentView)) currentView = "orders";
+      if (MOBIL) {   // Telefonda kupon ve fiş ayarları yoktur
+        if (["coupon", "reports"].includes(currentView)) currentView = "home";
         opts = { tab: "mobile" };
       }
       if (currentView === "settings" && opts.tab) {

@@ -1291,6 +1291,10 @@ if (HOST) {
     places: () => hostPlaces(),
     create: d => createFromHost(d),
     fill: d => fillFromHost(d),
+    share: {   // Özelliklerin bütün cihazlarda ortak kayıtları. Yalnızca satıcı hesabı okur ve yazar
+      listen: (name, fn, fail) => onValue(dref(`ozellik/${safeKey(name)}`), s => fn(s.val()), fail),
+      set: (name, value) => set(dref(`ozellik/${safeKey(name)}`), value)
+    },
     setStatus: (id, status) => adminSetStatus(id, status),
     assign: (id, uid) => adminAssign(id, uid),
     cancel: (id, reason) => cancelOrder(id, reason),

@@ -481,7 +481,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
        SAYFA 3D: FEROFINANS (kasa, borç, alacak, gider)
        ========================================================= -->
   <div id="view-finance" class="app-view hidden flex-1 w-full">
-    <button type="button" data-go-view="orders" class="fm-back hidden"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Siparişler <b data-fm-new class="hidden ml-1 px-2 rounded-full bg-[#b42318] text-white text-xs leading-5">0</b></button>
+    <button type="button" data-go-view="orders" class="fm-back hidden"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span data-fm-from>Siparişler</span> <b data-fm-new class="hidden ml-1 px-2 rounded-full bg-[#b42318] text-white text-xs leading-5">0</b></button>
     <div id="financeError" class="hidden max-w-xl mx-auto mt-16 px-6 text-center">
       <h1 class="text-xl font-extrabold text-slate-900">FeroFinans açılamadı</h1>
       <p class="text-sm text-slate-600 mt-2">İnternet bağlantısını kontrol edin. Bağlantı gelince kendiliğinden tekrar denenir.</p>
@@ -533,6 +533,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
       renderAccount();
     }
     function renderFinanceSummary() {
+      const idle = MOBIL && !document.getElementById("financeFrame");   // Telefonda pil ve internet için FeroFinans, açılınca veya tutarlar istenince yüklenir
+      if (idle && financeShown) return mountFinanceApp();
       const { state, sum } = financeApp;
       const [text, cls, note] = {
         loading: ["Bağlanıyor", "bg-gray-100 text-gray-600", "Bağlanıyor"], error: ["Bağlantı yok", "bg-red-100 text-red-700", "Bağlantı yok"],
@@ -541,12 +543,12 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
       }[state];
       const badge = document.getElementById("tileFinanceBadge");
       badge.textContent = text;
-      badge.className = `text-[11px] font-extrabold px-2 py-0.5 rounded-full ${cls}`;
-      document.getElementById("homeFinanceNote").textContent = note;
+      badge.className = `${idle ? "hidden " : ""}text-[11px] font-extrabold px-2 py-0.5 rounded-full ${cls}`;
+      document.getElementById("homeFinanceNote").textContent = idle ? "Kasa, borç, alacak" : note;
       const sums = document.getElementById("homeFinanceSums");
       const eye = document.getElementById("homeFinanceEye");
       sums.classList.toggle("hidden", !sum);
-      eye.classList.toggle("hidden", !sum);
+      eye.classList.toggle("hidden", !sum && !idle);
       eye.textContent = financeShown ? "Tutarları gizle" : "Tutarları göster";
       eye.setAttribute("aria-pressed", String(financeShown));
       const cell = (label, value, ok = true) => `<div class="min-w-0"><dt class="text-xs font-semibold text-slate-600">${label}</dt><dd class="text-[15px] leading-tight font-extrabold tabular-nums whitespace-nowrap ${financeShown && ok && value < 0 ? "text-red-700" : "text-slate-900"}">${!ok ? "Okunamadı" : financeShown ? fmtMoney(value) : "₺ •••••"}</dd></div>`;

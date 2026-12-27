@@ -329,7 +329,7 @@
 <!-- BÖLÜM kod-sayfa-ac -->
     function openMobilePage(page) {
       if (page === "settings") return navigateTo("settings", { tab: "mobile" });
-      if (page === "courier" || page === "finance") return navigateTo(page);
+      if (["home", "courier", "finance"].includes(page)) return navigateTo(page);
       navigateTo("orders");
       ordersPanel = "live";
       if (["history", "reports", "watch"].includes(page)) document.querySelector(`[data-orders-panel="${page}"]`).click();

@@ -220,7 +220,7 @@
       const page = rec.page = document.createElement("div");
       page.id = `view-${rec.view}`;
       page.className = "app-view hidden flex-1 w-full";
-      if (MOBIL) page.innerHTML = `<div class="px-3 pt-3"><button type="button" data-go-view="settings" class="min-h-[44px] -ml-1 px-1 text-[15px] font-bold text-gray-700">← Ayarlar</button></div>`;
+      if (MOBIL) page.innerHTML = `<div class="px-3 pt-3"><button type="button" data-go-view="home" class="min-h-[44px] -ml-1 px-1 text-[15px] font-bold text-gray-700">← Ana sayfa</button></div>`;
       const root = rec.root = document.createElement("div");
       page.append(root);
       document.getElementById("view-settings").before(page);
@@ -230,7 +230,7 @@
       started?.catch?.(err => console.warn("Özellik:", rec.path, err));
     }
     function unmountFeature(rec) {
-      if (rec.view && currentView === rec.view) navigateTo(MOBIL ? "settings" : "home");
+      if (rec.view && currentView === rec.view) navigateTo("home");
       try { rec.def?.stop?.(rec.app); } catch (err) { console.warn("Özellik:", rec.path, err); }
       for (const fn of (rec.clean || []).splice(0).reverse()) try { fn(); } catch {}
       Object.assign(rec, { def: null, app: null, view: "", page: null, root: null, drawn: false, badge: null });
@@ -275,7 +275,7 @@
       return {
         id, version: UI_VERSION, phone: MOBIL, esc, toast, confirm: openConfirmModal, copy: copyText, download: saveFile,
         open: () => navigateTo(rec.view),
-        close: () => navigateTo(MOBIL ? "settings" : "home"),
+        close: () => navigateTo("home"),
         isOpen: () => currentView === rec.view,
         openUrl: url => (MOBIL || !window.electronAPI ? window.open(url, "_blank", "noopener") : window.electronAPI.openExternalUrl(url)),
         badge(text, tone = "yesil") { rec.badge = text ? [String(text), tone] : null; renderFeatureTiles(); },
@@ -311,7 +311,22 @@
             if (done) navigateTo("courier");
             return done;
           },
-          open: () => navigateTo("courier")
+          open: () => navigateTo("courier"),
+          // Telefonda ve bilgisayarda ortak kayıt. fn(değer) ilk okununca ve her değişmede çalışır; kayıt yoksa null gelir
+          share(name, fn) {
+            let stop = null, from = null, waitUntil = 0;
+            const at = `${id}-${name}`, check = () => {
+              const now = phone.state === "ready" && phone.app?.share ? phone.app : null;
+              if (now === from || Date.now() < waitUntil) return;
+              stop?.();
+              stop = null;
+              from = now;
+              if (now) stop = now.share.listen(at, fn, err => { console.warn("Ortak kayıt:", at, err); from = null; waitUntil = Date.now() + 60 * 1000; });
+            }, timer = setInterval(check, 1500);
+            rec.clean.push(() => { clearInterval(timer); stop?.(); });
+            check();
+            return { ready: () => Boolean(from), set: value => (from ? from.share.set(at, value) : Promise.reject(new Error("FeroJet bağlı değil."))) };
+          }
         },
         ring: () => { if (soundOn("order")) playOrderSound(); },   // Yeni sipariş sesi
         http: opts => (MOBIL || !window.electronAPI ? Promise.resolve({ ok: false, status: 0, error: "Bu bağlantı telefonda kullanılamaz." }) : window.electronAPI.httpRequest(opts)),
@@ -329,7 +344,7 @@
     const featureIcon = r => r.def?.icon || `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9z"/><path d="M4 7.500l8 4.500 8-4.500M12 12v9"/></svg>`;
     const featureColor = name => { const [icon, bg, fg] = FEATURE_COLORS[name] || FEATURE_COLORS.gri; return `--si:${icon};background:var(--${bg});color:var(--${fg})`; };
     function renderFeatureTiles() {   // Ana sayfa: tek özellik üst sırada dördüncü kutu olur, daha çoğu üçüncü sıraya dizilir
-      const list = MOBIL ? [] : featurePages(), row = document.getElementById("homeFeatures"), first = row.parentElement.querySelector(".hm-3");
+      const list = featurePages(), row = document.getElementById("homeFeatures"), first = row.parentElement.querySelector(".hm-3");
       const html = list.map(r => `<button type="button" data-go-view="${r.view}" data-feature-tile class="pos-tile hm-tile"><span class="flex items-start justify-between gap-2 w-full"><span class="hm-ico hm-svg" style="${featureColor(r.def.color)}">${featureIcon(r)}</span>${r.badge ? `<span class="hm-tag" style="${featureColor(r.badge[1])}">${esc(r.badge[0])}</span>` : ""}</span><span class="block min-w-0"><span class="hm-title block">${esc(r.name)}</span><span class="hm-sub">${esc(r.about)}</span></span></button>`).join("");
       if (row._made === html) return;
       row._made = html;
