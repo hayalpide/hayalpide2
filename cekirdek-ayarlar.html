@@ -1,0 +1,336 @@
+<!-- PARÇA ayarlar: Ayarlar sayfasının çerçevesi ve Arayüz ayarları. -->
+<!-- BÖLÜM stil -->
+    /* Arayüz ayarları: önizleme gerçek ekranın küçültülmüş hâlidir */
+    .ui-stage { position: relative; overflow: hidden; border: 1px solid var(--l-c3cad3); border-radius: 10px; background: var(--b-eef1f5); }
+    .ui-stage > div { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+    .ui-frame { display: flex; flex-direction: column; background: var(--ground); }
+    .ui-range { display: grid; grid-template-columns: minmax(0, 1fr) 32px 32px; gap: 4px 6px; align-items: center; }
+    .ui-range input { width: 100%; accent-color: var(--b-237a5d); cursor: pointer; }
+    .ui-range button { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--l-c3cad3); font-size: 17px; font-weight: 700; line-height: 1; }
+    .ui-range button:hover { background: var(--b-f1f3f6); }
+    .ob-field { height: 40px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--l-c3cad3); background: var(--b-ffffff); font-size: 14px; font-weight: 600; color: var(--t-1f3247); }
+    .ob-chip { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--l-c3cad3); background: var(--b-ffffff); font-size: 13px; font-weight: 600; color: var(--t-334155); white-space: nowrap; }
+    .ob-chip:hover { background: var(--b-f1f3f6); }
+    .ob-chip.is-active { background: var(--b-1f3247); border-color: var(--l-1f3247); color: var(--t-ffffff); }
+    .ob-board { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .ob-col { min-width: 0; }
+    .ob-title { zoom: var(--ui-title, 1); display: flex; align-items: center; gap: 8px; margin-bottom: 5px; font-size: 15px; font-weight: 700; color: var(--t-1f3247); }
+    .ob-count { min-width: 26px; padding: 1px 8px; border-radius: 99px; background: var(--b-dfe3e8); color: var(--t-475569); font-size: 13px; text-align: center; font-variant-numeric: tabular-nums; }
+    .ob-count.has { background: var(--b-2a8f6d); color: var(--t-ffffff); }
+    .ob-body { background: var(--b-ffffff); border: 1px solid var(--l-d5dae0); border-top: 0; border-radius: 0 0 8px 8px; }
+    .ob-row { border-bottom: 1px solid var(--l-e2e6eb); }
+    .ob-row:last-child { border-bottom: 0; }
+    .ob-open { zoom: var(--ui-card, 1); display: block; width: 100%; padding: calc(10px * var(--ui-gap, 1)) 12px; text-align: left; }
+    .ob-open:hover { background: rgba(31, 50, 71, .04); }
+    .ob-btns { zoom: var(--ui-btn, 1); display: flex; gap: 8px; padding: 0 12px calc(10px * var(--ui-gap, 1)); }
+    .ob-btns button { min-height: 38px; padding: 0 8px; border-radius: 8px; white-space: nowrap; }
+    .ob-empty { padding: 14px 12px; text-align: center; font-size: 14px; font-weight: 500; color: var(--t-64748b); }
+    .ob-late { color: var(--t-b42318); font-weight: 700; }
+    .ob-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; }
+    .ob-table th { position: sticky; top: 0; z-index: 1; padding: 9px 10px; background: var(--b-c9ced5); font-size: 13px; font-weight: 700; color: var(--t-334155); text-align: left; white-space: nowrap; }
+    .ob-table th:first-child { border-radius: 8px 0 0 0; }
+    .ob-table th:last-child { border-radius: 0 8px 0 0; }
+    .ob-table td { padding: 9px 10px; border-bottom: 1px solid var(--l-e2e6eb); background: var(--b-ffffff); color: var(--t-334155); vertical-align: top; }
+    .ob-table tbody tr { cursor: pointer; }
+    .ob-table tbody tr:hover td { background: var(--b-f3f6f9); }
+    @media (max-width: 900px) { .ob-wide { display: none; } }
+    @media (max-width: 640px) { .ob-table th, .ob-table td { padding: 9px 6px; } .ob-table { font-size: 13px; } .ob-table td * { white-space: normal; } .ob-scroll { overflow-x: auto; } .qs { width: calc(50% - 6px); } .ob-mid, .ob-desk { display: none; } }
+<!-- BÖLÜM ekran -->
+  <!-- =========================================================
+       SAYFA 5: MERKEZİ AYARLAR SAYFASI
+       ========================================================= -->
+  <div id="view-settings" class="app-view hidden flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-6">
+
+    <div class="pc-only mb-4 min-h-[42px] flex flex-wrap items-center justify-between gap-3">
+      <h1 class="text-xl font-extrabold text-gray-900">Ayarlar</h1>
+      <div id="settingsStoreWrap" class="flex items-center gap-2 w-full sm:w-auto">
+        <label for="settingsStoreSelect" class="text-sm font-bold text-gray-700 whitespace-nowrap">Restoran</label>
+        <select id="settingsStoreSelect" class="flex-1 sm:w-60 px-3 py-2 text-sm font-extrabold rounded-xl border border-gray-300 bg-white focus:border-brand outline-none"></select>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <aside class="pc-only lg:col-span-3">
+        <nav class="bg-white border border-gray-200 rounded-2xl p-2 shadow-sm flex lg:flex-col gap-1.5 overflow-x-auto no-scrollbar" aria-label="Ayarlar Kategorileri">
+          <span class="hidden lg:block px-3.5 pt-2.5 pb-0.5 text-xs font-bold text-gray-500">Restoranlar</span>
+          <button type="button" data-settings-tab="integrations" class="stab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition text-left">
+            <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>
+            <span class="flex-1">Entegrasyonlar</span>
+            <span id="stabIntegrationsDot" class="w-2 h-2 rounded-full bg-gray-300 shrink-0"></span>
+          </button>
+          <button type="button" data-settings-tab="receipt" class="stab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition text-left">
+            <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 8h8"/><path d="M8 13h8"/></svg>
+            <span class="flex-1">Fiş Ayarları</span>
+          </button>
+          <button type="button" data-settings-tab="gift" class="stab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition text-left">
+            <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>
+            <span class="flex-1">İkram Ayarı</span>
+            <span id="stabGiftBadge" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">Açık</span>
+          </button>
+          <span class="hidden lg:block px-3.5 pt-2.5 pb-0.5 text-xs font-bold text-gray-500">Cihazlar</span>
+          <button type="button" data-settings-tab="printer" class="stab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition text-left">
+            <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            <span class="flex-1">Yazıcı Ayarları</span>
+          </button>
+          <button type="button" data-settings-tab="fiscal" class="stab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition text-left">
+            <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8"/><path d="M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h4"/></svg>
+            <span class="flex-1">Yazarkasa</span>
+          </button>
+          <button type="button" data-settings-tab="mobile" class="stab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition text-left">
+            <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+            <span class="flex-1">Mobil</span>
+          </button>
+          <span class="hidden lg:block px-3.5 pt-2.5 pb-0.5 text-xs font-bold text-gray-500">Program</span>
+          <button type="button" data-settings-tab="account" class="stab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition text-left">
+            <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19a4.5 4.5 0 0 0 .5-8.97A6 6 0 0 0 6.3 9.2 5 5 0 0 0 7 19h10.5Z"/><path d="M12 17v-6"/><path d="m9.5 13.2 2.5-2.5 2.5 2.5"/></svg>
+            <span class="flex-1">Google hesabı</span>
+          </button>
+          <button type="button" data-settings-tab="ui" class="stab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition text-left">
+            <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+            <span class="flex-1">Arayüz</span>
+          </button>
+          <button type="button" data-settings-tab="sounds" class="stab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition text-left">
+            <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.500 9H3v6h3.500L11 19z"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6"/><path d="M18.500 6a8.500 8.500 0 0 1 0 12"/></svg>
+            <span class="flex-1">Sesler</span>
+          </button>
+          <button type="button" data-settings-tab="updates" class="stab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition text-left">
+            <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
+            <span class="flex-1">Güncelleme ve özellikler</span>
+            <span id="stabUpdatesDot" class="hidden w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+          </button>
+        </nav>
+      </aside>
+
+      <div class="lg:col-span-9 flex flex-col gap-4">
+        <div id="settingsNoStore" data-no-store class="hidden"></div>
+
+<!-- BÖLÜM ekran-arayuz -->
+        <section id="stab-ui" class="stab-pane hidden">
+          <div class="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 shadow-sm">
+            <div class="sticky top-14 z-10 bg-white pt-1 pb-3">
+              <div class="flex flex-wrap items-center gap-x-6 gap-y-2 mb-2.5">
+                <h2 class="mr-auto text-base font-extrabold text-gray-900">Arayüz</h2>
+                <div class="flex flex-wrap gap-1.5" id="uiThemes" role="group" aria-label="Renk">
+                  <button type="button" data-ui-theme="light" class="ob-chip">Açık renk</button>
+                  <button type="button" data-ui-theme="dark" class="ob-chip">Koyu renk</button>
+                </div>
+                <div class="flex flex-wrap gap-1.5" id="uiPresets" role="group" aria-label="Büyüklük">
+                  <button type="button" data-ui-preset="small" class="ob-chip">Küçük</button>
+                  <button type="button" data-ui-preset="normal" class="ob-chip">Normal</button>
+                  <button type="button" data-ui-preset="big" class="ob-chip">Büyük</button>
+                </div>
+              </div>
+              <div id="uiStage" class="ui-stage" aria-hidden="true"></div>
+              <p class="mt-1.5 text-xs text-gray-600">Örnek siparişlerle ekranınızın küçültülmüş görüntüsü. Yaptığınız değişiklik kendiliğinden kaydedilir.</p>
+            </div>
+            <div id="uiRanges" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-x-5 gap-y-3 pt-1"></div>
+          </div>
+        </section>
+
+<!-- BÖLÜM ekran-son -->
+      </div>
+    </div>
+  </div>
+
+<!-- BÖLÜM kod -->
+    /* =========================================================
+       ARAYÜZ AYARLARI
+       Değerler yüzde olarak saklanır ve CSS değişkenlerine yazılır; sipariş ekranı ile önizleme aynı değişkenleri kullanır.
+       ========================================================= */
+    const UI_FIELDS = [
+      ["bar", "Üst çubuk", 70, 160], ["title", "Sütun başlıkları", 70, 160], ["card", "Sipariş yazıları", 70, 170], ["btn", "Sipariş düğmeleri", 70, 170],
+      ["gap", "Satır aralığı", 30, 250], ["c1", "Yeni sütunu", 40, 200], ["c2", "Hazırlanıyor sütunu", 40, 200], ["c3", "Hazırlandı sütunu", 40, 200]
+    ];
+    const UI_PRESETS = { small: { bar: 85, title: 90, card: 85, btn: 85, gap: 60 }, normal: { bar: 100, title: 100, card: 100, btn: 100, gap: 100 }, big: { bar: 115, title: 115, card: 125, btn: 120, gap: 130 } };
+    let uiConfig = Object.fromEntries(UI_FIELDS.map(([key]) => [key, 100]));
+    let uiSaveTimer = null;
+
+    let uiTheme = "light";           // Programın rengi: light | dark
+    function setTheme(name, save = true) {
+      uiTheme = name === "dark" ? "dark" : "light";
+      document.documentElement.classList.toggle("dk", uiTheme === "dark");
+      document.querySelectorAll("[data-ui-theme]").forEach(b => { const on = b.dataset.uiTheme === uiTheme; b.classList.toggle("is-active", on); b.setAttribute("aria-pressed", String(on)); });
+      paintTheme();
+      if (save) persistKey("uiTheme", uiTheme);
+    }
+
+    function setUiConfig(patch) {
+      for (const [key, , min, max] of UI_FIELDS) {
+        const n = Math.round(Number(patch?.[key]));
+        if (n) uiConfig[key] = Math.min(max, Math.max(min, n));
+        document.documentElement.style.setProperty(`--ui-${key}`, `${uiConfig[key] / 100}${/^c\d$/.test(key) ? "fr" : ""}`);
+      }
+    }
+
+    function changeUi(patch) {
+      setUiConfig(patch);
+      renderUiRanges();
+      clearTimeout(uiSaveTimer);
+      uiSaveTimer = setTimeout(() => persistKey("uiConfig", uiConfig), 300);
+    }
+
+    function renderUiRanges() {
+      const box = document.getElementById("uiRanges");
+      if (!box.children.length) {
+        box.innerHTML = UI_FIELDS.map(([key, label, min, max]) => `
+          <div>
+            <label for="ui_${key}" class="flex justify-between text-sm font-semibold text-gray-800"><span>${label}</span><output id="uiOut_${key}" class="tabular-nums text-gray-600"></output></label>
+            <div class="ui-range"><input type="range" id="ui_${key}" data-ui-key="${key}" min="${min}" max="${max}" step="5">
+              <button type="button" data-ui-step="-5" data-ui-for="${key}" aria-label="${label} küçült">−</button><button type="button" data-ui-step="5" data-ui-for="${key}" aria-label="${label} büyüt">+</button></div>
+          </div>`).join("");
+      }
+      for (const [key] of UI_FIELDS) {
+        document.getElementById(`ui_${key}`).value = String(uiConfig[key]);
+        document.getElementById(`uiOut_${key}`).textContent = `%${uiConfig[key]}`;
+      }
+      document.querySelectorAll("[data-ui-preset]").forEach(b => {
+        const on = Object.entries(UI_PRESETS[b.dataset.uiPreset]).every(([k, v]) => uiConfig[k] === v);
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-pressed", String(on));
+      });
+    }
+
+    function uiSampleOrders() {
+      const now = Date.now();
+      const o = (n, name, status, min, total, extra = {}) => ({
+        id: `ornek-${n}`, pageId: "", pageIcon: "🍽️", receiptNo: n, sourceName: "Trendyol Go", storeName: toTurkishUpper(getActivePage()?.brandName || "RESTORAN"), receiptCustomerName: name,
+        customerOrderCount: n, paymentTypeLabel: "Online Ödeme", totalPrice: total, createdAt: now - min * 60000, status, bucket: classifyStatusBucket(status), customerNote: "", deliveryType: "GO", ...extra
+      });
+      return [
+        o(24, "Ayşe K.", "Created", 1, 450, { customerOrderCount: 1, customerNote: "Not" }),
+        o(23, "Mehmet D.", "Picking", 8, 620, { customerOrderCount: 6 }), o(22, "Zeynep A.", "Picking", 12, 385, { customerOrderCount: 2, paymentTypeLabel: "Kapıda Ödeme - Nakit" }),
+        o(21, "Emre S.", "Invoiced", 21, 540, { customerOrderCount: 3, deliveryType: "STORE" }), o(20, "Selin T.", "Shipped", 33, 710, { customerOrderCount: 4 })
+      ];
+    }
+
+    // Gerçek sipariş ekranı kopyalanır, içine örnek siparişler konur
+    function renderUiPreview() {
+      if (currentView !== "settings" || activeSettingsTab !== "ui") return;
+      renderUiRanges();
+      renderOnlineOrderControlsUI();
+      renderOrdersBoard();
+      const stage = document.getElementById("uiStage");
+      const width = Math.max(window.innerWidth, 1000);
+      const height = Math.max(window.innerHeight, 600);
+      const head = document.createElement("div"), top = document.getElementById("ordersTop").cloneNode(true);
+      head.className = "ob-headwrap";
+      head.append(top);
+      for (const id of ["headerTrendyolPill", "headerClock"]) top.querySelector(".ob-slot").append(document.getElementById(id).cloneNode(true));
+      for (const id of ["headerSettingsBtn", "accountBtn"]) { const b = document.getElementById(id).cloneNode(true); b.classList.remove("hidden"); top.querySelector(".ob-acts").append(b); }
+      const view = document.getElementById("view-orders").cloneNode(true);
+      const part = id => view.querySelector(`#${id}`);
+      ["storeMenu", "ordersConnBar", "ordersHistoryNote", "ordersHistoryPanel", "ordersReportPanel", "ordersWatchPanel", "ordersWebNotice"].forEach(id => part(id)?.remove());
+      part("ordersLivePanel").classList.remove("hidden");
+      top.querySelectorAll("[data-orders-panel]").forEach(b => b.classList.toggle("is-active", b.dataset.ordersPanel === "live"));
+      part("onlinePrepMinutes").value = String(onlineOrderConfig.prepMinutes || 20);
+      part("storeQuickText").className = "qb-text";
+      fillOrderColumns(uiSampleOrders(), part);
+      part("dayCountTotal").textContent = "24";
+      part("dayCountDelivered").textContent = "19";
+      view.querySelectorAll("[data-since]").forEach(writeSince);
+      view.querySelectorAll("[data-ring]").forEach(writeRing);
+      for (const el of [view, ...view.querySelectorAll("*"), top, ...top.querySelectorAll("*")]) {
+        for (const a of [...el.attributes]) if (a.name === "id" || a.name === "for" || a.name.startsWith("data-") || a.name === "aria-labelledby") el.removeAttribute(a.name);
+      }
+      view.classList.remove("hidden", "app-view");
+      view.style.cssText = "flex:1;min-height:0;height:auto";
+      const frame = document.createElement("div");
+      frame.className = "fx ui-frame";
+      frame.style.width = `${width}px`;
+      frame.style.height = `${height}px`;
+      frame.inert = true;
+      frame.append(head, view);
+      stage.replaceChildren(frame);
+      fitTop(top);
+      const scale = Math.min(stage.clientWidth / width, Math.max(260, window.innerHeight * 0.52) / height);
+      frame.style.transform = `translateX(${Math.max(0, (stage.clientWidth - width * scale) / 2)}px) scale(${scale})`;
+      stage.style.height = `${Math.round(height * scale)}px`;
+    }
+
+    // Yeni · Hazırlanıyor · Hazırlandı, yolda (hazır olanlar üstte)
+    function fillOrderColumns(all, part) {
+      const by = tab => all.filter(o => orderTabOf(o) === tab);
+      for (const [name, list] of [["New", by("new")], ["Ready", by("preparing")], ["Way", [...by("waiting"), ...by("shipped")]]]) {
+        const count = part(`colCount${name}`);
+        count.textContent = String(list.length);
+        count.classList.toggle("has", list.length > 0);
+        count.closest(".ob-col").classList.toggle("is-hot", name === "New" && list.length > 0);
+        setHtml(part(`col${name}`), list.length ? list.map(buildOrderRowHtml).join("") : `<p class="ob-empty">${{ New: "Yeni sipariş yok", Ready: "Hazırlanan sipariş yok", Way: "Yolda sipariş yok" }[name]}</p>`);
+      }
+    }
+
+    function renderOrdersBoard() {
+      const phoneOn = phone.state === "ready";
+      if (!pages.some(p => p.id === ordersStoreFilter) && !(phoneOn && ordersStoreFilter === PHONE_PAGE)) ordersStoreFilter = "all";
+      renderOrdersConnBar();
+      renderStoreStatus();
+
+      const day = dayCounts();
+      document.getElementById("dayCountTotal").textContent = String(day.total);
+      document.getElementById("dayCountDelivered").textContent = String(day.delivered);
+      const chip = (id, label, n, dot = "", cls = "") => `<button type="button" data-orders-filter="${esc(id)}" aria-pressed="${ordersStoreFilter === id}" class="ob-chip ${ordersStoreFilter === id ? "is-active" : ""} ${cls}">${dot}${label} <b class="tabular-nums">${n}</b></button>`;
+      setHtml(document.getElementById("ordersStoreCards"), pages.length + (phoneOn ? 1 : 0) < 2 ? "" :
+        chip("all", "Tümü", day.total) +
+        pages.map(p => chip(p.id, esc(toTurkishUpper(p.brandName || "RESTORAN")), day.bySource.get(p.id) || 0, storeDot(p.id), getPageStatus(p.id).state === "error" ? "is-bad" : "")).join("") +
+        (phoneOn ? chip(PHONE_PAGE, "Telefon ve masa", day.bySource.get(PHONE_PAGE) || 0, `<span class="oc-shop">${PHONE_ICON}</span>`) : ""));
+      document.getElementById("dayCountTotal").parentElement.classList.toggle("hidden", pages.length + (phoneOn ? 1 : 0) > 1);   // "Tümü" düğmesinde aynı sayı var
+
+      const loading = pages.filter(p => hasApiCreds(p) && historyRunning.has(scopeKey(p)) && !scopeState(p).done).map(scopeState);
+      const note = document.getElementById("ordersHistoryNote");
+      note.classList.toggle("hidden", !loading.length);
+      if (loading.length) {
+        const total = loading.reduce((a, s) => a + s.total, 0);
+        note.textContent = `Müşteri sipariş sayıları için geçmiş okunuyor: ${total} sipariş, ${fmtReceiptDate(Math.max(...loading.map(s => s.oldest || Date.now())))} tarihine kadar. Bitene kadar sayılar eksik görünebilir.`;
+      }
+
+      const all = getAllCollectedOrders().filter(o => ordersStoreFilter === "all" || o.pageId === ordersStoreFilter), places = cardPlaces();
+      fillOrderColumns(all, id => document.getElementById(id));
+      updateSince();
+      moveCards(places);
+    }
+
+<!-- BÖLÜM kod-sekmeler -->
+    function renderSettingsTabs() {
+      document.querySelectorAll(".stab-btn").forEach(btn => {
+        const active = btn.dataset.settingsTab === activeSettingsTab;
+        btn.classList.toggle("bg-gray-900", active);
+        btn.classList.toggle("text-white", active);
+        btn.classList.toggle("shadow-sm", active);
+        btn.classList.toggle("text-gray-700", !active);
+        btn.classList.toggle("hover:bg-gray-100", !active);
+      });
+      document.querySelectorAll(".stab-pane").forEach(pane => {
+        pane.classList.toggle("hidden", pane.id !== `stab-${activeSettingsTab}`);
+      });
+      // Restoran seçimi yalnızca restorana özel ayarlarda gösterilir; entegrasyonlarda restoranlar zaten listelenir
+      document.getElementById("settingsStoreWrap").classList.toggle("hidden", !["receipt", "gift"].includes(activeSettingsTab));
+      renderNoStore();
+      if (activeSettingsTab === "printer") { renderPrinterSettings(); loadPrinters(); }
+      renderIntegrations();
+      renderUpdates();
+      renderFiscalSettings();
+      fiscalNextAt = 0;
+      renderUiPreview();
+      renderMobilePane();
+      renderSounds();
+      renderAccount();
+      if (account && !cloud.devices && !cloud.listError && (MOBIL || activeSettingsTab === "account")) loadDevices();
+    }
+
+    function updateSettingsIndicatorDots() {
+      const anyErr = pages.some(p => getPageStatus(p.id).state === "error");
+      const anyPolling = pages.some(p => getPageStatus(p.id).isPolling);
+
+      const alertDot = document.getElementById("settingsAlertDot");
+      if (currentView !== "settings" && (hasUpdateDot || anyErr)) {
+        alertDot.classList.remove("hidden");
+        alertDot.className = `absolute -top-1 -right-1 w-3 h-3 rounded-full ring-2 ring-white animate-pulse ${anyErr ? "bg-red-500" : "bg-emerald-500"}`;
+      } else {
+        alertDot.classList.add("hidden");
+      }
+
+      document.getElementById("stabIntegrationsDot").className =
+        `w-2 h-2 rounded-full shrink-0 ${anyPolling ? "bg-emerald-500 animate-pulse" : anyErr ? "bg-red-500" : "bg-gray-300"}`;
+      document.getElementById("stabUpdatesDot").classList.toggle("hidden", !hasUpdateDot);
+    }

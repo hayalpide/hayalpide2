@@ -1,0 +1,324 @@
+<!-- PARÇA sesler: Bildirim sesleri ve Sesler ayarı. -->
+<!-- BÖLÜM stil -->
+    /* Ayarlar: Sesler */
+    .snd-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 11px 0; }
+    .snd-tools { display: flex; align-items: center; gap: 8px; } .snd-tools .ob-field { width: 118px; } .snd-tools .wt-btn { min-height: 40px; }
+    .snd-sw { display: grid; place-items: center; width: 52px; height: 44px; }
+
+<!-- BÖLÜM ekran -->
+        <section id="stab-sounds" class="stab-pane hidden"><div id="soundsPane"></div></section>
+
+<!-- BÖLÜM kod -->
+    /* =========================================================
+       BİLDİRİM SESLERİ
+       Ses dosyası yoktur, hepsi cihazda üretilir ve en çok 3 saniye sürer. Ayarlar → Sesler sayfasında her olay için
+       ses açılıp kapatılır ve seçilir. Yeni sipariş açık, öbürleri kapalı gelir.
+       ========================================================= */
+    let soundCtx = null;
+    let soundFreeAt = 0;
+    let soundEcho = null;            // Yankı bir kez hazırlanır
+    function echoOf(ctx) {
+      if (soundEcho?.sampleRate === ctx.sampleRate) return soundEcho;
+      const n = Math.round(ctx.sampleRate * 1.1);
+      soundEcho = ctx.createBuffer(2, n, ctx.sampleRate);
+      for (let ch = 0; ch < 2; ch++) { const d = soundEcho.getChannelData(ch); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3.2; }
+      return soundEcho;
+    }
+    // Tek nota: hızlı başlar, "len" saniyede söner. slide verilirse perde kayar
+    function soundNote(ctx, out, { at, freq, len, level, type = "sine", attack = 0.004, slide = 0, slideTime = 0.06 }) {
+      const osc = ctx.createOscillator(), env = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, at);
+      if (slide) osc.frequency.exponentialRampToValueAtTime(slide, at + slideTime);
+      env.gain.setValueAtTime(0.0001, at);
+      env.gain.exponentialRampToValueAtTime(level, at + attack);
+      env.gain.exponentialRampToValueAtTime(0.0001, at + len);
+      osc.connect(env).connect(out);
+      osc.start(at);
+      osc.stop(at + len + 0.02);
+    }
+    // Kuru ses ile yankıyı karıştıran çıkış
+    function soundBus(ctx, out, wet) {
+      const bus = ctx.createGain(), send = ctx.createGain(), room = ctx.createConvolver();
+      send.gain.value = wet;
+      room.buffer = echoOf(ctx);
+      bus.connect(out);
+      bus.connect(send).connect(room).connect(out);
+      return bus;
+    }
+    const SOUNDS = {
+      klasik: { name: "Klasik", len: 2, gain: 1.2, play(ctx, out, t) {
+        for (const loop of [0, 0.98]) [880, 1174.66, 1479.98].forEach((f, i) => {
+          soundNote(ctx, out, { at: t + loop + i * 0.22, freq: f, len: 0.54, level: 0.56, type: "triangle", attack: 0.012 });
+          soundNote(ctx, out, { at: t + loop + i * 0.22, freq: f * 2, len: 0.54, level: 0.25, attack: 0.012 });
+        });
+      } },
+      can: { name: "Çan", len: 2.8, gain: 0.8, play(ctx, out, t) {
+        const bus = soundBus(ctx, out, 0.16);
+        const strike = (at, f, g) => [[0.5, 0.22, 3], [1, 0.5, 2.7], [1.19, 0.16, 1.5], [2, 0.3, 1.2], [2.74, 0.16, 0.7], [3.76, 0.1, 0.45], [5.4, 0.06, 0.2]].forEach(([r, level, len]) => soundNote(ctx, bus, { at, freq: f * r, len, level: level * g, attack: 0.003 }));
+        strike(t, 783.99, 1);
+        strike(t + 0.52, 622.25, 1);
+      } },
+      kristal: { name: "Kristal", len: 2.4, gain: 1.2, play(ctx, out, t) {
+        const bus = soundBus(ctx, out, 0.3);
+        [1046.5, 1318.51, 1567.98, 1975.53, 2093, 2637.02].forEach((f, i) => {
+          const at = t + i * 0.095, last = i === 5;
+          soundNote(ctx, bus, { at, freq: f, len: last ? 2.6 : 1.1, level: 0.34 });
+          soundNote(ctx, bus, { at, freq: f * 2.006, len: 0.45, level: 0.12 });
+          soundNote(ctx, bus, { at, freq: f * 1.004, len: last ? 2.3 : 0.9, level: 0.16 });
+        });
+      } },
+      marimba: { name: "Marimba", len: 2.1, gain: 1, play(ctx, out, t) {
+        const bus = soundBus(ctx, out, 0.1);
+        [[0, 523.25], [0.16, 659.25], [0.32, 783.99], [0.56, 1046.5], [0.88, 783.99], [1.04, 1046.5], [1.2, 1318.51]].forEach(([d, f]) => {
+          soundNote(ctx, bus, { at: t + d, freq: f, len: 0.75, level: 0.62, attack: 0.003 });
+          soundNote(ctx, bus, { at: t + d, freq: f * 3.93, len: 0.12, level: 0.22, attack: 0.002 });
+          soundNote(ctx, bus, { at: t + d, freq: f * 9.2, len: 0.035, level: 0.1, attack: 0.001 });
+        });
+      } },
+      damla: { name: "Damla", len: 2.3, gain: 1.15, play(ctx, out, t) {
+        const bus = soundBus(ctx, out, 0.34);
+        [[0, 620, 1240], [0.2, 760, 1560], [0.36, 540, 1080], [0.72, 830, 1760], [0.92, 620, 1320], [1.1, 980, 2090], [1.42, 700, 1480], [1.62, 1100, 2350]].forEach(([d, a, b]) => {
+          soundNote(ctx, bus, { at: t + d, freq: a, slide: b, slideTime: 0.07, len: 0.3, level: 0.75, attack: 0.006 });
+          soundNote(ctx, bus, { at: t + d, freq: a * 2, slide: b * 2, slideTime: 0.07, len: 0.12, level: 0.16, attack: 0.006 });
+        });
+      } },
+      melodi: { name: "Melodi", len: 2.9, gain: 0.95, play(ctx, out, t) {
+        const bus = soundBus(ctx, out, 0.2);
+        const key = (at, f, len, g = 1) => [[1, 0.42, len], [2, 0.16, len * 0.6], [3, 0.07, len * 0.35], [14, 0.025, 0.08]].forEach(([r, level, l]) => soundNote(ctx, bus, { at, freq: f * r, len: l, level: level * g, attack: 0.006 }));
+        [[0, 659.25, 0.9], [0.2, 783.99, 0.9], [0.4, 987.77, 0.9], [0.68, 1174.66, 1.1], [1.02, 987.77, 0.9], [1.24, 1318.51, 1.6]].forEach(([d, f, l]) => key(t + d, f, l));
+        [[0, 329.63, 1.2], [0.68, 392, 1.2], [1.24, 329.63, 1.6]].forEach(([d, f, l]) => key(t + d, f, l, 0.7));
+      } },
+      siren: { name: "Siren", len: 3, gain: 1, play(ctx, out, t) {
+        const gate = ctx.createGain();
+        gate.connect(out);
+        gate.gain.setValueAtTime(0.0001, t);
+        gate.gain.exponentialRampToValueAtTime(0.75, t + 0.03);
+        gate.gain.setValueAtTime(0.75, t + 2.9);
+        gate.gain.exponentialRampToValueAtTime(0.0001, t + 3);
+        for (const [type, mul, level] of [["square", 1, 0.35], ["triangle", 2, 0.4]]) {
+          const osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = type;
+          gain.gain.value = level;
+          for (let s = 0; s < 3; s += 0.5) osc.frequency.setValueAtTime((Math.round(s * 2) % 2 ? 620 : 930) * mul, t + s);
+          osc.connect(gain).connect(gate);
+          osc.start(t);
+          osc.stop(t + 3);
+        }
+      } }
+    };
+    const SOUND_EVENTS = [
+      ["Siparişler", [
+        ["order", "Yeni sipariş", "Kabul edilene kadar 4 saniyede bir yinelenir.", "klasik"],
+        ["cancel", "Sipariş iptal edildi", "Müşteri veya Trendyol iptal edince.", "can"],
+        ["late", "Hazırlama süresi geçti", "Seçtiğiniz süre dolunca, sipariş başına bir kez.", "damla"],
+        ["courier", "Trendyol kuryesi yaklaştı", "Kurye restorana yaklaşınca.", "marimba"],
+        ["done", "Sipariş teslim edildi", "", "kristal"],
+        ["phone", "Telefon veya masa siparişi geldi", "FeroJet'ten girilen sipariş.", "marimba"]]],
+      ["Müşteriler", [
+        ["review", "Yeni yorum geldi", "Yorumlara 3 dakikada bir bakılır.", "melodi"],
+        ["claim", "İade talebi geldi", "", "can"],
+        ["score", "Restoran puanı değişti", "", "kristal"]]],
+      ["Restoran", [
+        ["store", "Restoran Trendyol'da kapandı", "Çalışma saatinde kapanırsa, açılana kadar dakikada bir.", "siren"],
+        ["change", "Trendyol'da değişiklik oldu", "Bölge daralınca, süre uzayınca; en az sepet, çalışma saati veya menü değişince.", "damla"]]],
+      ["Program", [
+        ["fail", "İşlem Trendyol'a iletilemedi", "Kabul, hazır, yola çıktı veya iptal gönderilemeyince.", "can"],
+        ["print", "Fiş basılamadı", "Sipariş, mutfak veya yazarkasa fişi.", "can"],
+        ["net", "Trendyol bağlantısı koptu", "Yarım dakikadan uzun sürerse.", "siren"],
+        ["update", "Yeni FeroPos sürümü hazır", "", "kristal"]]]
+    ];
+    const PC_ONLY_EVENTS = ["claim", "score", "change", "print", "update"];   // Telefon bunları izlemez
+    let soundConfig = { volume: 100, events: {} };          // Yeni siparişin açık olup olmadığı onlineOrderConfig.sound içindedir (zil düğmesi)
+    const soundEvent = key => SOUND_EVENTS.flatMap(([, list]) => list).find(e => e[0] === key);
+    const soundOn = key => (key === "order" ? onlineOrderConfig.sound !== false : soundConfig.events[key]?.on === true);
+    const soundOf = key => { const id = soundConfig.events[key]?.sound; return SOUNDS[id] ? id : soundEvent(key)[3]; };
+    function loadSoundConfig(saved) {
+      const events = {};
+      for (const [, list] of SOUND_EVENTS) for (const [key] of list) {
+        const e = saved?.events?.[key];
+        if (e) events[key] = { on: e.on === true, ...(SOUNDS[e.sound] ? { sound: e.sound } : {}) };
+      }
+      const v = Math.round(Number(saved?.volume));
+      soundConfig = { volume: v >= 10 && v <= 100 ? v : 100, events };
+    }
+    function withSound(play) {
+      try {
+        soundCtx = soundCtx || new AudioContext();
+        if (soundCtx.state === "running") play(soundCtx);
+        else soundCtx.resume().then(() => play(soundCtx)).catch(() => {});
+      } catch {}
+    }
+    function composeSound(ctx, id, at, volume = 1) {
+      const master = ctx.createGain(), limiter = ctx.createDynamicsCompressor();
+      master.gain.value = 0.9 * SOUNDS[id].gain * volume;
+      limiter.threshold.value = -10;
+      limiter.ratio.value = 8;
+      limiter.connect(master).connect(ctx.destination);
+      soundOut = master;
+      SOUNDS[id].play(ctx, limiter, at);
+    }
+    let soundNow = "", soundOut = null;
+    function playSound(id, key = "") {
+      soundNow = key;
+      soundFreeAt = Date.now() + SOUNDS[id].len * 1000;
+      withSound(ctx => composeSound(ctx, id, ctx.currentTime + 0.03, soundConfig.volume / 100));
+    }
+    let orderRingAt = 0;
+    const soundQueue = [];   // Sesler üst üste binmez, sırayla çalar
+    function playOrderSound() {
+      if (Date.now() < soundFreeAt) {
+        if (soundNow !== "order" && !soundQueue.includes("order")) soundQueue.unshift("order");
+        return;
+      }
+      orderRingAt = Date.now();
+      playSound(soundOf("order"), "order");
+    }
+    // Olayın sesi açıksa çalar ve nedenini ekranda yazar
+    function notify(key, text, kind = "dark") {
+      if (!soundOn(key)) return;
+      if (text) toast(text, kind);
+      if (Date.now() >= soundFreeAt) playSound(soundOf(key), key);
+      else if (!soundQueue.includes(key) && soundQueue.length < 4) soundQueue.push(key);
+    }
+    function playQueued() {
+      const key = Date.now() >= soundFreeAt && soundQueue.shift();
+      if (!key) return Boolean(key);
+      if (key === "order") playOrderSound(); else playSound(soundOf(key), key);
+      return true;
+    }
+
+    /* ---------- Siparişte olanlar: iptal, kurye, teslim, gecikme ---------- */
+    const orderSeen = new Map();     // sipariş -> { status, near }
+    const lateSeen = new Set();
+<!-- BÖLÜM kod-olaylar -->
+    function trackOrders(orders) {
+      for (const o of orders) {
+        const now = { status: String(o.status || "").toLowerCase(), near: Boolean(!o.isPhone && packageOf(o)?.isCourierNearby) }, was = orderSeen.get(o.id);
+        orderSeen.set(o.id, now);
+        if (!was) {
+          if (o.isPhone && o.bucket !== "done" && Date.now() - o.createdAt < 90000) notify("phone", `${o.sourceName}: ${orderTitle(o)}`, "ok");
+          continue;
+        }
+        if (now.status !== was.status) {
+          if (isCancelledStatus(o.status) && !isCancelledStatus(was.status)) { if (!o.isPhone && !cancelledHere.has(o.id)) notify("cancel", `İptal edildi: ${orderTitle(o)}`, "err"); }
+          else if (now.status === "delivered") notify("done", `Teslim edildi: ${orderTitle(o)}`, "ok");
+        }
+        if (now.near && !was.near && o.bucket === "preparing") notify("courier", `Kurye yaklaştı: ${orderTitle(o)}`, "warn");
+      }
+    }
+<!-- BÖLÜM kod-ayar -->
+    let lateCheckAt = 0;
+    function checkLateOrders() {
+      if (!soundOn("late") || Date.now() < lateCheckAt) return;
+      lateCheckAt = Date.now() + 5000;
+      for (const o of getAllCollectedOrders()) {
+        if (orderTabOf(o) !== "preparing" || lateSeen.has(o.id)) continue;
+        const over = Date.now() - o.createdAt - prepMs();
+        if (over < 0) continue;
+        lateSeen.add(o.id);
+        if (over < 2 * 60000) notify("late", `Süre geçti: ${orderTitle(o)}`, "warn");   // Program açıldığında çoktan gecikmiş olan için çalmaz
+      }
+    }
+
+    /* ---------- Yeni yorum ---------- */
+    const REVIEW_EVERY_MS = 3 * 60 * 1000;
+    const reviewWatch = new Map();   // restoran -> { ids, next }
+    let reviewBusy = false;
+    // Trendyol Takibi'ne düşen kayıtlardan hangisi ses çalar
+    function notifyWatch(store, kind, title, detail, tone) {
+      const key = kind === "score" ? "score" : tone !== "bad" && tone !== "warn" ? "" : kind === "claim" ? (title.startsWith("İade talebi") ? "claim" : "")
+        : ["limit", "menu"].includes(kind) && !title.startsWith("Restoran") ? "change" : "";
+      if (key) notify(key, `${store?.name ? `${store.name}: ` : ""}${title}. ${detail}`.slice(0, 160).trim(), tone === "bad" ? "err" : tone === "warn" ? "warn" : "dark");
+    }
+    async function checkNewReviews() {
+      if (reviewBusy || !soundOn("review") || !window.electronAPI) return;
+      reviewBusy = true;
+      try {
+        for (const s of watchStores()) {
+          const w = reviewWatch.get(s.key) || { ids: (await watchDb.get("snap", `yorum:${s.key}`)) || null, next: 0 };
+          reviewWatch.set(s.key, w);
+          if (Date.now() < w.next) continue;
+          w.next = Date.now() + REVIEW_EVERY_MS;
+          try {
+            const q = new URLSearchParams({ startDate: String(Date.now() - 2 * DAY_MS), endDate: String(Date.now()), page: "0", size: "50" });
+            const rows = (await trendyolRequest(s.page, `${reviewsUrl(s)}/filter?${q}`, "GET", undefined, 15000)).json?.content;
+            const list = (Array.isArray(rows) ? rows : []).map(r => ({ id: String(r.reviewId), avg: Number(r.rating?.average) || 0, text: String(r.comment?.text || "").trim(), at: toMs(r.createdDate) }));
+            const fresh = w.ids ? list.filter(r => !w.ids.includes(r.id)) : [];   // İlk okumada eski yorumlar yeni sayılmaz
+            w.ids = [...new Set([...list.map(r => r.id), ...(w.ids || [])])].slice(0, 300);
+            await watchDb.put("snap", `yorum:${s.key}`, w.ids);
+            const r = fresh.sort((a, b) => b.at - a.at)[0];
+            if (r) {
+              for (const key of watch.reviews.keys()) if (key.startsWith(`${s.key}|`)) watch.reviews.delete(key);   // Yorumlar sekmesi yeniden okusun
+              notify("review", `${fresh.length > 1 ? `${fresh.length} yeni yorum` : "Yeni yorum"}, ${s.name}: ${r.avg ? `${fmtScore(r.avg)} yıldız` : ""}${r.text ? ` “${r.text.slice(0, 90)}${r.text.length > 90 ? "…" : ""}”` : ""}`, r.avg && r.avg < 3 ? "err" : r.avg && r.avg < 4 ? "warn" : "ok");
+              if (watchIsOpen() && watch.tab === "reviews") loadReviews();
+            }
+          } catch (err) { if (serviceOff(err)) w.next = Date.now() + 30 * 60 * 1000; }
+          await wait(300);
+        }
+      } finally { reviewBusy = false; }
+    }
+
+    /* ---------- Ayarlar → Sesler ---------- */
+    function soundsHtml() {
+      const row = ([key, title, note, first]) => {
+        const on = soundOn(key), id = soundOf(key);
+        return `<li class="snd-row"><span class="min-w-0 flex-1 basis-[210px]"><b class="block text-[15px] text-gray-900">${title}</b>${note ? `<span class="block text-[13px] text-gray-600 leading-snug">${note}</span>` : ""}</span>
+          <span class="snd-tools"><select data-snd-pick="${key}" aria-label="${esc(title)} sesi" class="ob-field">${Object.entries(SOUNDS).map(([k, s]) => `<option value="${k}" ${k === id ? "selected" : ""}>${s.name}</option>`).join("")}</select>
+            <button type="button" data-snd-play="${key}" aria-label="${esc(title)} sesini dinle" class="wt-btn">Dinle</button>
+            <button type="button" role="switch" aria-checked="${on}" aria-label="${esc(title)}" data-snd-on="${key}" class="snd-sw ${on ? "is-on" : ""}"><span class="qb-knob fm-knob"></span></button></span></li>`;
+      };
+      const groups = SOUND_EVENTS.map(([name, list]) => [name, list.filter(([key]) => !MOBIL || !PC_ONLY_EVENTS.includes(key))]).filter(([, list]) => list.length);
+      return `<div class="${MOBIL ? "mt-4 " : ""}bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 shadow-sm">
+          <h2 class="text-base font-extrabold text-gray-900">Sesler</h2>
+          <p class="mt-1 text-sm text-gray-600">Ne olunca ses çalsın? Açık olan her olay ekranda da kısa bir yazıyla görünür.${MOBIL ? " Telefonda FeroPos ekranda açıkken çalar." : ""}${isIos ? " iPhone sessizdeyse duyulmayabilir." : ""}</p>
+          <label class="mt-3 flex items-center gap-4 text-[15px] font-bold text-gray-900"><span class="shrink-0">Ses düzeyi</span><input type="range" id="sndVolume" min="10" max="100" step="10" value="${soundConfig.volume}" class="flex-1 min-w-0 max-w-[340px] h-11 accent-emerald-600"><output id="sndVolumeOut" class="w-12 tabular-nums text-gray-600">%${soundConfig.volume}</output></label>
+          ${groups.map(([name, list]) => `<h3 class="mt-4 text-sm font-bold text-gray-600">${name}</h3><ul class="divide-y divide-gray-100">${list.map(row).join("")}</ul>`).join("")}
+          <h3 class="mt-4 text-sm font-bold text-gray-600">Yapay zekâ</h3><ul class="divide-y divide-gray-100"><li class="snd-row"><span class="min-w-0 flex-1 basis-[210px]"><b class="block text-[15px] text-gray-900">Cevabı okuyan ses</b><span class="block text-[13px] text-gray-600 leading-snug">Doğal ses Google'dan gelir, birkaç saniye sürer. Hakkı dolunca cihazın sesi okur.</span></span>
+            <span class="snd-tools"><select id="askVoicePick" aria-label="Cevabı okuyan ses" class="ob-field"><option value="natural" ${askConfig.voice === "natural" ? "selected" : ""}>Doğal ses</option><option value="device" ${askConfig.voice === "device" ? "selected" : ""}>Cihazın sesi</option></select><button type="button" id="askVoiceTry" class="wt-btn">Dinle</button></span></li></ul>
+        </div>`;
+    }
+    function renderSounds() {
+      if (currentView !== "settings" || (!MOBIL && activeSettingsTab !== "sounds")) return;
+      setHtml(document.getElementById("soundsPane"), MOBIL && !pages.some(hasApiCreds) ? "" : soundsHtml());
+    }
+    async function setSoundEvent(key, patch) {
+      if (key === "order" && "on" in patch) { onlineOrderConfig.sound = patch.on; await persistKey("onlineOrderConfig", onlineOrderConfig); renderOnlineOrderControlsUI(); }
+      soundConfig.events[key] = { on: soundOn(key), sound: soundOf(key), ...patch };
+      if (patch.on && key === "store") storeRingAt = 0;
+      if (patch.on && key === "review") for (const s of watchStores()) reviewWatch.set(s.key, { ids: null, next: 0 });   // Eski yorumlar için çalmaz
+      await persistKey("soundConfig", soundConfig);
+      renderSounds();
+      if (patch.on && key === "review") checkNewReviews();
+    }
+    // Dinle: çalan sesi keser, seçileni hemen çalar
+    function tryoutSound(key) {
+      soundQueue.length = 0;
+      soundOut?.disconnect();
+      playSound(soundOf(key), "dene");
+    }
+    function bindSounds() {
+      const pane = document.getElementById("soundsPane");
+      if (MOBIL) document.getElementById("mobilePane").after(pane);   // Telefonda ayarlar tek sayfadır
+      pane.addEventListener("click", async e => {
+        if (e.target.closest("#askVoiceTry")) { wakeAudio(); return talk(askSample); }
+        const { sndOn, sndPlay } = e.target.closest("[data-snd-on], [data-snd-play]")?.dataset || {};
+        if (sndPlay) return tryoutSound(sndPlay);
+        if (!sndOn) return;
+        const on = !soundOn(sndOn);
+        if (on) tryoutSound(sndOn);
+        await setSoundEvent(sndOn, { on });
+      });
+      pane.addEventListener("change", async e => {
+        const key = e.target.dataset.sndPick;
+        if (e.target.id === "askVoicePick") { naturalOffUntil = 0; stopTalk(); return saveAskConfig({ voice: e.target.value }); }
+        if (key) { setSoundEvent(key, { sound: e.target.value }); return tryoutSound(key); }
+        if (e.target.id !== "sndVolume") return;
+        soundConfig.volume = Number(e.target.value);
+        tryoutSound("order");
+        await persistKey("soundConfig", soundConfig);
+        renderSounds();
+      });
+      pane.addEventListener("input", e => { if (e.target.id === "sndVolume") document.getElementById("sndVolumeOut").textContent = `%${e.target.value}`; });
+    }
+

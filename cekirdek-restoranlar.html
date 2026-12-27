@@ -1,0 +1,497 @@
+<!-- PARÇA restoranlar: Restoran bağlama, aç ve kapat, restoran kapandı uyarısı. -->
+<!-- BÖLÜM stil -->
+    /* Restoran kapandı uyarısı: bütün sayfaların üstünde */
+    #storeAlarm { color: #fff; }
+    #storeAlarm button { min-height: 38px; padding: 0 14px; border-radius: 9px; font-size: 14px; font-weight: 700; white-space: nowrap; }
+    .fm #storeAlarm button { min-height: 44px; }
+
+<!-- BÖLÜM ekran-uyari -->
+  <!-- ANLIK GÜNCELLEME BİLDİRİM ŞERİDİ -->
+  <div id="storeAlarm" class="hidden divide-y divide-white/25 shrink-0" role="alert"></div>
+
+<!-- BÖLÜM ekran -->
+        <!-- SEKME 4: ENTEGRASYON AYARLARI -->
+        <section id="stab-integrations" class="stab-pane hidden">
+          <div id="integrationsWebNotice" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-5 text-sm text-amber-900">
+            <div class="font-extrabold mb-1">Masaüstü Uygulaması Gerekli</div>
+            <p class="text-xs leading-relaxed">Trendyol Go Yemek API otomatik sipariş dinleme ve pencere açmadan sessiz termal baskı özellikleri <b>FeroPos</b> masaüstü uygulamasında çalışır.</p>
+          </div>
+
+          <div id="trendyolPanel" class="hidden">
+            <!-- Bağlı restoranlar -->
+            <div id="integrationListPane" class="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+              <div class="flex items-center justify-between gap-3 mb-4">
+                <h2 class="text-lg font-extrabold text-gray-900">Entegrasyonlar</h2>
+                <button type="button" id="settingsAddPageBtn" class="min-h-[40px] px-4 rounded-xl text-sm font-extrabold bg-gray-900 hover:bg-black text-white active:scale-95 transition">＋ Yeni</button>
+              </div>
+              <ul id="integrationList" class="divide-y divide-gray-200 border-y border-gray-200"></ul>
+            </div>
+
+            <!-- Tek restoranın ayarları: yalnızca "Düzenle" veya "Bağla" ile açılır, bağlanınca kapanır -->
+            <div id="integrationForm" class="hidden bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+              <button type="button" id="integrationBackBtn" class="mb-3 -ml-1 min-h-[36px] px-1 text-sm font-bold text-gray-700 hover:text-black">← Entegrasyonlar</button>
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                <div class="min-w-0">
+                  <h2 class="text-lg font-extrabold text-gray-900 flex items-center gap-2 flex-wrap"><span id="tyActivePageName">RESTORAN</span><span id="tyStateBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-gray-100 text-gray-600">Kapalı</span></h2>
+                  <p id="tyStatusMsg" class="text-xs text-gray-600 mt-0.5"></p>
+                </div>
+                <button type="button" id="tyTogglePollBtn" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white active:scale-95 transition">Başlat</button>
+              </div>
+
+              <h3 class="text-sm font-extrabold text-gray-900 mb-2">Trendyol bilgileri</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+              <div>
+                <label for="tySupplierId" class="block text-xs font-bold text-gray-700 mb-1">Supplier ID (Satıcı ID)</label>
+                <input id="tySupplierId" type="text" autocomplete="off" placeholder="Örn: 123456" class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-gray-300 focus:border-brand outline-none">
+              </div>
+              <div>
+                <label for="tyStoreId" class="block text-xs font-bold text-gray-700 mb-1">Store ID <span class="text-gray-400 font-normal">(çoklu şubede mutlaka yazın)</span></label>
+                <input id="tyStoreId" type="text" autocomplete="off" placeholder="Şube Store ID" class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-gray-300 focus:border-brand outline-none">
+              </div>
+              <div>
+                <label for="tyApiKey" class="block text-xs font-bold text-gray-700 mb-1">API Key</label>
+                <input id="tyApiKey" type="text" autocomplete="off" placeholder="Trendyol API Key" class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-gray-300 focus:border-brand outline-none">
+              </div>
+              <div>
+                <label for="tyApiSecret" class="block text-xs font-bold text-gray-700 mb-1">API Secret</label>
+                <input id="tyApiSecret" type="password" autocomplete="off" placeholder="Trendyol API Secret" class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-gray-300 focus:border-brand outline-none">
+              </div>
+              <div>
+                <label for="tyEmail" class="block text-xs font-bold text-gray-700 mb-1">Restoran E-posta (x-executor-user)</label>
+                <input id="tyEmail" type="email" autocomplete="off" placeholder="Örn: info@restoran.com" class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-gray-300 focus:border-brand outline-none">
+              </div>
+              </div>
+
+              <h3 class="text-sm font-extrabold text-gray-900 mb-2">Fiş</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+              <div>
+                <label for="tyStatuses" class="block text-xs font-bold text-gray-700 mb-1">Kupon / ikram fişi ne zaman çıksın?</label>
+                <select id="tyStatuses" class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-gray-300 bg-white focus:border-brand outline-none">
+                  <option value="Created,Picking">Sipariş gelir gelmez</option>
+                  <option value="Picking">Sipariş onaylanınca</option>
+                  <option value="Invoiced">Hazırlandı denince</option>
+                </select>
+              </div>
+              </div>
+              <div class="flex flex-wrap gap-x-5 gap-y-2 mb-3">
+              <label class="inline-flex items-center gap-2 text-xs font-bold text-gray-700 cursor-pointer select-none">
+                <input type="checkbox" id="tyFirstNameOnly" class="w-4 h-4 accent-brand rounded">
+                <span>Sadece ilk adı yaz (Örn: AHMET)</span>
+              </label>
+              <label class="inline-flex items-center gap-2 text-xs font-bold text-gray-700 cursor-pointer select-none">
+                <input type="checkbox" id="tyAutoNoteReply" class="w-4 h-4 accent-brand rounded">
+                <span>Müşteri notu varsa not cevabını otomatik ekle</span>
+              </label>
+              <label class="inline-flex items-center gap-2 text-xs font-bold text-gray-700 cursor-pointer select-none">
+                <input type="checkbox" id="tyAutoStart" class="w-4 h-4 accent-emerald-600 rounded" checked>
+                <span>Program açılınca ve güncellenince otomatik başlat</span>
+              </label>
+              </div>
+              <p class="text-xs text-gray-700 mb-5"><span id="tyGiftRuleSummary" class="font-semibold">İkram Kuralı: Açık</span> <button type="button" id="tyJumpToGiftBtn" class="font-extrabold text-brand-dark underline">Değiştir</button></p>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="tySaveBtn" class="min-h-[42px] px-5 rounded-xl text-sm font-extrabold bg-gray-900 hover:bg-black text-white active:scale-95 transition disabled:opacity-60">Kaydet ve bağlan</button>
+                <button type="button" id="tyTestBtn" class="min-h-[42px] px-4 rounded-xl text-sm font-bold bg-white border border-gray-300 text-gray-800 hover:bg-gray-50 active:scale-95 transition">Bağlantıyı dene</button>
+              </div>
+
+              <details class="mt-5 pt-4 border-t border-gray-200">
+                <summary class="cursor-pointer text-sm font-bold text-gray-800">Son siparişler ve diğer işlemler</summary>
+                <div class="mt-3 text-xs font-bold text-gray-700 mb-2">Son siparişler (<span id="tyListPageLabel">RESTORAN</span>)</div>
+                <div id="tyOrderList" class="space-y-2 max-h-60 overflow-y-auto"><p class="text-xs text-gray-500 text-center py-3">Henüz sipariş okunmadı.</p></div>
+                <div class="flex flex-wrap items-center gap-2 mt-4">
+                  <button type="button" id="duplicatePageBtn" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-gray-100 hover:bg-gray-200 text-gray-800 active:scale-95 transition">Restoranı çoğalt</button>
+                  <button type="button" id="tyClearPrintedBtn" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-gray-100 hover:bg-gray-200 text-gray-800 active:scale-95 transition">Sipariş hafızasını sıfırla</button>
+                </div>
+              </details>
+            </div>
+          </div>
+        </section>
+
+<!-- BÖLÜM ekran-yeni -->
+  <!-- YENİ RESTORAN EKLEME PENCERESİ -->
+  <div id="newPageModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="newPageModalTitle">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-gray-200">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+        <h3 id="newPageModalTitle" class="text-base font-extrabold text-gray-900">Yeni restoran</h3>
+        <button type="button" id="closeNewPageModal" class="w-8 h-8 rounded-lg hover:bg-gray-100 text-gray-500 text-xl font-bold grid place-items-center">×</button>
+      </div>
+      <div class="p-5 space-y-3">
+        <div class="grid grid-cols-12 gap-2.5">
+          <div class="col-span-4">
+            <label for="npIcon" class="block text-xs font-bold text-gray-700 mb-1">Simge</label>
+            <select id="npIcon" class="w-full px-2.5 py-2 text-sm font-bold rounded-xl border border-gray-300 bg-white">
+              <option value="🍽️">🍽️ Restoran</option>
+              <option value="🥙">🥙 Pide</option>
+              <option value="🍕">🍕 Lahmacun</option>
+              <option value="🌯">🌯 Döner</option>
+              <option value="🍔">🍔 Burger</option>
+              <option value="🍖">🍖 Kebap</option>
+              <option value="🍲">🍲 Yemek</option>
+              <option value="🍮">🍮 Tatlı</option>
+              <option value="🏪">🏪 Dükkân</option>
+            </select>
+          </div>
+          <div class="col-span-8">
+            <label for="npBrandName" class="block text-xs font-bold text-gray-700 mb-1">Restoran / Marka Adı *</label>
+            <input id="npBrandName" type="text" maxlength="40" placeholder="Örn: HAYAL PİDE" class="w-full px-3 py-2 text-sm font-extrabold rounded-xl border border-gray-300 focus:border-brand outline-none uppercase">
+          </div>
+        </div>
+        <div>
+          <label for="npSlogan" class="block text-xs font-bold text-gray-700 mb-1">Slogan <span class="font-normal text-gray-400">(isteğe bağlı)</span></label>
+          <input id="npSlogan" type="text" maxlength="55" value="Geleneksel Lezzet, Modern Dokunuş" class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-gray-300 focus:border-brand outline-none">
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="npCouponAmount" class="block text-xs font-bold text-gray-700 mb-1">Kupon Tutarı</label>
+            <input id="npCouponAmount" type="text" maxlength="16" value="200 TL" class="w-full px-3 py-2 text-sm font-extrabold rounded-xl border border-gray-300 focus:border-brand outline-none">
+          </div>
+          <div>
+            <label for="npPlatformText" class="block text-xs font-bold text-gray-700 mb-1">Platform</label>
+            <input id="npPlatformText" type="text" maxlength="30" value="Trendyol'da" class="w-full px-3 py-2 text-sm font-semibold rounded-xl border border-gray-300 focus:border-brand outline-none">
+          </div>
+        </div>
+      </div>
+      <div class="px-5 py-3.5 bg-gray-50 border-t border-gray-100 flex justify-end gap-2">
+        <button type="button" id="cancelNewPageBtn" class="px-4 py-2 rounded-xl text-xs font-bold bg-white border border-gray-300 text-gray-700 hover:bg-gray-100">Vazgeç</button>
+        <button type="button" id="createNewPageBtn" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-brand hover:bg-brand-dark text-white">Ekle</button>
+      </div>
+    </div>
+  </div>
+
+<!-- BÖLÜM kod-ackapa -->
+    /* =========================================================
+       RESTORAN AÇIK / KAPALI DURUMU
+       Trendyol'dan okunur ve buradan değiştirilir. Ekranda her zaman Trendyol'un bildirdiği durum görünür.
+       ========================================================= */
+    const TGO_STORE_BASE = "https://api.tgoapis.com/integrator/store/meal/suppliers";
+    const STORE_REFRESH_MS = 60 * 1000;
+    const storeLists = new Map();        // satıcı no -> { list: [{ id, name, open, hours }], error, at }
+    const storeBusy = new Map();         // "satıcı:şube" -> "open" | "close"
+    let storesLoading = null;
+
+    const supplierOf = pageCfg => String(pageCfg.supplierId || "").trim();
+    const storesUrl = pageCfg => `${TGO_STORE_BASE}/${encodeURIComponent(supplierOf(pageCfg))}/stores`;
+
+    async function fetchStores(pageCfg) {
+      const list = [];
+      for (let page = 0; page < 20; page++) {
+        const data = (await trendyolRequest(pageCfg, `${storesUrl(pageCfg)}?page=${page}&size=50`, "GET", undefined, 10000)).json;
+        const rows = Array.isArray(data?.restaurants) ? data.restaurants : Array.isArray(data?.content) ? data.content : [];
+        const today = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"][new Date().getDay()];
+        for (const r of rows) {
+          const status = String(r?.workingStatus || "").toUpperCase();
+          list.push({
+            id: String(r?.id ?? ""), name: String(r?.name || "").trim(),
+            open: status === "OPEN" ? true : status === "CLOSED" ? false : null,
+            hours: (Array.isArray(r?.workingHours) ? r.workingHours : [])
+              .filter(h => h?.dayOfWeek === today)
+              .map(h => `${String(h.openingTime || "").slice(0, 5)}–${String(h.closingTime || "").slice(0, 5)}`).join(", "),
+            week: Array.isArray(r?.workingHours) ? r.workingHours : [],
+            prep: Number(r?.averageOrderPreparationTimeInMin) || 0, delivery: String(r?.deliveryType || "").toUpperCase(),
+            loc: geo(r?.location?.latitude) !== null && geo(r?.location?.longitude) !== null ? { lat: geo(r.location.latitude), lng: geo(r.location.longitude) } : null
+          });
+        }
+        if (!rows.length || !(page + 1 < Number(data?.totalPages || 0))) break;
+      }
+      return list.filter(s => s.id);
+    }
+
+    // Programda kayıtlı restoranlar (aynı şube iki sayfada kayıtlıysa bir kez)
+    function myStores() {
+      const out = new Map();
+      for (const p of pages.filter(hasApiCreds)) {
+        const known = storeLists.get(supplierOf(p));
+        const storeId = String(p.storeId || "").trim();
+        const mine = (known?.list || []).filter(s => !storeId || s.id === storeId);
+        const single = storeId || mine.length === 1;
+        if (!mine.length) mine.push({ id: storeId, name: "", open: null, hours: "", missing: Boolean(known?.at && !known.error) });
+        for (const s of mine) {
+          const key = `${supplierOf(p)}:${s.id}`;
+          if (!out.has(key)) out.set(key, { ...s, key, page: p, icon: p.icon || "🍽️", name: single ? toTurkishUpper(p.brandName || s.name) : s.name, error: known?.error || "", busy: storeBusy.get(key) || "" });
+        }
+      }
+      return [...out.values()];
+    }
+
+    function refreshStores(maxAge = 0) {
+      if (!window.electronAPI) return Promise.resolve();
+      if (!storesLoading) storesLoading = loadStores(maxAge).finally(() => { storesLoading = null; renderStoreStatus(); checkStoreAlarm(); renderWatchBadge(); runWatch(); });
+      return storesLoading;
+    }
+    async function loadStores(maxAge) {
+      const seen = new Set();
+      for (const p of pages.filter(hasApiCreds)) {
+        const key = supplierOf(p);
+        const known = storeLists.get(key);
+        if (seen.has(key) || (known && Date.now() - known.at < maxAge)) continue;
+        seen.add(key);
+        try {
+          storeLists.set(key, { list: await fetchStores(p), error: "", at: Date.now() });
+        } catch (err) {
+          storeLists.set(key, { list: known?.list || [], error: err.message || "Bağlantı kurulamadı.", at: Date.now() });
+        }
+      }
+    }
+
+    async function setStoreOpen(store, open) {
+      if (storeBusy.has(store.key)) return;
+      storeBusy.set(store.key, open ? "open" : "close");
+      setStoreQuiet(store.key, !open);   // Bilerek kapatılan restoran için uyarı verilmez
+      renderStoreStatus();
+      try {
+        try {
+          await trendyolRequest(store.page, `${storesUrl(store.page)}/${encodeURIComponent(store.id)}/status`, "PUT", { status: open ? "OPEN" : "CLOSED" });
+        } catch (err) {
+          throw [403, 404, 409].includes(err.status) ? new Error(`Trendyol bu restoran için işlemi kabul etmedi (${err.status}). Store ID'yi kontrol edin.`) : err;
+        }
+        // Trendyol'dan yeniden okunur; ekranda istenen değil gerçek durum gösterilir
+        let seen = null;
+        for (const delay of READY_CHECK_MS) {
+          await wait(delay);
+          try { seen = (await fetchStores(store.page)).find(s => s.id === store.id)?.open ?? seen; } catch {}
+          if (seen === open) break;
+        }
+        const known = storeLists.get(supplierOf(store.page));
+        const row = known?.list.find(s => s.id === store.id);
+        if (row && seen !== null) row.open = seen;
+        watch.own.set(store.key, { open, at: Date.now() });
+        if (seen === open) toast(`${store.name} Trendyol'da ${open ? "açıldı" : "kapatıldı"}.`, "ok");
+        else if (seen === null) toast(`${store.name}: istek gönderildi ama durum okunamadı. Trendyol panelinden kontrol edin.`, "warn");
+        else toast(`Trendyol isteği aldı ama ${store.name} hâlâ ${seen ? "açık" : "kapalı"} görünüyor. Trendyol panelinden kontrol edin.`, "warn");
+      } catch (err) {
+        toast(`${store.name} ${open ? "açılamadı" : "kapatılamadı"}: ${err.message}`, "err");
+      } finally {
+        storeBusy.delete(store.key);
+        renderStoreStatus();
+        checkStoreAlarm();
+      }
+    }
+
+    async function changeStores(list, open) {
+      if (!list.length) return;
+      if (!open) {
+        const names = list.map(s => s.name).join(", ");
+        const ok = await openConfirmModal({ title: list.length > 1 ? "Restoranları kapat" : "Restoranı kapat", message: `${names} Trendyol'da kapatılacak, müşteriler sipariş veremeyecek. Yeniden açmak için buradan Aç'a basın.`, okText: "Kapat", danger: true });
+        if (!ok) return;
+      }
+      for (const s of list) await setStoreOpen(s, open);
+    }
+
+    function renderStoreStatus() {
+      const stores = myStores();
+      const btn = document.getElementById("storeQuickBtn");
+      const known = stores.filter(s => s.open !== null);
+      const openCount = known.filter(s => s.open).length;
+      let text = "Okunuyor";
+      let cls = "";
+      if (!window.electronAPI || !stores.length) text = "Bağlı değil";
+      else if (stores.some(s => s.busy)) text = stores.find(s => s.busy).busy === "open" ? "Açılıyor" : "Kapatılıyor";
+      else if (!known.length) text = stores.some(s => s.error || s.missing) ? "Okunamadı" : "Okunuyor";
+      else if (openCount === stores.length) [text, cls] = ["Açık", "is-on"];
+      else if (!openCount && known.length === stores.length) [text, cls] = ["Kapalı", "is-off"];
+      else [text, cls] = [`${openCount} / ${stores.length} açık`, "is-mixed"];
+      btn.className = `qb-store ${cls}`;
+      document.getElementById("storeQuickText").textContent = text;
+
+      const menu = document.getElementById("storeMenu");
+      if (menu.classList.contains("hidden")) return;
+      const act = (attr, label, tone, off) => `<button type="button" ${attr} ${off ? "disabled" : ""} class="h-10 px-4 rounded-lg text-sm font-bold disabled:opacity-60 ${tone}">${label}</button>`;
+      const green = "bg-[#237a5d] hover:bg-[#1d664e] text-white";
+      const red = "bg-white border border-red-300 hover:bg-red-50 text-red-700";
+      const row = s => {
+        const state = s.open === null ? (s.missing ? "Trendyol bu Store ID'yi göstermiyor" : s.error ? "Durum okunamadı" : "Okunuyor") : s.open ? "Açık" : "Kapalı";
+        const color = s.open === null ? "text-[#64748b]" : s.open ? "text-[#237a5d]" : "text-red-700";
+        const busy = Boolean(s.busy);
+        const buttons = !s.id || s.missing ? "" :
+          s.open === false ? act(`data-store-open="${esc(s.key)}"`, busy ? "Açılıyor" : "Aç", green, busy)
+          : s.open ? act(`data-store-close="${esc(s.key)}"`, busy ? "Kapatılıyor" : "Kapat", red, busy)
+          : s.error ? act(`data-store-open="${esc(s.key)}"`, "Aç", green, busy) + act(`data-store-close="${esc(s.key)}"`, "Kapat", red, busy) : "";
+        return `<li class="flex items-center gap-3 py-2.5">
+          <span class="text-xl shrink-0" aria-hidden="true">${esc(s.icon)}</span>
+          <span class="min-w-0 flex-1"><span class="block text-sm font-bold text-[#1f3247] truncate">${esc(s.name || "Restoran")}</span>
+            <span class="block text-xs font-semibold ${color}">${state}${s.hours ? `<span class="font-medium text-[#64748b]"> · Bugün ${esc(s.hours)}</span>` : ""}</span></span>
+          <span class="flex gap-1.5 shrink-0">${buttons}</span></li>`;
+      };
+      const errors = [...new Set(stores.map(s => s.error).filter(Boolean))];
+      const anyBusy = stores.some(s => s.busy);
+      setHtml(menu, !window.electronAPI ? `<p class="text-sm text-[#475569]">Restoran durumu masaüstü uygulamasında değiştirilir.</p>`
+        : !stores.length ? `<p class="text-sm text-[#475569]">API bilgisi girilmiş restoran yok.</p><button type="button" data-go-settings="integrations" class="mt-3 h-10 px-4 rounded-lg text-sm font-bold bg-gray-900 text-white">API bilgisi ekle</button>`
+        : `<ul class="divide-y divide-gray-200">${stores.map(row).join("")}</ul>
+          ${errors.length ? `<p class="mt-2 text-xs font-medium text-red-700">${errors.map(esc).join("<br>")}</p>` : ""}
+          ${known.length > 1 ? `<div class="mt-2 pt-3 border-t border-gray-200 flex gap-2">${act("data-stores-all=\"open\"", "Hepsini aç", green, anyBusy || openCount === known.length)}${act("data-stores-all=\"close\"", "Hepsini kapat", red, anyBusy || !openCount)}</div>` : ""}`);
+    }
+
+    function toggleStoreMenu(show) {
+      const menu = document.getElementById("storeMenu");
+      menu.classList.toggle("hidden", !show);
+      document.getElementById("storeQuickBtn").setAttribute("aria-expanded", String(show));
+      if (!show) return;
+      renderStoreStatus();
+      refreshStores(5000);
+    }
+
+<!-- BÖLÜM kod-uyari -->
+    /* =========================================================
+       RESTORAN KAPANDI UYARISI
+       Çalışma saatinde Trendyol'da kapalı görünen restoran üstte kırmızı şeritle yazar. Ayarlar → Sesler'de açıksa dakikada bir ses çalar.
+       Buradan bilerek kapatılan veya susturulan restoran o gün (06:00'ya kadar) uyarmaz.
+       ========================================================= */
+    const STORE_ALARM_MS = 60 * 1000;
+    const storeAlarm = new Map();        // "satıcı:şube" -> fark edildiği an
+    let quietStores = {};                // "satıcı:şube" -> susturulduğu iş günü
+    let storeRingAt = 0;
+
+    function setStoreQuiet(key, on) {
+      if (on) quietStores[key] = businessDayStart(); else delete quietStores[key];
+      for (const [k, day] of Object.entries(quietStores)) if (day !== businessDayStart()) delete quietStores[k];
+      persistKey("quietStores", quietStores);
+      checkStoreAlarm();
+    }
+
+    const WEEK_DAYS = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
+    // Çalışma saati bilinmiyorsa açık olması beklenir. Açılışta Trendyol'a 3 dakika tanınır.
+    function shouldBeOpen(week, now = new Date()) {
+      if (!Array.isArray(week) || !week.length) return true;
+      const at = t => { const [h, m] = String(t || "").split(":").map(Number); return (h || 0) * 60 + (m || 0); };
+      const minute = now.getHours() * 60 + now.getMinutes();
+      const today = WEEK_DAYS[now.getDay()];
+      const yesterday = WEEK_DAYS[(now.getDay() + 6) % 7];
+      return week.some(h => {
+        const from = at(h?.openingTime);
+        const to = at(h?.closingTime);
+        const overnight = to <= from;   // Gece yarısını geçen saat (17:00–02:00)
+        if (h?.dayOfWeek === today && minute >= from + 3 && (overnight || minute < to)) return true;
+        return overnight && h?.dayOfWeek === yesterday && minute < to;
+      });
+    }
+
+    function checkStoreAlarm() {
+      const day = businessDayStart();
+      const closed = myStores().filter(s => s.open === false && !s.busy && quietStores[s.key] !== day && shouldBeOpen(s.week));
+      const keys = new Set(closed.map(s => s.key));
+      for (const key of [...storeAlarm.keys()]) if (!keys.has(key)) storeAlarm.delete(key);
+      for (const s of closed) if (!storeAlarm.has(s.key)) { storeAlarm.set(s.key, Date.now()); storeRingAt = 0; }
+      const box = document.getElementById("storeAlarm");
+      box.classList.toggle("hidden", !closed.length);
+      setHtml(box, closed.map(s => `
+        <div class="px-4 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <span class="text-[15px] font-bold min-w-0">${esc(s.name || "Restoran")} Trendyol'da kapandı, sipariş almıyor.</span>
+          <span class="flex gap-2"><button type="button" data-alarm-open="${esc(s.key)}" class="bg-white text-[#b42318]">Restoranı aç</button><button type="button" data-alarm-quiet="${esc(s.key)}" class="border border-white/70 text-white">Bugün uyarma</button></span>
+        </div>`).join(""));
+      measureStrips();
+    }
+    // Üstte açılan şeritlerin (restoran kapandı, yeni güncelleme) boyu, tam ekran sayfalardan düşülür
+    function measureStrips() {
+      const root = document.documentElement, head = document.getElementById("ordersHead");
+      const height = ["storeAlarm", "updateBanner"].reduce((sum, id) => { const el = document.getElementById(id); return sum + (el.offsetHeight ? el.offsetHeight + parseFloat(getComputedStyle(el).marginTop) : 0); }, 0);
+      root.style.setProperty("--alarm", `${height}px`);
+      if (MOBIL || !head.offsetWidth) return root.style.setProperty("--head", "56px");
+      fitTop(document.getElementById("ordersTop"));
+      root.style.setProperty("--head", `${head.offsetHeight}px`);
+    }
+    for (const id of ["storeAlarm", "updateBanner", "ordersHead"]) new ResizeObserver(measureStrips).observe(document.getElementById(id));
+
+<!-- BÖLÜM kod-siparisler -->
+    function renderOrdersListInto(elId, orders, pageId) {
+      const orderListEl = document.getElementById(elId);
+      if (!orderListEl) return;
+      if (!Array.isArray(orders) || !orders.length) {
+        setHtml(orderListEl, `<p class="text-xs text-gray-400 text-center py-3">Bugün Trendyol siparişi yok.</p>`);
+        orderListEl._orders = [];
+        return;
+      }
+      setHtml(orderListEl, orders.map((o, i) => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-gray-50 border border-gray-200 text-xs">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="font-extrabold text-gray-900">${esc(o.customerName || "İSİMSİZ")}</span>
+              <span class="text-[11px] font-bold px-1.5 py-0.5 rounded ${o.isGift ? "bg-brand-light text-brand-dark border border-brand-mid" : "bg-gray-200 text-gray-800"}">
+                ${o.isGift ? "İkramlı" : "İkramsız"}
+              </span>
+              ${o.autoNoteReply ? `<span class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">Notlu</span>` : ""}
+              <span class="text-gray-400">#${esc(o.orderNumber)}</span>
+            </div>
+            <div class="text-[11px] text-gray-500 truncate mt-0.5">${esc(o.matchedReason)}</div>
+          </div>
+          <button type="button" data-ty-print="${i}" class="shrink-0 px-2.5 py-1.5 rounded-lg font-bold bg-white border border-gray-300 text-gray-800 hover:bg-gray-100 active:scale-95 transition">Bas</button>
+        </div>
+      `).join(""));
+      orderListEl._orders = orders;
+      orderListEl._pageId = pageId;
+    }
+<!-- BÖLÜM kod -->
+
+    /* ---------- Ayarlar → Entegrasyonlar: liste ve tek restoranın formu ---------- */
+    let integrationOpen = false;         // Form açık mı? Hangi restoran olduğunu activePageId söyler
+    let integrationWaiting = null;       // { id, at }: kaydedildi, ilk başarılı bağlantı bekleniyor; gelince form kapanır
+
+    function openIntegration(pageId) {
+      integrationOpen = true;
+      integrationWaiting = null;
+      selectPage(pageId);
+      renderIntegrations();
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+    function closeIntegration() {
+      integrationOpen = false;
+      integrationWaiting = null;
+      renderIntegrations();
+    }
+    function renderIntegrations() {
+      if (currentView !== "settings" || activeSettingsTab !== "integrations") return;
+      const wait = integrationWaiting;
+      if (wait) {
+        const poller = ensurePoller(wait.id);
+        if (poller.startedAt >= wait.at && poller.lastOk >= poller.startedAt) {   // Eski bilgilerle başlamış bir kontrol sayılmaz
+          const pg = pages.find(p => p.id === wait.id);
+          integrationOpen = false;
+          integrationWaiting = null;
+          toast(`${pg?.brandName || "Restoran"} Trendyol'a bağlandı.`, "ok");
+        } else if (poller.status.state === "error") integrationWaiting = null;   // Hata formda görünür, form açık kalır
+      }
+      document.getElementById("integrationListPane").classList.toggle("hidden", integrationOpen);
+      document.getElementById("integrationForm").classList.toggle("hidden", !integrationOpen);
+      const save = document.getElementById("tySaveBtn");
+      save.disabled = Boolean(integrationWaiting);
+      save.textContent = integrationWaiting ? "Bağlanıyor..." : "Kaydet ve bağlan";
+      if (integrationOpen) return;
+      setHtml(document.getElementById("integrationList"), pages.map(p => {
+        const st = getPageStatus(p.id);
+        const ready = hasApiCreds(p);
+        const [text, cls] = !ready ? ["Bağlı değil", "bg-gray-100 text-gray-700"] : st.state === "error" ? ["Hata", "bg-red-100 text-red-700"] : st.isPolling ? ["Bağlı", "bg-emerald-100 text-emerald-800"] : ["Durduruldu", "bg-amber-100 text-amber-900"];
+        const sub = !ready ? "API bilgileri girilmedi" : st.state === "error" ? st.message : `Trendyol Go${p.storeId ? ` · Şube ${p.storeId}` : ""}`;
+        return `
+          <li class="py-3.5 flex items-center gap-3">
+            <span class="text-2xl shrink-0" aria-hidden="true">${esc(p.icon || "🍽️")}</span>
+            <span class="min-w-0 flex-1"><span class="block text-[15px] font-extrabold text-gray-900 truncate">${esc(toTurkishUpper(p.brandName || "RESTORAN"))}</span><span class="block text-xs text-gray-600">${esc(sub)}</span></span>
+            <span class="text-xs font-extrabold px-2.5 py-1 rounded-md whitespace-nowrap ${cls}">${text}</span>
+            <button type="button" data-integration-edit="${esc(p.id)}" aria-label="${esc(p.brandName)} entegrasyonunu ${ready ? "düzenle" : "bağla"}" class="min-h-[38px] px-4 rounded-xl text-sm font-bold active:scale-95 transition ${ready ? "bg-white border border-gray-300 text-gray-800 hover:bg-gray-50" : "bg-gray-900 hover:bg-black text-white"}">${ready ? "Düzenle" : "Bağla"}</button>
+            <button type="button" data-integration-delete="${esc(p.id)}" title="Sil" aria-label="${esc(p.brandName)} restoranını sil" class="w-[38px] h-[38px] grid place-items-center rounded-xl border border-gray-300 text-red-700 hover:bg-red-50 active:scale-95 transition"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button>
+          </li>`;
+      }).join("") || `<li class="py-8 text-center text-sm text-gray-700">Kayıtlı restoran yok. Eklemek için <b>＋ Yeni</b>'ye basın.</li>`);
+    }
+
+    function applyTrendyolStatusUI(st) {
+      if (!st) return;
+      renderIntegrations();
+      renderPageTabs();
+      renderHomeDashboard();
+      refreshOrderScreens();
+
+      if (st.pageId !== activePageId) return;
+
+      const stateBadge = document.getElementById("tyStateBadge");
+      const statusMsg = document.getElementById("tyStatusMsg");
+      const pollBtn = document.getElementById("tyTogglePollBtn");
+
+      const running = st.state === "running";
+      const err = st.state === "error";
+      stateBadge.textContent = running ? "Dinliyor" : err ? "Hata" : "Kapalı";
+      stateBadge.className = `text-[11px] font-extrabold px-2 py-0.5 rounded-md ${running ? "bg-emerald-100 text-emerald-800" : err ? "bg-red-100 text-red-700" : "bg-gray-100 text-gray-600"}`;
+      statusMsg.textContent = st.message + (st.lastCheck ? ` (${st.lastCheck})` : "");
+      pollBtn.textContent = st.isPolling ? "Durdur" : "Başlat";
+      pollBtn.className = `px-4 py-2 rounded-xl text-xs font-extrabold text-white active:scale-95 transition ${st.isPolling ? "bg-red-600 hover:bg-red-700" : "bg-emerald-600 hover:bg-emerald-700"}`;
+      pollBtn.dataset.polling = st.isPolling ? "1" : "0";
+      if (st.recentOrders) renderOrdersListInto("tyOrderList", st.recentOrders.slice(0, 15), st.pageId);
+    }
+

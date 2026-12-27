@@ -27,7 +27,8 @@ Yeni özellik yazdırırken yapay zekâya yalnızca bu rehberi, düzenletirken b
 5. Kod kendi içinde kalır: başka dosya yüklemez, FeroPos'un iç değişkenlerine dokunmaz, yalnızca `app` kapısını kullanır.
 6. CSS adları özelliğe özel bir ön ekle başlar (`.stok-liste` gibi).
 7. Ekrana yazılan her kullanıcı metni `app.esc()` içinden geçer.
-8. Anahtar ve şifre dosyaya yazılmaz; depo herkese açıktır.
+8. Renkler `var(--card)` (kutu), `var(--ground)` (sayfa), `var(--ink)` (yazı), `var(--soft)` (soluk yazı), `var(--line)` (çizgi), `var(--go)` (yeşil düğme) adlarıyla yazılır; açık ve koyu görünümde kendiliğinden doğru olur.
+9. Anahtar ve şifre dosyaya yazılmaz; depo herkese açıktır.
 
 ## Örnek
 
@@ -38,7 +39,7 @@ Fero.feature({
   version: "1.0.0",
   about: "Kısa not tutar",
   color: "yesil",
-  css: `.dn { max-width: 720px; margin: 0 auto; padding: 24px; } .dn textarea { width: 100%; min-height: 160px; padding: 14px; border: 1px solid #cbd5e1; border-radius: 14px; font-size: 16px; }`,
+  css: `.dn { max-width: 720px; margin: 0 auto; padding: 24px; } .dn textarea { width: 100%; min-height: 160px; padding: 14px; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 14px; font-size: 16px; }`,
   page(root, app) {
     root.className = "dn";
     root.innerHTML = `<h1 style="font-size:20px;font-weight:800;margin-bottom:12px">Deneme</h1><textarea aria-label="Not" placeholder="Notunuz">${app.esc(app.store.get("not", ""))}</textarea>`;

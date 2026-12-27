@@ -41,11 +41,12 @@ Program tek dev dosya olarak düzenlenmez. Her özellik `parcalar` klasöründe 
 |---|---|
 | `cekirdek-iskelet.html` | Bütün parçaların programdaki yeri. Yeni bölüm eklenirse buraya da yazılır. |
 | `cekirdek-temel.html` | Ortak ayarlar ve durum, sayfalar arası geçiş, üst çubuk, onay penceresi, kısa bildirimler. |
+| `cekirdek-gorunum.html` | Programın görünümü: açık ve koyu renkler, iPhone tarzı düğmeler, anahtarlar, pencereler ve hareketler. Renk değiştirmek için yalnızca bu dosya yeter. |
 | `cekirdek-ortak.html` | Birden çok özelliğin kullandığı araçlar: karekod, harita, hesaplar, yapay zekâ ve bulut bağlantısı. |
 | `cekirdek-veri.html` | Trendyol'dan okunan geçmiş, hakediş, ödeme ve yorum kayıtları. Ekranı yoktur. |
 | `cekirdek-anasayfa.html` | Ana sayfadaki kutular ve bugünün özeti. |
 | `cekirdek-siparis-motoru.html` | Trendyol bağlantısı, siparişlerin okunması, otomatik onay, otomatik fiş, iptal, sipariş numarası. |
-| `cekirdek-siparis-ekrani.html` | Online Sipariş ekranı: sütunlar, kartlar, hızlı ayarlar, koyu renk, iptal ve müşteriyi arama pencereleri. |
+| `cekirdek-siparis-ekrani.html` | Online Sipariş ekranı: sütunlar, kartlar, hızlı ayarlar, iptal ve müşteriyi arama pencereleri. |
 | `cekirdek-siparis-detay.html` | Tek siparişin detayı ve müşterinin geçmişi. |
 | `cekirdek-restoranlar.html` | Restoran bağlama, aç ve kapat, restoran kapandı uyarısı. |
 | `cekirdek-fis.html` | Sipariş ve mutfak fişinin tasarımı, fiş ayarları, fiş önizleme. |
@@ -76,7 +77,8 @@ Bu rehberi ve yalnızca ilgili dosyayı verin. Kurallar:
 5. Başka dosyalarda kullanılan işlevin adı veya kutunun `id` değeri değişecekse onu kullanan dosyalar da birlikte yüklenir.
 6. `ferojet-` dosyaları (`parca-ferojet.html` hariç) ayrı bir sayfadır. FeroPos'a yalnızca `cekirdek-ferojet-temel.html` içindeki köprüden bağlanır. Değişince kuryelerin açtığı `ferojet.html` de yenilenir.
 7. Kayıt adları (`persistKey`, `lsSet`, Firebase yolları) değiştirilmez; ayarlar onlara bağlıdır.
-8. Sürüm yazılmaz, `%%SURUM%%` ve `%%YEDEK%%` olduğu gibi kalır.
-9. Teslimde dosyanın tamamı aynı adla verilir.
+8. Renk kodla yazılmaz; `var(--card)`, `var(--ink)`, `var(--soft)`, `var(--go)` gibi adlar kullanılır, yoksa koyu görünümde bozulur. Adların listesi `cekirdek-gorunum.html` başındadır.
+9. Sürüm yazılmaz, `%%SURUM%%` ve `%%YEDEK%%` olduğu gibi kalır.
+10. Teslimde dosyanın tamamı aynı adla verilir.
 
 `birlestir.js` birleştiren ve denetleyen dosyadır, `parcalar/kayit.json` onun kaydıdır; ikisine dokunulmaz.

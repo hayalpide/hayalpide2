@@ -1,0 +1,252 @@
+<!-- PARÇA iskelet: Bütün parçaların programdaki yeri. Yeni bölüm eklenirse buraya da yazılır. [en az 1.31.0] -->
+<!-- BÖLÜM sayfa -->
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#f2f2f7">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="FeroPos">
+  <title>FeroPos</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23e8590c'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='56' fill='white'%3EF%3C/text%3E%3C/svg%3E">
+  <script>
+    // Program, 8 saniyede açılmayan sürümü bozuk sayıp eskisine döner. Yalnızca internet yavaşsa bekletilir.
+    try { if (/dark/.test(localStorage.getItem("feroposRenk") || localStorage.getItem("feropos_uiTheme"))) document.documentElement.classList.add("dk"); } catch {}   // Koyu renkte açılırken beyaz parlamasın
+    if (window.electronAPI) setTimeout(() => { if (document.readyState === "loading") window.electronAPI.signalReady?.(); }, 6000);
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
+          colors: {
+            brand: {
+              DEFAULT: '#e8590c',
+              dark: '#c2410c',
+              light: '#fff4ec',
+              mid: '#ffd9c2'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+%%temel/stil%%
+%%anasayfa/stil%%
+%%siparis-ekrani/stil%%
+%%ayarlar/stil%%
+%%siparis-ekrani/stil-2%%
+%%ortak/stil-rapor%%
+%%ortak/stil-takip%%
+%%google-hesabi/stil%%
+%%ortak/stil-takip-2%%
+%%hakedis/stil%%
+%%ortak/stil-tutar%%
+%%hakedis/stil-2%%
+%%ortak/stil-yorum%%
+%%yorumlar/stil%%
+%%ortak/stil-takip-3%%
+%%ortak/stil-sekme%%
+%%restoranlar/stil%%
+%%ortak/stil-telefon%%
+%%gorunum/renk%%
+%%siparis-ekrani/stil-3%%
+%%siparis-detay/stil%%
+%%temel/stil-2%%
+%%yapay-zeka/stil%%
+%%ozellikler/stil%%
+%%sesler/stil%%
+%%gorunum/stil%%
+%%ortak/stil-telefon-2%%
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">%%YEDEK%%
+
+%%temel/ekran%%
+%%siparis-ekrani/ekran%%
+%%restoranlar/ekran-uyari%%
+%%guncelleme/ekran-serit%%
+%%anasayfa/ekran%%
+%%kupon/ekran%%
+%%siparis-ekrani/ekran-2%%
+%%gecmis/ekran%%
+%%raporlar/ekran%%
+%%trendyol-takibi/ekran%%
+  </div>
+
+%%siparis-detay/ekran%%
+%%ferojet/ekran%%
+%%ferofinans/ekran%%
+%%kupon/ekran-basilan%%
+%%ayarlar/ekran%%
+%%fis/ekran%%
+%%ayarlar/ekran-arayuz%%
+%%kupon/ekran-ikram%%
+%%yazdirma/ekran%%
+%%restoranlar/ekran%%
+%%yazarkasa/ekran%%
+%%telefon/ekran-ayar%%
+%%sesler/ekran%%
+%%google-hesabi/ekran%%
+%%guncelleme/ekran%%
+%%ayarlar/ekran-son%%
+%%restoranlar/ekran-yeni%%
+%%fis/ekran-onizleme%%
+%%siparis-ekrani/ekran-iptal%%
+%%yapay-zeka/ekran%%
+%%yorumlar/ekran%%
+%%google-hesabi/ekran-giris%%
+%%siparis-ekrani/ekran-ara%%
+%%ferojet/ekran-kurye%%
+%%temel/ekran-onay%%
+%%telefon/ekran%%
+%%temel/ekran-son%%
+  <!-- FEROJET PROGRAMI: aşağıdaki gömülü sayfa, FeroJet ekranında çalışır -->
+  <script type="text/plain" id="mobileWorkerSource">
+%%telefon/araci%%
+</script>
+
+  <script type="text/plain" id="financeAppSource">%%!ferofinans/sayfa%%</script>
+
+  <script type="text/plain" id="courierAppSource">%%!ferojet-gorunum/sayfa%%</script>
+
+  <script>
+    const UI_VERSION = "%%SURUM%%";
+
+%%ortak/kod-cihaz%%
+%%telefon/kod%%
+%%ortak/kod-sayfa%%
+%%ortak/kod-karekod%%
+%%telefon/kod-aktarma%%
+%%ortak/kod-sayfa-ac%%
+%%telefon/kod-menu%%
+%%ortak/kod-kopyala%%
+%%telefon/kod-ayar%%
+%%temel/kod-araclar%%
+%%temel/kod%%
+%%siparis-motoru/kod%%
+%%siparis-motoru/kod-iptal%%
+%%restoranlar/kod-ackapa%%
+%%siparis-motoru/kod-arsiv%%
+%%yazarkasa/kod%%
+%%siparis-motoru/kod-onay%%
+%%kupon/kod-otomatik%%
+%%siparis-motoru/kod-kabul%%
+%%sesler/kod%%
+%%ortak/kod-siparis-adi%%
+%%sesler/kod-olaylar%%
+%%ortak/kod-hazirlama%%
+%%sesler/kod-ayar%%
+%%restoranlar/kod-uyari%%
+%%siparis-motoru/kod-takip%%
+%%fis/kod%%
+%%yazdirma/kod%%
+%%anasayfa/kod%%
+%%siparis-ekrani/kod%%
+%%ferojet/kod%%
+%%ferofinans/kod%%
+%%ferojet/kod-siparis%%
+%%siparis-ekrani/kod-ara%%
+%%ferojet/kod-kurye%%
+%%siparis-ekrani/kod-kart%%
+%%siparis-detay/kod%%
+%%gorunum/kod%%
+%%ayarlar/kod%%
+%%veri/kod-gecmis%%
+%%gecmis/kod%%
+%%veri/kod-gecmis-gun%%
+%%gecmis/kod-yukle%%
+%%veri/kod-gecmis-oku%%
+%%raporlar/kod%%
+%%ortak/kod-hesap%%
+%%raporlar/kod-parcalar%%
+%%ortak/kod-yazim%%
+%%raporlar/kod-sayfalar%%
+%%ortak/kod-urunler%%
+%%raporlar/kod-sayfalar-2%%
+%%ortak/kod-harita%%
+%%raporlar/kod-harita%%
+%%ortak/kod-harita-2%%
+%%raporlar/kod-harita-2%%
+%%ortak/kod-harita-3%%
+%%raporlar/kod-harita-3%%
+%%ortak/kod-harita-4%%
+%%raporlar/kod-cizim%%
+%%veri/kod-takip%%
+%%trendyol-takibi/kod%%
+%%veri/kod-yorum-adresi%%
+%%trendyol-takibi/kod-iade%%
+%%veri/kod-takip-acik%%
+%%trendyol-takibi/kod-okuma%%
+%%veri/kod-takip-gun%%
+%%trendyol-takibi/kod-secim%%
+%%veri/kod-takip-restoran%%
+%%trendyol-takibi/kod-yukle%%
+%%veri/kod-takip-aralik%%
+%%trendyol-takibi/kod-iade-yukle%%
+%%veri/kod-yorumlar%%
+%%trendyol-takibi/kod-uyarilar%%
+%%veri/kod-takip-yazim%%
+%%trendyol-takibi/kod-parcalar%%
+%%veri/kod-takip-sure%%
+%%trendyol-takibi/kod-sayfalar%%
+%%veri/kod-takip-okunuyor%%
+%%trendyol-takibi/kod-sayfalar-2%%
+%%yorumlar/kod%%
+%%ortak/kod-puan-rengi%%
+%%yorumlar/kod-oneri%%
+%%ortak/kod-yapay-zeka%%
+%%yorumlar/kod-cevap%%
+%%veri/kod-hakedis%%
+%%hakedis/kod%%
+%%veri/kod-hakedis-yazim%%
+%%hakedis/kod-gorunum%%
+%%veri/kod-hakedis-hata%%
+%%hakedis/kod-detay%%
+%%veri/kod-hakedis-restoran%%
+%%hakedis/kod-sayfa%%
+%%veri/kod-odemeler%%
+%%odemeler/kod%%
+%%yapay-zeka/kod%%
+%%ortak/kod-restoran-oku%%
+%%yapay-zeka/kod-araclar%%
+%%ortak/kod-yapay-zeka-metin%%
+%%yapay-zeka/kod-konusma%%
+%%ozellikler/kod%%
+%%gecmis/kod-cizim%%
+%%kupon/kod-basilan%%
+%%ayarlar/kod-sekmeler%%
+%%temel/kod-restoran%%
+%%kupon/kod%%
+%%temel/kod-restoran-2%%
+%%kupon/kod-not%%
+%%fis/kod-onizleme%%
+%%kupon/kod-isim%%
+%%yazdirma/kod-ayar%%
+%%kupon/kod-gecmis%%
+%%restoranlar/kod-siparisler%%
+%%restoranlar/kod%%
+%%guncelleme/kod%%
+%%dugmeler/kod%%
+%%google-hesabi/kod%%
+%%ortak/kod-bulut%%
+%%google-hesabi/kod-durum%%
+%%ortak/kod-bulut-istek%%
+%%google-hesabi/kod-kimlik%%
+%%ortak/kod-bulut-belge%%
+%%google-hesabi/kod-yedek%%
+%%ortak/kod-bulut-onalti%%
+%%google-hesabi/kod-giris%%
+%%ortak/kod-bulut-uygulama%%
+%%google-hesabi/kod-hesap%%
+%%baslatma/kod%%
+  </script>
+</body>
+</html>
