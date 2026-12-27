@@ -1,12 +1,13 @@
 /* FeroPos özelliği: TELEFON ASİSTANI
    Dükkânın telefonunu açar, müşteriyle konuşur, siparişi alır ve onayınıza düşürür. Onaylayınca FeroJet'e yazılır, fişi çıkar.
 
-   Eklemek: bu dosyayı GitHub'da index.html'in yanına yükleyin. Kaldırmak: depodan silin. FeroPos 1.31.1 veya yenisi gerekir.
+   Eklemek: bu dosyayı GitHub'da index.html'in yanına yükleyin. Kaldırmak: depodan silin. FeroPos 1.31.2 veya yenisi gerekir.
 
    Dosyanın sırası: 1) Eğitim  2) Sipariş akışı  3) Ses ve görüşme  4) Telefon hattı  5) Ekran
    - Konuşma kuralları: rules(). Sorduğu cümleler: SAY. Ne zaman neyi soracağı: nextStep().
    - Sıradaki cümleyi yapay zekâ değil program verir ("soyle"); fiyatı, toplamı ve eksik bilgiyi de program hesaplar.
    - Ses, kullanıcının kendi Google anahtarıyla bu cihazdan doğrudan Google'a gider. Kayıtlı müşterinin adı ve adresi Google'a gönderilmez.
+   - Eğitim, FeroJet hesabı üzerinden bütün cihazlarda aynıdır: telefonda öğretilen bilgisayara da geçer (onShared).
    - Asistan yapay zekâ olduğunu kendiliğinden söylemez; ciddi olarak sorulursa inkâr etmez. */
 
 /* =========================================================
@@ -14,7 +15,7 @@
    ========================================================= */
 const DAYS = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"];
 const VOICES = [["Kore", "Kore, net kadın sesi"], ["Aoede", "Aoede, yumuşak kadın sesi"], ["Leda", "Leda, genç kadın sesi"], ["Puck", "Puck, canlı erkek sesi"], ["Charon", "Charon, sakin erkek sesi"], ["Orus", "Orus, tok erkek sesi"]];
-const BLANK = { name: "", address: "", open: "10:00", close: "23:00", off: [], pays: ["Nakit", "Kredi Kartı"], area: "", min: 0, time: "", info: "", greet: "", say: {}, lessons: [], voice: "Kore", pickup: true, cash: true, notice: true, auto: false };
+const BLANK = { name: "", address: "", open: "10:00", close: "23:00", off: [], pays: ["Nakit", "Kredi Kartı"], area: "", min: 0, time: "", info: "", greet: "", say: {}, lessons: [], voice: "Kore", pickup: true, cash: true, notice: true, auto: false, at: 0 };
 const isCard = p => /kart/i.test(p), isCash = p => p === "Nakit";
 // Sorduğu cümleler: [kayıt adı, ekrandaki adı, hazır cümle]. Kullanıcı Eğitim sayfasında değiştirebilir
 const SAY = [
@@ -38,9 +39,40 @@ function readConf(v) {
     pays: Array.isArray(c.pays) && c.pays.length ? c.pays.map(String).slice(0, 20) : [...BLANK.pays], area: text(c.area, 1000), min: Math.max(0, Number(c.min) || 0), time: text(c.time, 40), info: text(c.info, 6000),
     greet: text(c.greet, 200), say: Object.fromEntries(SAY.map(([k]) => [k, text(c.say?.[k], 160)]).filter(([, v]) => v)),
     lessons: (Array.isArray(c.lessons) ? c.lessons : []).filter(l => l?.a).slice(0, 80).map(l => ({ q: text(l.q, 300), a: text(l.a, 500) })),
-    voice: VOICES.some(([id]) => id === c.voice) ? c.voice : "Kore", pickup: yes(c.pickup, true), cash: yes(c.cash, true), notice: yes(c.notice, true), auto: yes(c.auto, false)
+    voice: VOICES.some(([id]) => id === c.voice) ? c.voice : "Kore", pickup: yes(c.pickup, true), cash: yes(c.cash, true), notice: yes(c.notice, true), auto: yes(c.auto, false), at: Number(c.at) || 0   // at: son değişiklik
   };
 }
+/* ---------- Telefon ve bilgisayar aynı eğitimi kullanır ---------- */
+let shared = null;
+const plain = c => JSON.stringify({ ...c, at: 0 });
+// Bir cihaz ilk kez bağlanınca iki tarafta yazılanlar birleşir, hiçbiri kaybolmaz. Sonrasında son değişiklik geçerlidir
+function mergeConf(theirs, mine) {
+  const out = structuredClone(theirs), same = (a, b) => fold(a.q) === fold(b.q) && (a.q || fold(a.a) === fold(b.a));
+  for (const k of ["name", "address", "area", "time", "greet", "min"]) out[k] ||= mine[k];
+  const has = new Set(theirs.info.split("\n").map(fold));
+  out.info = text([theirs.info, ...mine.info.split("\n").filter(l => l.trim() && !has.has(fold(l)))].filter(Boolean).join("\n"), 6000);
+  out.say = { ...mine.say, ...theirs.say };
+  out.lessons = [...theirs.lessons, ...mine.lessons.filter(l => !theirs.lessons.some(x => same(x, l)))].slice(0, 80);
+  return out;
+}
+function keepConf(next) { conf = next; app.store.set("ayar", conf); }
+function pushConf() { if (shared?.ready()) shared.set({ at: conf.at, ayar: JSON.stringify(conf) }).catch(err => console.warn("Eğitim paylaşılamadı:", err)); }
+function onShared(value) {
+  let theirs = null;
+  try { if (value?.ayar) theirs = readConf({ ...JSON.parse(value.ayar), at: Number(value.at) || 1 }); } catch (err) { console.warn("Ortak eğitim okunamadı:", err); }
+  const first = !app.store.get("ortak", false), used = app.store.get("ayar") !== null;
+  if (!theirs) { if (used) { if (!conf.at) keepConf({ ...conf, at: Date.now() }); pushConf(); app.store.set("ortak", true); } return; }
+  if (first) {
+    const all = used ? mergeConf(theirs, conf) : theirs, changed = plain(all) !== plain(theirs);
+    keepConf({ ...all, at: changed ? Math.max(Date.now(), theirs.at + 1) : theirs.at });
+    app.store.set("ortak", true);
+    if (changed) pushConf();
+  } else if (theirs.at > conf.at) keepConf(theirs);
+  else { if (theirs.at < conf.at) pushConf(); return; }
+  st.stale = true;
+  render();
+}
+
 // Boş alanlar FeroJet'teki dükkân bilgisiyle dolar; kullanıcının yazdığına dokunulmaz
 function fillConf() {
   const shop = app.jet?.shop() || {};
@@ -329,6 +361,15 @@ function runTools(call, list) {
    3) SES VE GÖRÜŞME
    ========================================================= */
 const st = { tab: "talk", call: null, calls: [], orders: [], devices: [], line: null, lineSet: { on: false, mic: "", out: "" }, lineError: "", fix: null, notice: "", saved: "", openCall: "", menuOpen: false, ringAt: 0, loaded: false, alive: false };
+// Telefonda görüşme boyunca ekran kapanmaz, ses hoparlörden gelir
+let awake = null;
+async function holdPhone(on) {
+  if (!app.phone) return;
+  try { if (navigator.audioSession) navigator.audioSession.type = on ? "play-and-record" : "auto"; } catch {}
+  try {
+    if (on) awake ||= await navigator.wakeLock?.request("screen"); else { const lock = awake; awake = null; await lock?.release(); }
+  } catch {}
+}
 const save = () => { app.files.set("kayit", structuredClone({ calls: st.calls, orders: st.orders.slice(0, 100) })).catch(err => console.warn("Telefon asistanı kaydı:", err)); };
 const bytesOf = b64 => { const s = atob(b64), out = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i); return out; };
 function base64(bytes) { let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(s); }
@@ -473,6 +514,7 @@ async function startCall(onLine = false) {
   fillConf();
   const now = Date.now(), call = st.call = { id: `c${now}`, at: now, line: onLine, state: "opening", cart: [], draft: newDraft(), lines: [], level: 0, heardAt: 0, busyAt: now, nudged: 0 };
   render();
+  if (!onLine) holdPhone(true);
   call.ctx = onLine ? st.line.ctx : new (window.AudioContext || window.webkitAudioContext)();
   call.ctx.resume?.();
   call.player = player(onLine ? st.line.out : call.ctx);
@@ -481,6 +523,7 @@ async function startCall(onLine = false) {
     const tap = await tapInput(call.ctx, { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, (data, peak) => hear(call, data, peak));
     if (call.ended) return tap.close();
     call.tap = tap;
+    call.ctx.resume?.();   // iPhone mikrofon açılınca sesi duraklatabilir
     tap.onlost = () => { call.tap = null; st.notice = "Mikrofon bağlantısı kesildi. Yazarak sürdürebilirsiniz."; render(); };
   } catch (err) {   // Mikrofon yoksa yazarak denenir
     st.notice = err.name === "NotAllowedError" ? `Mikrofona izin verilmedi. ${app.phone ? "Telefonun ayarlarından bu sayfaya mikrofon izni verin." : "Windows'ta Ayarlar, Gizlilik ve güvenlik, Mikrofon bölümünden masaüstü uygulamalarına izin verin."} Şimdilik yazarak deneyebilirsiniz.` : "Bu cihazda mikrofon bulunamadı. Yazarak deneyebilirsiniz.";
@@ -534,7 +577,7 @@ function endCall(call = st.call, error = "") {
   const ws = call.ws;
   call.ws = null;
   try { ws?.close(); } catch {}
-  if (!call.line) call.ctx?.close?.().catch(() => {});
+  if (!call.line) { call.ctx?.close?.().catch(() => {}); holdPhone(false); }
   const order = st.orders.find(o => o.id === call.orderId), lines = call.lines.map(l => ({ who: l.who, text: l.text.trim() })).filter(l => l.text);
   call.error = error;
   if (lines.length || call.line) {
@@ -664,7 +707,7 @@ const CSS = `
 .ta-card { min-width: 0; padding: 20px 22px; border-radius: 26px; background: var(--card); color: var(--ink); font-size: 15px; line-height: 1.5; } .ta-card h2 { font-size: 18px; font-weight: 700; letter-spacing: -.018em; line-height: 1.3; } .ta-soft { font-size: 14px; color: var(--soft); }
 .ta-btn { min-height: 42px; padding: 0 18px; border-radius: 99px; font-size: 15px; font-weight: 600; white-space: nowrap; background: var(--quiet); color: var(--ink); } .ta-btn:hover { background: var(--quiet2); } .ta-btn:disabled { opacity: .55; } .ta-btn.is-go { background: var(--go); color: #fff; } .ta-btn.is-go:hover { background: var(--go); filter: brightness(.93); } .ta-btn.is-bad { background: var(--bad); color: var(--badt); }
 .ta-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px !important; }
-.ta-head { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; } .ta-head > div { flex: 1 1 200px; min-width: 0; } .ta-orb { --v: 0; flex: none; display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: var(--quiet); color: var(--ink); } .ta-orb svg { width: 26px; height: 26px; } .ta-orb.is-live { background: var(--go); color: #fff; box-shadow: 0 0 0 calc(3px + var(--v) * 14px) color-mix(in srgb, var(--go) 24%, transparent); transition: box-shadow .1s linear; }
+.ta-head { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; } .ta-head > div { flex: 1 1 150px; min-width: 0; } .ta-orb { --v: 0; flex: none; display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: var(--quiet); color: var(--ink); } .ta-orb svg { width: 26px; height: 26px; } .ta-orb.is-live { background: var(--go); color: #fff; box-shadow: 0 0 0 calc(3px + var(--v) * 14px) color-mix(in srgb, var(--go) 24%, transparent); transition: box-shadow .1s linear; }
 .ta-lines { display: flex; flex-direction: column; gap: 9px; margin-top: 16px !important; max-height: min(52vh, 520px); overflow-y: auto; } .ta-lines:empty { display: none; } .ta-lines > li { max-width: 86%; font-size: 16px; line-height: 1.4; } .ta-say { display: inline-block; padding: 9px 15px; border-radius: 20px; overflow-wrap: anywhere; text-align: left; } .ta-ai { align-self: flex-start; } .ta-ai .ta-say { background: var(--inset); color: var(--ink); border-bottom-left-radius: 6px; } .ta-me { align-self: flex-end; text-align: right; } .ta-me .ta-say { background: var(--good); color: var(--goodt); border-bottom-right-radius: 6px; }
 .ta-fix { display: block; min-height: 32px; margin-left: 8px; padding: 0 7px; font-size: 14px; font-weight: 500; color: var(--readyt); } .ta-fixbox { display: grid; gap: 10px; margin-top: 8px; padding: 14px; border-radius: 18px; background: var(--inset); }
 .ta-type { display: flex; gap: 8px; margin-top: 14px; }
@@ -728,7 +771,7 @@ function talkHtml() {
       ${need}${st.notice || c?.error ? `<p role="alert" class="ta-warn">${esc(st.notice || c.error)}</p>` : ""}
       <ol id="taLines" class="ta-lines">${c?.lines.length ? linesHtml(c.id, c.lines) : ""}</ol>
       ${live && !c.line ? `<form data-ta-form="type" class="ta-type"><input id="taType" name="t" maxlength="300" autocomplete="off" aria-label="Müşterinin sözü" placeholder="Yazarak da sipariş verebilirsiniz"><button type="submit" class="ta-btn">Söyle</button></form>` : ""}
-      ${!c?.lines.length && !need && !live ? `<ul class="ta-tips"><li>“İki kıymalı, bir ayran” diye başlayın; adres, telefon ve ödemeyi soracak.</li><li>Yanlış bir şey derse sözünün altındaki <b>Düzelt</b>'e basıp doğrusunu yazın.</li>${missing.length ? `<li>Eğitim sayfasında ${missing.join(", ")} henüz yazılmamış.</li>` : ""}</ul>` : ""}
+      ${!c?.lines.length && !need && !live ? `<ul class="ta-tips"><li>“İki kıymalı, bir ayran” diye başlayın; adres, telefon ve ödemeyi soracak.</li><li>Yanlış bir şey derse sözünün altındaki <b>Düzelt</b>'e basıp doğrusunu yazın.</li>${app.phone ? "<li>Kendi sesini duyup karışırsa kulaklık takın.</li>" : ""}${missing.length ? `<li>Eğitim sayfasında ${missing.join(", ")} henüz yazılmamış.</li>` : ""}</ul>` : ""}
     </section>
     <div class="ta-stack">
       ${card("Bu görüşmenin siparişi", order ? orderHtml(order) : c?.cart.length ? cartHtml(c.cart, cartTotal(c.cart)) : `<p class="ta-soft">Konuştukça burada dolar.</p>`)}
@@ -742,7 +785,7 @@ function teachHtml() {
   const area = (key, rows, ph, max) => `<textarea data-ta-set="${key}" rows="${rows}" maxlength="${max}" placeholder="${esc(ph)}">${esc(c[key])}</textarea>`;
   const chip = (attr, on, label) => `<button type="button" ${attr} aria-pressed="${on}" class="ta-chip ${on ? "is-on" : ""}">${esc(label)}</button>`;
   const sw = (key, title, sub) => `<button type="button" role="switch" aria-checked="${c[key]}" data-ta-sw="${key}" class="ta-sw ${c[key] ? "is-on" : ""}"><span><b>${title}</b><small>${sub}</small></span><span class="qb-knob fm-knob"></span></button>`;
-  return `<div class="ta-cols is-half">
+  return `<p class="ta-soft" style="margin:-4px 0 12px">${shared?.ready() ? "Telefonda ve bilgisayarda aynıdır, birinde yazdığınız diğerine geçer." : "Diğer cihazınıza geçmesi için iki cihazda da FeroJet'e giriş yapın."}</p><div class="ta-cols is-half">
     <div class="ta-stack">
       ${card("Teslimat ve ödeme", `
         ${field("Nerelere gönderiyorsunuz?", area("area", 3, "Siyavuşpaşa, Bahçelievler, Şirinevler. Yenibosna için en az 500 TL.", 1000), "Mahalleleri yazın. Başka yer söylenirse gönderemeyeceğini söyler.")}
@@ -809,6 +852,7 @@ function render() {
   setHtml(root.querySelector("#taTabs"), tabs.map(([id, t]) => `<button type="button" role="tab" aria-selected="${st.tab === id}" data-ta-tab="${id}" class="ta-tab ${st.tab === id ? "is-on" : ""}">${t}</button>`).join(""));
   if (body.contains(document.activeElement) && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && body.dataset.tab === st.tab) { if (st.tab === "talk") drawTalk(); return; }   // Yazılan silinmesin
   body.dataset.tab = st.tab;
+  st.stale = false;
   setHtml(body, { talk: talkHtml, teach: teachHtml, calls: callsHtml, line: lineHtml }[st.tab]());
   const list = root.querySelector("#taLines");
   if (list) list.scrollTop = list.scrollHeight;
@@ -835,9 +879,9 @@ function drawAlert() {
 /* ---------- Düğmeler ---------- */
 let saveTimer = null;
 function setConf(patch, now = false) {
-  conf = { ...conf, ...patch };
+  conf = { ...conf, ...patch, at: Math.max(Date.now(), conf.at + 1) };
   clearTimeout(saveTimer);
-  const run = () => { app.store.set("ayar", conf); const el = root?.querySelector("#taSaved"); if (el) { el.textContent = "Kaydedildi"; setTimeout(() => { el.textContent = ""; }, 2500); } };
+  const run = () => { app.store.set("ayar", conf); pushConf(); const el = root?.querySelector("#taSaved"); if (el) { el.textContent = "Kaydedildi"; setTimeout(() => { el.textContent = ""; }, 2500); } };
   if (now) return run();
   saveTimer = setTimeout(run, 500);
 }
@@ -908,7 +952,7 @@ function onChange(e) {
 Fero.feature({
   id: "telefon-asistani",
   name: "Telefon Asistanı",
-  version: "2.0.0",
+  version: "2.1.0",
   about: "Telefonla sipariş alır",
   icon: ICON,
   color: "yesil",
@@ -917,6 +961,7 @@ Fero.feature({
     app = door;
     st.alive = true;
     conf = readConf(app.store.get("ayar"));
+    shared = app.jet?.share?.("egitim", onShared) || null;
     alertBox = document.createElement("div");
     alertBox.id = "taAlert";
     alertBox.className = "ta hidden fixed inset-0 z-50 flex items-center justify-center p-3";
@@ -927,9 +972,10 @@ Fero.feature({
     app.on(alertBox, "click", onClick);
     app.every(1000, ring);
     app.every(2000, () => {   // FeroJet'in menüsü veya Google anahtarı sonradan gelir
-      const feed = `${app.jet?.state()}|${products().length}|${app.ai.ready()}`;
+      const feed = `${app.jet?.state()}|${products().length}|${app.ai.ready()}|${shared?.ready()}`;
       if (feed !== lastFeed) { lastFeed = feed; fillConf(); render(); }
     });
+    app.on(document, "visibilitychange", () => { if (document.visibilityState === "visible" && st.call && !st.call.ended) { st.call.ctx?.resume?.(); if (!st.call.line) { awake = null; holdPhone(true); } } });
     if (navigator.mediaDevices?.addEventListener) app.on(navigator.mediaDevices, "devicechange", () => { if (st.lineSet.on && !st.line) startLine(); else if (shown() && st.tab === "line") readDevices().then(render); });
     const old = await app.files.get("kayit").catch(() => null), now = Date.now(), fresh = list => (Array.isArray(list) ? list : []).filter(x => now - x.at < 30 * 24 * 60 * 60 * 1000);
     st.calls = [...st.calls, ...fresh(old?.calls)].slice(0, 60);
@@ -955,6 +1001,7 @@ Fero.feature({
     door.on(el, "submit", onSubmit);
     door.on(el, "input", onInput);
     door.on(el, "change", onChange);
+    door.on(el, "focusout", () => { if (st.stale) setTimeout(render, 60); });   // Yazarken diğer cihazdan gelen değişiklik
     door.on(el, "toggle", e => { if ("taDetails" in e.target.dataset) st.sayOpen = e.target.open; }, true);
   },
   show() { fillConf(); render(); if (st.tab === "line") readDevices().then(render); }

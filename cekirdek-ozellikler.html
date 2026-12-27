@@ -1,0 +1,405 @@
+<!-- PARÇA ozellikler: GitHub'dan kendiliğinden gelen ozellik- dosyaları. -->
+<!-- BÖLÜM stil -->
+    /* Özellikler */
+    .hm-svg svg { width: 24px; height: 24px; } .hm-tag { padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 800; white-space: nowrap; }
+    @media (min-width: 560px) and (max-width: 859px) { .hm-3.is-four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 860px) {
+      .hm-3.is-four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .hm-main.is-three { grid-template-rows: repeat(3, minmax(0, 1fr)); } .hm-main.is-three .hm-tile { position: relative; flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; min-height: 0; padding: 8px 14px; } .hm-main.is-three .hm-tile > span:first-child { width: auto; flex: none; } .hm-main.is-three .hm-tile > span:first-child > :last-child:not(.hm-ico) { position: absolute; top: 8px; right: 10px; }
+      .hm-main.is-three .hm-sub { -webkit-line-clamp: 1; } #view-home.is-tall:not(.hidden) { height: auto; } #view-home.is-tall .hm-mods { max-height: none; } #view-home.is-tall .hm-main { grid-template-rows: none; } #view-home.is-tall .hm-main .hm-tile { min-height: 76px; }
+    }
+    @media (max-width: 1000px) { .hm-3.is-four .hm-tile { padding-inline: 13px; } .hm-3.is-four .hm-tile > span:first-child { gap: 4px; } .hm-3.is-four .hm-tile > span:first-child > :last-child:not(.hm-ico) { padding-inline: 7px; white-space: nowrap; } }
+
+<!-- BÖLÜM kod -->
+
+    /* =========================================================
+       ÖZELLİKLER
+       GitHub deposunda adı "ozellik-" ile başlayan her .js dosyası programa kendiliğinden eklenir.
+       Dosya değişince yenisi, depodan silinince hiçbiri kalır. index.html'e dokunmak gerekmez.
+       Dosyalar bu cihazda da saklanır, internet yokken açılır. Yazım kılavuzu: OZELLIK-REHBERI.md
+       ========================================================= */
+    const FEATURE_REPO = { repo: "hayalpide/hayalpide2", branch: "main", token: "" };
+    const FEATURE_NAME = /(?:^|\/)ozellik-[^/]+\.js$/i;
+    const FEATURE_EVERY = MOBIL ? 10 * 60 * 1000 : 2 * 60 * 1000;
+    const FEATURE_COLORS = { gri: ["#8E8E93", "quiet", "ink"], mavi: ["#007AFF", "ready", "readyt"], yesil: ["#2FB453", "good", "goodt"], turuncu: ["#E8590C", "mid", "midt"], kirmizi: ["#FF3B30", "bad", "badt"], mor: ["#AF52DE", "quiet", "ink"], sari: ["#F08A00", "mid", "midt"] };   // simge, etiket zemini, etiket yazısı
+    const features = new Map();        // dosya yolu -> { path, sha, sha256, code, id, name, version, about, state: on | off | error | old, error, def, app, view }
+    const featureStore = {};           // özelliklerin küçük ayarları ("oz_" ile başlayan kayıtlar)
+    let featureOff = [];               // kapatılan özelliklerin kimlikleri
+    const featureSync = { at: 0, head: "", error: "", run: null };
+
+    /* ---------- Depo: indirilen dosyalar ve özelliklerin büyük kayıtları (fotoğraf gibi) ---------- */
+    const featureDb = {
+      db: null, mem: { code: new Map(), files: new Map() },
+      open() {
+        this.db ||= new Promise(resolve => {
+          try {
+            const req = indexedDB.open("feropos-ozellik", 1);
+            req.onupgradeneeded = () => { req.result.createObjectStore("code"); req.result.createObjectStore("files"); };
+            req.onsuccess = () => { req.result.onclose = () => { this.db = null; }; resolve(req.result); };
+            req.onerror = req.onblocked = () => resolve(null);
+          } catch { resolve(null); }
+        });
+        return this.db;
+      },
+      async run(store, mode, fn, spare) {   // spare: depo açılamazsa bellekteki karşılığı
+        const db = await this.open();
+        if (!db) return spare(this.mem[store]);
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(store, mode), req = fn(tx.objectStore(store));
+          tx.oncomplete = () => resolve(req.result);
+          tx.onerror = tx.onabort = () => reject(tx.error || new Error("Kaydedilemedi."));
+        });
+      },
+      get(store, key) { return this.run(store, "readonly", s => s.get(key), m => m.get(key)); },
+      set(store, key, value) { return this.run(store, "readwrite", s => s.put(value, key), m => m.set(key, value)); },
+      remove(store, key) { return this.run(store, "readwrite", s => s.delete(key), m => m.delete(key)); },
+      keys(store, start = "") { return this.run(store, "readonly", s => s.getAllKeys(IDBKeyRange.bound(start, start + "\uffff")), m => [...m.keys()].filter(k => k.startsWith(start))); },
+      all(store) { return this.run(store, "readonly", s => s.getAll(), m => [...m.values()]); }
+    };
+
+    /* ---------- GitHub ---------- */
+    async function featureGet(url, headers = {}) {
+      if (!MOBIL && window.electronAPI?.httpRequest) {
+        const r = (await window.electronAPI.httpRequest({ url, method: "GET", headers: { "User-Agent": `FeroPos/${UI_VERSION}`, "Cache-Control": "no-cache", ...headers }, timeoutMs: 45000 })) || {};
+        return { status: Number(r.status) || 0, text: r.text || "", json: r.json || null };
+      }
+      try {
+        const r = await fetch(url, { headers, cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.timeout(45000) }), text = await r.text();
+        let json = null;
+        try { json = JSON.parse(text); } catch {}
+        return { status: r.status, text, json };
+      } catch { return { status: 0, text: "", json: null }; }
+    }
+    async function featureRepo() {   // Güncelleme ayarındaki depo
+      if (MOBIL) return FEATURE_REPO;
+      const c = (await Promise.resolve(window.electronAPI?.otaGetState?.()).catch(() => null))?.config || {};
+      return { repo: c.repo || FEATURE_REPO.repo, branch: c.branch || "main", token: c.token || "" };
+    }
+    const featureAuth = cfg => (cfg.token ? { Authorization: `Bearer ${cfg.token}` } : {});
+    async function readFeatureHead(cfg) {   // git adresi GitHub'ın saatlik sınırından harcamaz
+      if (MOBIL || !window.electronAPI?.httpRequest) return "";
+      const r = await featureGet(`https://github.com/${cfg.repo}.git/info/refs?service=git-upload-pack`, { "User-Agent": `git/2.0 (FeroPos ${UI_VERSION})`, ...(cfg.token ? { Authorization: `Basic ${btoa(`x-access-token:${cfg.token}`)}` } : {}) });
+      return [...r.text.matchAll(/([0-9a-f]{40}) refs\/heads\/([^\s\0]+)/g)].find(m => m[2] === cfg.branch)?.[1] || "";
+    }
+    async function listFeatureFiles(cfg, head) {
+      const ref = head || cfg.branch;
+      const api = await featureGet(`https://api.github.com/repos/${cfg.repo}/git/trees/${encodeURIComponent(ref)}?recursive=1`, { Accept: "application/vnd.github+json", ...featureAuth(cfg) });
+      if (api.status === 200 && Array.isArray(api.json?.tree)) return api.json.tree.filter(f => f.type === "blob" && FEATURE_NAME.test(f.path)).map(f => ({ path: f.path, sha: f.sha }));
+      if (head || !features.size) {   // Yedek liste dal adıyla sorulursa saatlerce eski kalabilir; o yüzden yalnızca kesin sürümle ya da hiç dosya yokken kullanılır
+        const cdn = await featureGet(`https://data.jsdelivr.com/v1/packages/gh/${cfg.repo}@${encodeURIComponent(ref)}?structure=flat`);
+        if (cdn.status === 200 && Array.isArray(cdn.json?.files)) return cdn.json.files.map(f => ({ path: String(f.name).replace(/^\//, ""), sha256: f.hash })).filter(f => FEATURE_NAME.test(f.path));
+      }
+      throw new Error(api.status === 403 || api.status === 429 ? "GitHub'ın saatlik sınırı doldu, kendiliğinden yeniden denenir." : api.status === 404 ? `GitHub'da ${cfg.repo} bulunamadı.` : api.status ? `GitHub cevap vermedi (${api.status}).` : "GitHub'a ulaşılamadı. İnternetinizi kontrol edin.");
+    }
+    async function featureMarks(text) {   // Dosyanın git kimliği: yarım inen dosya çalıştırılmaz
+      if (!window.crypto?.subtle) return null;
+      const body = new TextEncoder().encode(text), hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+      const git = async bytes => { const top = new TextEncoder().encode(`blob ${bytes.length}\0`), all = new Uint8Array(top.length + bytes.length); all.set(top); all.set(bytes, top.length); return hex(await crypto.subtle.digest("SHA-1", all)); };
+      const bom = new Uint8Array(body.length + 3); bom.set([239, 187, 191]); bom.set(body, 3);
+      const sha256 = async bytes => btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))));
+      return { sha: [await git(body), await git(bom)], sha256: [await sha256(body), await sha256(bom)] };
+    }
+    async function downloadFeature(cfg, head, f) {
+      const at = head || cfg.branch, path = f.path.split("/").map(encodeURIComponent).join("/");
+      const ways = [
+        [`https://raw.githubusercontent.com/${cfg.repo}/${at}/${path}${head ? "" : `?v=${f.sha || ""}`}`, featureAuth(cfg)],
+        ...(f.sha ? [[`https://api.github.com/repos/${cfg.repo}/git/blobs/${f.sha}`, { Accept: "application/vnd.github.raw+json", ...featureAuth(cfg) }]] : []),
+        [`https://cdn.jsdelivr.net/gh/${cfg.repo}@${at}/${path}`, {}]
+      ];
+      for (const [url, headers] of ways) {
+        const r = await featureGet(url, headers);
+        if (r.status !== 200 || !r.text) continue;
+        const m = await featureMarks(r.text);
+        if (!m || (f.sha ? m.sha.includes(f.sha) : m.sha256.includes(f.sha256))) return { code: r.text, sha: f.sha || m?.sha[0] || "", sha256: f.sha256 || m?.sha256[0] || "" };
+      }
+      throw new Error("Dosya indirilemedi, kendiliğinden yeniden denenir.");
+    }
+
+    // Depoyu denetler: yeni dosyayı ekler, değişeni yeniler, silineni kaldırır
+    function syncFeatures(manual = false) {
+      return featureSync.run ||= (async () => {
+        await null;   // Önce "çalışıyor" işareti konsun
+        if (manual) renderFeatures();
+        try {
+          const cfg = await featureRepo(), head = await readFeatureHead(cfg);
+          if (!head || manual || head !== featureSync.head) {
+            const files = await listFeatureFiles(cfg, head), kept = new Set(files.map(f => f.path));
+            let missed = "";
+            for (const rec of [...features.values()]) if (!kept.has(rec.path)) await dropFeature(rec);
+            for (const f of files) {
+              const old = features.get(f.path), same = r => r && ((f.sha && r.sha === f.sha) || (f.sha256 && r.sha256 === f.sha256));
+              if (same(old) || same(old?.bad) || same(old?.next)) continue;
+              try { await takeFeature({ path: f.path, at: Date.now(), ...await downloadFeature(cfg, head, f) }); }
+              catch (err) { missed = `${f.path}: ${err.message}`; }
+            }
+            sortTwins();
+            featureSync.head = missed ? "" : head;
+            featureSync.error = missed;
+          } else featureSync.error = "";
+          featureSync.at = Date.now();
+        } catch (err) { featureSync.error = err.message; }
+        featureSync.run = null;
+        renderFeatures();
+        if (manual) toast(featureSync.error || (features.size ? "Özellikler güncel." : "GitHub'da özellik dosyası yok."), featureSync.error ? "err" : "ok");
+      })();
+    }
+
+    /* ---------- Çalıştırma ---------- */
+    const newerThan = (a, b) => { const x = String(a || 0).split(".").map(Number), y = String(b || 0).split(".").map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
+    function readFeature(rec) {   // Dosyayı çalıştırır, içindeki tanımı alır
+      const found = [];
+      new Function("Fero", `"use strict";\n${rec.code}\n//# sourceURL=${rec.path}`)({ feature: d => { found.push(d); }, version: UI_VERSION, phone: MOBIL });
+      const d = found[0];
+      if (!d || typeof d !== "object" || !/^[a-z][a-z0-9-]{1,30}$/.test(d.id || "") || !d.name) throw new Error("Bu dosya bir FeroPos özelliği değil.");
+      if (d.needs && newerThan(d.needs, UI_VERSION)) throw new Error(`Bu özellik FeroPos ${d.needs} ister. Önce index.html'i güncelleyin.`);
+      return d;
+    }
+    const featureSaved = r => ({ path: r.path, sha: r.sha, sha256: r.sha256, code: r.code, at: r.at, id: r.id, name: r.name, version: r.version, about: r.about });
+    const FEATURE_TRY = "feropos_ozellikDeneme";   // Programı kilitleyen dosya ikinci açılışta çalıştırılmaz
+
+    // GitHub'dan gelen yeni dosya. Hatalıysa çalışan eski sürüm kalır.
+    async function takeFeature(fresh) {
+      const old = features.get(fresh.path);
+      let def;
+      try { def = readFeature(fresh); }
+      catch (err) {
+        if (old?.state === "on") { old.bad = { sha: fresh.sha, sha256: fresh.sha256 }; old.error = `GitHub'daki yeni dosyada hata var, eskisi çalışıyor. ${err.message}`; return; }
+        features.set(fresh.path, { ...fresh, name: fresh.path.split("/").pop(), state: "error", error: err.message });
+        return;
+      }
+      Object.assign(fresh, { id: def.id, name: String(def.name), version: String(def.version || "1.0.0"), about: String(def.about || "") });
+      if (old?.view && currentView === old.view) { old.next = fresh; return toast(`${fresh.name} güncellendi. Bu sayfadan çıkınca yenisi açılır.`, "ok"); }
+      if (old) unmountFeature(old);
+      const rec = { ...fresh, def, state: "wait" };
+      features.set(rec.path, rec);
+      startFeature(rec);
+      renderFeatures();
+      await featureDb.set("code", rec.path, featureSaved(rec)).catch(() => {});
+      if (rec.state === "on") toast(old ? `${rec.name} ${rec.version} sürümüne güncellendi.` : `Yeni özellik eklendi: ${rec.name}`, "ok");
+    }
+    function startFeature(rec) {
+      const twin = [...features.values()].find(r => r !== rec && r.id === rec.id && r.state === "on");
+      if (twin) {   // Aynı özelliğin iki dosyası varsa yeni sürüm kalır ("dosya (1).js" gibi)
+        if (!newerThan(rec.version, twin.version)) return Object.assign(rec, { state: "old", error: `Aynı özellik ${twin.path} dosyasında da var. Bu dosyayı GitHub'dan silebilirsiniz.` });
+        unmountFeature(twin);
+        Object.assign(twin, { state: "old", error: `Aynı özellik ${rec.path} dosyasında da var. Bu dosyayı GitHub'dan silebilirsiniz.` });
+      }
+      if (featureOff.includes(rec.id)) return Object.assign(rec, { state: "off", error: "" });
+      const mark = { path: rec.path, sha: rec.sha }, last = lsGet(FEATURE_TRY, null), again = last?.path === rec.path && last.sha === rec.sha ? last.n + 1 : 1;
+      if (again > 2) return Object.assign(rec, { state: "error", error: "Bu özellik iki kez programı durdurdu, açılmadı.", stuck: true });
+      lsSet(FEATURE_TRY, { ...mark, n: again });
+      try {
+        rec.def ||= readFeature(rec);
+        mountFeature(rec);
+        Object.assign(rec, { state: "on", error: "", stuck: false });
+      } catch (err) { unmountFeature(rec); Object.assign(rec, { state: "error", error: `Açılamadı: ${err.message}` }); console.warn("Özellik:", rec.path, err); }
+      setTimeout(() => { if (lsGet(FEATURE_TRY, null)?.path === rec.path) localStorage.removeItem(FEATURE_TRY); }, 2000);
+    }
+    window.addEventListener("pagehide", () => localStorage.removeItem(FEATURE_TRY));   // Normal kapanan program kilitlenmemiştir
+    function sortTwins() {   // Yeni sürümün dosyası silindiyse eskisi yeniden çalışır
+      for (const rec of features.values()) if (rec.state === "old" && ![...features.values()].some(r => r !== rec && r.id === rec.id && r.state === "on")) startFeature(rec);
+    }
+    async function dropFeature(rec) {
+      unmountFeature(rec);
+      features.delete(rec.path);
+      await featureDb.remove("code", rec.path).catch(() => {});
+      if (rec.state === "on" || rec.state === "off") toast(`${rec.name} kaldırıldı. Kayıtları silinmedi.`);
+    }
+    async function switchFeature(rec, on) {
+      featureOff = on ? featureOff.filter(id => id !== rec.id) : [...new Set([...featureOff, rec.id])];
+      persistKey("featureOff", featureOff);
+      if (on) { if (rec.stuck) localStorage.removeItem(FEATURE_TRY); startFeature(rec); } else { unmountFeature(rec); Object.assign(rec, { state: "off", error: "" }); }
+      sortTwins();
+      renderFeatures();
+    }
+
+    function mountFeature(rec) {
+      const def = rec.def, clean = rec.clean = [];
+      rec.view = `oz-${def.id}`;
+      if (def.css) { const st = document.createElement("style"); st.textContent = def.css; document.head.append(st); clean.push(() => st.remove()); }
+      const page = rec.page = document.createElement("div");
+      page.id = `view-${rec.view}`;
+      page.className = "app-view hidden flex-1 w-full";
+      if (MOBIL) page.innerHTML = `<div class="px-3 pt-3"><button type="button" data-go-view="home" class="min-h-[44px] -ml-1 px-1 text-[15px] font-bold text-gray-700">← Ana sayfa</button></div>`;
+      const root = rec.root = document.createElement("div");
+      page.append(root);
+      document.getElementById("view-settings").before(page);
+      clean.push(() => page.remove());
+      rec.app = featureApi(rec);
+      const started = def.start?.(rec.app);
+      started?.catch?.(err => console.warn("Özellik:", rec.path, err));
+    }
+    function unmountFeature(rec) {
+      if (rec.view && currentView === rec.view) navigateTo("home");
+      try { rec.def?.stop?.(rec.app); } catch (err) { console.warn("Özellik:", rec.path, err); }
+      for (const fn of (rec.clean || []).splice(0).reverse()) try { fn(); } catch {}
+      Object.assign(rec, { def: null, app: null, view: "", page: null, root: null, drawn: false, badge: null });
+    }
+    const featureOf = view => [...features.values()].find(r => r.state === "on" && r.view === view);
+    function showFeature(view) {
+      const rec = featureOf(view);
+      if (!rec) return;
+      try {
+        if (!rec.drawn) { rec.root.innerHTML = ""; rec.def.page?.(rec.root, rec.app); rec.drawn = true; }
+        rec.def.show?.(rec.app);
+      } catch (err) {
+        rec.drawn = false;
+        console.warn("Özellik:", rec.path, err);
+        rec.root.innerHTML = `<div class="max-w-2xl mx-auto m-4 p-5 rounded-2xl bg-red-50 border border-red-200 text-[15px] text-red-900"><b class="block text-lg">${esc(rec.name)} açılamadı</b><span class="block mt-1">${esc(err.message)}</span><button type="button" data-go-view="${rec.view}" class="mt-4 min-h-[44px] px-5 rounded-xl text-sm font-bold bg-white border border-red-300">Tekrar dene</button></div>`;
+      }
+    }
+    function leaveFeature(view) {   // Sayfadan çıkılınca bekleyen yeni sürüm açılır
+      const rec = featureOf(view);
+      if (!rec || currentView === view) return;
+      try { rec.def.hide?.(rec.app); } catch (err) { console.warn("Özellik:", rec.path, err); }
+      if (rec.next) { const fresh = rec.next; rec.next = null; setTimeout(() => takeFeature(fresh).then(renderFeatures), 50); }
+    }
+
+    // Özelliklere açılan kapı. Kılavuzda anlatılan her şey buradadır.
+    async function saveFile(blob, name) {
+      if (MOBIL) {   // Telefonda paylaş penceresi: Fotoğraflara veya Dosyalara kaydedilir
+        const file = new File([blob], name, { type: blob.type });
+        if (navigator.canShare?.({ files: [file] })) try { await navigator.share({ files: [file] }); return true; } catch (err) { if (err.name === "AbortError") return false; }
+      }
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60 * 1000);
+      return true;
+    }
+    function featureApi(rec) {
+      const id = rec.def.id, key = k => `oz_${id}_${k}`, file = k => `${id}/${k}`;
+      return {
+        id, version: UI_VERSION, phone: MOBIL, esc, toast, confirm: openConfirmModal, copy: copyText, download: saveFile,
+        open: () => navigateTo(rec.view),
+        close: () => navigateTo("home"),
+        isOpen: () => currentView === rec.view,
+        openUrl: url => (MOBIL || !window.electronAPI ? window.open(url, "_blank", "noopener") : window.electronAPI.openExternalUrl(url)),
+        badge(text, tone = "yesil") { rec.badge = text ? [String(text), tone] : null; renderFeatureTiles(); },
+        every(ms, fn) { const t = setInterval(fn, ms); rec.clean.push(() => clearInterval(t)); },
+        on(target, type, fn, opts) { target.addEventListener(type, fn, opts); rec.clean.push(() => target.removeEventListener(type, fn, opts)); },
+        store: {   // Küçük ayarlar. Google hesabı bağlıysa yedeğe de girer
+          get: (k, fallback = null) => (key(k) in featureStore ? structuredClone(featureStore[key(k)]) : fallback),
+          set: (k, value) => persistKey(key(k), value)
+        },
+        files: {   // Fotoğraf gibi büyük kayıtlar. Yalnızca bu cihazda durur
+          get: k => featureDb.get("files", file(k)),
+          set: (k, value) => featureDb.set("files", file(k), value),
+          remove: k => featureDb.remove("files", file(k)),
+          keys: async () => (await featureDb.keys("files", file(""))).map(k => String(k).slice(id.length + 1))
+        },
+        ai: {   // FeroPos'taki Google Gemini anahtarı
+          ready: () => Boolean(aiConfig.key),
+          key: () => aiConfig.key,
+          setup: () => openAskKey(),
+          call: aiCall
+        },
+        jet: {   // FeroJet: menü ve telefon siparişi. Giriş yapılmadıysa menü boştur
+          state: () => phone.state,   // loading | ready | signedout | courier | error
+          menu: () => (phone.state === "ready" && phone.app?.menu ? phone.app.menu() : []),
+          shop: () => (phone.state === "ready" && phone.app?.shopInfo ? phone.app.shopInfo() : {}),
+          payments: () => [...(phone.app?.payments || ["Nakit", "Kredi Kartı"])],
+          customer: no => (phone.state === "ready" && phone.app?.customer ? phone.app.customer(no) : null),
+          places: () => (phone.state === "ready" && phone.app?.places ? phone.app.places() : { ilce: [], mahalle: [], cadde: [], sokak: [] }),
+          orders: () => phone.orders.map(o => structuredClone(o.raw)),
+          create: order => (phone.state === "ready" && phone.app?.create ? phone.app.create(order) : Promise.reject(new Error("FeroJet bağlı değil. FeroJet'e giriş yapın."))),
+          fill(order) {
+            const done = phone.state === "ready" && phone.app?.fill?.(order) === true;
+            if (done) navigateTo("courier");
+            return done;
+          },
+          open: () => navigateTo("courier"),
+          // Telefonda ve bilgisayarda ortak kayıt. fn(değer) ilk okununca ve her değişmede çalışır; kayıt yoksa null gelir
+          share(name, fn) {
+            let stop = null, from = null, waitUntil = 0;
+            const at = `${id}-${name}`, check = () => {
+              const now = phone.state === "ready" && phone.app?.share ? phone.app : null;
+              if (now === from || Date.now() < waitUntil) return;
+              stop?.();
+              stop = null;
+              from = now;
+              if (now) stop = now.share.listen(at, fn, err => { console.warn("Ortak kayıt:", at, err); from = null; waitUntil = Date.now() + 60 * 1000; });
+            }, timer = setInterval(check, 1500);
+            rec.clean.push(() => { clearInterval(timer); stop?.(); });
+            check();
+            return { ready: () => Boolean(from), set: value => (from ? from.share.set(at, value) : Promise.reject(new Error("FeroJet bağlı değil."))) };
+          }
+        },
+        ring: () => { if (soundOn("order")) playOrderSound(); },   // Yeni sipariş sesi
+        http: opts => (MOBIL || !window.electronAPI ? Promise.resolve({ ok: false, status: 0, error: "Bu bağlantı telefonda kullanılamaz." }) : window.electronAPI.httpRequest(opts)),
+        stores: () => pages.map(p => ({ id: p.id, name: p.brandName || "", icon: p.icon || "" })),
+        async menu() {   // Trendyol menüsü: { store, name, price, off }
+          await askStores();
+          await loadWatchSnaps();
+          return watchStores().flatMap(s => (watchData(s.key).menu?.items || []).map(p => ({ store: s.name, name: p[1], price: p[2], off: Boolean(p[3]) })));
+        }
+      };
+    }
+
+    /* ---------- Ekran ---------- */
+    const featurePages = () => [...features.values()].filter(r => r.state === "on" && r.def?.page).sort((a, b) => a.name.localeCompare(b.name, "tr"));
+    const featureIcon = r => r.def?.icon || `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9z"/><path d="M4 7.500l8 4.500 8-4.500M12 12v9"/></svg>`;
+    const featureColor = name => { const [icon, bg, fg] = FEATURE_COLORS[name] || FEATURE_COLORS.gri; return `--si:${icon};background:var(--${bg});color:var(--${fg})`; };
+    function renderFeatureTiles() {   // Ana sayfa: tek özellik üst sırada dördüncü kutu olur, daha çoğu üçüncü sıraya dizilir
+      const list = featurePages(), row = document.getElementById("homeFeatures"), first = row.parentElement.querySelector(".hm-3");
+      const html = list.map(r => `<button type="button" data-go-view="${r.view}" data-feature-tile class="pos-tile hm-tile"><span class="flex items-start justify-between gap-2 w-full"><span class="hm-ico hm-svg" style="${featureColor(r.def.color)}">${featureIcon(r)}</span>${r.badge ? `<span class="hm-tag" style="${featureColor(r.badge[1])}">${esc(r.badge[0])}</span>` : ""}</span><span class="block min-w-0"><span class="hm-title block">${esc(r.name)}</span><span class="hm-sub">${esc(r.about)}</span></span></button>`).join("");
+      if (row._made === html) return;
+      row._made = html;
+      document.querySelectorAll("[data-feature-tile]").forEach(el => el.remove());
+      (list.length === 1 ? first : row).insertAdjacentHTML("beforeend", html);
+      first.classList.toggle("is-four", list.length === 1);
+      row.classList.toggle("hidden", list.length < 2);
+      row.parentElement.classList.toggle("is-three", list.length > 1);
+      document.getElementById("view-home").classList.toggle("is-tall", list.length > 4);
+    }
+    function featureListHtml() {
+      const list = [...features.values()].sort((a, b) => a.name.localeCompare(b.name, "tr")), busy = Boolean(featureSync.run);
+      const light = "min-h-[42px] px-4 rounded-xl text-sm font-bold bg-white border border-gray-300 text-gray-800 hover:bg-gray-50 active:scale-95 transition disabled:opacity-60";
+      return `<div class="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0"><h2 class="text-lg font-extrabold text-gray-900">Özellikler</h2><p class="text-xs text-gray-600 mt-0.5">${featureSync.at ? `Son denetim ${fmtHm(featureSync.at)}` : "Kendiliğinden denetlenir"}</p></div>
+          <button type="button" data-feature-check ${busy ? "disabled" : ""} class="${light}">${busy ? "Denetleniyor..." : "Şimdi denetle"}</button>
+        </div>
+        ${featureSync.error ? `<p role="alert" class="mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900">${esc(featureSync.error)}</p>` : ""}
+        <ul class="mt-3 divide-y divide-gray-200">${list.map(r => {
+          const on = r.state === "on";
+          return `<li class="py-3 flex items-center gap-3">
+            <span class="hm-ico hm-svg" style="${featureColor(on ? r.def?.color : "gri")}">${featureIcon(r)}</span>
+            <span class="min-w-0 flex-1"><span class="block text-[15px] font-bold text-gray-900">${esc(r.name)}${r.version ? ` <span class="text-xs font-semibold text-gray-600">${esc(r.version)}</span>` : ""}</span><span class="block text-xs text-gray-600 break-all">${esc(r.path)}</span>${r.error ? `<span class="block mt-1 text-[13px] text-red-700">${esc(r.error)}</span>` : ""}</span>
+            ${on && r.def?.page ? `<button type="button" data-go-view="${r.view}" class="${light} shrink-0">Aç</button>` : ""}
+            ${r.state === "old" || (r.state === "error" && !r.id) ? "" : `<button type="button" role="switch" aria-checked="${on}" aria-label="${esc(r.name)}" data-feature-switch="${esc(r.path)}" class="shrink-0 min-h-[44px] flex items-center ${on ? "is-on" : ""}"><span class="qb-knob fm-knob"></span></button>`}
+          </li>`;
+        }).join("") || `<li class="py-3 text-sm text-gray-700">Henüz özellik yok.</li>`}</ul>
+        <p class="mt-2 text-[13px] leading-relaxed text-gray-700">Eklemek için adı <b>ozellik-</b> ile başlayan dosyayı GitHub'da index.html'in yanına yükleyin. ${MOBIL ? "Birkaç" : "İki"} dakika içinde kendiliğinden gelir. Kaldırmak için dosyayı GitHub'dan silin.</p>
+      </div>`;
+    }
+    function renderFeatures() {
+      renderFeatureTiles();
+      if (currentView !== "settings") return;
+      const pane = MOBIL ? document.querySelector("[data-feature-list]") : activeSettingsTab === "updates" ? document.getElementById("featurePane") : null;   // Sayfanın kalanına dokunulmaz, yazılan yarım kalmasın
+      if (pane) setHtml(pane, featureListHtml());
+    }
+    document.addEventListener("click", e => {
+      if (e.target.closest("[data-feature-check]")) return syncFeatures(true);
+      const sw = e.target.closest("[data-feature-switch]"), rec = sw && features.get(sw.dataset.featureSwitch);
+      if (rec) switchFeature(rec, rec.state !== "on");
+    });
+
+    function loadFeatureStore(saved) {   // "oz_" kayıtları açılışta belleğe alınır
+      for (const [k, v] of Object.entries(saved)) if (k.startsWith("oz_")) featureStore[k] = v;
+      if (!window.electronAPI) for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k?.startsWith("feropos_oz_")) featureStore[k.slice(8)] = lsGet(k, null); }
+      const off = saved.featureOff || lsGet("feropos_featureOff", []);
+      featureOff = Array.isArray(off) ? off.filter(x => typeof x === "string") : [];
+    }
+    async function bootFeatures() {
+      for (const saved of (await featureDb.all("code").catch(() => [])) || []) if (saved?.path && saved.code) features.set(saved.path, { ...saved, state: "wait" });
+      for (const rec of [...features.values()].sort((a, b) => (newerThan(b.version, a.version) ? 1 : -1))) startFeature(rec);
+      renderFeatures();
+      setTimeout(syncFeatures, 2500);
+      setInterval(() => { if (!MOBIL || document.visibilityState === "visible") syncFeatures(); }, FEATURE_EVERY);
+      if (MOBIL) document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && Date.now() - featureSync.at > FEATURE_EVERY) syncFeatures(); });
+    }
+

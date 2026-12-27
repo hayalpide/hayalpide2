@@ -93,6 +93,7 @@ Dosyanın her yerinde `Fero.version` (FeroPos sürümü) ve `Fero.phone` (telefo
 | `app.jet.orders()` | Bugünün FeroJet siparişleri |
 | `await app.jet.create(sipariş)` | FeroJet'e sipariş yazar, fişi basar, numarasını döndürür: `{ phone, name, items: [{ name, qty, note }], addr, useSaved, addressNote, payment, cashGiven, note }` |
 | `app.jet.fill(sipariş)`, `app.jet.open()` | Siparişi FeroJet formuna yazar, FeroJet'i açar |
+| `app.jet.share(ad, fn)` | Telefonda ve bilgisayarda ortak kayıt. `fn(değer)` her değişmede çalışır; dönen `{ ready(), set(değer) }` ile yazılır. İki cihazda da FeroJet'e giriş yapılmış olmalı |
 | `app.ring()` | Yeni sipariş sesini çalar |
 
 Trendyol siparişleri, fiş düzeni ve FeroFinans bu kapıda yoktur. Onları kullanacak bir özellik için `cekirdek-ozellikler.html` içindeki `featureApi`'ye kapı eklemek gerekir.

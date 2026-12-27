@@ -1,0 +1,533 @@
+<!-- PARÇA temel: Ortak ayarlar ve durum, sayfalar arası geçiş, üst çubuk, onay penceresi, kısa bildirimler. -->
+<!-- BÖLÜM stil -->
+    * { -webkit-tap-highlight-color: transparent; }
+<!-- BÖLÜM stil-2 -->
+    /* Kısa bildirimler köşede durur, düğmeleri örtmez */
+    .on-orders #toasts { left: auto; right: 16px; bottom: 14px; transform: none; width: auto; max-width: min(420px, calc(100% - 32px)); align-items: flex-end; }
+
+<!-- BÖLÜM ekran -->
+  <!-- ÜST ÇUBUK -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-gray-200/80 px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3 min-w-0">
+      <button type="button" id="brandHomeBtn" class="flex items-center gap-2.5 text-left group min-w-0" title="Ana Sayfaya Dön">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand to-brand-dark text-white font-black text-lg grid place-items-center shadow-sm shrink-0 group-active:scale-95 transition">F</div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="font-black text-base sm:text-lg leading-tight tracking-tight text-gray-900">FeroPos</span>
+            <span id="headerVersionTag" class="hidden sm:inline text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">v%%SURUM%%</span>
+          </div>
+        </div>
+      </button>
+
+      <button type="button" id="headerHomeBtn" class="hidden inline-flex items-center gap-1.5 min-h-[38px] px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-brand hover:bg-brand-dark text-white whitespace-nowrap shrink-0 active:scale-95 transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.500 4.500 8 12l7.500 7.500"/></svg>
+        Ana Sayfa
+      </button>
+
+    </div>
+
+    <div id="headerActs" class="flex items-center gap-2 shrink-0">
+      <!-- Canlı Entegrasyon Göstergesi -->
+      <button
+        type="button"
+        id="headerTrendyolPill"
+        title="Online Sipariş ekranına git"
+        class="ob-ty inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200 active:scale-95 transition"
+      >
+        <span id="tyHeaderDot" class="w-2.5 h-2.5 rounded-full bg-gray-400"></span>
+        <span id="tyHeaderText" class="hidden sm:inline">Bağlı Değil</span>
+      </button>
+
+      <!-- Canlı Saat -->
+      <span id="headerClock" class="ob-clock hidden lg:inline-flex items-center text-xs font-bold text-gray-500 px-2.5 py-1.5 rounded-xl bg-gray-50 border border-gray-200/80 tabular-nums">--:--</span>
+
+      <button type="button" id="accountBtn" class="acc-btn active:scale-95 transition"></button>
+
+      <button
+        type="button"
+        id="headerSettingsBtn"
+        class="ob-set relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gray-900 hover:bg-black text-white shadow-sm active:scale-95 transition"
+      >
+        <span class="hidden sm:inline">Ayarlar</span><span class="sm:hidden"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.900 4.900l2.100 2.100M17 17l2.100 2.100M4.900 19.100l2.100-2.100M17 7l2.100-2.100"/></svg></span>
+        <span id="settingsAlertDot" class="hidden absolute -top-1 -right-1 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-white animate-pulse"></span>
+      </button>
+    </div>
+  </header>
+
+<!-- BÖLÜM ekran-onay -->
+  <!-- ÖZEL ONAY MODALI -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden border border-gray-200">
+      <div class="px-5 py-4 border-b border-gray-100">
+        <h3 id="confirmModalTitle" class="text-base font-extrabold text-gray-900">Onay</h3>
+      </div>
+      <div class="p-5">
+        <p id="confirmModalMessage" class="text-sm text-gray-600 leading-relaxed whitespace-pre-line"></p>
+      </div>
+      <div class="px-5 py-3.5 bg-gray-50 border-t border-gray-100 flex justify-end gap-2">
+        <button type="button" id="confirmCancelBtn" class="px-4 py-2 rounded-xl text-xs font-bold bg-white border border-gray-300 text-gray-700 hover:bg-gray-100">Vazgeç</button>
+        <button type="button" id="confirmOkBtn" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-brand hover:bg-brand-dark text-white">Onayla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST BİLDİRİMLERİ -->
+<!-- BÖLÜM ekran-son -->
+  <div id="toasts" class="fixed left-1/2 bottom-5 -translate-x-1/2 z-50 flex flex-col gap-2 items-center w-[min(420px,calc(100%-24px))] pointer-events-none" role="status" aria-live="polite"></div>
+
+  <!-- CTRL+P YEDEK YAZDIRMA ALANI -->
+  <div id="print-area" aria-hidden="true"></div>
+
+<!-- BÖLÜM kod-araclar -->
+    const DEFAULT_KEYWORDS_STR =
+      "menü, menu, pepsi, yedigün, yedigun, ayran, soda, kola, cola, fanta, sprite, gazoz, şalgam, salgam, ice tea, lipton, fuse tea, içecek, icecek, 33 cl, 33cl, 1 lt, 1lt, 200 ml, 200ml, 330 ml, 50 cl, 50cl";
+
+    function createDefaultPage(overrides = {}) {
+      return {
+        id: overrides.id || "page-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+        brandName: "RESTORAN ADINIZ",
+        slogan: "Geleneksel Lezzet, Modern Dokunuş",
+        icon: "🍽️",
+        couponAmount: "200 TL",
+        couponTopText: "5 YILDIZLI YORUMUNUZA",
+        couponGiftText: "KUPON HEDİYE!",
+        couponSubtitle: "Bir sonraki siparişinizde geçerlidir.",
+        giftRibbonText: "BU ÜRÜN BİZDEN SİZE İKRAMIMIZDIR",
+        platformText: "Trendyol'da",
+        giftEnabled: true,
+        giftMode: "smart",
+        keywords: DEFAULT_KEYWORDS_STR,
+        supplierId: "",
+        storeId: "",
+        apiKey: "",
+        apiSecret: "",
+        executorEmail: "",
+        agentName: "SelfIntegration",
+        triggerStatuses: "Created,Picking",
+        printerName: "",      // Sipariş fişinin çıktığı yazıcı (eski sürüme dönülürse kullanılır)
+        firstNameOnly: true,
+        autoNoteReply: false,
+        autoStart: true, // Varsayılan olarak açılışta ve güncellemede otomatik başlar
+        ...overrides
+      };
+    }
+
+    function lsGet(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw === null ? fallback : JSON.parse(raw);
+      } catch {
+        return fallback;
+      }
+    }
+    function lsSet(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+    }
+    async function persistKey(key, value, restored = false) {
+      if (cloud.restoring && !restored) return;     // Yedek yüklenirken eski ayar üstüne yazılmasın
+      if (key.startsWith("oz_")) featureStore[key] = value;
+      if (!MOBIL) lsSet("feropos_" + key, value);   // Telefonda anahtarlar açık yazıyla durmasın
+      if (window.electronAPI && typeof window.electronAPI.storageSet === "function") {
+        try { await window.electronAPI.storageSet(key, value); } catch {}
+      }
+      backupSoon(key);
+    }
+    function esc(v) {
+      return String(v ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+    // Ekran 2 saniyede bir tazelendiği için içerik aynıysa dokunulmaz (basılan tuş, açık liste bozulmaz)
+    function setHtml(el, html) {
+      if (el._html === html) return;
+      el._html = html;
+      el.innerHTML = html;
+    }
+    function foldTr(text) {
+      return String(text || "").toLocaleLowerCase("tr-TR").replace(/ı/g, "i").replace(/İ/g, "i").trim();
+    }
+    function toTurkishUpper(str) {
+      return String(str ?? "").trim().replace(/\s+/g, " ").toLocaleUpperCase("tr-TR");
+    }
+    function fmtShortDateTime(iso) {
+      if (!iso) return "";
+      try {
+        return new Date(iso).toLocaleString("tr-TR", {
+          day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit"
+        });
+      } catch {
+        return "";
+      }
+    }
+    function fmtMb(bytes) {
+      const b = Number(bytes) || 0;
+      return b > 0 ? (b / (1024 * 1024)).toFixed(1) + " MB" : "";
+    }
+    function toBase64Utf8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      return btoa(bin);
+    }
+
+<!-- BÖLÜM kod -->
+    /* =========================================================
+       DURUM & SAYFA YÖNLENDİRME
+       ========================================================= */
+    let settings = { width: 80, copies: 1, big: false, autoClear: true, printMode: "roll297", printShift: 0, printTrim: 0, printers: null };
+    let pages = [createDefaultPage({ id: "restoran-1" })];
+    let activePageId = pages[0].id;
+    let printHistory = [];
+    let printedIds = new Set();
+
+    // Online sipariş ayarları. "enabled" = Otomatik Kabul Et ve Yazdır şalteri, varsayılan KAPALI
+    let onlineOrderConfig = {
+      enabled: false,
+      autoAccept: true,
+      autoPrintOrderReceipt: true,
+      autoPrintCouponReceipt: true,
+      autoPrintKitchen: false,
+      prepMinutes: 20
+    };
+    let modifierGroupNames = {};        // { sayfa: { seçenekGrupId: "Porsiyon Seçimi" } }
+    let lastPollAt = {};                // { sayfa: son başarılı kontrol zamanı }
+    let orderReceiptPrintedIds = new Set();
+    let kitchenPrintedIds = new Set();
+    const localStatus = new Map();      // Kabul/hazır bildirimi sonrası geçici durum
+    const acceptErrors = new Map();
+    const acceptInFlight = new Set();
+    const readyErrors = new Map();
+    const moveErrors = new Map();        // Yola çıktı / teslim bildirimi hataları
+    const cancelErrors = new Map();
+    const reviewsOffScopes = new Set();  // Değerlendirme servisi kapalı olan restoranlar
+    let cancelTarget = null;
+    const receiptErrors = new Set();
+    const kitchenErrors = new Set();
+    const notifiedNewIds = new Set();
+    const menuFetchedAt = new Map();
+    let ordersPanel = "live";           // "live" (sipariş ekranı) | "history" (geçmiş siparişler) | "reports" (raporlar)
+    let quickBarHidden = false;
+    let ordersStoreFilter = "all";      // "all" | sayfa
+    let modalPreviewOrder = null;
+    let modalPreviewPage = null;
+
+    let currentView = "home"; // "home" | "coupon" | "orders" | "reports" | "settings"
+    let activeSettingsTab = "receipt";
+    let previewMode = "standard";
+    let noteReplyOn = false;
+
+    const pollers = new Map();
+    let availablePrinters = [];
+    let bannerPayload = null;
+    let cachedCommits = [];
+    let cachedReleases = [];
+    let hasUpdateDot = false;
+
+    function getActivePage() {
+      return pages.find(p => p.id === activePageId) || pages[0] || noPage;
+    }
+    const noPage = createDefaultPage({ id: "", brandName: "RESTORAN" });   // Hiç restoran yokken ekranların okuduğu boş kayıt; kaydedilmez
+    function hasApiCreds(pg) {
+      return Boolean(pg && String(pg.supplierId || "").trim() && String(pg.apiKey || "").trim() && String(pg.apiSecret || "").trim());
+    }
+    function ensurePoller(pageId) {
+      if (!pollers.has(pageId)) {
+        pollers.set(pageId, {
+          isPolling: false,
+          isFetching: false,
+          firstPollSeeded: false,
+          packages: new Map(),
+          cursor: 0,
+          lastFull: 0,
+          lastSync: 0,          // Bütün durumların son okunduğu an
+          lastOk: 0,
+          nextAt: 0,
+          gap: 2000,            // İki kontrol arası (Trendyol sınır koyarsa geçici olarak uzar)
+          failures: 0,
+          slowedAt: 0,
+          savedAt: 0,
+          historyAt: 0,
+          again: false,
+          dayStart: 0,
+          needFull: true,
+          status: {
+            pageId,
+            state: "idle",
+            message: "Otomatik dinleme kapalı",
+            isPolling: false,
+            lastCheck: "",
+            recentOrders: []
+          }
+        });
+      }
+      return pollers.get(pageId);
+    }
+    function getPageStatus(pageId) {
+      return ensurePoller(pageId).status;
+    }
+
+    /* =========================================================
+       NAVİGASYON (HER MODÜL AYRI SAYFA)
+       ========================================================= */
+    // Sipariş sayfalarında tek üst çubuk vardır; ortak düğmeler oraya taşınır, çıkınca yerine döner
+    function placeHeader() {
+      const inOrders = currentView === "orders" || currentView === "order", el = id => document.getElementById(id);
+      document.body.classList.toggle("on-orders", inOrders);
+      for (const id of ["confirmModal", "orderReceiptModal"]) for (const c of ["fx", "ob-modal"]) el(id).classList.toggle(c, inOrders);
+      if (MOBIL) return;
+      const pill = el("headerTrendyolPill"), clock = el("headerClock"), acc = el("accountBtn"), set = el("headerSettingsBtn");
+      if (inOrders && set.parentElement !== el("ordersActs")) { el("ordersSlot").append(pill, clock); el("ordersActs").append(set, acc); }
+      else if (!inOrders && set.parentElement !== el("headerActs")) el("headerActs").append(pill, clock, acc, set);
+      measureStrips();
+    }
+    // Üst çubuk tek satıra sığana kadar yazılar kısalır
+    function fitTop(top) {
+      const steps = ["t1", "t2", "t3", "t4"], acts = top.querySelector(".ob-acts"), home = top.querySelector(".ob-home");
+      top.classList.remove(...steps);
+      for (const c of steps) {
+        if (acts.getBoundingClientRect().top < home.getBoundingClientRect().bottom) return;
+        top.classList.add(c);
+      }
+    }
+    function navigateTo(viewName, opts = {}) {
+      const valid = ["home", "coupon", "orders", "order", "courier", "finance", "reports", "settings"];
+      if (viewName === "orders" && currentView !== "order") ordersPanel = "live";   // Detaydan dönünce kaldığı sekmede kalır
+      const before = currentView;
+      document.body.classList.toggle("geri", before === "order");      // Detaydan dönüşte sayfa soldan gelir
+      currentView = valid.includes(viewName) || featureOf(viewName) ? viewName : "home";
+      if (MOBIL) {   // Telefonda kupon ve fiş ayarları yoktur
+        if (["coupon", "reports"].includes(currentView)) currentView = "home";
+        opts = { tab: "mobile" };
+      }
+      if (currentView === "settings" && opts.tab) {
+        activeSettingsTab = opts.tab;
+        integrationOpen = false;
+      }
+
+      document.querySelectorAll(".app-view").forEach(v => {
+        v.classList.toggle("hidden", v.id !== `view-${currentView}`);
+      });
+
+      placeHeader();
+      const isHome = currentView === "home";
+      document.getElementById("headerHomeBtn").classList.toggle("hidden", isHome);
+      document.getElementById("headerSettingsBtn").classList.toggle("hidden", currentView === "settings");
+
+      if (currentView === "home") {
+        renderHomeDashboard();
+      } else if (currentView === "coupon") {
+        renderAllPageUI();
+        if (window.matchMedia("(pointer:fine)").matches) {
+          setTimeout(() => document.getElementById("customerName")?.focus(), 80);
+        }
+      } else if (currentView === "orders") {
+        renderOrdersView();
+        refreshStores(15000);
+      } else if (currentView === "order") {
+        renderOrderDetailTop();
+        renderOrderDetailCustomer();
+      } else if (currentView === "finance") {
+        if (!document.getElementById("financeFrame")) mountFinanceApp();
+      } else if (currentView === "reports") {
+        renderReportsView();
+      } else if (currentView === "settings") {
+        renderSettingsTabs();
+        fillPageDesignForm();
+        fillGiftSettingsForm();
+        fillTrendyolFormForActivePage();
+        renderPreview();
+        renderFeatures();
+      } else showFeature(currentView);
+      if (before !== currentView) leaveFeature(before);
+
+      updateSettingsIndicatorDots();
+      if (MOBIL) { renderMobileNav(); syncBackButton(); }
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    /* =========================================================
+       MODAL & TOAST
+       ========================================================= */
+    function openConfirmModal({ title = "Onay", message = "", okText = "Onayla", danger = false }) {
+      return new Promise(resolve => {
+        const modal = document.getElementById("confirmModal");
+        const okBtn = document.getElementById("confirmOkBtn");
+        const cancelBtn = document.getElementById("confirmCancelBtn");
+
+        document.getElementById("confirmModalTitle").textContent = title;
+        document.getElementById("confirmModalMessage").textContent = message;
+        okBtn.textContent = okText;
+        okBtn.className = `px-4 py-2 rounded-xl text-xs font-extrabold text-white active:scale-95 transition ${
+          danger ? "bg-red-600 hover:bg-red-700" : "bg-brand hover:bg-brand-dark"
+        }`;
+
+        const close = (result) => {
+          modal.classList.add("hidden");
+          okBtn.onclick = null;
+          cancelBtn.onclick = null;
+          modal.onclick = null;
+          resolve(result);
+        };
+
+        okBtn.onclick = () => close(true);
+        cancelBtn.onclick = () => close(false);
+        modal.onclick = (e) => { if (e.target === modal) close(false); };
+        modal.classList.remove("hidden");
+      });
+    }
+
+    // Kendiliğinden basılan fişler tek satırda toplanır: "3 fiş basıldı"
+    let slipToast = null;
+    function noteSlip() {
+      const n = slipToast?.el.isConnected && Date.now() - slipToast.at < 3000 ? slipToast.n + 1 : 1;
+      if (n > 1) slipToast.el.remove();
+      slipToast = { n, at: Date.now(), el: toast(`${n} fiş basıldı`) };
+    }
+    function toast(msg, kind = "dark") {
+      const box = document.getElementById("toasts");
+      const el = document.createElement("div");
+      const colors = {
+        ok: "bg-emerald-800 text-white",
+        warn: "bg-amber-700 text-white",
+        err: "bg-red-700 text-white",
+        dark: "bg-gray-900 text-white"
+      };
+      el.className = `${colors[kind] || colors.dark} px-4 py-2.5 rounded-xl font-semibold text-sm shadow-lg text-center transition-all duration-200`;
+      el.textContent = String(msg).replace(/^(?:\p{Extended_Pictographic}\uFE0F?|[✓⏹])\s*/u, "");
+      box.appendChild(el);
+      while (box.children.length > 3) box.firstChild.remove();
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transform = "translateY(6px)";
+        setTimeout(() => el.remove(), 220);
+      }, 3000);
+      return el;
+    }
+
+<!-- BÖLÜM kod-restoran -->
+
+    /* =========================================================
+       SAYFA VE İKRAM AYARLARI ARAYÜZÜ
+       ========================================================= */
+    async function savePagesState() {
+      await persistKey("pages", pages);
+      await persistKey("activePageId", activePageId);
+      renderAllPageUI();
+    }
+
+    function selectPage(pageId) {
+      if (!pages.some(p => p.id === pageId)) return;
+      activePageId = pageId;
+      persistKey("activePageId", activePageId);
+      renderAllPageUI();
+    }
+
+<!-- BÖLÜM kod-restoran-2 -->
+    function renderPageTabs() {
+      const box = document.getElementById("pageTabs");
+      const anyPolling = pages.some(p => getPageStatus(p.id).isPolling);
+      const runningCount = pages.filter(p => getPageStatus(p.id).isPolling).length;
+      const anyErr = pages.some(p => getPageStatus(p.id).state === "error");
+
+      setHtml(box, pages.map(p => {
+        const active = p.id === activePageId;
+        const st = getPageStatus(p.id);
+        const dotColor = st.state === "running"
+          ? "bg-emerald-500 animate-pulse"
+          : st.state === "error" ? "bg-red-500" : "bg-gray-300";
+
+        return `
+          <button
+            type="button"
+            role="tab"
+            aria-selected="${active}"
+            data-select-page="${esc(p.id)}"
+            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition active:scale-95 ${
+              active ? "bg-brand text-white shadow-sm" : "bg-gray-100 hover:bg-gray-200 text-gray-800"
+            }"
+          >
+            <span aria-hidden="true">${esc(p.icon || "🍽️")}</span>
+            <span>${esc(toTurkishUpper(p.brandName || "RESTORAN"))}</span>
+            ${window.electronAPI ? `<span class="w-2 h-2 rounded-full ${active && st.state === "idle" ? "bg-white/60" : dotColor}"></span>` : ""}
+          </button>
+        `;
+      }).join(""));
+
+      const storeSel = document.getElementById("settingsStoreSelect");
+      setHtml(storeSel, pages.map(p =>
+        `<option value="${esc(p.id)}" ${p.id === activePageId ? "selected" : ""}>${esc(p.icon || "🍽️")} ${esc(toTurkishUpper(p.brandName || "RESTORAN"))}</option>`
+      ).join(""));
+
+      const readyCount = pages.filter(hasApiCreds).length;
+      const okCount = pages.filter(p => getPageStatus(p.id).isPolling && getPageStatus(p.id).state !== "error").length;
+      const partly = readyCount > 1 && okCount > 0 && okCount < readyCount;
+      document.getElementById("tyHeaderDot").className = `w-2.5 h-2.5 rounded-full ${
+        partly ? "bg-amber-500" : anyErr ? "bg-red-500" : anyPolling ? "bg-emerald-500 animate-pulse" : "bg-gray-400"
+      }`;
+      document.getElementById("tyHeaderText").textContent = partly ? `Trendyol ${okCount} / ${readyCount} bağlı` : anyPolling && !anyErr
+        ? `Trendyol Bağlı (${runningCount})`
+        : anyErr ? "Bağlantı Hatası" : "Bağlı Değil";
+
+      updateSettingsIndicatorDots();
+    }
+
+    function fillPageDesignForm() {
+      const pg = getActivePage();
+      document.getElementById("pgIcon").value = pg.icon || "🍽️";
+      if (document.activeElement !== document.getElementById("pgBrandName")) document.getElementById("pgBrandName").value = pg.brandName || "";
+      renderDesignEditor();
+    }
+
+    function fillTrendyolFormForActivePage() {
+      if (!window.electronAPI) return;
+      const pg = getActivePage();
+      const brandUpper = toTurkishUpper(pg.brandName || "RESTORAN");
+
+      document.getElementById("tyActivePageName").textContent = brandUpper;
+      document.getElementById("tyListPageLabel").textContent = brandUpper;
+      document.getElementById("tySupplierId").value = pg.supplierId || "";
+      document.getElementById("tyStoreId").value = pg.storeId || "";
+      document.getElementById("tyApiKey").value = pg.apiKey || "";
+      document.getElementById("tyApiSecret").value = pg.apiSecret || "";
+      document.getElementById("tyEmail").value = pg.executorEmail || "";
+      document.getElementById("tyStatuses").value = ["Created,Picking", "Picking", "Invoiced"][couponStage(pg)];
+      document.getElementById("tyFirstNameOnly").checked = Boolean(pg.firstNameOnly);
+      document.getElementById("tyAutoNoteReply").checked = Boolean(pg.autoNoteReply);
+      document.getElementById("tyAutoStart").checked = pg.autoStart !== false;
+
+      applyTrendyolStatusUI(getPageStatus(pg.id));
+    }
+
+    // Hiç restoran yoksa kupon ve fiş ayarları yerine ekleme düğmesi görünür
+    function renderNoStore() {
+      const none = !pages.length;
+      const perStore = ["receipt", "gift"].includes(activeSettingsTab);
+      document.querySelectorAll("[data-needs-store]").forEach(el => el.classList.toggle("hidden", none));
+      document.querySelectorAll("[data-no-store]").forEach(el => {
+        setHtml(el, `<div class="bg-white border border-gray-200 rounded-2xl p-8 shadow-sm text-center"><h2 class="text-lg font-extrabold text-gray-900">Önce restoran ekleyin</h2><p class="mt-1 text-sm text-gray-700">Fiş ve kupon ayarları restorana göre kaydedilir.</p><button type="button" data-add-store class="mt-4 min-h-[42px] px-5 rounded-xl text-sm font-extrabold bg-gray-900 hover:bg-black text-white active:scale-95 transition">＋ Restoran ekle</button></div>`);
+        el.classList.toggle("hidden", !none || (el.id === "settingsNoStore" && !perStore));
+      });
+      if (perStore) {
+        document.getElementById(`stab-${activeSettingsTab}`).classList.toggle("hidden", none);
+        document.getElementById("settingsStoreWrap").classList.toggle("hidden", none);
+      }
+    }
+
+    function renderAllPageUI() {
+      const pg = getActivePage();
+      const brandUpper = toTurkishUpper(pg.brandName || "RESTORAN");
+
+      document.getElementById("activePagePill").textContent = `${pg.icon || "🍽️"} ${brandUpper}`;
+      document.getElementById("btnStandardSub").textContent = `Standart ${pg.couponAmount || "200 TL"} kupon fişi`;
+
+      renderPageTabs();
+      renderNoStore();
+      fillPageDesignForm();
+      fillGiftSettingsForm();
+      fillTrendyolFormForActivePage();
+      renderPreview();
+      renderHistory();
+      renderHomeDashboard();
+      refreshOrderScreens();
+    }
+
