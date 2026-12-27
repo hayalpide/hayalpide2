@@ -17,6 +17,7 @@ on:
 
 permissions:
   contents: write
+  pages: write
 
 concurrency:
   group: birlestir
@@ -35,11 +36,18 @@ jobs:
       - name: Yayınla
         env:
           BASLIK: ${{ steps.kur.outputs.baslik }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "FeroPos"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git diff --cached --quiet && exit 0
           git commit -m "$BASLIK"
-          for i in 1 2 3; do git push && exit 0; git pull --rebase; done
-          exit 1
+          KURYE=$(git show --name-only --format= HEAD -- ferojet.html)
+          TAMAM=""
+          for i in 1 2 3; do if git push; then TAMAM=1; break; fi; git pull --rebase; done
+          [ -n "$TAMAM" ] || exit 1
+          # GitHub, kendi yaptığı değişiklikten sonra kuryelerin açtığı siteyi yenilemez; ayrıca istenir
+          if [ -n "$KURYE" ]; then
+            gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo "::warning::Kurye sayfası (ferojet.html) sitede yenilenemedi. Depoya bir dosya yüklenince yenilenir."
+          fi
