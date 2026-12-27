@@ -264,10 +264,7 @@
       loadAskConfig(loadedStore.askConfig || lsGet("feropos_askConfig", null));
       loadFeatureStore(loadedStore);
       keepAwake = Boolean(loadedStore.keepAwake);
-      if (MOBIL) {
-        const last = loadedStore.lastPage;
-        openMobilePage(!pages.some(hasApiCreds) ? "settings" : last && Date.now() - last.at < LAST_PAGE_MS ? last.page : "home");
-      }
+      if (MOBIL && !pages.some(hasApiCreds)) openMobilePage("settings");   // Telefon da ana sayfayla açılır; restoran bağlı değilse önce bağlama adımları gelir
 
       if (hasHost) {
         // Program açılır açılmaz veya güncellenir güncellenmez tüm kayıtlı entegrasyonları otomatik başlat
