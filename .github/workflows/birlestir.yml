@@ -1,0 +1,45 @@
+name: Parçaları birleştir
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "**/parca-*.html"
+      - "**/cekirdek-*.html"
+      - "birlestir.js"
+      - ".github/workflows/birlestir.yml"
+  workflow_dispatch:
+    inputs:
+      zorla:
+        description: "index.html'in üstüne yaz"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: birlestir
+
+jobs:
+  birlestir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - id: kur
+        run: node birlestir.js
+        env:
+          ZORLA: ${{ inputs.zorla }}
+      - name: Yayınla
+        env:
+          BASLIK: ${{ steps.kur.outputs.baslik }}
+        run: |
+          git config user.name "FeroPos"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -m "$BASLIK"
+          for i in 1 2 3; do git push && exit 0; git pull --rebase; done
+          exit 1
