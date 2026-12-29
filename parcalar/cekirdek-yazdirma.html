@@ -4,12 +4,18 @@
         <section id="stab-printer" class="stab-pane hidden">
           <div class="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 shadow-sm">
             <h2 class="text-lg font-extrabold text-gray-900">Yazıcı Ayarları</h2>
-            <p class="text-sm text-gray-700 mt-0.5">Her fişin hangi yazıcıdan çıkacağını seçin. Yazıcı, bu bilgisayarda Windows'a ekli olmalı.</p>
+            <p class="text-sm text-gray-700 mt-0.5">Her fişin hangi yazıcıdan çıkacağını seçin. USB yazıcı Windows'a ekli olmalı.</p>
             <ul id="printerRows" class="mt-3 divide-y divide-gray-200 border-y border-gray-200"></ul>
             <details id="storePrinters" class="hidden mt-3">
               <summary class="cursor-pointer text-sm font-bold text-gray-800">Bir restoranın fişleri başka yazıcıdan çıksın</summary>
               <ul id="storePrinterRows" class="mt-2 space-y-2"></ul>
             </details>
+
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+              <p class="flex-1 min-w-[240px]"><span class="block text-[15px] font-extrabold text-gray-900">Ağ kablosuyla (LAN) bağlı yazıcı</span><span class="block text-xs text-gray-600">FeroPos bu yazıcıya Windows'u kullanmadan doğrudan basar. Windows'tan boş veya küçük çıkan fiş böyle düzelir.</span></p>
+              <button type="button" id="lanFindBtn" class="min-h-[40px] px-4 rounded-xl text-sm font-bold bg-white border border-gray-300 text-gray-800 hover:bg-gray-50 active:scale-95 transition">Ağ yazıcısını bul</button>
+            </div>
+            <div id="lanResult" role="status"></div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6 items-center">
               <div>
@@ -98,6 +104,127 @@
         : `@media print { @page { margin: 0 !important; } html, body { width: ${w}mm !important; } }`;
     }
 
+    /* ---------- Ağ yazıcısı: Windows sürücüsü olmadan ----------
+       Adı "lan:192.168.1.87:9100" olan yazıcıya fiş resme çevrilip ESC/POS olarak doğrudan yollanır.
+       Baytları main.js taşır (printLan); fişin görünüşü, uzunluğu ve kesimi burada ayarlanır. */
+    const lanTarget = name => { const m = String(name || "").match(/^lan:(\d{1,3}(?:\.\d{1,3}){3}):(\d+)$/); return m ? { host: m[1], port: Number(m[2]) } : null; };
+    const canLan = () => typeof window.electronAPI?.printLan === "function";
+    const LAN_IP = /^(10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.)/;
+    const lan = { list: [], state: "", closed: [], error: "", typed: "" };   // state: "" | busy | done
+
+    // Fişi yazıcının nokta sayısında siyah beyaz resme çevirir. 80 mm kâğıtta 576, 58 mm kâğıtta 384 nokta (milimetrede 8)
+    async function slipBitmap(block, css, slipClass, w) {
+      const paper = w === 58 ? 48 : 72, dots = paper * 8, own = `html,body{width:${paper}mm!important;margin:0!important;padding:0!important;background:#fff!important}.slip{margin:0 auto!important}`;
+      const frame = document.createElement("iframe");
+      frame.setAttribute("aria-hidden", "true");
+      frame.tabIndex = -1;
+      frame.style.cssText = `position:fixed;left:-10000px;top:0;width:${paper}mm;height:600px;border:0;opacity:0;pointer-events:none`;
+      document.body.append(frame);
+      try {
+        const doc = frame.contentDocument;
+        doc.open();
+        doc.write(`<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><style>${css}</style><style>${own}</style></head><body><div class="${slipClass}">${block}</div></body></html>`);
+        doc.close();
+        const width = (paper * 96) / 25.4, height = Math.min(4000, Math.ceil(doc.querySelector(".slip").getBoundingClientRect().bottom) + 4), rows = Math.ceil((height * dots) / width);
+        const body = new XMLSerializer().serializeToString(doc.documentElement);
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${dots}" height="${rows}" viewBox="0 0 ${width} ${height}"><foreignObject x="0" y="0" width="${width}" height="${height}">${body}</foreignObject></svg>`;
+        const img = new Image();
+        await new Promise((ok, no) => { img.onload = ok; img.onerror = () => no(new Error("Fiş resme çevrilemedi")); img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`; });
+        const canvas = document.createElement("canvas");
+        canvas.width = dots;
+        canvas.height = rows;
+        const g = canvas.getContext("2d", { willReadFrequently: true });
+        g.fillStyle = "#fff";
+        g.fillRect(0, 0, dots, rows);
+        g.drawImage(img, 0, 0, dots, rows);
+        const px = g.getImageData(0, 0, dots, rows).data, line = dots / 8, bits = new Uint8Array(line * rows);
+        let last = -1;
+        for (let y = 0; y < rows; y++) for (let x = 0; x < dots; x++) {
+          const i = (y * dots + x) * 4;
+          if (px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11 < 150) { bits[y * line + (x >> 3)] |= 128 >> (x & 7); last = y; }
+        }
+        if (last < 0) throw new Error("Fiş boş hazırlandı");
+        return { line, rows: last + 1, bits };
+      } finally { frame.remove(); }
+    }
+    // ESC @, sonra 200'er satırlık resimler (GS v 0), bıçağa kadar 17 mm boşluk, kısmi kesim (GS V 1)
+    function escPos(slips) {
+      const out = [new Uint8Array([27, 64])];
+      for (const s of slips) {
+        const rows = s.rows + 136, all = new Uint8Array(rows * s.line);
+        all.set(s.bits.subarray(0, s.rows * s.line));
+        for (let y = 0; y < rows; y += 200) {
+          const n = Math.min(200, rows - y);
+          out.push(new Uint8Array([29, 118, 48, 0, s.line & 255, s.line >> 8, n & 255, n >> 8]), all.subarray(y * s.line, (y + n) * s.line));
+        }
+        out.push(new Uint8Array([29, 86, 1]));
+      }
+      const data = new Uint8Array(out.reduce((n, a) => n + a.length, 0));
+      let at = 0;
+      for (const a of out) { data.set(a, at); at += a.length; }
+      return data;
+    }
+    async function printToLan(to, blocks, css, slipClass, w) {
+      if (!canLan()) return { ok: false, error: "Ağ yazıcısına basmak için programın yeni sürümünü kurun (Ayarlar → Güncelleme)." };
+      const slips = [];
+      for (const b of blocks) slips.push(await slipBitmap(b, css, slipClass, w));
+      const data = escPos(slips);
+      let text = "";
+      for (let i = 0; i < data.length; i += 8192) text += String.fromCharCode(...data.subarray(i, i + 8192));
+      const res = await window.electronAPI.printLan({ ...to, data: btoa(text) });
+      return res?.ok ? res : { ok: false, error: `Ağ yazıcısı ${res?.error || "cevap vermiyor"}. Yazıcı açık, kablosu takılı mı?` };
+    }
+
+    async function findLan() {
+      if (lan.state === "busy") return;
+      if (typeof window.electronAPI?.findLanPrinters !== "function") { lan.state = "old"; return renderLan(); }
+      Object.assign(lan, { state: "busy", error: "" });
+      renderLan();
+      let res;
+      try { res = await window.electronAPI.findLanPrinters(); } catch (err) { res = { ok: false, error: err.message }; }
+      Object.assign(lan, { state: "done", list: res?.printers || [], closed: res?.closed || [], error: res?.ok ? "" : res?.error || "Aranamadı" });
+      renderPrinterSettings();
+    }
+    function useLan(host, kind) {
+      const name = `lan:${host}:9100`;
+      settings.printers[kind] = { ...settings.printers[kind], name };
+      if (kind !== "receipt" && !settings.printers[kind].width) settings.printers[kind].width = 80;
+      if (kind === "receipt") mirrorPrinters();
+      persistKey("settings", settings);
+      renderSettingsUI();
+      renderPrinterSettings();
+      testSlip(kind);
+    }
+    function renderLan() {
+      const button = document.getElementById("lanFindBtn"), light = "min-h-[40px] px-4 rounded-xl text-sm font-bold bg-white border border-gray-300 text-gray-800 hover:bg-gray-50 active:scale-95 transition", dark = "min-h-[40px] px-4 rounded-xl text-sm font-bold bg-gray-900 text-white hover:bg-black active:scale-95 transition";
+      button.disabled = lan.state === "busy";
+      button.textContent = lan.state === "busy" ? "Aranıyor" : lan.state === "done" ? "Yeniden ara" : "Ağ yazıcısını bul";
+      const note = t => `<p class="mt-3 text-sm text-gray-700">${t}</p>`, uses = host => Object.keys(SLIPS).filter(k => settings.printers?.[k]?.name === `lan:${host}:9100`).map(k => SLIPS[k]);
+      const row = p => { const now = uses(p.host), names = (p.windows || []).join(", ");
+        return `<li class="py-3 flex flex-wrap items-center gap-x-3 gap-y-2"><span class="flex-1 min-w-[180px]"><span class="block text-[15px] font-bold text-gray-900">${esc(p.host)}</span><span class="block text-xs text-gray-600">${esc([names ? `Windows'taki adı: ${names}` : "", now.length ? `${now.join(", ")} buradan çıkıyor` : ""].filter(Boolean).join(". ") || "Yazıcı cevap veriyor")}</span></span>
+          <button type="button" data-lan-use="kitchen" data-host="${esc(p.host)}" class="${dark}">Mutfak fişi buradan çıksın</button><button type="button" data-lan-use="receipt" data-host="${esc(p.host)}" class="${light}">Sipariş fişi buradan çıksın</button></li>`; };
+      const typed = `<form id="lanForm" class="mt-3 flex flex-wrap items-center gap-2"><label for="lanIp" class="text-sm text-gray-700">Adresini biliyorsanız yazın:</label><input id="lanIp" inputmode="decimal" autocomplete="off" placeholder="192.168.1.87" value="${esc(lan.typed)}" class="min-h-[40px] w-40 px-3 text-sm font-semibold rounded-xl border border-gray-300 bg-white focus:border-brand outline-none"><button type="submit" class="${light}">Ekle</button></form>`;
+      setHtml(document.getElementById("lanResult"), lan.state === "old" ? note("Bunun için programın yeni sürümü gerekiyor. Ayarlar → Güncelleme'de “Program” güncellemesini kurun.")
+        : lan.state === "busy" ? note("Ağdaki yazıcılar aranıyor, birkaç saniye sürer.")
+        : lan.state !== "done" ? ""
+        : `${lan.list.length ? `<ul class="mt-3 divide-y divide-gray-200 border-y border-gray-200">${lan.list.map(row).join("")}</ul>` : note(lan.error ? `Yazıcı aranamadı: ${esc(lan.error)}` : "Ağda yazıcı bulunamadı. Yazıcı açık olmalı, kablosu bilgisayarla aynı modeme takılı olmalı.")}
+          ${lan.closed.map(p => note(`${esc(p.name)} Windows'ta ${esc(p.host)} adresiyle kayıtlı ama cevap vermiyor.`)).join("")}${typed}`);
+    }
+    document.getElementById("stab-printer").addEventListener("click", e => {
+      if (e.target.closest("#lanFindBtn")) return findLan();
+      const use = e.target.closest("[data-lan-use]");
+      if (use) useLan(use.dataset.host, use.dataset.lanUse);
+    });
+    document.getElementById("stab-printer").addEventListener("submit", e => {
+      if (e.target.id !== "lanForm") return;
+      e.preventDefault();
+      lan.typed = document.getElementById("lanIp").value.trim();
+      if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(lan.typed) || lan.typed.split(".").some(n => Number(n) > 255) || !LAN_IP.test(lan.typed)) return toast("Adres 192.168.1.87 gibi olmalı.", "err");
+      if (!lan.list.some(p => p.host === lan.typed)) lan.list.push({ host: lan.typed, port: 9100, windows: [] });
+      lan.typed = "";
+      renderPrinterSettings();
+    });
+
     /* ---------- Hangi fiş hangi yazıcıdan çıkar ----------
        Sipariş fişinin yazıcısı ana yazıcıdır. Mutfak ve kupon fişi için ayrıca yazıcı seçilmediyse ikisi de oradan çıkar.
        Bir restorana ayrı yazıcı verildiyse o restoranda ana yazıcının yerine geçer. Telefon siparişleri de aynı kurala uyar. */
@@ -106,6 +233,8 @@
     const slipPrinter = (kind, pg) => ownSlipPrinter(kind)?.name || pg?.ownPrinter || settings.printers?.receipt?.name || "";
     const slipWidth = kind => (Number(ownSlipPrinter(kind)?.width || settings.width) === 58 ? 58 : 80);
     const printerLabel = name => {
+      const lan = lanTarget(name);
+      if (lan) return `Ağ yazıcısı ${lan.host}`;
       const p = availablePrinters.find(x => (name ? x.name === name : x.isDefault));
       return p ? p.displayName || p.name : name || "Windows varsayılan yazıcısı";
     };
@@ -131,8 +260,9 @@
     function renderPrinterSettings() {
       const field = "min-h-[40px] px-3 text-sm font-semibold rounded-xl border border-gray-300 bg-white focus:border-brand outline-none";
       const options = (value, first) => {
-        const known = availablePrinters.some(p => p.name === value);
-        return `<option value="">${esc(first)}</option>` + availablePrinters.map(p => `<option value="${esc(p.name)}"${p.name === value ? " selected" : ""}>${esc(p.displayName || p.name)}</option>`).join("") +
+        const direct = [...new Set([...lan.list.map(p => `lan:${p.host}:${p.port}`), ...(lanTarget(value) ? [value] : [])])];
+        const all = [...availablePrinters, ...direct.map(name => ({ name, displayName: `${printerLabel(name)} (doğrudan)` }))], known = all.some(p => p.name === value);
+        return `<option value="">${esc(first)}</option>` + all.map(p => `<option value="${esc(p.name)}"${p.name === value ? " selected" : ""}>${esc(p.displayName || p.name)}</option>`).join("") +
           (value && !known ? `<option value="${esc(value)}" selected>${esc(value)} (bu bilgisayarda bulunamadı)</option>` : "");
       };
       const note = { receipt: "Telefon siparişleri dahil", kitchen: "Telefon siparişleri dahil", coupon: "" };
@@ -152,6 +282,7 @@
       setHtml(document.getElementById("storePrinterRows"), pages.map(p => `
         <li class="flex flex-wrap items-center gap-x-3 gap-y-1"><span class="w-40 shrink-0 text-sm font-bold text-gray-900 truncate">${esc(toTurkishUpper(p.brandName || "RESTORAN"))}</span>
           <select data-store-printer="${esc(p.id)}" aria-label="${esc(p.brandName)} yazıcısı" class="${field} flex-1 min-w-[200px]">${options(p.ownPrinter || "", "Yukarıdaki yazıcı")}</select></li>`).join(""));
+      renderLan();
     }
 
     // Örnek fiş: gerçek sipariş ve kupon sayılarına karışmaz
@@ -173,6 +304,14 @@
       css = css || couponCss(w, big, false);
       const bodyHtml = blocks.map(b => `<div class="${slipClass}">${b}</div>`).join("");
       const targetPage = pageObj || getActivePage();
+
+      const direct = window.electronAPI && !MOBIL ? lanTarget(slipPrinter(kind, targetPage)) : null;
+      if (direct) {
+        let res;
+        try { res = await printToLan(direct, blocks, css, slipClass, w); } catch (err) { res = { ok: false, error: err.message }; }
+        if (!res.ok) toast(`Yazdırma hatası: ${res.error}`, "err");
+        return res.ok;
+      }
 
       if (window.electronAPI && typeof window.electronAPI.printSilent === "function") {
         const fullHtml = `<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><title>${esc(title)}</title><style>@page{margin:0!important}${css}</style></head><body>${bodyHtml}</body></html>`;

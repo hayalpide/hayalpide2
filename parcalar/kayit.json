@@ -1,6 +1,6 @@
 {
- "surum": "1.31.3",
- "index": "12f035a51d2d7de6a32186ade321764bed2f268131f68456ba177f116e77bd31",
+ "surum": "1.32.0",
+ "index": "dc2948a80903145800ca34880fc537c5d46c1ea25087cb653ac915a984ecfb41",
  "ferojet": "ca2a686714f3d96a9a5bc0d5f13848794f77aaa49591e979ff0b21a84f0b0060",
  "kaldirilan": [],
  "kutular": {
@@ -44,7 +44,7 @@
   "gorunum": "2b8bbb805c958f5e795ed8bbc6f1a2bb86456facf709b834ba5498d5f7876750",
   "guncelleme": "1547881d0a3725cdf23c736d2f776f8cd03aac919928ce78ca861d32018561f5",
   "hakedis": "f20507a7a8294c4bb2a9d9096dfc1cd4de5dcd7a4b895520aa3ebdaafc658bbf",
-  "iskelet": "cbecd267b3d2ad365b8d86104796ba869b5e933da8775a6831355fc8b91e0450",
+  "iskelet": "5cd7893cbd570cfcf7960f071b8dc706af99dbe06727f08f43d9e6de8a39c4fd",
   "kupon": "853b41eeee7f76fbbb30985ac05339ce8eba38dd34be0d72eb354bc551acdd6f",
   "odemeler": "e12458f0214878bdf3d73ab6f5fef79939d2421b5a1909bdba3a2a1a69716ab4",
   "ortak": "29ed8772dfd9a4d9fa9ec6e69b326145475d0e81829bfdf8f0f71b399272bc92",
@@ -61,7 +61,7 @@
   "veri": "5b0cd072fdcbb621ebf0e2c994d8e6ea0f92106c9bc86cd7e17427d30ac9a588",
   "yapay-zeka": "eed4bd19814c34946ec37efccf5419283b6060a547ff96c87f2f001a3b4c55f2",
   "yazarkasa": "419bcd05dac8496f45bb025a709a3dc0194da09cf876f1cad981d159176b4c57",
-  "yazdirma": "ee4004a897431dfaf9a50987dd8f074d23da9b432b2583cb8eb3b150ab3e645d",
+  "yazdirma": "5737fda43d6ee46b3d256e605dad49333e2743ba43f1d1d9d67ef5e6ec052f0a",
   "yedek": "69d1bbdbffccb2459142ff34290d9cd5efed28b76d7ceea2cd2d0915ae108440",
   "yorumlar": "baced7b6ea3df67666a27c09dbbd96977acefd0b27b6a45ba3bf2f3e82ed34e8"
  }
