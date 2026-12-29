@@ -259,10 +259,12 @@ const summary = j => {   // Yapay zekânın göreceği hâli. Kayıtlı müşter
     ...(j.tarif ? { tarif: j.tarif } : {}), ...(j.pay ? { odeme: j.pay } : {}), ...(j.note ? { not: j.note } : {}), ...(s.disc ? { indirim: s.disc } : {}), toplam: s.total
   };
 };
+// Kısaltmalar, menüde tam o adla ürün yoksa geçer
+const lookup = name => { const f = findProduct(name), known = conf.learn[fold(name)]; return known && !(f.item && fold(f.item.name) === fold(name)) ? findProduct(known) : f; };
 const findPay = v => { const q = fold(v), list = pays(); return !q ? "" : list.find(p => fold(p) === q) || list.find(p => fold(p).startsWith(q) || q.startsWith(fold(p))) || list.find(p => q.length > 4 && distance(fold(p), q, 1) <= 1) || (/nakit|pesin|elden/.test(q) ? "Nakit" : /kart|kredi|pos|temassiz/.test(q) && !/yemek/.test(q) ? list.find(p => p === "Kredi Kartı") : "") || ""; };
 function lineOf(u) {
   const said = text(u?.ad, 80), raw = Number(u?.adet) || 1, half = raw % 1 !== 0, qty = half ? 1 : Math.min(999, raw), price = u?.fiyat === undefined || u.fiyat === null || !(Number(u.fiyat) >= 0) ? null : round2(u.fiyat);
-  const note = [half ? `${String(raw).replace(".", ",")} porsiyon` : "", text(u?.not, 80)].filter(Boolean).join(", "), found = findProduct(conf.learn[fold(said)] || said), item = found.item, rate = half ? raw : 1;
+  const note = [half ? `${String(raw).replace(".", ",")} porsiyon` : "", text(u?.not, 80)].filter(Boolean).join(", "), found = lookup(said), item = found.item, rate = half ? raw : 1;
   if (item) { const own = price !== null && price !== item.price; return { name: item.name, category: item.category, price: own ? price : round2(item.price * rate), list: item.price, own: own || half, qty, note, off: item.off }; }
   if (price && !found.which?.length) return { name: titleCase(said).replace(/^\S/, x => x.toLocaleUpperCase("tr-TR")), category: "", price, list: price, own: true, free: true, qty, note, off: false };   // Menüde yok ama fiyatı söylendi
   return { asked: said, options: found.which || found.near || [], price: 0, qty, note };
@@ -374,14 +376,19 @@ function planMenu(title, edit, { once = false, note = t => t } = {}) {
 function planBack(before, title) {
   plan({ kind: "menu", title: `Geri alınıyor: ${pastOf(title)}`, detail: "Menünün önceki hâli", wait: 3000, async run() { const now = menuNow(); await jetApp().menuSave(before); st.menus.unshift({ at: Date.now(), title: "Geri alma", menu: now }); st.menus.splice(10); st.stale = true; } });
 }
-function pickCat(name, list = menuNow()) {
+function findCat(name, list = menuNow()) {
   const q = fold(name).replace(/\b(kategorisi|kategori|bolumu|bolum)\b/g, "").trim(), same = list.find(c => fold(c.cat) === q), words = q.split(" ").filter(Boolean), stem = w => w.replace(/(lerin|larin|leri|lari|ler|lar)$/, "");
   const near = same ? [same] : words.length ? list.filter(c => words.every(w => fold(c.cat).split(" ").some(x => stem(x).startsWith(stem(w)) || stem(w).startsWith(stem(x))))) : [];
-  if (near.length === 1) return near[0].cat;
-  throw new Error(near.length ? `Hangi kategori: ${near.slice(0, 3).map(c => c.cat).join(", ")}?` : `${text(name, 40) || "Bu"} diye bir kategori yok.`);
+  if (near.length > 1) throw new Error(`Hangi kategori: ${near.slice(0, 3).map(c => c.cat).join(", ")}?`);
+  return near[0]?.cat || "";
+}
+function pickCat(name) {
+  const cat = findCat(name);
+  if (!cat) throw new Error(`${text(name, 40) || "Bu"} diye bir kategori yok.`);
+  return cat;
 }
 function pickItem(name) {
-  const f = findProduct(conf.learn[fold(name)] || name);
+  const f = lookup(name);
   if (f.item) return f.item;
   throw new Error(f.which?.length ? `${f.which.map(askWord).join(", ")}?` : f.near?.length ? `${text(name, 40)} yok, ${askWord(f.near[0])}?` : `${text(name, 40) || "Bu ürün"} menüde yok.`);
 }
@@ -436,7 +443,7 @@ Mikrofona iki ayrı ses gelebilir:
 4. Adresi alanlarına ayır. "Ihlamur 5'e 3" = Ihlamur Sokak, bina 5, daire 3. "Marketin üstü" tariftir.
 5. Ürüne özel istek ürünün notudur ("acısız", "çıtır olsun"). Siparişin geneline ait istek siparis_notu'dur ("zile basmasın", "peçete koy").
 6. Fiyatı yalnızca SAHİP değiştirir: "kıymalıyı 250'den yaz" → o ürünün fiyat alanı 250. "İkisi 500 olsun" → fiyat 250. "50 lira düş" → indirim. "Yüzde on indir" → indirim_yuzde. "Toplam 800 olsun" → toplam.
-7. Menüde olmayan ürünü de yaz. Adını duyduğun gibi gönder, fiyat söylendiyse ekle.
+7. Menüde olmayan ürünü de yaz. Adını duyduğun gibi gönder, menüdeki benzerine çevirme, fiyat söylendiyse ekle.
 8. Yanlış duyduysan tahmin uydurma. Emin olmadığın sokak adını duyduğun gibi yaz.
 9. SAHİP "gönder", "yolla", "onayla", "FeroJet'e at" deyince siparisi_gonder. "Gönderelim mi?", "Kaça gönderiyoruz?" sorudur, gönderme.
 10. Eksik bilgi için sen soru sorma; program gerekirse söyler. Sahibi "yine de gönder", "evet" derse siparisi_gonder aracını yeniden çağır.
@@ -445,9 +452,13 @@ Mikrofona iki ayrı ses gelebilir:
 - "Tüm ürünlere 10 lira zam" → zam_indirim, kapsam hepsi, yon zam, tutar 10. "Pidelere yüzde beş indirim" → kapsam kategori, yuzde 5. "Lahmacuna 15 lira zam" → kapsam urun.
 - "Kıymalı 280 olsun" dükkânın menüsünü mü, bu siparişi mi değiştiriyor? Sepette o ürün varsa ve sipariş sürüyorsa siparis_yaz; "menüde" diyorsa veya sipariş yoksa menu_degistir, islem fiyat.
 - "Menüye Sucuklu Pide ekle, 300 lira" → menu_degistir, islem ekle. "Menüden sil", "tükendi", "adını değiştir" de bu araçtır.
+- YENİ ÜRÜNÜN ADI: Sahibi ne dediyse odur. Menüde benzeri var diye değiştirme. Menüde Karışık Pide varken "Karışık Pizza ekle" denirse urun "Karışık Pizza"dır; Karışık Pide yazmak yanlıştır. Menüde hiç olmayan türden ürün de eklenir: pizza, burger, tatlı, çorba, ne derse.
+- Yeni ürünün kategorisi söylenmediyse anlamca uyan kategoriyi yaz. Hiçbiri uymuyorsa yeni bir kategori adı yaz ("Pizzalar"); program açar.
+- Sahibi eklenen adı düzeltirse ("pide değil, pizza") ürün eklendiyse islem ad, daha beklemedeyse yeniden islem ekle.
 - "Havaleyi ödeme yöntemi yap" → odeme_yontemi.
 - "3 numara yola çıktı", "Ahmet'in siparişini iptal et", "5'i Murat'a ver", "2'ye bir ayran ekle" (önce islem duzenle, sonra siparis_yaz) → siparis_yonet.
-- "Karışık deyince Karışık Pide anla" → ogren.
+- "Büyük kola deyince 1 litre Pepsi anla" → ogren. Kısaltmalar yalnızca sipariş yazarken geçer, menüye eklerken geçmez.
+- Sahibin o an söylediği, eski kurallardan ve menüden önce gelir. Söylediğini düzeltme, "yanlış olabilir" diye değiştirme.
 - Yapılacak iş birkaç saniye ekranda bekler. SAHİP "dur", "vazgeç", "yapma" derse dur aracını, "geri al" derse geri_al aracını çağır.
 
 # ÖRNEK (ürünler örnektir, yazma)
@@ -484,7 +495,7 @@ const TOOLS = (() => {
     f("musteri_bul", "Kayıtlı müşteriyi adından bulur veya son siparişinin aynısını yazar.", { ad: s("Müşterinin adı"), son_siparis: b("Geçen seferkinin aynısı isteniyorsa true") }),
     f("dur", "Sahip dur, bekle, vazgeç, yapma deyince çağır. Bekleyen işi durdurur."),
     f("geri_al", "Sahip geri al deyince çağır. Son değişikliği geri alır."),
-    f("menu_degistir", "Dükkânın menüsünü değiştirir.", { islem: s("Yapılacak iş", ["ekle", "sil", "fiyat", "ad", "tukendi", "satista", "tasi", "kategori_ekle", "kategori_sil", "kategori_adi"]), urun: s("Ürünün adı"), kategori: s("Kategori adı"), yeni_ad: s("Yeni ad"), fiyat: n("Fiyat") }, ["islem"]),
+    f("menu_degistir", "Dükkânın menüsünü değiştirir.", { islem: s("Yapılacak iş", ["ekle", "sil", "fiyat", "ad", "tukendi", "satista", "tasi", "kategori_ekle", "kategori_sil", "kategori_adi"]), urun: s("Ürünün adı. islem ekle ise sahibin söylediği ad, kelimesi kelimesine; menüdeki benzer bir ürünün adı yazılmaz"), kategori: s("Kategori adı. Eklerken uyan kategori yoksa yeni kategori adı"), yeni_ad: s("Yeni ad"), fiyat: n("Fiyat") }, ["islem"]),
     f("zam_indirim", "Menü fiyatlarını topluca artırır veya düşürür.", { kapsam: s("Neye", ["hepsi", "kategori", "urun"]), yon: s("Yön", ["zam", "indirim"]), tutar: n("Lira"), yuzde: n("Yüzde"), kategori: s("Kategori adı"), urunler: { type: "ARRAY", items: s("Ürün adı") }, haric: { type: "ARRAY", items: s("Dışarıda kalacak ürün veya kategori") }, yuvarla: n("Söylendiyse kaç liranın katına yuvarlanacağı") }, ["kapsam", "yon"]),
     f("odeme_yontemi", "FeroJet'in ödeme yöntemlerine ekler veya çıkarır.", { islem: s("Yapılacak iş", ["ekle", "sil"]), ad: s("Ödeme yönteminin adı"), tur: s("Türü", ["yemek_karti", "kart", "diger"]) }, ["islem", "ad"]),
     f("siparis_yonet", "Verilmiş siparişlerle ilgili iş yapar.", { siparis: s("Sipariş numarası, müşteri adı, telefonu veya son. Bütün açık siparişler için hepsi"), islem: s("Yapılacak iş", ["duzenle", "onayla", "hazir", "yola_cikti", "teslim_edildi", "iptal", "geri_ac", "kurye", "havuza_al", "odeme", "yazdir"]), kurye: s("Kuryenin adı"), odeme: s("Yeni ödeme yöntemi"), neden: s("İptal nedeni") }, ["siparis", "islem"]),
@@ -516,8 +527,9 @@ const tools = {
       for (const k of Array.isArray(a.temizle) ? a.temizle : []) Object.assign(j, { adres: { addr: {}, rawAddress: "", useSaved: false }, not: { note: "" }, indirim: { off: 0, pct: 0, total: null }, telefon: { phone: "", part: "", known: null, useSaved: null }, ad: { name: "" }, odeme: { pay: "", cash: 0 }, tarif: { tarif: "" } }[k] || {});
       if (Array.isArray(a.urunler)) {
         const cart = [];
-        for (const u of a.urunler.slice(0, 60)) {
-          if (u?.adet !== undefined && !(Number(u.adet) > 0)) continue;
+        for (const v of a.urunler.slice(0, 60)) {
+          const u = { ...v, ad: spokenName(call, text(v?.ad, 80), true) };
+          if (u.adet !== undefined && !(Number(u.adet) > 0)) continue;
           const old = j.cart.find(l => clear(l) && l.name === lineOf(u).name), l = lineOf(boss ? u : { ...u, fiyat: undefined }), said = boss && u?.fiyat !== undefined && u.fiyat !== null;
           if (clear(l) && !said && old?.own && !/porsiyon/.test(l.note)) Object.assign(l, { price: old.price, own: true, ...(old.free ? { free: true } : {}) });   // Değiştirilen fiyat, adet değişince korunur
           if (!clear(l)) { const free = j.cart.find(x => x.free && fold(x.name) === fold(l.asked)); if (free) { cart.push({ ...free, qty: l.qty, note: l.note }); continue; } }
@@ -584,12 +596,21 @@ const tools = {
     need();
     const price = Number(a.fiyat), okPrice = a.fiyat !== undefined && price >= 0, name = nice(a.yeni_ad || a.urun);
     if (a.islem === "ekle") {
-      const cats = menuNow(), add = name ? name : "";
-      if (!add) throw new Error("Eklenecek ürünün adını söyleyin.");
+      if (!name) throw new Error("Eklenecek ürünün adını söyleyin.");
+      const cats = menuNow(), isIn = n => cats.some(c => c.items.some(p => fold(p.name) === fold(n)));
+      let add = spokenName(call, name);
       if (!okPrice) throw new Error(`${add} kaç lira olsun?`);
-      if (cats.some(c => c.items.some(p => fold(p.name) === fold(add)))) throw new Error(`${add} menüde zaten var.`);
-      const cat = a.kategori ? pickCat(a.kategori) : guessCat(add, cats);
-      planMenu(`${add} menüye ekleniyor`, m => { m.find(c => c.cat === cat)?.items.push({ name: add, price: round2(price), off: false }); }, { note: () => `${cat}, ${money(price)}` });
+      if (isIn(add)) throw new Error(`${add} menüde zaten var.`);
+      const said = a.kategori ? findCat(a.kategori, cats) || nice(a.kategori).replace(/ Kategorisi$/, "").slice(0, 60) : "", cat = said || guessCat(add, cats), fresh = !cats.some(c => c.cat === cat);
+      if (/\b(degil|hayir|yanlis)\b/.test(justSaid(call))) st.plans = st.plans.filter(p => p.busy || !p.rename);   // "Pide değil, pizza": bekleyen eskisi yapılmaz
+      planMenu(`${add} menüye ekleniyor`, m => {
+        let c = m.find(x => x.cat === cat);
+        if (!c) m.push(c = { cat, items: [] });
+        c.items.push({ name: add, price: round2(price), off: false });
+      }, { note: () => `${fresh ? `Yeni kategori: ${cat}` : cat}, ${money(price)}` });
+      // Söz yazıya sonradan geçerse ad bir kez daha karşılaştırılır
+      st.plans.at(-1).rename = p => { const n = spokenName(call, add); if (n !== add && !isIn(n)) { add = n; p.title = `${add} menüye ekleniyor`; } };
+      if (conf.learn[fold(add)]) { const learn = { ...conf.learn }; delete learn[fold(add)]; setConf({ learn }, true); }
     } else if (a.islem === "kategori_ekle") {
       const cat = nice(a.kategori || a.yeni_ad).slice(0, 60);
       if (!cat || menuNow().some(c => fold(c.cat) === fold(cat))) throw new Error(cat ? "Bu kategori zaten var." : "Kategorinin adını söyleyin.");
@@ -709,7 +730,7 @@ const tools = {
     if (a.konu === "toplam") return { soyle: j.cart.length ? `Toplam ${lira(s.total)}.` : "Sipariş boş." };
     if (a.konu === "siparis") return { soyle: j.cart.length ? `${j.cart.map(l => `${l.qty} ${l.asked || l.name}`).join(", ")}. ${lira(s.total)}.` : "Sipariş boş." };
     if (a.konu === "eksik") { const m = missing(j), all = [...m.hard, ...(m.soft.length ? [`${m.soft.join(", ")} yok.`] : [])]; return { soyle: all.length ? all.slice(0, 3).join(" ") : "Eksik yok." }; }
-    if (a.konu === "fiyat") { const f = findProduct(conf.learn[fold(a.urun)] || a.urun || ""), list = f.item ? [f.item] : (f.which || f.near || []).map(n => products().find(p => p.name === n)).filter(Boolean); return { soyle: list.length ? `${list.slice(0, 3).map(p => `${p.name} ${lira(p.price)}`).join(", ")}.` : "Menüde yok." }; }
+    if (a.konu === "fiyat") { const f = lookup(a.urun || ""), list = f.item ? [f.item] : (f.which || f.near || []).map(n => products().find(p => p.name === n)).filter(Boolean); return { soyle: list.length ? `${list.slice(0, 3).map(p => `${p.name} ${lira(p.price)}`).join(", ")}.` : "Menüde yok." }; }
     if (a.konu === "siparis_durumu") { const o = pickOrder(a.siparis), min = Math.round((Date.now() - o.at) / 60000); return { soyle: `${o.no || o.name}, ${o.jet ? `${STATUS[o.status] || "açık"}${o.o.raw.courierName ? `, ${o.o.raw.courierName}` : ""}` : o.live ? "sürüyor" : "bitti"}, ${min} dakika oldu.` }; }
     if (a.konu === "gunun_ozeti") { const l = openOrders().filter(o => o.at >= businessDayStart() && !(o.jet ? o.status === "iptal" : isCancelledStatus(o.o.status))), sum = l.reduce((n, o) => n + o.total, 0); return { soyle: `Bugün ${l.length} sipariş, ${lira(Math.round(sum))}. ${l.filter(o => o.jet).length} tanesi telefondan.` }; }
     return { cevapla: "Bildiklerinle tek kısa cümleyle cevapla. Bilmiyorsan \"Bilmiyorum.\" de." };
@@ -733,12 +754,24 @@ const tools = {
   dinlemeyi_bitir() { setTimeout(() => stopJarvis(), 300); return { yapildi: true }; }
 };
 const savePay = next => async () => { const old = await jetApp().paySave(next); st.stale = true; return { undo: () => plan({ kind: "pay", title: "Ödeme yöntemleri geri alınıyor", wait: 3000, run: savePay(old) }) }; };
-// Kategori söylenmediyse: adında aynı sözcük geçen ürünlerin çoğunlukta olduğu yer
+// Yapay zekâ söylenen adı menüdeki benzerine çevirmişse ("karışık pizza" yerine Karışık Pide) duyulan sözden düzeltir:
+// adın bir sözcüğü hiç duyulmadıysa, yanındaki sözcüğün komşusu olarak duyulan söz onun yerine geçer
+const NOT_NAME = /^(\d.*|lira|tl|fiyati?|fiyatina|ekle\w*|koy\w*|yaz\w*|menuye|menuyu|menu|jarvis|bir|tane|urun\w*|yeni|diye|adinda|kategori\w*|olsun|ve|de|da|bu|su|o|yap\w*|degil|hayir|yok|tamam|simdi|bana|bize|icin)$/;
+function spokenName(call, name, foods = false) {   // foods: yalnızca bilinen bir yiyecek adı duyulduysa
+  const parts = name.split(" "), raw = (call?.heard || []).filter(h => Date.now() - h.at < 15000).map(h => h.text).join(" ").replace(/['’]\S*/g, "").split(/[\s.,!?:;“”"]+/).filter(Boolean), heard = raw.map(fold);
+  const close = (a, b) => a === b || a.startsWith(b) || (a.length > 3 && b.startsWith(a)) || distance(a, b, b.length > 4 ? 2 : 1) <= (b.length > 4 ? 2 : 1), find = w => heard.findLastIndex(h => close(h, fold(w)));
+  const lost = parts.map((w, i) => i).filter(i => find(parts[i]) < 0);
+  if (parts.length < 2 || lost.length !== 1 || !products().some(p => fold(p.name).split(" ").includes(fold(parts[lost[0]])))) return name;
+  const i = lost[0], left = i > 0, k = find(parts[left ? i - 1 : i + 1]) + (left ? 1 : -1), word = raw[k];
+  if (!word || NOT_NAME.test(heard[k]) || (foods && !FOODS.some(f => heard[k].startsWith(fold(f))))) return name;
+  return nice([...parts.slice(0, i), word.replace(/([aeıioöuü])y[ıiuü]$/i, "$1"), ...parts.slice(i + 1)].join(" "));
+}
+// Kategori söylenmediyse türünden bulunur: "Sucuklu Pide" pidelerin yanına gider
 function guessCat(name, cats) {
-  const words = fold(name).split(" ").filter(w => w.length > 2), score = c => words.reduce((n, w) => n + (fold(c.cat).includes(w) ? 3 : 0) + c.items.filter(p => fold(p.name).split(" ").includes(w)).length / Math.max(1, c.items.length), 0), best = cats.map(c => [score(c), c.cat]).sort((x, y) => y[0] - x[0]);
+  const words = fold(name).split(" ").slice(-1), score = c => words.reduce((n, w) => n + (fold(c.cat).includes(w) ? 3 : 0) + c.items.filter(p => fold(p.name).split(" ").includes(w)).length / Math.max(1, c.items.length), 0), best = cats.map(c => [score(c), c.cat]).sort((x, y) => y[0] - x[0]);
   if (cats.length === 1) return cats[0].cat;
   if (best[0]?.[0] > 0 && best[0][0] > (best[1]?.[0] || 0)) return best[0][1];
-  throw new Error(`Hangi kategoriye ekleyeyim: ${cats.slice(0, 4).map(c => c.cat).join(", ")}?`);
+  throw new Error(`${name} hangi kategoriye? Yeni bir kategori de söyleyebilirsiniz.`);
 }
 // Araçları çalıştırır, sessizlik kapısını yönetir. Döndürdüğü şey Google'a giden cevaptır
 function runTools(call, list, full = true) {
@@ -763,11 +796,12 @@ function runTools(call, list, full = true) {
    ========================================================= */
 const LIVE_URL = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent";
 const LIVE_TRIES = [["gemini-3.8-live", true], ["gemini-3.8-live", false], ["gemini-3.1-flash-live-preview", false]];   // [model, ek ayarlar]
+const FOODS = ["pizza", "hamburger", "burger", "tost", "döner", "dürüm", "tantuni", "köfte", "çorba", "salata", "makarna", "patates", "künefe", "baklava", "sütlaç", "tatlı"];   // Menüde olmayan yiyecekler de doğru yazıya geçsin
 const IDLE_MS = 6 * 60 * 1000, HOLD_BYTES = 16000 * 2 * 15;   // Bağlantı kurulurken söylenen en çok 15 saniye bekletilir
 let liveTry = 0;                               // Çalışan deneme hatırlanır
 const liveError = reason => (/api key|api_key|permission|unauth/i.test(reason) ? "Google anahtarı kabul etmedi. Anahtarı değiştirip yeniden deneyin." : /quota|exhaust|rate|limit/i.test(reason) ? "Google'daki ücretsiz sesli konuşma hakkı şimdilik doldu. Biraz sonra yeniden deneyin veya Google'da ücretli kullanımı açın." : /billing/i.test(reason) ? "Google bu özellik için ödeme bilgisi istiyor." : reason ? `Görüşme kurulamadı: ${reason.slice(0, 160)}` : "Google'a bağlanılamadı. İnternetinizi kontrol edin.");
 function liveSetup(model, full, handle) {
-  const vocab = [...new Set(["Jarvis", "FeroJet", ...products().map(p => p.name), ...menu().map(c => c.cat), ...pays(), ...(app.jet?.places?.().mahalle || []), ...(app.jet?.places?.().sokak || [])].filter(Boolean))].slice(0, 400);
+  const vocab = [...new Set(["Jarvis", "FeroJet", ...products().map(p => p.name), ...menu().map(c => c.cat), ...FOODS, ...pays(), ...(app.jet?.places?.().mahalle || []), ...(app.jet?.places?.().sokak || [])].filter(Boolean))].slice(0, 400);
   const setup = {
     model: `models/${model}`, generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: conf.voice } } } },
     systemInstruction: { parts: [{ text: rules() }] }, tools: [{ functionDeclarations: full ? TOOLS : TOOLS.map(({ behavior, ...f }) => f) }], inputAudioTranscription: {}, outputAudioTranscription: {}
@@ -859,6 +893,7 @@ function hearWords(call, t) {
   call.heardAt = now;
   if (last && last.who === who && now - last.at < 4000) { last.text += t; last.at = now; } else call.heard.push({ who, text: t, at: now });
   call.heard.splice(0, Math.max(0, call.heard.length - 8));
+  for (const p of st.plans) if (!p.busy) p.rename?.(p);
   draw();
 }
 async function startJarvis() {
@@ -1006,7 +1041,7 @@ function setHtmlText() {
   return `<h2>Ayarlar</h2><div class="jv-field"><span>Ne zaman konuşsun?</span><div class="jv-chips">${TALK.map(([k, t]) => `<button type="button" data-jv="talk" data-k="${k}" aria-pressed="${conf.talk === k}" class="jv-chip ${conf.talk === k ? "is-on" : ""}">${t}</button>`).join("")}</div></div>
     <label class="jv-field"><span>Ödeme söylenmezse</span><select data-jv-set="pay"><option value="">Göndermeden sorsun</option>${pays().map(p => `<option ${conf.pay === p ? "selected" : ""}>${esc(p)}</option>`).join("")}</select></label>
     <label class="jv-field"><span>Sesi</span><select data-jv-set="voice">${VOICES.map(([k, t]) => `<option value="${k}" ${conf.voice === k ? "selected" : ""}>${t}</option>`).join("")}</select></label>
-    <label class="jv-field"><span>Bilmesi gerekenler</span><small>Kısaltmalarınız, kurallarınız. Sesle de öğretebilirsiniz: “Karışık deyince Karışık Pide anla.”</small><textarea data-jv-set="info" rows="5" maxlength="6000" placeholder="Karışık = Karışık Pide&#10;Büyük kola = 1 litre Pepsi&#10;Paket ücreti yok">${esc(conf.info)}</textarea></label>
+    <label class="jv-field"><span>Bilmesi gerekenler</span><small>Kısaltmalarınız, kurallarınız. Sesle de öğretebilirsiniz: “Büyük kola deyince 1 litre Pepsi anla.”</small><textarea data-jv-set="info" rows="5" maxlength="6000" placeholder="Büyük kola = 1 litre Pepsi&#10;Bolu = bol malzemeli&#10;Paket ücreti yok">${esc(conf.info)}</textarea></label>
     ${Object.keys(conf.learn).length ? `<div class="jv-field"><span>Seçtikleriniz</span><div class="jv-chips">${Object.entries(conf.learn).map(([k, v]) => `<button type="button" data-jv="forget" data-k="${esc(k)}" class="jv-chip" aria-label="${esc(k)} kısaltmasını sil">${esc(k)}: ${esc(v)} ✕</button>`).join("")}</div></div>` : ""}
     <details style="margin-top:10px"><summary>Bilmeniz gerekenler</summary><p class="jv-soft">Jarvis açıkken mikrofonun duyduğu her ses Google'a gider. Telefonu hoparlöre alırsanız müşterinin sesi de gider, bunu müşteriye söylemeniz gerekir. Ücretsiz anahtarda Google sesleri ürün geliştirmede kullanabilir; ücretli kullanımda kullanmaz. FeroPos konuşmaları kaydetmez.</p></details>`;
 }
@@ -1082,7 +1117,7 @@ function tell() { if (st.call?.up) { st.call.acted = true; send(st.call, { realt
 Fero.feature({
   id: "jarvis",
   name: "Jarvis",
-  version: "1.0.0",
+  version: "1.0.1",
   needs: "1.33.1",
   about: "Söyleyin, o yapsın",
   icon: ICON,
