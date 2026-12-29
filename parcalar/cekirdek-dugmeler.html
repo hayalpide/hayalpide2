@@ -583,20 +583,6 @@
       persistKey("settings", settings);
       renderSettingsUI();
     });
-    document.getElementById("printModeSelect").addEventListener("change", e => {
-      settings.printMode = e.target.value || "roll297";
-      persistKey("settings", settings);
-      renderSettingsUI();
-      toast("Kâğıt boyu kaydedildi.", "ok");
-    });
-    [["printShiftSelect", "printShift"], ["printTrimSelect", "printTrim"]].forEach(([id, key]) => {
-      document.getElementById(id).addEventListener("change", e => {
-        settings[key] = Number(e.target.value) || 0;
-        persistKey("settings", settings);
-        renderSettingsUI();
-        toast("Kaydedildi. “Dene” ile kontrol edin.", "ok");
-      });
-    });
     document.getElementById("bigFontCheck").addEventListener("change", e => {
       settings.big = e.target.checked;
       persistKey("settings", settings);
