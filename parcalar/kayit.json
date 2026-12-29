@@ -1,7 +1,7 @@
 {
- "surum": "1.33.0",
- "index": "5ac5f0aec90abf40938e02db559c9c7a4ca5e2af48d57275f4da488c0a9bc09d",
- "ferojet": "ca2a686714f3d96a9a5bc0d5f13848794f77aaa49591e979ff0b21a84f0b0060",
+ "surum": "1.33.1",
+ "index": "1b14f71ac7675e9f3406df743193cfe27b2c1189ba37fcc473b0af5a73e0ac4c",
+ "ferojet": "167032554910ddff4b3b2e32d2179e4415372d7e0b405eacd637059018a2d2f1",
  "kaldirilan": [],
  "kutular": {
   "raporlar": "ordersReportPanel reportTools rpBody rpClip rpDates rpFrom rpInfo rpMap rpPresets rpProductRows rpScroll rpSearch rpStore rpTabs rpTo",
@@ -37,7 +37,7 @@
   "ferojet-musteriler": "cf2b4a4081496ae4fbf69331654ffc4ce3af5fa23a27ce772d60e61ce209fdc6",
   "ferojet-rapor": "faa6a9d8fe9984b2dbc46d1f3104b5ba369030b4fd10ca3f3827aa36d20b2738",
   "ferojet-siparis": "29734b69ef6f18f568cb8cf3f4e08d7e46a938bd595ad5a6a064d3892e80f684",
-  "ferojet-temel": "338e066795cc448e94339d8d38fc16d0dbfeb0785f93c400a32adbb71c8a7532",
+  "ferojet-temel": "2fe946edf0ec53c5f5d54ff73fef7bcd05178a9a98fb355c40feab2b6dd0ee66",
   "fis": "f39e174950b2eb8589298246b993b2665cd2692d3cd267233a5a8e15d2a572de",
   "gecmis": "f6282b0fa49975644b185e65e2b9908bcec2c96afd6e78b2c6eeda40be3d6173",
   "google-hesabi": "e89b81f916482ab6b2cdeb0338584b94048315737b752ebb0658aa9524a948fa",

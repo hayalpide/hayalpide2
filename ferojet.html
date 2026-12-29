@@ -908,6 +908,18 @@ const PAYMENTS = [
   { id: "Setcard", icon: "", group: "meal", tone: "#a16207" },
   { id: "Metropol", icon: "", group: "meal", tone: "#4338ca" }
 ];
+// Kullanıcının eklediği ödeme yöntemleri (settings/payments: { extra: [{ id, group }], off: [adlar] }) aynı listeye katılır; Nakit kaldırılamaz
+const BASE_PAYMENTS = PAYMENTS.slice();
+let paySaved = { extra: [], off: [] };
+function applyPayments(v) {
+  const list = x => (Array.isArray(x) ? x : x && typeof x === "object" ? Object.values(x) : []), off = list(v?.off).map(String);
+  const extra = list(v?.extra).filter(x => x?.id && !BASE_PAYMENTS.some(p => p.id === x.id)).slice(0, 30).map(x => ({ id: String(x.id).slice(0, 40), group: ["card", "meal", "other"].includes(x.group) ? x.group : "other" }));
+  paySaved = { extra, off };
+  const next = [...BASE_PAYMENTS.filter(p => p.id === "Nakit" || !off.includes(p.id)), ...extra.map(x => ({ ...x, icon: "", tone: "#475569" }))];
+  if (JSON.stringify(next) === JSON.stringify(PAYMENTS)) return false;
+  PAYMENTS.splice(0, PAYMENTS.length, ...next);
+  return true;
+}
 const GROUP_LABEL = { cash: "Nakit", card: "Kredi kartı", meal: "Yemek kartları", other: "Diğer" };
 const STATE = {
   pool: { label: "Havuzda", icon: "🧺" },
@@ -1038,7 +1050,7 @@ function agoText(ts) { if (!ts) return "hiç görülmedi"; const m = minsSince(t
 function orderNoText(o) { return o?.no ? "#" + String(o.no).padStart(3, "0") : "#" + String(o?.id || "-----").slice(-5).toUpperCase(); }
 function nationalPhone(p) { let d = digits(p); if (d.startsWith("0090")) d = d.slice(4); else if (d.startsWith("90") && d.length === 12) d = d.slice(2); if (d.startsWith("0")) d = d.slice(1); return d; }
 function waPhone(p) { const n = nationalPhone(p); return n.length >= 10 ? "90" + n : ""; }
-function payInfo(id) { return PAYMENTS.find(p => p.id === id) || { id: id || "Belirtilmedi", icon: "", group: "other", tone: "#64748b" }; }
+function payInfo(id) { return PAYMENTS.find(p => p.id === id) || BASE_PAYMENTS.find(p => p.id === id) || { id: id || "Belirtilmedi", icon: "", group: "other", tone: "#64748b" }; }
 function isActive(o) { return !!o && (o.status === "kurye_bekliyor" || o.status === "yolda"); }
 function isPool(o) { return !!o && o.status === "kurye_bekliyor" && !o.courierId; }
 function stateOf(o) { if (!o) return "cancel"; if (o.status === "teslim_edildi") return "done"; if (o.status === "iptal") return "cancel"; if (o.status === "yolda") return "road"; return o.courierId ? "assigned" : "pool"; }
@@ -2113,7 +2125,7 @@ function onSettings(v) {
   v = v || {};
   orderCounter = v.orderCounter || null;
   if (courierCode !== String(v.courierCode || "")) { courierCode = String(v.courierCode || ""); if (isAdmin && page === "couriers") renderCouriers(); }
-  const key = JSON.stringify([v.shop, v.receipt, v.catOrder]);
+  const key = JSON.stringify([v.shop, v.receipt, v.catOrder, v.payments]);
   if (key === settingsKey) return;   // yalnızca sipariş sayacı değişti: açık ekran ve yazılanlar bozulmasın
   settingsKey = key;
   const shop = { ...DEFAULT_SETTINGS.shop, ...(v.shop || {}) };
@@ -2126,6 +2138,7 @@ function onSettings(v) {
   if (!tidy(shop.city)) shop.city = DEFAULT_SETTINGS.shop.city;   // şehir boşken adres başka ilde açılabiliyordu
   settings = { shop, receipt: { ...DEFAULT_SETTINGS.receipt, ...(v.receipt || {}) }, catOrder: asArray(v.catOrder).map(String) };
   if (menuSeeded) restoreEmptyCats();
+  if (applyPayments(v.payments) && isAdmin) { $("historyPay").innerHTML = ""; if (page === "new") renderPayGrid(); if (page === "history") renderHistory(); }
   if (page === "settings" && !settingsDirty) renderSettings();
   if (page === "new") { renderCategories(); renderCatalog(); }
   if (page === "menu") renderMenu();
@@ -3704,11 +3717,13 @@ function feedHost() {
   HOST.feed({ state, shop: settings.shop.name || RESTAURANT.name, orders: [...list.values()].map(hostOrder) });
 }
 // FeroPos özelliklerinin verdiği telefon siparişi: fiyatlar o anki menüden alınır, kayıt createOrder ile aynı biçimdedir
+// Satıcının kendisi söylediyse (Jarvis): own = ürünün fiyatı elle verildi, free = menüde olmayan ürün, d.discount = indirim
 function hostCart(list) {
   return asArray(list).map(i => {
+    if (i.free === true && tidy(i.name, 60) && num(i.price) > 0) return { name: tidy(i.name, 60), price: round2(num(i.price)), qty: Math.max(1, num(i.qty)), category: "", note: tidy(i.note, 80) };
     const has = k => asArray(catalog[k]).find(p => p[0] === i.name), cat = has(i.category) ? i.category : Object.keys(catalog).find(has), p = cat && has(cat);
     if (!p) throw new Error(`“${i.name}” artık menüde yok. Düzenle'ye basıp siparişi tamamlayın.`);
-    return { name: p[0], price: num(p[1]), qty: Math.max(1, num(i.qty)), category: cat, note: tidy(i.note, 80) };
+    return { name: p[0], price: i.own === true && num(i.price) >= 0 ? round2(num(i.price)) : num(p[1]), qty: Math.max(1, num(i.qty)), category: cat, note: tidy(i.note, 80) };
   });
 }
 async function createFromHost(d) {
@@ -3717,9 +3732,9 @@ async function createFromHost(d) {
   const name = tidy(d.name, 60) || tidy(prev.name, 60), known = d.useSaved ? recordAddr(prev) : null;
   if (!lines.length || !name || phoneDigits.length < 7) throw new Error("Siparişte ürün, ad veya telefon eksik.");
   const addr = finalizeAddr(known ? known.addr : d.addr), address = addrLine(addr) || (known ? tidy(prev.address, 300) : ""), addressNote = known ? known.tarif : tidy(d.addressNote, 160);
-  const total = round2(lines.reduce((s, i) => s + i.price * i.qty, 0)), pay = PAYMENTS.some(p => p.id === d.payment) ? d.payment : "Nakit", cash = pay === "Nakit" ? num(d.cashGiven) : 0;
+  const sub = round2(lines.reduce((s, i) => s + i.price * i.qty, 0)), disc = round2(Math.min(Math.max(num(d.discount), 0), sub)), total = round2(sub - disc), pay = PAYMENTS.some(p => p.id === d.payment) ? d.payment : "Nakit", cash = pay === "Nakit" ? num(d.cashGiven) : 0;
   const items = lines.map(i => clean({ ...i, price: round2(i.price), note: i.note || null })), key = push(dref("orders")).key, no = await nextOrderNo(), now = Date.now();
-  const order = clean({ id: key, no, customerName: name, phone, address: address || null, addr: addr || null, addressNote: addressNote || null, items, subtotal: total, total, payment: pay,
+  const order = clean({ id: key, no, customerName: name, phone, address: address || null, addr: addr || null, addressNote: addressNote || null, items, subtotal: sub, discount: disc || null, total, payment: pay,
     cashGiven: cash > total ? cash : null, note: tidy(d.note, 300) || null, status: "kurye_bekliyor", createdAt: now, updatedAt: now, createdBy: myUid() });
   const custRec = { ...prev, name, phone, updatedAt: now, lastOrderAt: now, orderCount: num(prev.orderCount) + 1, totalSpent: round2(num(prev.totalSpent) + total), lastPayment: pay, lastItems: items };
   if (!known && addr) { custRec.addr = addr; custRec.address = address; if (addressNote) custRec.addressNote = addressNote; else delete custRec.addressNote; }
@@ -3733,6 +3748,62 @@ async function createFromHost(d) {
   if ($("printOnCreate").checked) printOrder(order);
   return no;
 }
+const hostSave = async (work, msg) => { try { await commit(work()); } catch (e) { console.error(e); throw new Error(isPerm(e) ? `${msg} FeroJet izin vermedi.` : `${msg} İnternetinizi kontrol edin.`); } };
+// Menünün tamamını yazar: [{ cat, items: [{ name, price, off }] }]
+async function menuFromHost(cats) {
+  if (!isAdmin) throw new Error("FeroJet'te satıcı hesabı açık değil.");
+  const next = {}, order = [];
+  for (const c of asArray(cats)) {
+    const cat = tidy(c?.cat, 60).replace(/[.#$\[\]\/]/g, "");
+    if (!cat || next[cat]) throw new Error("Kategori adı geçersiz veya iki kez yazılmış.");
+    next[cat] = asArray(c.items).map(p => {
+      const name = tidy(p?.name, 120), price = round2(num(p?.price));
+      if (!name || price < 0 || price > 1e6) throw new Error(`“${name || "Adsız ürün"}” kaydedilemez.`);
+      return p.off ? [name, price, true] : [name, price];
+    });
+    order.push(cat);
+  }
+  if (!order.some(c => next[c].length)) throw new Error("Menüde en az bir ürün kalmalı.");
+  const backup = catalog, oldOrder = settings.catOrder;
+  catalog = next; settings.catOrder = order;
+  if (!(await saveMenu())) { catalog = backup; settings.catOrder = oldOrder; throw new Error("Menü kaydedilemedi. İnternetinizi kontrol edin."); }
+  await saveCatOrder(order);
+  if (selectedCat !== "Tümü" && !catalog[selectedCat]) selectedCat = "Tümü";
+  if (page === "menu") renderMenu();
+  if (page === "new") { renderCategories(); renderCatalog(); }
+}
+async function payFromHost(v) {
+  if (!isAdmin) throw new Error("FeroJet'te satıcı hesabı açık değil.");
+  const old = clone(paySaved), rec = clean({ extra: asArray(v?.extra).map(x => ({ id: tidy(x.id, 40), group: x.group || "other" })).filter(x => x.id), off: asArray(v?.off).map(String).filter(x => x !== "Nakit") });
+  await hostSave(() => set(dref("settings/payments"), rec.extra.length || rec.off.length ? rec : null), "Ödeme yöntemi kaydedilemedi.");
+  applyPayments(rec);
+  if (page === "new") renderPayGrid();
+  return old;
+}
+// Açık siparişi baştan yazar; müşterinin toplam harcaması farkla düzelir
+async function changeFromHost(id, d) {
+  const o = orders[id];
+  if (!isAdmin || !o) throw new Error("Bu sipariş artık açık değil.");
+  const lines = hostCart(d.items), masa = isMasa(o), phone = tidy(d.phone, 30), name = tidy(d.name, 60);
+  if (!lines.length || (!masa && (!name || digits(phone).length < 7))) throw new Error("Siparişte ürün, ad veya telefon eksik.");
+  const addr = finalizeAddr(d.addr), address = addrLine(addr) || tidy(d.rawAddress, 300), sub = round2(lines.reduce((s, i) => s + i.price * i.qty, 0)), disc = round2(Math.min(Math.max(num(d.discount), 0), sub)), total = round2(sub - disc), cash = d.payment === "Nakit" ? num(d.cashGiven) : 0;
+  const patch = { customerName: name || null, phone: phone || null, address: address || null, addr: addr || null, addressNote: tidy(d.addressNote, 160) || null, items: lines.map(i => clean({ ...i, note: i.note || null })), subtotal: sub, discount: disc || null, total, payment: d.payment || o.payment || "Nakit", cashGiven: cash > total ? cash : null, note: tidy(d.note, 300) || null, updatedAt: Date.now() };
+  const key = !masa && nationalPhone(o.phone) === nationalPhone(phone) ? findCustomerKey(phone) : null, c = key && customers[key];
+  markSelf(id);
+  await hostSave(() => update(dref(), { ...orderPatch(id, patch), ...(c && o.status !== "iptal" ? { [`customers/${key}/totalSpent`]: Math.max(0, round2(num(c.totalSpent) - num(o.total) + total)) } : {}) }), "Sipariş kaydedilemedi.");
+  if ($("printOnCreate").checked) printOrder({ ...o, ...patch, id });
+  return num(o.no);
+}
+async function customerFromHost(phone, d) {
+  const key = findCustomerKey(phone), c = key && customers[key];
+  if (!isAdmin || !c) throw new Error("Bu numarada kayıtlı müşteri yok.");
+  const patch = { updatedAt: Date.now() };
+  if (d.name) patch.name = tidy(d.name, 60);
+  if (typeof d.note === "string") patch.note = tidy(d.note, 300) || null;
+  const addr = d.addr && finalizeAddr(d.addr);
+  if (addr) Object.assign(patch, { addr, address: addrLine(addr) });
+  await hostSave(() => update(dref(`customers/${key}`), patch), "Müşteri kaydedilemedi.");
+}
 // Siparişi "Yeni sipariş" formuna yazar; yarım kalmış sipariş varsa dokunmaz
 function fillFromHost(d) {
   if (!isAdmin || cart.length || $("custPhone").value.trim()) return false;
@@ -3745,6 +3816,7 @@ function fillFromHost(d) {
   writeAddrForm("a", known ? known.addr : normAddr(d.addr), known ? known.tarif : d.addressNote || "");
   $("orderNote").value = d.note || "";
   $("cashGiven").value = d.cashGiven || "";
+  $("discount").value = d.discount || "";
   payment = PAYMENTS.some(p => p.id === d.payment) ? d.payment : "Nakit";
   showPage("new");
   renderPOS();
@@ -3769,8 +3841,20 @@ if (HOST) {
     // Özelliklerin telefon siparişi vermesi için (app.jet)
     menu: () => orderedCats().map(cat => ({ cat, items: asArray(catalog[cat]).map(p => ({ name: p[0], price: num(p[1]), off: p[2] === true })) })),
     shopInfo: () => ({ ...settings.shop }),
-    payments: PAYMENTS.map(p => p.id),
-    customer: phone => { const k = findCustomerKey(phone), c = k ? customers[k] : null; return c ? { name: tidy(c.name), address: recAddrText(c) } : null; },
+    get payments() { return PAYMENTS.map(p => p.id); },
+    customer: phone => { const k = findCustomerKey(phone), c = k ? customers[k] : null; return c ? { name: tidy(c.name), address: recAddrText(c), last: normalizeItems(c.lastItems) } : null; },
+    byName: name => {   // Adı söylenen kayıtlı müşteriler, son sipariş verenden başlayarak
+      const want = fold(name).split(" ").filter(Boolean);
+      return want.length ? Object.values(customers).filter(c => c?.phone && want.every(w => fold(c.name).split(" ").some(x => x.startsWith(w)))).sort((a, b) => num(b.lastOrderAt) - num(a.lastOrderAt)).slice(0, 6).map(c => ({ name: tidy(c.name), phone: tidy(c.phone), address: recAddrText(c) })) : [];
+    },
+    // Jarvis: menü, ödeme yöntemleri, müşteriler ve açık siparişler sesle yönetilir. Hata olursa Error fırlatır
+    menuSave: cats => menuFromHost(cats),
+    payInfo: () => clone(paySaved),
+    paySave: v => payFromHost(v),
+    order: id => { const o = orders[id]; return o ? { ...hostOrder(o), addr: addrOf(o), rawAddress: o.address || "", type: isMasa(o) ? "masa" : "paket" } : null; },
+    change: (id, d) => changeFromHost(id, d),
+    payChange: (id, pay) => adminPayChange(id, pay),
+    customerSave: (phone, d) => customerFromHost(phone, d),
     places: () => hostPlaces(),
     create: d => createFromHost(d),
     fill: d => fillFromHost(d),
