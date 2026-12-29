@@ -24,9 +24,9 @@ contextBridge.exposeInMainWorld("electronAPI", {
   getPrinters: () => ipcRenderer.invoke("printers:list"),
   printSilent: (payload) => ipcRenderer.invoke("print:silent", payload),
 
-  // Ag kablosuyla bagli yazici: { host, port, data: base64 } dogrudan yollanir, Windows surucusu kullanilmaz
+  // LAN kablosuyla bagli yazici: { host, port, data: base64, pace, settleMs } dogrudan yollanir, Windows surucusu kullanilmaz
   printLan: (payload) => ipcRenderer.invoke("print:lan", payload),
-  findLanPrinters: () => ipcRenderer.invoke("printers:lan"),
+  findLanPrinters: (opts) => ipcRenderer.invoke("printers:lan", opts),
 
   // Anlik index.html OTA Guncelleme ve 1 Saniyede Geri Donus (Rollback)
   otaGetState: () => ipcRenderer.invoke("ota:state"),

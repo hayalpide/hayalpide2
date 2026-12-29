@@ -835,44 +835,57 @@ const LAN_PORT = 9100;
 const isLanIp = (ip) => net.isIPv4(String(ip)) && /^(10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip);
 const lanQueues = new Map();   // Ayni yaziciya giden fisler sirayla cikar
 
-function sendToLanPrinter(host, port, data) {
+// pace: saniyede yollanacak bayt. settleMs: yazici "bitti" cevabi vermezse hattin acik tutulacagi sure
+function sendToLanPrinter(host, port, data, { pace = 0, settleMs = 3000 } = {}) {
   return new Promise((resolve) => {
     const sock = net.connect({ host, port });
-    let connected = false, sent = false, done = false, timer = null;
+    let connected = false, written = false, replied = false, done = false, timer = null;
     const finish = (error) => {
       if (done) return;
       done = true;
       clearTimeout(timer);
       sock.destroy();
-      resolve(error ? { ok: false, error, connected } : { ok: true });
+      resolve(error ? { ok: false, error, connected } : { ok: true, replied });
     };
-    const limit = (ms, error) => { clearTimeout(timer); timer = setTimeout(() => finish(error), ms); };
-    limit(4000, "cevap vermiyor");
+    const after = (ms, fn) => { clearTimeout(timer); timer = setTimeout(fn, ms); };
+    const hangUp = () => { after(2000, () => finish("")); sock.end(); };
+    after(4000, () => finish("cevap vermiyor"));
     sock.setNoDelay(true);
-    sock.on("data", () => {});   // Yazicinin durum baytlari okunmazsa baglanti yarida kesilir
-    sock.on("connect", () => {
+    // Fisin sonundaki soruya (GS r 1) gelen cevap, yazicinin her seyi basip bitirdigini gosterir.
+    // Hat o ana kadar acik kalir: bazi yazicilar hat kapaninca arabellekte kalan fisi atar, fis yarida kesilir
+    sock.on("data", () => { if (written && !replied) { replied = true; hangUp(); } });
+    sock.on("error", (err) => finish(connected ? `bağlantısı koptu, fiş yarım kalmış olabilir (${err.code || err.message})` : `bağlantı kabul etmiyor (${err.code || err.message})`));
+    sock.on("close", () => finish(written ? "" : "fişi yarıda bıraktı"));
+    sock.on("connect", async () => {
       connected = true;
-      limit(30000, "fişi almadı, kâğıdına ve kapağına bakın");
-      sock.end(data, () => { sent = true; limit(4000, ""); });
+      const start = Date.now(), step = 2048;
+      for (let at = 0; at < data.length && !done; at += step) {
+        after(20000, () => finish("fişi yarıda bıraktı, kâğıdına ve kapağına bakın"));
+        await new Promise((r) => sock.write(data.subarray(at, at + step), r));
+        const early = pace > 0 ? ((at + step - 16384) / pace) * 1000 - (Date.now() - start) : 0;   // Ilk 16 KB hemen, kalani baski hizinda
+        if (early > 8) await new Promise((r) => setTimeout(r, early));
+      }
+      if (done) return;
+      written = true;
+      after(settleMs, hangUp);
     });
-    sock.on("error", (err) => finish(sent ? "" : connected ? `bağlantısı koptu (${err.code || err.message})` : `bağlantı kabul etmiyor (${err.code || err.message})`));
-    sock.on("close", () => finish(sent ? "" : "bağlantısı koptu"));
   });
 }
-function printToLan({ host, port, data } = {}) {
+function printToLan({ host, port, data, pace, settleMs } = {}) {
   const to = Number(port) || LAN_PORT;
   if (!isLanIp(host)) return Promise.resolve({ ok: false, error: "adresi geçersiz" });
   if (to < 9100 || to > 9109) return Promise.resolve({ ok: false, error: "kapısı geçersiz" });
   const bytes = Buffer.from(String(data || ""), "base64");
   if (!bytes.length || bytes.length > 12 * 1024 * 1024) return Promise.resolve({ ok: false, error: "için fiş hazırlanamadı" });
+  const how = { pace: Math.max(0, Math.min(1e6, Number(pace) || 0)), settleMs: Math.max(500, Math.min(20000, Number(settleMs) || 3000)) };
   const run = async () => {
     let res;
     for (let i = 0; i < 3; i++) {   // Yazici ayni anda tek baglanti kabul eder; hic bayt gitmediyse yeniden denenir
       if (i) await new Promise((r) => setTimeout(r, 1200));
-      res = await sendToLanPrinter(host, to, bytes);
+      res = await sendToLanPrinter(host, to, bytes, how);
       if (res.ok || res.connected) break;
     }
-    return res.ok ? { ok: true } : { ok: false, error: `${host} ${res.error}` };
+    return res.ok ? { ok: true, replied: res.replied } : { ok: false, error: `${host} ${res.error}` };
   };
   const key = `${host}:${to}`, next = (lanQueues.get(key) || Promise.resolve()).then(run, run);
   lanQueues.set(key, next);
@@ -898,11 +911,11 @@ function knock(host, ms = 700) {   // 9100 kapisi acik mi
     sock.on("error", () => end(false));
   });
 }
-async function findLanPrinters() {
+async function findLanPrinters(quick = false) {   // quick: ag taranmaz, yalnizca Windows'a ekli olanlara bakilir
   const own = [], bases = new Set();
   for (const list of Object.values(os.networkInterfaces()))
     for (const a of list || []) if (a.family === "IPv4" && !a.internal && isLanIp(a.address)) { own.push(a.address); if (bases.size < 4) bases.add(a.address.replace(/\d+$/, "")); }
-  const known = windowsLanPrinters(), left = [...bases].flatMap((b) => Array.from({ length: 254 }, (_, i) => `${b}${i + 1}`)).filter((ip) => !own.includes(ip)), open = new Set();
+  const known = windowsLanPrinters(), left = (quick ? [] : [...bases]).flatMap((b) => Array.from({ length: 254 }, (_, i) => `${b}${i + 1}`)).filter((ip) => !own.includes(ip)), open = new Set();
   await Promise.all(Array.from({ length: 64 }, async () => { while (left.length) { const ip = left.shift(); if (await knock(ip)) open.add(ip); } }));
   const win = await known;
   for (const p of win) if (!open.has(p.host) && (await knock(p.host, 2500))) open.add(p.host);   // Baska bir agda olabilir
@@ -1080,8 +1093,8 @@ function registerIpc() {
   ipcMain.handle("print:lan", async (_e, payload) => {
     try { return await printToLan(payload); } catch (err) { return { ok: false, error: err.message }; }
   });
-  ipcMain.handle("printers:lan", async () => {
-    try { return await findLanPrinters(); } catch (err) { return { ok: false, error: err.message, printers: [] }; }
+  ipcMain.handle("printers:lan", async (_e, opts) => {
+    try { return await findLanPrinters(Boolean(opts?.quick)); } catch (err) { return { ok: false, error: err.message, printers: [] }; }
   });
 
   ipcMain.handle("ota:state", () => ({
