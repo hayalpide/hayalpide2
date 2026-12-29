@@ -1,9 +1,11 @@
 const { app, BrowserWindow, Menu, ipcMain, shell } = require("electron");
-const { spawn } = require("child_process");
+const { spawn, execFile } = require("child_process");
 const crypto = require("crypto");
 const path = require("path");
 const fs = require("fs");
 const http = require("http");
+const net = require("net");
+const os = require("os");
 
 /* =========================================================
    KALICI YEREL DOSYA YOLLARI (Guncellemede asla silinmez)
@@ -824,6 +826,95 @@ async function printHtmlSilently({ html, widthMm = 80, printerName = "", printMo
 }
 
 /* =========================================================
+   AG YAZICISI (LAN): Windows surucusu olmadan, dogrudan kabloyla
+   Fisi index.html resme cevirip ESC/POS olarak hazirlar. Burasi yalnizca
+   baytlari yazicinin 9100 kapisina yollar ve agdaki yazicilari bulur.
+   Yalnizca yerel ag adreslerine baglanir.
+   ========================================================= */
+const LAN_PORT = 9100;
+const isLanIp = (ip) => net.isIPv4(String(ip)) && /^(10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip);
+const lanQueues = new Map();   // Ayni yaziciya giden fisler sirayla cikar
+
+function sendToLanPrinter(host, port, data) {
+  return new Promise((resolve) => {
+    const sock = net.connect({ host, port });
+    let connected = false, sent = false, done = false, timer = null;
+    const finish = (error) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      sock.destroy();
+      resolve(error ? { ok: false, error, connected } : { ok: true });
+    };
+    const limit = (ms, error) => { clearTimeout(timer); timer = setTimeout(() => finish(error), ms); };
+    limit(4000, "cevap vermiyor");
+    sock.setNoDelay(true);
+    sock.on("data", () => {});   // Yazicinin durum baytlari okunmazsa baglanti yarida kesilir
+    sock.on("connect", () => {
+      connected = true;
+      limit(30000, "fişi almadı, kâğıdına ve kapağına bakın");
+      sock.end(data, () => { sent = true; limit(4000, ""); });
+    });
+    sock.on("error", (err) => finish(sent ? "" : connected ? `bağlantısı koptu (${err.code || err.message})` : `bağlantı kabul etmiyor (${err.code || err.message})`));
+    sock.on("close", () => finish(sent ? "" : "bağlantısı koptu"));
+  });
+}
+function printToLan({ host, port, data } = {}) {
+  const to = Number(port) || LAN_PORT;
+  if (!isLanIp(host)) return Promise.resolve({ ok: false, error: "adresi geçersiz" });
+  if (to < 9100 || to > 9109) return Promise.resolve({ ok: false, error: "kapısı geçersiz" });
+  const bytes = Buffer.from(String(data || ""), "base64");
+  if (!bytes.length || bytes.length > 12 * 1024 * 1024) return Promise.resolve({ ok: false, error: "için fiş hazırlanamadı" });
+  const run = async () => {
+    let res;
+    for (let i = 0; i < 3; i++) {   // Yazici ayni anda tek baglanti kabul eder; hic bayt gitmediyse yeniden denenir
+      if (i) await new Promise((r) => setTimeout(r, 1200));
+      res = await sendToLanPrinter(host, to, bytes);
+      if (res.ok || res.connected) break;
+    }
+    return res.ok ? { ok: true } : { ok: false, error: `${host} ${res.error}` };
+  };
+  const key = `${host}:${to}`, next = (lanQueues.get(key) || Promise.resolve()).then(run, run);
+  lanQueues.set(key, next);
+  return next;
+}
+
+// Windows'a ekli yazicilarin ag adresi (varsa): listede tanidik adiyla gorunsun
+function windowsLanPrinters() {
+  if (process.platform !== "win32") return Promise.resolve([]);
+  const script = "$OutputEncoding=[Console]::OutputEncoding=[Text.Encoding]::UTF8;$h=@{};Get-PrinterPort -ErrorAction SilentlyContinue|ForEach-Object{if($_.PrinterHostAddress){$h[$_.Name]=[string]$_.PrinterHostAddress}};$l=@(Get-Printer -ErrorAction SilentlyContinue|ForEach-Object{[pscustomobject]@{name=$_.Name;driver=$_.DriverName;host=[string]$h[$_.PortName]}});ConvertTo-Json -Compress -InputObject $l";
+  return new Promise((resolve) => {
+    execFile("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", script], { windowsHide: true, timeout: 15000, encoding: "utf8", maxBuffer: 1024 * 1024 }, (_err, out) => {
+      try { const list = JSON.parse(String(out || "[]").replace(/^\uFEFF/, "").trim() || "[]"); resolve((Array.isArray(list) ? list : [list]).filter((p) => p && isLanIp(p.host))); } catch { resolve([]); }
+    });
+  });
+}
+function knock(host, ms = 700) {   // 9100 kapisi acik mi
+  return new Promise((resolve) => {
+    const sock = net.connect({ host, port: LAN_PORT });
+    const end = (ok) => { clearTimeout(timer); sock.destroy(); resolve(ok); };
+    const timer = setTimeout(() => end(false), ms);
+    sock.on("connect", () => end(true));
+    sock.on("error", () => end(false));
+  });
+}
+async function findLanPrinters() {
+  const own = [], bases = new Set();
+  for (const list of Object.values(os.networkInterfaces()))
+    for (const a of list || []) if (a.family === "IPv4" && !a.internal && isLanIp(a.address)) { own.push(a.address); if (bases.size < 4) bases.add(a.address.replace(/\d+$/, "")); }
+  const known = windowsLanPrinters(), left = [...bases].flatMap((b) => Array.from({ length: 254 }, (_, i) => `${b}${i + 1}`)).filter((ip) => !own.includes(ip)), open = new Set();
+  await Promise.all(Array.from({ length: 64 }, async () => { while (left.length) { const ip = left.shift(); if (await knock(ip)) open.add(ip); } }));
+  const win = await known;
+  for (const p of win) if (!open.has(p.host) && (await knock(p.host, 2500))) open.add(p.host);   // Baska bir agda olabilir
+  const names = (ip) => win.filter((p) => p.host === ip);
+  return {
+    ok: true, own,
+    printers: [...open].sort((a, b) => a.localeCompare(b, "en", { numeric: true })).map((ip) => ({ host: ip, port: LAN_PORT, windows: names(ip).map((p) => p.name), driver: names(ip)[0]?.driver || "" })),
+    closed: win.filter((p) => !open.has(p.host)).map((p) => ({ name: p.name, host: p.host }))   // Windows'ta kayitli ama su an cevap vermeyen
+  };
+}
+
+/* =========================================================
    YAZARKASA MODULU (Beko X30TR / 300TR)
    Programin icinde gelen FeroPosYazarkasa.exe dosyasini acar, kapatir ve
    beklenmedik kapanirsa yeniden baslatir. Fis kayitlari userData icinde
@@ -984,6 +1075,13 @@ function registerIpc() {
     } catch (err) {
       return { ok: false, error: err.message };
     }
+  });
+
+  ipcMain.handle("print:lan", async (_e, payload) => {
+    try { return await printToLan(payload); } catch (err) { return { ok: false, error: err.message }; }
+  });
+  ipcMain.handle("printers:lan", async () => {
+    try { return await findLanPrinters(); } catch (err) { return { ok: false, error: err.message, printers: [] }; }
   });
 
   ipcMain.handle("ota:state", () => ({
