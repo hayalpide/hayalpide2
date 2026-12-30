@@ -13,7 +13,7 @@ const GROUNDS = { kurye: "Kurye kaynaklı", celiski: "Siparişle çelişiyor", i
 
 let app = null, shared = null, inner = null, tabBtn = null, saveTimer = null;
 let st = null;
-const fresh = () => ({ alive: true, recs: {}, conf: { rules: "", sign: "", mail: "", at: 0 }, list: [], seen: new Set(), at: 0, view: "ready", busy: "", error: "", keyBad: false, run: null, notes: {}, writing: new Set(), sharedSeen: false, wait: 0 });
+const fresh = () => ({ alive: true, recs: {}, conf: { rules: "", sign: "", mail: "", box: "", at: 0 }, list: [], seen: new Set(), at: 0, view: "ready", busy: "", error: "", keyBad: false, run: null, notes: {}, writing: new Set(), sharedSeen: false, wait: 0 });
 
 const esc = s => app.esc(String(s ?? ""));
 const text = (v, max = 600) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max);
@@ -213,10 +213,10 @@ function onShared(v) {
 const nameOf = s => { const n = text(s?.page.brandName || s?.name || "Restoran", 60); return n === n.toLocaleUpperCase("tr-TR") ? n.toLocaleLowerCase("tr-TR").replace(/(^|\s)(\S)/g, (_, a, b) => a + b.toLocaleUpperCase("tr-TR")) : n; };
 function mailOf(rows) {   // rows: yorumlar
   const store = r => watchStores().find(x => x.key === r.key), names = [...new Set(rows.map(r => nameOf(store(r))))], many = rows.length > 1;
-  const part = (r, i) => { const s = store(r); return `${many ? `${i + 1}. yorum\n` : ""}Restoran: ${nameOf(s)}${s ? ` (restoran no ${s.id}, satıcı no ${supplierOf(s.page)})` : ""}
-Sipariş no: ${r.order || "-"}
-Yorum tarihi: ${day(r.at)} ${new Date(r.at).getFullYear()}, ${hm(r.at)}
-Puan: ${String(r.avg).replace(".", ",")}
+  const part = (r, i) => { const s = store(r); return `${many ? `${i + 1}. yorum:\n` : ""}Restoran: ${nameOf(s)}${s ? ` (restoran no ${s.id}, satıcı no ${supplierOf(s.page)})` : ""}.
+Sipariş no: ${r.order || "-"}.
+Yorum tarihi: ${day(r.at)} ${new Date(r.at).getFullYear()}, ${hm(r.at)}.
+Puan: ${String(r.avg).replace(".", ",")}.
 Yorum: "${r.text}"
 
 İtirazımız: ${st.recs[r.id].t}`; };
@@ -226,15 +226,23 @@ Yorum: "${r.text}"
     body: `Merhaba,\n\n${many ? "Aşağıdaki yorumlara itiraz ediyoruz. İncelenip kaldırılmalarını" : "Aşağıdaki yoruma itiraz ediyoruz. İncelenip kaldırılmasını"} rica ederiz.\n\n${rows.map(part).join("\n\n")}\n\nTeşekkürler,\n${st.conf.sign || names.join(" ve ")}`
   };
 }
-const encode = t => encodeURIComponent(t.replace(/\r?\n/g, "\r\n"));
-const mailUrl = m => (app.phone ? `mailto:${m.to}?subject=${encode(m.subject)}&body=${encode(m.body)}` : `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(m.to)}&su=${encode(m.subject)}&body=${encode(m.body)}`);
+// Gmail uygulaması satır başlarını yutarsa sözcükler yapışmasın diye satır sonlarında boşluk bırakılır
+const encode = t => encodeURIComponent(t.replace(/([^\n])\r?\n/g, "$1 \n").replace(/\n/g, "\r\n"));
+const ANDROID = /android/i.test(navigator.userAgent);
+// Telefonda Gmail uygulaması açılır; ayardan telefonun kendi mail uygulaması da seçilebilir
+function mailUrl(m) {
+  const q = `subject=${encode(m.subject)}&body=${encode(m.body)}`, to = encodeURIComponent(m.to);
+  if (!app.phone) return `https://mail.google.com/mail/?view=cm&fs=1&to=${to}&su=${encode(m.subject)}&body=${encode(m.body)}`;
+  if (st.conf.box === "phone") return `mailto:${m.to}?${q}`;
+  return ANDROID ? `intent:${m.to}?${q}#Intent;scheme=mailto;action=android.intent.action.SENDTO;package=com.google.android.gm;end` : `googlegmail:///co?to=${to}&${q}`;
+}
 // Çok uzun mail bağlantısı açılmaz; sığan kadarı alınır, kalanı sonraki maile kalır
 const PC_LIMIT = 2000;   // Windows bundan uzun bağlantıyı açmaz
 function fitting(rows) { if (!app.phone) return rows.slice(0, 8); let out = rows.slice(0, 1); for (const r of rows.slice(1, 8)) { if (mailUrl(mailOf([...out, r])).length > 7000) break; out.push(r); } return out; }
 function forward(rows, link) {
   if (!rows.length) return;
   const mail = mailOf(rows), url = mailUrl(mail), long = !link && url.length > PC_LIMIT;
-  if (link) link.href = url;          // Telefonda bağlantının kendisi mail uygulamasını açar
+  if (link) link.href = url;          // Telefonda bağlantının kendisi Gmail'i açar
   else { if (long) app.copy(mail.body); app.openUrl(long ? mailUrl({ ...mail, body: "" }) : url); }
   setTimeout(() => {
     for (const r of rows) setRec(r.id, { s: "sent", sent: Date.now(), r: { id: r.id, at: r.at, key: r.key, name: r.name, avg: r.avg, text: r.text.slice(0, 500), order: r.order, products: r.products.slice(0, 6) } });
@@ -253,7 +261,7 @@ const CSS = `
 .it-card { min-width: 0; padding: 16px 18px; border-radius: 22px; background: var(--card); } .it-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; } .it-head time, .it-soft { font-size: 13px; color: var(--soft); }
 .it-quote { margin-top: 8px !important; font-size: 16px; font-weight: 600; overflow-wrap: anywhere; } .it-card .it-soft { margin-top: 5px; overflow-wrap: anywhere; }
 .it-tag { padding: 3px 11px; border-radius: 99px; background: var(--good); color: var(--goodt); font-size: 13px; font-weight: 600; white-space: nowrap; } .it-tag.is-weak { background: var(--mid); color: var(--midt); }
-.it label { display: block; margin-top: 14px; font-size: 14px; font-weight: 600; } .it :is(textarea, input) { display: block; width: 100%; margin-top: 6px; padding: 11px 14px; border: 0; border-radius: 14px; background-color: var(--quiet); color: var(--ink); font-size: 16px; font-weight: 400; line-height: 1.45; } .it textarea { resize: vertical; } .it :is(textarea, input)::placeholder { color: var(--soft); opacity: 1; }
+.it label { display: block; margin-top: 14px; font-size: 14px; font-weight: 600; } .it :is(textarea, input, select) { display: block; width: 100%; margin-top: 6px; padding: 11px 14px; border: 0; border-radius: 14px; background-color: var(--quiet); color: var(--ink); font-size: 16px; font-weight: 400; line-height: 1.45; } .it textarea { resize: vertical; } .it :is(textarea, input)::placeholder { color: var(--soft); opacity: 1; }
 .it-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .it-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 19px; border-radius: 99px; background: var(--quiet); color: var(--ink); font-size: 15px; font-weight: 600; white-space: nowrap; text-decoration: none; } .it-btn:hover { background: var(--quiet2); } .it-btn:disabled { opacity: .55; } .it-btn.is-go { background: var(--go); color: #fff; } .it-btn.is-go:hover { filter: brightness(.93); } .it-acts .is-go { flex: 1 1 130px; }
 .it-say { margin-bottom: 12px !important; padding: 12px 16px; border-radius: 18px; background: var(--mid); color: var(--midt); font-weight: 600; } .it-say.is-bad { background: var(--bad); color: var(--badt); } .it-say .it-btn { margin-top: 10px; }
@@ -266,7 +274,7 @@ const rowsOf = view => {
   return st.list.filter(r => { const x = st.recs[r.id]; return x && !x.s && !x.redo && inStore(r) && (view === "ready") === Boolean(x.t); });
 };
 const btn = (what, label, id = "", go = false, off = false) => `<button type="button" data-it="${what}" ${id ? `data-id="${esc(id)}"` : ""} ${off ? "disabled" : ""} class="it-btn ${go ? "is-go" : ""}">${label}</button>`;
-const sendBtn = (what, label, id = "") => (app.phone ? `<a href="mailto:${esc(st.conf.mail || MAIL)}" data-it="${what}" ${id ? `data-id="${esc(id)}"` : ""} class="it-btn is-go">${label}</a>` : btn(what, label, id, true));
+const sendBtn = (what, label, id = "") => (app.phone ? `<a href="${esc(mailUrl({ to: st.conf.mail || MAIL, subject: "", body: "" }))}" data-it="${what}" ${id ? `data-id="${esc(id)}"` : ""} class="it-btn is-go">${label}</a>` : btn(what, label, id, true));
 function cardHtml(r, view) {
   const x = st.recs[r.id], busy = st.writing.has(r.id), id = esc(r.id);
   const tag = view === "sent" ? `<span class="it-tag ${x.gone ? "" : "is-weak"}">${x.gone ? "Yorum kalkmış" : `${day(x.sent)} iletildi`}</span>` : `<span class="it-tag ${x.g === "yok" ? "is-weak" : ""}">${GROUNDS[x.g] || GROUNDS.yok}</span>`;
@@ -291,7 +299,8 @@ function html() {
     <details class="it-card it-set" ${st.setOpen ? "open" : ""}><summary>İtiraz ayarları</summary>
       <label>Trendyol'un itiraz kuralları<small>Paneldeki kuralları kopyalayıp yapıştırın. İtirazlar bunlara göre seçilir ve yazılır.</small><textarea rows="5" maxlength="6000" data-it-conf="rules" placeholder="Örnek: Kurye kaynaklı gecikmelerde itiraz edilebilir.">${esc(st.conf.rules)}</textarea></label>
       <label>Mailin altındaki ad<input data-it-conf="sign" maxlength="80" value="${esc(st.conf.sign)}" placeholder="Boşsa restoranın adı yazılır"></label>
-      <label>Mail adresi<input data-it-conf="mail" type="email" maxlength="120" autocapitalize="off" value="${esc(st.conf.mail)}" placeholder="${MAIL}"></label>
+      <label>Mail adresi<input data-it-conf="mail" type="email" maxlength="120" autocapitalize="off" value="${esc(st.conf.mail)}" placeholder="${MAIL}"></label>${app.phone ? `
+      <label>İlet deyince açılsın<select data-it-conf="box"><option value="">Gmail</option><option value="phone" ${st.conf.box === "phone" ? "selected" : ""}>Telefonun mail uygulaması</option></select></label>` : ""}
       <div class="it-acts">${btn("rewrite", "Hazır itirazları kurallara göre yeniden yaz", "", false, Boolean(st.run) || !app.ai.ready())}</div>
       <p class="it-soft" style="margin-top:12px">Yorum, sipariş içeriği, saatler ve müşteri notu yazılması için Google'a gider; müşterinin adı, adresi ve telefonu gitmez.</p></details></div>`;
 }
@@ -307,7 +316,7 @@ function draw() {
   sel.classList.toggle("hidden", stores.length < 2);
   setHtml(sel, `<option value="all">Tüm restoranlar</option>${stores.map(s => `<option value="${esc(s.key)}">${esc(s.name || "Restoran")}</option>`).join("")}`);
   sel.value = watch.store;
-  if (body.contains(document.activeElement) && /^(TEXTAREA|INPUT)$/.test(document.activeElement.tagName)) return;   // Yazarken ekran yenilenmez
+  if (body.contains(document.activeElement) && /^(TEXTAREA|INPUT|SELECT)$/.test(document.activeElement.tagName)) return;   // Yazarken ekran yenilenmez
   setHtml(body, !window.electronAPI || !stores.length ? `<div class="rp-card"><p class="rp-note">${pages.some(hasApiCreds) ? "Restoranlar Trendyol'dan okunuyor." : "Bağlı restoran yok."}</p></div>` : html());
 }
 function drawTab() {
@@ -342,13 +351,13 @@ function onInput(e) {
   const d = e.target.dataset, v = e.target.value;
   if (d.itText) setRec(d.itText, { t: v, hand: 1 });
   else if (d.itNote) st.notes[d.itNote] = v;
-  else if (d.itConf) { st.conf = { ...st.conf, [d.itConf]: v.trim(), at: Date.now() }; save(); }
+  else if (d.itConf) { if (e.target.tagName === "SELECT") e.target.blur(); st.conf = { ...st.conf, [d.itConf]: v.trim(), at: Date.now() }; save(); }
 }
 
 Fero.feature({
   id: "itirazlar",
   name: "İtirazlar",
-  version: "1.0.0",
+  version: "1.0.1",
   about: "Trendyol Takibi'nde",
   css: CSS,
   async start(door) {
