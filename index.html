@@ -639,7 +639,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span class="font-black text-base sm:text-lg leading-tight tracking-tight text-gray-900">FeroPos</span>
-            <span id="headerVersionTag" class="hidden sm:inline text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">v1.33.1</span>
+            <span id="headerVersionTag" class="hidden sm:inline text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">v1.33.2</span>
           </div>
         </div>
       </button>
@@ -1298,13 +1298,20 @@
                 <span class="text-sm font-bold text-gray-900">Sipariş onaylanınca mutfak fişi çıksın <span class="block text-xs font-semibold text-gray-600">Bütün restoranlar için geçerlidir</span></span>
                 <button type="button" id="kitchenSettingBtn" role="switch" aria-checked="false" aria-label="Otomatik mutfak fişi" class="qb-sw shrink-0"><span class="qb-knob"></span></button>
               </div>
+              <div role="group" aria-labelledby="designAddTitle" class="mb-4 p-3.5 rounded-xl bg-gray-50 border border-gray-200">
+                <p id="designAddTitle" class="text-sm font-bold text-gray-900">Fişe kendiniz ekleyin</p>
+                <div class="flex flex-wrap items-center gap-2 mt-2">
+                  <button type="button" data-design-add="text" class="px-3.5 py-2.5 rounded-xl text-sm font-bold bg-white border border-gray-300 text-gray-800 hover:bg-gray-50 active:scale-95 transition">Yazı ekle</button>
+                  <button type="button" data-design-add="line" class="px-3.5 py-2.5 rounded-xl text-sm font-bold bg-white border border-gray-300 text-gray-800 hover:bg-gray-50 active:scale-95 transition">Çizgi ekle</button>
+                  <button type="button" data-design-add="image" class="px-3.5 py-2.5 rounded-xl text-sm font-bold bg-white border border-gray-300 text-gray-800 hover:bg-gray-50 active:scale-95 transition">Görsel ekle</button>
+                </div>
+              </div>
+              <input type="file" id="designImageFile" accept="image/*" class="hidden" tabindex="-1" aria-hidden="true">
               <p class="text-xs text-gray-500 mb-3">Satıra basınca yazısı, boyutu ve rengi açılır. Kutucuk satırı gizler, oklar yerini değiştirir.</p>
 
               <ul id="designBlocks" class="space-y-2"></ul>
 
               <div class="flex flex-wrap items-center gap-2 mt-4">
-                <button type="button" data-design-add="text" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-gray-900 hover:bg-black text-white active:scale-95 transition">＋ Yazı ekle</button>
-                <button type="button" data-design-add="line" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-gray-100 hover:bg-gray-200 text-gray-800 active:scale-95 transition">＋ Çizgi ekle</button>
                 <button type="button" id="designUndoBtn" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-gray-100 hover:bg-gray-200 text-gray-800 active:scale-95 transition disabled:opacity-40">↶ Geri al</button>
                 <button type="button" id="designResetBtn" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-gray-100 hover:bg-gray-200 text-gray-800 active:scale-95 transition">Varsayılana dön</button>
               </div>
@@ -6454,7 +6461,7 @@ if (HOST) {
 </html></script>
 
   <script>
-    const UI_VERSION = "1.33.1";
+    const UI_VERSION = "1.33.2";
 
     /* =========================================================
        FEROPOS MOBİL
@@ -10034,7 +10041,8 @@ if (HOST) {
     };
     const CUSTOM_BLOCKS = {
       text: { type: "text", name: "Kendi yazım", custom: true, fields: [txt("Yazınızı buraya girin")] },
-      line: { type: "line", name: "Çizgi", custom: true }
+      line: { type: "line", name: "Çizgi", custom: true },
+      image: { type: "image", name: "Görsel", custom: true }   // Yalnızca kupon fişinde eklenir
     };
     const DESIGN_KEY = { coupon: "couponDesign", receipt: "receiptDesign", kitchen: "kitchenDesign" };
     const DESIGN_NAME = { coupon: "Kupon fişi", receipt: "Sipariş fişi", kitchen: "Mutfak fişi" };
@@ -10082,11 +10090,78 @@ if (HOST) {
       return `<div class="bk ${cls.join(" ")}"${size === 100 ? "" : ` style="zoom:${size / 100}"`}>${html}</div>`;
     }
 
+    /* ---------- Fişe eklenen görsel ----------
+       { type: "image", mode: "pic" | "qr", src, w, h, ink, sharp, link, size, align }
+       src: seçilen resmin gri, küçültülmüş hâli. sharp: aynı resmin yalnızca siyah ve beyaz hâli (logo, hazır karekod). */
+    const IMAGE_DATA = /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/;
+    const imageSize = b => Math.min(100, Math.max(20, Number(b.size) || 50));
+    // "instagram.com/hayalpide" yazılsa da telefon bağlantı olarak açsın
+    const qrLink = b => { const t = String(b.link || "").trim(); return /^[^\s:/@]+\.[a-z]{2,}([/?#]\S*)?$/i.test(t) ? `https://${t}` : t; };
+    const imageReady = b => (b.mode === "qr" ? Boolean(qrLink(b)) : IMAGE_DATA.test(b.src || ""));
+    function imageHtml(b, kind) {
+      if (!imageReady(b)) return "";
+      const side = ["left", "right"].includes(b.align) ? ` bk-img-${b.align}` : "";
+      if (b.mode === "qr") {
+        let svg;
+        try { svg = qrSvg(qrLink(b), "Karekod"); } catch { return ""; }
+        // Her kare tam sayıda nokta olsun: kenarlar düzgün çıkar, telefon kolay okur (yazıcıda milimetrede 8 nokta)
+        const n = Number(svg.match(/viewBox="0 0 (\d+)/)[1]) - 4, inner = printBox(slipWidth(kind)).inner * 8;
+        const dots = Math.max(1, Math.min(Math.floor(inner / n), Math.max(3, Math.round((inner * imageSize(b)) / 100 / n))));
+        return `<div class="bk-img${side}" data-gorsel="${esc(b.id)}">${svg.replace(/viewBox="[^"]*"/, `viewBox="2 2 ${n} ${n}"`).replace(/ class="[^"]*"/, ` style="width:${(n * dots) / 8}mm"`)}</div>`;
+      }
+      const hard = b.ink !== "gray" && IMAGE_DATA.test(b.sharp || ""), w = Number(b.w) || 1, h = Number(b.h) || 1;
+      return `<div class="bk-img${side}" data-gorsel="${esc(b.id)}"><img alt="" src="${hard ? b.sharp : b.src}"${hard ? "" : ' class="bk-gray"'} style="width:${imageSize(b)}%;aspect-ratio:${w}/${h}"></div>`;
+    }
+    // Seçilen resmi fişe uygun hâle getirir: saydam yerler beyaz, kenar boşlukları atılır, en çok 560 nokta genişlik
+    async function readSlipImage(file) {
+      const url = URL.createObjectURL(file), img = new Image();
+      try { await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = url; }); } finally { URL.revokeObjectURL(url); }
+      const draw = (sx, sy, sw, sh, w, h) => {
+        const c = document.createElement("canvas"), g = c.getContext("2d", { willReadFrequently: true });
+        c.width = w; c.height = h;
+        g.fillStyle = "#fff"; g.fillRect(0, 0, w, h);
+        g.imageSmoothingQuality = "high";
+        g.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+        return { c, g, data: g.getImageData(0, 0, w, h) };
+      };
+      const W = img.naturalWidth || 560, H = img.naturalHeight || 560, luma = (d, i) => d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11;
+      const fit = (w, h) => { const k = Math.min(1, 560 / w, 900 / h); return [Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k))]; };
+      // Resmin çevresindeki boş beyazlık fişte yer kaplamasın
+      const [tw, th] = fit(W, H), t = draw(0, 0, W, H, tw, th).data.data;
+      let x0 = tw, y0 = th, x1 = -1, y1 = -1;
+      for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) if (luma(t, (y * tw + x) * 4) < 235) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      if (x1 < 0) throw new Error("empty");
+      const pad = Math.ceil(Math.max(tw, th) * 0.01), kx = W / tw, ky = H / th;
+      x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(tw, x1 + 1 + pad); y1 = Math.min(th, y1 + 1 + pad);
+      const sw = (x1 - x0) * kx, sh = (y1 - y0) * ky, [w, h] = fit(sw, sh), { c, g, data } = draw(x0 * kx, y0 * ky, sw, sh, w, h), d = data.data;
+      const hist = new Array(256).fill(0);
+      for (let i = 0; i < d.length; i += 4) { const v = Math.round(luma(d, i)); d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; hist[v]++; }
+      g.putImageData(data, 0, 0);
+      const png = c.toDataURL("image/png"), jpg = c.toDataURL("image/jpeg", 0.82), total = w * h;
+      // Siyahla beyazı ayıran sınır (Otsu)
+      let sum = 0, wb = 0, sb = 0, top = -1, cut = 128;
+      hist.forEach((n, v) => { sum += n * v; });
+      hist.forEach((n, v) => {
+        wb += n; sb += n * v;
+        const wf = total - wb;
+        if (!wb || !wf) return;
+        const gap = wb * wf * (sb / wb - (sum - sb) / wf) ** 2;
+        if (gap > top) { top = gap; cut = v; }
+      });
+      // İki ton ağırlıktaysa logo veya karekoddur, değilse fotoğraftır
+      const peak = v => hist.slice(Math.max(0, v - 22), v + 23).reduce((a, n) => a + n, 0), best = (a, z) => { let m = a; for (let v = a; v <= z; v++) if (hist[v] > hist[m]) m = v; return m; };
+      const flat = (peak(best(0, cut)) + peak(best(Math.min(255, cut + 1), 255))) / total > 0.82;
+      for (let i = 0; i < d.length; i += 4) d[i] = d[i + 1] = d[i + 2] = d[i] <= cut ? 0 : 255;
+      g.putImageData(data, 0, 0);
+      return { mode: "pic", src: png.length < jpg.length * 1.4 ? png : jpg, sharp: c.toDataURL("image/png"), w, h, ink: flat ? "" : "gray" };
+    }
+
     function renderDesign(pg, kind, build) {
       const base = kind === "coupon" ? "dashed" : "or-dash";
       return designBlocks(pg, kind).filter(b => !b.off).map(b => {
         const def = blockDef(kind, b);
         if (def.type === "line") return lineHtml(b, base);
+        if (def.type === "image") return imageHtml(b, kind);
         const html = def.type === "text" ? `<div class="bk-text">${fillText(blockField(pg, kind, b, "text"), pg, build.name)}</div>` : build[b.id]?.(b);
         return html ? wrapBlock(def, b, html) : "";
       }).filter(Boolean).join("\n        ");
@@ -10107,6 +10182,10 @@ if (HOST) {
         .bk-inv .line { background: #fff !important; }
         .bk-inv .ic { filter: invert(1); }
         .bk-text { margin: 3px 0 5px; font-weight: 700; overflow-wrap: anywhere; }
+        .bk-img { margin: 5px 0; text-align: center; line-height: 0; }
+        .bk-img-left { text-align: left; }
+        .bk-img-right { text-align: right; }
+        .bk-img img, .bk-img svg { display: inline-block; max-width: 100%; height: auto; vertical-align: top; }
         .bk-line { margin: 6px 0; }
         .bk-line-solid { border-top: 2px solid #000; }
         .bk-line-dot { border-top: 1.5px dotted #000; }
@@ -10160,6 +10239,13 @@ if (HOST) {
       }, 600);
     }
 
+    // "Fişteki yeri" listesinde satırın adı; aynı adlı satırlar yazısından ayırt edilir
+    function rowName(b, pg) {
+      const def = blockDef(designKind, b), t = def.type === "text" ? blockField(pg, designKind, b, "text").replace(/\s+/g, " ").trim() : "";
+      if (t) return `“${t.length > 24 ? `${t.slice(0, 24)}…` : t}”`;
+      return def.type === "line" && !def.custom ? `${def.name} (hazır)` : def.name;
+    }
+
     function renderDesignEditor() {
       const pg = getActivePage();
       const box = document.getElementById("designBlocks");
@@ -10172,13 +10258,21 @@ if (HOST) {
         const def = blockDef(designKind, b);
         const open = designOpenId === b.id;
         const first = def.fields?.[0];
-        const summary = def.type === "line" ? (LINE_STYLES.find(x => x[0] === (b.style || "dash"))[1]) : first ? blockField(pg, designKind, b, first.k).replace(/\n/g, " ") : def.hint || "";
+        const summary = def.type === "image" ? (b.mode === "qr" ? `Karekod${qrLink(b) ? `: ${qrLink(b)}` : ", bağlantısı yazılmadı"}` : imageReady(b) ? "Kendi resmim" : "Resim seçilmedi") : def.type === "line" ? (LINE_STYLES.find(x => x[0] === (b.style || "dash"))[1]) : first ? blockField(pg, designKind, b, first.k).replace(/\n/g, " ") : def.hint || "";
         const fields = (def.fields || []).map(f => {
           const value = esc(f.page ? pg[f.k] ?? f.def ?? "" : b[f.k] ?? f.def ?? "");
           const attrs = `data-df="${f.k}" ${f.page ? 'data-page="1"' : ""} maxlength="${f.area ? 300 : 60}"`;
           return `<label class="block text-xs font-bold text-gray-700">${f.label}${f.area ? `<textarea ${attrs} rows="2" class="${inputCls} mt-1">${value}</textarea>` : `<input type="text" ${attrs} value="${value}" class="${inputCls} mt-1">`}</label>`;
         }).join("");
-        const look = def.type === "line" ? select("Çizgi tipi", "style", b.style || "dash", LINE_STYLES) : `
+        const place = !open || !def.custom ? "" : select("Fişteki yeri", "place", i ? list[i - 1].id : "", [["", "En üstte"], ...list.filter(x => x.id !== b.id).map(x => [esc(x.id), `Şunun altında: ${esc(rowName(x, pg))}`])]);
+        const dark = "min-h-[40px] px-4 rounded-xl text-sm font-bold bg-gray-900 text-white hover:bg-black active:scale-95 transition";
+        const look = def.type === "image" ? `
+          ${select("Ne basılsın", "mode", b.mode || "pic", [["pic", "Kendi resmim (logo, hazır karekod, fotoğraf)"], ["qr", "Karekod: bağlantıyı yazın, program yapsın"]])}
+          ${b.mode === "qr" ? `<label class="block text-xs font-bold text-gray-700">Karekod okutulunca açılacak adres<input type="text" data-df="link" maxlength="300" autocomplete="off" spellcheck="false" placeholder="instagram.com/hayalpide" value="${esc(b.link || "")}" class="${inputCls} mt-1"></label>`
+            : `<div class="flex flex-wrap items-center gap-3">${imageReady(b) ? `<span class="thermal-paper shrink-0 w-16 h-16 p-1 rounded-lg border border-gray-200 grid place-items-center"><img alt="Seçilen resim" src="${b.src}" class="max-w-full max-h-full"></span>` : ""}<button type="button" data-d="pick" class="${dark}">${imageReady(b) ? "Resmi değiştir" : "Bilgisayardan resim seç"}</button></div>`}
+          ${imageReady(b) || b.mode === "qr" ? `<label class="block text-xs font-bold text-gray-700">Boyut <span data-size-label class="font-semibold text-gray-500">%${imageSize(b)}</span>
+            <input type="range" data-dk="size" min="20" max="100" step="5" value="${imageSize(b)}" class="w-full mt-2 accent-brand"></label>
+          <div class="grid grid-cols-2 gap-3">${select("Hiza", "align", b.align || "", [["", "Orta"], ["left", "Sol"], ["right", "Sağ"]])}${b.mode === "qr" ? "" : select("Baskı", "ink", b.ink || "", [["", "Net siyah beyaz (logo, karekod)"], ["gray", "Gri tonlu (fotoğraf)"]])}</div>` : ""}` : def.type === "line" ? select("Çizgi tipi", "style", b.style || "dash", LINE_STYLES) : `
           <label class="block text-xs font-bold text-gray-700">Boyut <span data-size-label class="font-semibold text-gray-500">%${b.size || 100}</span>
             <input type="range" data-dk="size" min="60" max="160" step="5" value="${b.size || 100}" class="w-full mt-2 accent-brand"></label>
           <div class="grid grid-cols-2 gap-3">
@@ -10198,7 +10292,7 @@ if (HOST) {
               </button>
               ${arrow("up", i === 0)}${arrow("down", i === list.length - 1)}
             </div>
-            ${open ? `<div class="px-3 pb-3 pt-2 border-t border-gray-100 space-y-3">${def.hint ? `<p class="text-xs text-gray-500">${def.hint} basılır.</p>` : ""}${fields}${look}${checks}${def.custom ? `<button type="button" data-d="remove" class="text-xs font-bold text-red-700 hover:underline">Bu satırı sil</button>` : ""}</div>` : ""}
+            ${open ? `<div class="px-3 pb-3 pt-2 border-t border-gray-100 space-y-3">${def.hint ? `<p class="text-xs text-gray-500">${def.hint} basılır.</p>` : ""}${fields}${def.type === "image" ? look + place : place + look}${checks}${def.custom ? `<button type="button" data-d="remove" class="text-xs font-bold text-red-700 hover:underline">Bu satırı sil</button>` : ""}</div>` : ""}
           </li>`;
       }).join("");
 
@@ -10208,18 +10302,39 @@ if (HOST) {
         btn.className = `flex-1 px-3 py-2 rounded-lg text-sm font-bold transition ${active ? "bg-white text-gray-900 shadow-sm" : "text-gray-600"}`;
       });
       document.getElementById("designGiftTabs").classList.toggle("hidden", designKind !== "coupon");
+      document.querySelector('[data-design-add="image"]').classList.toggle("hidden", designKind !== "coupon");
       document.getElementById("kitchenSwitchRow").classList.toggle("hidden", designKind !== "kitchen");
       document.getElementById("designUndoBtn").disabled = !designUndo.length;
     }
 
     function bindDesignEditor() {
       const box = document.getElementById("designBlocks");
+      const imageFile = document.getElementById("designImageFile");
+      // Görsel önizlemede görünmüyorsa kâğıt oraya kayar
+      const showImage = id => {
+        const el = document.querySelector(`#settingsPreviewContent [data-gorsel="${CSS.escape(id)}"]`), view = document.getElementById("settingsPreviewPaper").parentElement;
+        if (!el || view.scrollHeight <= view.clientHeight) return;
+        const a = el.getBoundingClientRect(), v = view.getBoundingClientRect();
+        if (a.top < v.top || a.bottom > v.bottom) view.scrollTop += a.top - v.top - Math.max(8, (v.height - a.height) / 2);
+      };
+      let imageFor = null;
+      imageFile.addEventListener("change", async () => {
+        const file = imageFile.files[0], [pageId, id] = imageFor || [];
+        imageFile.value = "";
+        if (!file) return;
+        let pic;
+        try { pic = await readSlipImage(file); } catch (err) { return toast(err?.message === "empty" ? "Bu resim bembeyaz, fişte görünmez. Başka bir resim seçin." : "Bu dosya açılamadı. JPG veya PNG bir resim seçin.", "err"); }
+        if (getActivePage().id !== pageId || !designBlocks(getActivePage(), designKind).some(b => b.id === id)) return;
+        editDesign(list => { Object.assign(list.find(b => b.id === id), pic); });
+        showImage(id);
+      });
       const idOf = el => el.closest("[data-bid]").dataset.bid;
       box.addEventListener("click", e => {
         const btn = e.target.closest("[data-d]");
         if (!btn) return;
         const id = idOf(btn);
         const act = btn.dataset.d;
+        if (act === "pick") { imageFor = [getActivePage().id, id]; return imageFile.click(); }
         if (act === "open") { designOpenId = designOpenId === id ? "" : id; return renderDesignEditor(); }
         editDesign(list => {
           const i = list.findIndex(b => b.id === id);
@@ -10237,6 +10352,7 @@ if (HOST) {
             if (el.dataset.page) pg[el.dataset.df] = el.value;
             else list.find(b => b.id === idOf(el))[el.dataset.df] = el.value;
           }, { typing: true });
+          if (el.dataset.df === "link") showImage(idOf(el));
         } else if (el.dataset.dk === "size") {
           el.closest("label").querySelector("[data-size-label]").textContent = `%${el.value}`;
           editDesign(list => { list.find(b => b.id === idOf(el)).size = Number(el.value); }, { typing: true });
@@ -10245,6 +10361,14 @@ if (HOST) {
       box.addEventListener("change", e => {
         const el = e.target;
         if (!el.dataset.dk || el.dataset.dk === "size") return;
+        if (el.dataset.dk === "place") {
+          const id = idOf(el);
+          editDesign(list => {
+            const [b] = list.splice(list.findIndex(x => x.id === id), 1);
+            list.splice(el.value ? list.findIndex(x => x.id === el.value) + 1 : 0, 0, b);
+          });
+          return showImage(id);
+        }
         editDesign(list => { list.find(b => b.id === idOf(el))[el.dataset.dk] = el.type === "checkbox" ? el.checked : el.value; });
       });
       document.querySelectorAll("[data-design-kind]").forEach(btn => btn.addEventListener("click", () => {
@@ -10684,6 +10808,7 @@ if (HOST) {
         doc.open();
         doc.write(`<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><style>${css}</style><style>${own}</style></head><body><div class="${slipClass}">${block}</div></body></html>`);
         doc.close();
+        const grays = [...doc.querySelectorAll("img.bk-gray")].map(e => e.getBoundingClientRect());   // Kupona eklenen fotoğraf
         const width = (paper * 96) / 25.4, height = Math.min(4000, Math.ceil(doc.querySelector(".slip").getBoundingClientRect().bottom) + 4), rows = Math.ceil((height * dots) / width);
         const body = new XMLSerializer().serializeToString(doc.documentElement);
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${dots}" height="${rows}" viewBox="0 0 ${width} ${height}"><foreignObject x="0" y="0" width="${width}" height="${height}">${body}</foreignObject></svg>`;
@@ -10701,6 +10826,16 @@ if (HOST) {
         for (let y = 0; y < rows; y++) for (let x = 0; x < dots; x++) {
           const i = (y * dots + x) * 4;
           if (px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11 < 150) { bits[y * line + (x >> 3)] |= 128 >> (x & 7); last = y; }
+        }
+        // Fotoğrafın grileri sık veya seyrek noktayla basılır (Floyd-Steinberg); fişin kalanı olduğu gibi kalır
+        for (const r of grays) {
+          const k = dots / width, x0 = Math.max(0, Math.round(r.left * k)), x1 = Math.min(dots, Math.round(r.right * k)), y0 = Math.max(0, Math.round(r.top * k)), y1 = Math.min(rows, Math.round(r.bottom * k));
+          let now = new Float32Array(x1 - x0 + 2), next = new Float32Array(x1 - x0 + 2);
+          for (let y = y0; y < y1; y++, [now, next] = [next, now.fill(0)]) for (let x = x0; x < x1; x++) {
+            const c = x - x0 + 1, at = y * line + (x >> 3), bit = 128 >> (x & 7), v = 255 * (px[(y * dots + x) * 4] / 255) ** 0.8 + now[c], black = v < 128, e = v - (black ? 0 : 255);   // 0.8: ısıyla basılan nokta yayıldığı için biraz açılır
+            if (black) { bits[at] |= bit; last = Math.max(last, y); } else bits[at] &= ~bit;
+            now[c + 1] += (e * 7) / 16; next[c - 1] += (e * 3) / 16; next[c] += (e * 5) / 16; next[c + 1] += e / 16;
+          }
         }
         if (last < 0) throw new Error("Fiş boş hazırlandı");
         return { line, rows: last + 1, bits };

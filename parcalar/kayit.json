@@ -1,6 +1,6 @@
 {
- "surum": "1.33.1",
- "index": "1b14f71ac7675e9f3406df743193cfe27b2c1189ba37fcc473b0af5a73e0ac4c",
+ "surum": "1.33.2",
+ "index": "fcff544a183b751fea0250a4973d7d362c0ea1fccb50dc2963f9ac4bfe6c00df",
  "ferojet": "167032554910ddff4b3b2e32d2179e4415372d7e0b405eacd637059018a2d2f1",
  "kaldirilan": [],
  "kutular": {
@@ -38,7 +38,7 @@
   "ferojet-rapor": "faa6a9d8fe9984b2dbc46d1f3104b5ba369030b4fd10ca3f3827aa36d20b2738",
   "ferojet-siparis": "29734b69ef6f18f568cb8cf3f4e08d7e46a938bd595ad5a6a064d3892e80f684",
   "ferojet-temel": "2fe946edf0ec53c5f5d54ff73fef7bcd05178a9a98fb355c40feab2b6dd0ee66",
-  "fis": "f39e174950b2eb8589298246b993b2665cd2692d3cd267233a5a8e15d2a572de",
+  "fis": "f8e1ebc612e82eabe07da70fba7e76fde932df36f0d5e955802618898b1fdb9c",
   "gecmis": "f6282b0fa49975644b185e65e2b9908bcec2c96afd6e78b2c6eeda40be3d6173",
   "google-hesabi": "e89b81f916482ab6b2cdeb0338584b94048315737b752ebb0658aa9524a948fa",
   "gorunum": "2b8bbb805c958f5e795ed8bbc6f1a2bb86456facf709b834ba5498d5f7876750",
@@ -61,7 +61,7 @@
   "veri": "5b0cd072fdcbb621ebf0e2c994d8e6ea0f92106c9bc86cd7e17427d30ac9a588",
   "yapay-zeka": "eed4bd19814c34946ec37efccf5419283b6060a547ff96c87f2f001a3b4c55f2",
   "yazarkasa": "419bcd05dac8496f45bb025a709a3dc0194da09cf876f1cad981d159176b4c57",
-  "yazdirma": "6c40eb43c28175e6a63b053835d5ce9c2493c2792d0a823c34b664ed5352c0e8",
+  "yazdirma": "8b5e2bae9ed0ea91ddd3592a97369c32ac22de7e7cd0012d0e6dee1aded3c3f3",
   "yedek": "69d1bbdbffccb2459142ff34290d9cd5efed28b76d7ceea2cd2d0915ae108440",
   "yorumlar": "baced7b6ea3df67666a27c09dbbd96977acefd0b27b6a45ba3bf2f3e82ed34e8"
  }

@@ -152,6 +152,7 @@
         doc.open();
         doc.write(`<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><style>${css}</style><style>${own}</style></head><body><div class="${slipClass}">${block}</div></body></html>`);
         doc.close();
+        const grays = [...doc.querySelectorAll("img.bk-gray")].map(e => e.getBoundingClientRect());   // Kupona eklenen fotoğraf
         const width = (paper * 96) / 25.4, height = Math.min(4000, Math.ceil(doc.querySelector(".slip").getBoundingClientRect().bottom) + 4), rows = Math.ceil((height * dots) / width);
         const body = new XMLSerializer().serializeToString(doc.documentElement);
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${dots}" height="${rows}" viewBox="0 0 ${width} ${height}"><foreignObject x="0" y="0" width="${width}" height="${height}">${body}</foreignObject></svg>`;
@@ -169,6 +170,16 @@
         for (let y = 0; y < rows; y++) for (let x = 0; x < dots; x++) {
           const i = (y * dots + x) * 4;
           if (px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11 < 150) { bits[y * line + (x >> 3)] |= 128 >> (x & 7); last = y; }
+        }
+        // Fotoğrafın grileri sık veya seyrek noktayla basılır (Floyd-Steinberg); fişin kalanı olduğu gibi kalır
+        for (const r of grays) {
+          const k = dots / width, x0 = Math.max(0, Math.round(r.left * k)), x1 = Math.min(dots, Math.round(r.right * k)), y0 = Math.max(0, Math.round(r.top * k)), y1 = Math.min(rows, Math.round(r.bottom * k));
+          let now = new Float32Array(x1 - x0 + 2), next = new Float32Array(x1 - x0 + 2);
+          for (let y = y0; y < y1; y++, [now, next] = [next, now.fill(0)]) for (let x = x0; x < x1; x++) {
+            const c = x - x0 + 1, at = y * line + (x >> 3), bit = 128 >> (x & 7), v = 255 * (px[(y * dots + x) * 4] / 255) ** 0.8 + now[c], black = v < 128, e = v - (black ? 0 : 255);   // 0.8: ısıyla basılan nokta yayıldığı için biraz açılır
+            if (black) { bits[at] |= bit; last = Math.max(last, y); } else bits[at] &= ~bit;
+            now[c + 1] += (e * 7) / 16; next[c - 1] += (e * 3) / 16; next[c] += (e * 5) / 16; next[c + 1] += e / 16;
+          }
         }
         if (last < 0) throw new Error("Fiş boş hazırlandı");
         return { line, rows: last + 1, bits };
