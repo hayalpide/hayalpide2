@@ -5,7 +5,7 @@
    Kurulum: bu dosyayı GitHub'da index.html'in yanına yükleyin. Kaldırmak için silin.
    ========================================================= */
 const VER = 2;            // Yazma kuralları değişince artar; elle düzeltilmemiş eski itirazlar yeniden yazılır
-const TAB = "objections", DAYS = 30, KEEP = 60, BATCH = 4, DAY = 24 * 60 * 60 * 1000;
+const TAB = "objections", DAYS = 30, KEEP = 60, BATCH = 3, DAY = 24 * 60 * 60 * 1000;
 const MAIL = "restoraniletisim@trendyolgo.com";
 const AUTO_PC = 30 * 60 * 1000, AUTO_PHONE = 5 * 60 * 1000;
 
@@ -14,7 +14,7 @@ const GROUNDS = { kurye: "Kurye kaynaklı", celiski: "Siparişle çelişiyor", i
 
 let app = null, shared = null, inner = null, tabBtn = null, saveTimer = null;
 let st = null;
-const fresh = () => ({ alive: true, recs: {}, conf: { facts: "", rules: "", sign: "", mail: "", box: "", at: 0 }, list: [], seen: new Set(), at: 0, view: "ready", busy: "", error: "", keyBad: false, run: null, notes: {}, writing: new Set(), sharedSeen: false, wait: 0 });
+const fresh = () => ({ alive: true, recs: {}, conf: { facts: "", rules: "", sign: "", mail: "", box: "", at: 0 }, list: [], seen: new Set(), at: 0, view: "ready", busy: "", error: "", keyBad: false, run: null, notes: {}, writing: new Set(), sharedSeen: false, wait: 0, strongOff: 0, total: 0 });
 
 const esc = s => app.esc(String(s ?? ""));
 const text = (v, max = 600) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max);
@@ -107,13 +107,18 @@ Yalnızca JSON dizisi ver, başka hiçbir şey yazma: [{"no":1,"gerekce":"kurye"
 
 // İtirazda ince anlayış gerekir: önce güçlü model, hakkı dolmuşsa FeroPos'un her zamanki modelleri
 async function think(sys, ask) {
-  const { status, json } = await app.ai.call("models/gemini-3.8-flash:generateContent", app.ai.key(), { systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text: ask }] }] }, 90000), out = status === 200 ? aiText(json) : "";
-  return out || aiWrite(sys, ask);
+  if (Date.now() > st.strongOff) {
+    const body = { systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text: ask }] }], generationConfig: { thinkingConfig: { thinkingLevel: "low" } } };
+    const { status, json } = await app.ai.call("models/gemini-3.8-flash:generateContent", app.ai.key(), body, 40000), out = status === 200 ? aiText(json) : "";
+    if (out) return out;
+    st.strongOff = Date.now() + 15 * 60 * 1000;   // Yavaşsa veya hakkı dolduysa bir süre denenmez, siz beklemeyin
+  }
+  return aiWrite(sys, ask);
 }
 function readJson(out) {
   const a = out.indexOf("["), b = out.lastIndexOf("]");
   try { const list = JSON.parse(out.slice(a, b + 1)); if (Array.isArray(list)) return list; } catch {}
-  throw new Error("Yapay zekâ anlaşılmayan bir cevap verdi. Yeniden deneyin.");
+  throw Object.assign(new Error("Yapay zekâ anlaşılmayan bir cevap verdi. Yeniden deneyin."), { garbled: true });
 }
 // Kayıtta olmayan sayı veya kanıt, bir de içi boş kalıp geçen cümle atılır: Trendyol'a yanlış veya zayıf söz gitmesin
 const PROOF = /kamera|görüntü|fotoğraf|video|tanı[kğ]|şahit|tutanak|ses kayd|telefonla (görüş|konuş)|(müşteriyi|müşterimizi) aradık|tarttık|tartıl|derece|sıcak (sıcak )?(çık|ver|teslim|gönder|paketle)|sıcacık|gramaj|\bgram\b|standar[td]|kayıtlarımız (tam|eksiksiz)|kurallara uygun|pişme süre|pişirme süre|özenle|titiz|dikkat ediyoruz|her zamanki gibi|(tekrar|yeniden) (incele|değerlendir)/i;
@@ -144,17 +149,26 @@ function setRec(id, patch) { st.recs[id] = { ...st.recs[id], ...patch, at: Math.
 const due = x => !x || x.redo || (!x.s && !x.hand && !x.n && (x.v || 1) < VER);
 const waiting = () => st.list.filter(r => due(st.recs[r.id]));
 async function writeMissing() {
-  const stores = watchStores();
-  for (let i = 0; st.alive && waiting().length && i < 20; i++) {
-    const rows = [];
-    for (const r of waiting().slice(0, BATCH)) { const s = stores.find(x => x.key === r.key); if (s) rows.push({ r, facts: await factsOf(r, s) }); }
-    if (!rows.length || !st.alive) return;
-    st.busy = `İtirazlar yazılıyor, ${waiting().length} yorum kaldı.`;
+  const stores = watchStores(), skip = new Set(), left = () => waiting().filter(r => !skip.has(r.id) && stores.some(s => s.key === r.key));
+  let bad = null;
+  st.total = left().length;
+  st.error = "";
+  while (st.alive && left().length) {
+    const rows = [], now = left().slice(0, BATCH);
+    st.busy = `İtirazlar yazılıyor: ${st.total - left().length} / ${st.total}`;
+    st.now = new Set(now.map(r => r.id));
     draw();
-    const done = await compose(rows);
+    for (const r of now) rows.push({ r, facts: await factsOf(r, stores.find(x => x.key === r.key)) });
+    if (!st.alive) return;
+    let done;
+    try { done = await compose(rows); }
+    catch (err) { if (!err.garbled) throw err; bad = err; now.forEach(r => skip.add(r.id)); continue; }   // Bozuk gelen cevap öbür yorumları durdurmaz
     if (!st.alive) return;
     rows.forEach((x, k) => { if (due(st.recs[x.r.id])) setRec(x.r.id, { ...done[k], f: factLine(x.facts), s: "", redo: 0 }); });   // Bu arada öbür cihaz yazdıysa onunki kalır
+    now.forEach(r => skip.add(r.id));
+    draw();
   }
+  if (bad) throw bad;
 }
 // Tek yorum: "Yeniden yaz" veya sizin notunuzla
 async function writeOne(id) {
@@ -176,7 +190,7 @@ async function writeOne(id) {
 function fail(err) {
   st.error = err.status === 429 ? "Google'ın ücretsiz sınırı doldu. Birazdan kendiliğinden sürer." : err.message;
   st.keyBad = [400, 401, 403].includes(err.status) && /anahtar/.test(err.message);
-  st.wait = Date.now() + 10 * 60 * 1000;
+  st.wait = Date.now() + (err.status === 0 ? 20 * 1000 : 10 * 60 * 1000);   // Ekran kapanınca kopan bağlantı hemen yeniden denenir
 }
 
 /* =========================================================
@@ -209,7 +223,7 @@ function refresh(force = false) {
     }
     for (let i = 0; i < 20 && !st.sharedSeen && (shared?.ready() || app.jet.state() === "loading"); i++) await wait(200);   // Öbür cihazın yazdıkları önce gelsin
     if (self.alive && app.ai.ready() && waiting().length && Date.now() > st.wait) await writeMissing();
-  })().catch(fail).finally(() => { if (st) { st.run = null; st.busy = ""; draw(); } });
+  })().catch(fail).finally(() => { if (st) { st.run = null; st.busy = ""; st.now = null; draw(); } });
 }
 function tick() {
   if (!app.ai.ready() && !isOpen()) return;
@@ -290,7 +304,7 @@ const CSS = `
 .it-list { display: grid; gap: 12px; align-items: start; } @media (min-width: 1024px) { .it-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .it-card { min-width: 0; padding: 16px 18px; border-radius: 22px; background: var(--card); } .it-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; } .it-head time, .it-soft { font-size: 13px; color: var(--soft); }
 .it-quote { margin-top: 8px !important; font-size: 16px; font-weight: 600; overflow-wrap: anywhere; } .it-card .it-soft { margin-top: 5px; overflow-wrap: anywhere; }
-.it-tag { padding: 3px 11px; border-radius: 99px; background: var(--good); color: var(--goodt); font-size: 13px; font-weight: 600; white-space: nowrap; } .it-tag.is-weak { background: var(--mid); color: var(--midt); }
+.it-tag { padding: 3px 11px; border-radius: 99px; background: var(--good); color: var(--goodt); font-size: 13px; font-weight: 600; white-space: nowrap; } .it-tag.is-wait { background: var(--quiet); color: var(--ink); } .it-tag.is-weak { background: var(--mid); color: var(--midt); }
 .it label { display: block; margin-top: 14px; font-size: 14px; font-weight: 600; } .it :is(textarea, input, select) { display: block; width: 100%; margin-top: 6px; padding: 11px 14px; border: 0; border-radius: 14px; background-color: var(--quiet); color: var(--ink); font-size: 16px; font-weight: 400; line-height: 1.45; } .it textarea { resize: vertical; } .it :is(textarea, input)::placeholder { color: var(--soft); opacity: 1; }
 .it-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .it-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 19px; border-radius: 99px; background: var(--quiet); color: var(--ink); font-size: 15px; font-weight: 600; white-space: nowrap; text-decoration: none; } .it-btn:hover { background: var(--quiet2); } .it-btn:disabled { opacity: .55; } .it-btn.is-go { background: var(--go); color: #fff; } .it-btn.is-go:hover { filter: brightness(.93); } .it-acts .is-go { flex: 1 1 130px; }
@@ -303,6 +317,9 @@ const rowsOf = view => {
   if (view === "sent") return Object.entries(st.recs).filter(([, x]) => x.s === "sent" && x.r).map(([id, x]) => ({ ...x.r, id })).filter(inStore).sort((a, b) => st.recs[b.id].sent - st.recs[a.id].sent);
   return st.list.filter(r => { const x = st.recs[r.id]; return x && !x.s && !due(x) && inStore(r) && (view === "ready") === Boolean(x.t); });
 };
+// Sırası gelmeyen yorumlar da görünür: ne beklendiği belli olsun
+const pendingHtml = r => `<li class="it-card"><div class="it-head"><span>${starsHtml(r.avg)} <b>${score(r.avg)}</b></span><span class="it-tag is-wait">${st.now?.has(r.id) ? "Yazılıyor" : "Sırada"}</span></div>
+    <p class="it-quote">${esc(r.text)}</p><p class="it-soft">${esc([r.name, `${day(r.at)} ${hm(r.at)}`, r.order ? `Sipariş ${r.order}` : ""].filter(Boolean).join(" · "))}</p></li>`;
 const btn = (what, label, id = "", go = false, off = false) => `<button type="button" data-it="${what}" ${id ? `data-id="${esc(id)}"` : ""} ${off ? "disabled" : ""} class="it-btn ${go ? "is-go" : ""}">${label}</button>`;
 const sendBtn = (what, label, id = "") => (app.phone ? `<a href="${esc(mailUrl({ to: st.conf.mail || MAIL, subject: "", body: "" }))}" data-it="${what}" ${id ? `data-id="${esc(id)}"` : ""} class="it-btn is-go">${label}</a>` : btn(what, label, id, true));
 function cardHtml(r, view) {
@@ -319,13 +336,14 @@ function cardHtml(r, view) {
 }
 function html() {
   const counts = { ready: rowsOf("ready"), weak: rowsOf("weak"), sent: rowsOf("sent") }, rows = counts[st.view], names = { ready: "Hazır", weak: "Dayanağı zayıf", sent: "İletilen" };
-  const empty = st.busy || !st.at ? "" : { ready: counts.weak.length ? "Hazır itiraz yok. Dayanağı zayıf olanlara bakabilirsiniz." : `Son ${DAYS} günde itiraz edilecek yorum yok.`, weak: "Dayanağı zayıf yorum yok.", sent: "Henüz iletilen itiraz yok." }[st.view];
+  const next = st.view === "ready" && app.ai.ready() ? waiting().filter(r => watch.store === "all" || r.key === watch.store) : [];
+  const empty = st.busy || !st.at || next.length ? "" : { ready: counts.weak.length ? "Hazır itiraz yok. Dayanağı zayıf olanlara bakabilirsiniz." : `Son ${DAYS} günde itiraz edilecek yorum yok.`, weak: "Dayanağı zayıf yorum yok.", sent: "Henüz iletilen itiraz yok." }[st.view];
   return `<div class="it">${!app.ai.ready() ? `<div class="it-say"><p>İtirazları yazması için Google Gemini anahtarı gerekir. Ücretsizdir, bir kez girilir.</p>${btn("key", "Anahtarı gir", "", true)}</div>` : ""}
     ${st.error ? `<div role="alert" class="it-say is-bad"><p>${esc(st.error)}</p>${st.keyBad ? btn("key", "Anahtarı değiştir") : btn("retry", "Yeniden dene")}</div>` : ""}
     <div class="it-top">${Object.entries(names).map(([k, t]) => `<button type="button" data-it="view" data-id="${k}" aria-pressed="${st.view === k}" class="ob-chip ${st.view === k ? "is-active" : ""}">${t} <b class="tabular-nums">${counts[k].length}</b></button>`).join("")}${st.view === "ready" && rows.length > 1 ? sendBtn("all", fitting(rows).length < rows.length ? `İlk ${fitting(rows).length} itirazı ilet` : `Hepsini ilet (${rows.length})`) : ""}</div>
     ${st.busy ? `<p role="status" class="it-soft" style="margin-bottom:12px">${esc(st.busy)}</p>` : ""}
     ${st.view === "weak" && rows.length ? `<p class="it-soft" style="margin-bottom:12px">Bu yorumlara itiraz şu an ikna edici olmaz, boş itiraz göndermek diğerlerini de zayıflatır. Soruyu cevaplarsanız ona göre yazar.</p>` : ""}
-    ${rows.length ? `<ul class="it-list">${rows.slice(0, 100).map(r => cardHtml(r, st.view)).join("")}</ul>` : empty ? `<div class="it-card"><p>${empty}</p></div>` : ""}
+    ${rows.length || next.length ? `<ul class="it-list">${rows.slice(0, 100).map(r => cardHtml(r, st.view)).join("")}${next.map(pendingHtml).join("")}</ul>` : empty ? `<div class="it-card"><p>${empty}</p></div>` : ""}
     <details class="it-card it-set" ${st.setOpen ? "open" : ""}><summary>İtiraz ayarları</summary>
       <label>Dükkânınızla ilgili doğru bilgiler<small>İtirazlarda kanıt olarak kullanılır. Yalnızca gerçekten yaptıklarınızı yazın.</small><textarea rows="4" maxlength="3000" data-it-conf="facts" placeholder="Örnek: Lahmacuna 70 gram harç koyuyoruz, tartıyoruz. Ezme kabı kilitli, poşet bantlı çıkar.">${esc(st.conf.facts)}</textarea></label>
       <label>Trendyol'un itiraz kuralları<small>Paneldeki kuralları kopyalayıp yapıştırın. İtirazlar bunlara göre seçilir ve yazılır.</small><textarea rows="5" maxlength="6000" data-it-conf="rules" placeholder="Örnek: Kurye kaynaklı gecikmelerde itiraz edilebilir.">${esc(st.conf.rules)}</textarea></label>
@@ -391,7 +409,7 @@ function onInput(e) {
 Fero.feature({
   id: "itirazlar",
   name: "İtirazlar",
-  version: "1.1.0",
+  version: "1.1.1",
   about: "Trendyol Takibi'nde",
   css: CSS,
   async start(door) {
