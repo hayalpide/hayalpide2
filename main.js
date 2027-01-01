@@ -87,6 +87,67 @@ function writeJsonAtomic(filePath, data) {
   }
 }
 
+/* Ayar ve kayit dosyasi (feropos-kv.json). Her kayitta dosyanin tamami yazilir; bu is arka planda yapilir ki pencere takilmasin.
+   Yazarken gelen yeni kayitlar bir sonraki yazmada birlikte gider. storageSet, kaydi diske gecince cevap verir. */
+const kvText = new Map();   // Anahtarin yaziya cevrilmis hali; yalnizca degisen anahtar yeniden cevrilir
+let kvBusy = false;
+let kvDirty = false;
+let kvClosing = false;
+let kvWaiters = [];
+let kvLeft = false;   // Diske gecemeyen kayit var, kapanirken yeniden denenir
+
+function kvJson() {
+  const rows = [];
+  for (const key of Object.keys(kvStore)) {
+    if (!kvText.has(key)) kvText.set(key, JSON.stringify(kvStore[key]));
+    const text = kvText.get(key);
+    if (text !== undefined) rows.push(`${JSON.stringify(key)}:${text}`);
+  }
+  return `{\n${rows.join(",\n")}\n}`;
+}
+
+async function kvFlush() {
+  kvBusy = true;
+  while (kvDirty && !kvClosing) {
+    kvDirty = false;
+    const waiters = kvWaiters;
+    kvWaiters = [];
+    const tmp = KV_FILE() + ".yaz";
+    for (let attempt = 1; attempt <= 4 && !kvClosing; attempt++) {
+      try {
+        await fs.promises.writeFile(tmp, kvJson(), "utf8");
+        if (!kvClosing) fs.renameSync(tmp, KV_FILE());
+        kvLeft = false;
+        break;
+      } catch (err) {   // Virus programi dosyayi kisa sure tutabilir
+        console.error("Kayit yazilamadi:", err.message);
+        await new Promise((r) => setTimeout(r, 150 * attempt));
+        if (attempt === 4) kvLeft = true;
+      }
+    }
+    waiters.forEach((done) => done());
+  }
+  kvBusy = false;
+}
+function saveKv(key) {
+  kvText.delete(key);
+  if (kvClosing) { writeJsonAtomic(KV_FILE(), kvStore); return Promise.resolve(); }
+  kvDirty = true;
+  return new Promise((done) => {
+    kvWaiters.push(done);
+    if (!kvBusy) kvFlush();
+  });
+}
+
+// Program kapanirken yarim kalan kayit hemen yazilir
+function closeKv() {
+  if (kvClosing) return;
+  kvClosing = true;
+  if (kvBusy || kvDirty || kvLeft) writeJsonAtomic(KV_FILE(), kvStore);
+  kvWaiters.forEach((done) => done());
+  kvWaiters = [];
+}
+
 function initStorageAndMigrate() {
   ensureDir(app.getPath("userData"));
   ensureDir(OTA_DIR());
@@ -1054,14 +1115,14 @@ function registerIpc() {
   ipcMain.handle("http:request", (_e, opts) => performHttpRequest(opts));
 
   ipcMain.handle("storage:get", (_e, key) => (key in kvStore ? kvStore[key] : null));
-  ipcMain.handle("storage:set", (_e, { key, value }) => {
+  ipcMain.handle("storage:set", async (_e, { key, value }) => {
     kvStore[key] = value;
-    writeJsonAtomic(KV_FILE(), kvStore);
+    await saveKv(key);
     return { ok: true };
   });
-  ipcMain.handle("storage:delete", (_e, key) => {
+  ipcMain.handle("storage:delete", async (_e, key) => {
     delete kvStore[key];
-    writeJsonAtomic(KV_FILE(), kvStore);
+    await saveKv(key);
     return { ok: true };
   });
   ipcMain.handle("storage:all", () => kvStore);
@@ -1269,6 +1330,8 @@ app.whenReady().then(() => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
 });
+
+app.on("before-quit", closeKv);
 
 app.on("window-all-closed", () => {
   clearWatchdog();
