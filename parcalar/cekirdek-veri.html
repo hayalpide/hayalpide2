@@ -174,7 +174,8 @@
       refreshWatch();
       notifyWatch(store, kind, title, detail, tone);
     }
-    const fmtHm = ms => new Date(ms).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+    const hmFormat = new Intl.DateTimeFormat("tr-TR", { hour: "2-digit", minute: "2-digit" });
+    const fmtHm = ms => { const d = new Date(ms); return isNaN(d) ? "Invalid Date" : hmFormat.format(d); };
     const fmtSpan = ms => { const m = Math.max(1, Math.round(ms / 60000)); return m < 60 ? `${m} dk` : m < 1440 ? `${Math.floor(m / 60)} sa${m % 60 ? ` ${m % 60} dk` : ""}` : `${Math.round(m / 1440)} gün`; };
     const fmtKm = v => Number(v).toLocaleString("tr-TR", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
     const few = (list, n = 4) => `${list.slice(0, n).join(", ")}${list.length > n ? ` ve ${list.length - n} tane daha` : ""}`;

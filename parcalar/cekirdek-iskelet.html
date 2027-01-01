@@ -1,4 +1,4 @@
-<!-- PARÇA iskelet: Bütün parçaların programdaki yeri. Yeni bölüm eklenirse buraya da yazılır. [en az 1.33.0] -->
+<!-- PARÇA iskelet: Bütün parçaların programdaki yeri. Yeni bölüm eklenirse buraya da yazılır. [en az 1.33.3] -->
 <!-- BÖLÜM sayfa -->
 <!DOCTYPE html>
 <html lang="tr">
@@ -19,24 +19,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
-          colors: {
-            brand: {
-              DEFAULT: '#e8590c',
-              dark: '#c2410c',
-              light: '#fff4ec',
-              mid: '#ffd9c2'
-            }
-          }
-        }
-      }
-    };
-  </script>
   <style>
 %%temel/stil%%
 %%anasayfa/stil%%
@@ -65,6 +47,9 @@
 %%sesler/stil%%
 %%gorunum/stil%%
 %%ortak/stil-telefon-2%%
+  </style>
+  <style>
+%%stil/stil%%
   </style>
 </head>
 <body class="font-sans antialiased min-h-screen flex flex-col">%%YEDEK%%

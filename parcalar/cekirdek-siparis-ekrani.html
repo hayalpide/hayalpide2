@@ -530,8 +530,10 @@
       }
     }
 
-    const fmtMoney = v => `₺${(Number(v) || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-    const fmtDay = ms => new Date(ms).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
+    // Biçimleyiciler bir kez kurulur: listede yüzlerce kez çağrılırlar
+    const moneyFormat = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }), dayFormat = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", year: "numeric" });
+    const fmtMoney = v => `₺${moneyFormat.format(Number(v) || 0)}`;
+    const fmtDay = ms => { const d = new Date(ms); return isNaN(d) ? "Invalid Date" : dayFormat.format(d); };
     const fmtHour = ms => fmtReceiptTime(ms).slice(0, 5);
 
     // Ekrandaki sekme: otomasyon "preparing" grubunu kullanmaya devam eder, ekranda hazır olanlar ayrılır
